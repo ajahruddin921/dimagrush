@@ -171,6 +171,8 @@
 
   <!-- NATIVE PHONE APP SHELL -->
   <div class="app-shell">
+    <!-- GLOBAL ANNOUNCEMENT BANNER (Controlled via Admin Panel -> appConfig/announcement) -->
+    <div id="globalAnnouncementBar" class="hidden global-announcement is-brand" role="region" aria-label="Announcement"></div>
 
     <!-- FIXED TOP APP BAR (Hidden during Quiz / Summary) -->
     <header id="appHeader" class="app-header">
@@ -190,6 +192,7 @@
           <button type="button" data-tab="ai" class="desk-nav-item">AI Coach</button>
           <button type="button" data-tab="rewards" class="desk-nav-item"><span>Rewards</span><span id="rewardsDeskDot" class="hidden desk-nav-dot"></span></button>
           <button type="button" data-tab="profile" class="desk-nav-item">Profile</button>
+          <button id="adminDeskNavBtn" type="button" data-tab="admin" class="hidden desk-nav-item is-admin-nav">Admin</button>
         </nav>
 
         <div class="header-pills">
@@ -722,6 +725,16 @@
         </div>
       </div>
 
+      <div id="adminProfileCard" class="hidden card card-pad admin-prof-card">
+        <div class="row-between">
+          <div>
+            <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:var(--ink);">Super Admin Panel</div>
+            <div style="font-size:0.74rem;color:var(--muted);">Manage users, plans, moderation &amp; announcements.</div>
+          </div>
+          <button id="openAdminFromProfileBtn" type="button" class="btn btn-dark btn-sm">Open Admin</button>
+        </div>
+      </div>
+
       <div class="section-label">Study Medium (भाषा)</div>
       <div class="card card-pad">
         <div class="medium-grid">
@@ -818,6 +831,76 @@
       </div>
       </div>
       <div class="footer-copy">© <span id="yrNow">2026</span> DimagRush</div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SUPER ADMIN DASHBOARD (HIDDEN & DB-LOCKED TO SOLE ADMIN EMAIL)      -->
+    <!-- =================================================================== -->
+    <section id="adminView" class="hidden app-screen">
+      <div class="screen-heading hub-head-row">
+        <div>
+          <h2>Admin Panel</h2>
+          <p>Sole Super Admin · Users, moderation &amp; global banner.</p>
+        </div>
+        <button id="adminRefreshBtn" type="button" class="btn btn-outline btn-sm">
+          <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
+          <span>Refresh Data</span>
+        </button>
+      </div>
+
+      <div class="admin-stats-grid">
+        <div class="card card-pad admin-stat-card">
+          <span class="hub-section-label">Total Users</span>
+          <strong id="admStatUsers" class="tabular">—</strong>
+        </div>
+        <div class="card card-pad admin-stat-card">
+          <span class="hub-section-label">Community Posts</span>
+          <strong id="admStatPosts" class="tabular">—</strong>
+        </div>
+        <div class="card card-pad admin-stat-card is-alert">
+          <span class="hub-section-label">Reported Posts</span>
+          <strong id="admStatReported" class="tabular">—</strong>
+        </div>
+      </div>
+
+      <div class="lb-subtabs" role="tablist" aria-label="Admin sections">
+        <button type="button" data-admin-tab="users" class="lb-subtab active">Users &amp; Plans</button>
+        <button type="button" data-admin-tab="moderation" class="lb-subtab">Moderation</button>
+        <button type="button" data-admin-tab="announce" class="lb-subtab">Banner</button>
+      </div>
+
+      <!-- Admin Tab 1: Users & Plans -->
+      <div id="adminUsersPane" class="stack-sm">
+        <input id="adminUserSearch" type="search" class="input" placeholder="Search by name, @username, email, or UID..." />
+        <div id="adminUsersList" class="card admin-users-card"></div>
+      </div>
+
+      <!-- Admin Tab 2: Reported Posts Moderation Queue -->
+      <div id="adminModPane" class="hidden stack-sm">
+        <div id="adminModList" class="comm-feed-list"></div>
+      </div>
+
+      <!-- Admin Tab 3: Global Announcement Banner -->
+      <div id="adminAnnPane" class="hidden">
+        <form id="adminAnnForm" class="card card-pad stack-md">
+          <div>
+            <label for="adminAnnText" class="field-label">Banner Announcement (max 220 chars)</label>
+            <textarea id="adminAnnText" class="post-textarea" rows="3" maxlength="220" placeholder="e.g., Welcome to DimagRush v3! New Goethe German & JEE numericals are live."></textarea>
+          </div>
+          <div class="row-between">
+            <label for="adminAnnType" class="field-label" style="margin:0;">Banner Style</label>
+            <select id="adminAnnType" class="admin-plan-select">
+              <option value="brand">Emerald (Default)</option>
+              <option value="info">Blue (Info)</option>
+              <option value="warn">Amber (Notice)</option>
+            </select>
+          </div>
+          <div class="btn-pair">
+            <button id="adminSaveAnnBtn" type="submit" class="btn btn-primary">Publish Banner</button>
+            <button id="adminClearAnnBtn" type="button" class="btn btn-outline">Clear Banner</button>
+          </div>
+        </form>
+      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -1373,6 +1456,7 @@
   <div id="appToast" class="hidden app-toast" role="status" aria-live="polite"></div>
 
   <script src="./banks.js"></script>
+  <script src="./question-engine.js"></script>
   <script>
   (() => {
     'use strict';
@@ -1523,6 +1607,7 @@
         mistakes: [],
         langCursor: {},
         deckState: {},     // Cross-level non-repeating shuffled decks per bank!
+        seenFps: {},       // Strict no-repeat question fingerprint tracker per user & subject!
         recentDyn: [],     // Prevents recent dynamic question repeats across levels!
         subjStats: {},     // { maths: { r: 0, t: 0 }, ... }
         aiHelpsUsed: 0, aiUsageCount: 0, lastAiUsageDate: todayISO(), plan: 'free',
@@ -2519,68 +2604,180 @@
       return { ...q, prompt: p, hint: h, explain: e, sub: s, options: opts };
     }
 
+    function recordSeenFp(bucket, q) {
+      const E = window.DimagRushEngine;
+      if (!E || !q) return;
+      if (!save.seenFps || typeof save.seenFps !== 'object') save.seenFps = {};
+      if (!Array.isArray(save.seenFps[bucket])) save.seenFps[bucket] = [];
+      const fp = E.fingerprintQuestion(q);
+      const arr = save.seenFps[bucket];
+      if (!arr.includes(fp)) {
+        arr.push(fp);
+        if (arr.length > 400) arr.shift();
+      }
+    }
+    function isSeenFp(bucket, q) {
+      const E = window.DimagRushEngine;
+      if (!E || !q || !save.seenFps || !Array.isArray(save.seenFps[bucket])) return false;
+      return save.seenFps[bucket].includes(E.fingerprintQuestion(q));
+    }
+
+    function pickUniqueHybrid(bucket, builderFn, maxTries = 24) {
+      let candidate = null;
+      for (let i = 0; i < maxTries; i++) {
+        candidate = builderFn(i);
+        if (candidate && !isSeenFp(bucket, candidate)) {
+          recordSeenFp(bucket, candidate);
+          return candidate;
+        }
+      }
+      // Entire pool exhausted for this bucket — allow fresh cycle & reset oldest tracking cleanly
+      if (candidate) recordSeenFp(bucket, candidate);
+      return candidate;
+    }
+
     function makeQuestion(lvl, superHots, qIndex, forcedStream = null) {
+      const E = window.DimagRushEngine;
       const stream = forcedStream || activeStream;
+
+      // 1. LANGUAGES (German Goethe A1/A2/B1 + FR/ES/KO/JA/HI/EN Hybrid Engine!)
       if (stream === 'languages') {
         const mappedLvl = activeLangLvl === 'beginner' ? Math.min(2, lvl) : activeLangLvl === 'intermediate' ? Math.min(4, Math.max(2, lvl)) : Math.max(4, lvl);
-        const q = genLanguageSequential(mappedLvl);
+        const bucket = `lang_${activeLang}_${activeLangLvl}`;
+        const bankObj = LANG_CURRICULUM[activeLang] || LANG_CURRICULUM.german;
+        const list = bankObj[activeLangLvl] || bankObj.beginner;
+        const cursor = save.langCursor[bucket] || 0;
+        const q = pickUniqueHybrid(bucket, (attempt) => {
+          // Use sequential curated bank items first until exhausted, then switch seamlessly to procedural drills!
+          if (attempt === 0 && cursor < list.length && Math.random() < 0.72) {
+            return genLanguageSequential(mappedLvl);
+          }
+          if (E && E.genOtherLangProcedural) {
+            // Mix procedural drills (articles, verb conjugations, Perfekt, connectors, numbers, clock time, particles)
+            return E.genOtherLangProcedural(activeLang, activeLangLvl);
+          }
+          return genLanguageSequential(mappedLvl);
+        });
         q.timeLimit = getTime(q.lvl, false);
         return q;
       }
+
       const B = window.DIMAGRUSH_BANKS || {};
-      // Dedicated Govt Exams Track (SSC, Railway, Banking, State Exams Reasoning)
+
+      // 2. GOVT EXAMS (SSC, Railway, Banking — Bank + Unlimited Procedural Reasoning!)
       if (stream === 'govt' && B.GOVT) {
         const gCats = ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'];
         const chosen = activeFocus === 'mix' ? gCats[qIndex % gCats.length] : (gCats.includes(activeFocus) ? activeFocus : gCats[0]);
-        const pool = pickByLvl(B.GOVT[chosen] || B.GOVT.series, lvl);
-        const { item, options, answerIdx } = drawFromDeck(`govt_${chosen}_${lvl}`, pool, 'bilingual');
-        const q = {
-          cat: chosen, lvl: item.lvl || lvl, prompt: item.q, vis: 'eq', eq: item.eq,
-          sub: `${sLabel(chosen)} · ${gLabel('govt')}`, hint: item.h, explain: item.e,
-          options, answerIdx, timeLimit: getTime(lvl, false)
-        };
-        return q;
+        const bucket = `govt_${chosen}`;
+        return pickUniqueHybrid(bucket, (attempt) => {
+          const useProc = E && E.genIQProcedural && (['series', 'coding', 'direction'].includes(chosen)) && (attempt > 0 || Math.random() < 0.55);
+          if (useProc) {
+            const pq = trDyn(E.genIQProcedural(lvl, chosen));
+            pq.timeLimit = getTime(lvl, false);
+            return pq;
+          }
+          const pool = pickByLvl(B.GOVT[chosen] || B.GOVT.series, lvl);
+          const { item, options, answerIdx } = drawFromDeck(`govt_${chosen}_${lvl}`, pool, 'bilingual');
+          return {
+            cat: chosen, lvl: item.lvl || lvl, prompt: item.q, vis: 'eq', eq: item.eq,
+            sub: `${sLabel(chosen)} · ${gLabel('govt')}`, hint: item.h, explain: item.e,
+            options, answerIdx, timeLimit: getTime(lvl, false)
+          };
+        });
       }
-      // Dedicated JEE Main / JEE Advanced / NEET Exam Banks (blended cleanly with goal)
+
+      // 3. JEE MAIN (Bank + Unlimited Procedural PCM Numericals!)
       if (save.goal === 'jee_main' && stream === 'pcm' && B.JEE_MAIN) {
         const list = ['physics', 'chemistry', 'maths'];
         const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (list.includes(activeFocus) ? activeFocus : 'physics');
         const effLvl = Math.min(5, Math.max(2, lvl));
-        const pool = pickByLvl(B.JEE_MAIN[chosen], effLvl);
-        const { item, options, answerIdx } = drawFromDeck(`jeem_${chosen}_${effLvl}`, pool, 'bilingual');
-        return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_main')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+        const bucket = `jeem_${chosen}`;
+        return pickUniqueHybrid(bucket, (attempt) => {
+          const useProc = E && (attempt > 0 || Math.random() < 0.48);
+          if (useProc) {
+            const raw = chosen === 'maths' ? E.genMathsProcedural(effLvl)
+              : chosen === 'physics' ? E.genPhysicsProcedural(effLvl)
+                : E.genChemistryProcedural(effLvl);
+            const pq = trDyn(raw);
+            pq.sub = `${sLabel(chosen)} · ${gLabel('jee_main')}`;
+            pq.timeLimit = getTime(effLvl, effLvl === 5);
+            return pq;
+          }
+          const pool = pickByLvl(B.JEE_MAIN[chosen], effLvl);
+          const { item, options, answerIdx } = drawFromDeck(`jeem_${chosen}_${effLvl}`, pool, 'bilingual');
+          return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_main')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+        });
       }
+
+      // 4. JEE ADVANCED (Bank + Hard Procedural Calculus/Modern Physics/Stoichiometry!)
       if (save.goal === 'jee_adv' && stream === 'pcm' && B.JEE_ADV) {
         const list = ['physics', 'chemistry', 'maths'];
         const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (list.includes(activeFocus) ? activeFocus : 'physics');
         const effLvl = Math.min(5, Math.max(3, lvl));
-        const pool = pickByLvl(B.JEE_ADV[chosen], effLvl);
-        const { item, options, answerIdx } = drawFromDeck(`jeea_${chosen}_${effLvl}`, pool, 'bilingual');
-        return { cat: chosen, lvl: effLvl, superHots: effLvl === 5, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_adv')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+        const bucket = `jeea_${chosen}`;
+        return pickUniqueHybrid(bucket, (attempt) => {
+          const useProc = E && (attempt > 0 || Math.random() < 0.48);
+          if (useProc) {
+            const raw = chosen === 'maths' ? E.genMathsProcedural(Math.max(4, effLvl))
+              : chosen === 'physics' ? E.genPhysicsProcedural(Math.max(4, effLvl))
+                : E.genChemistryProcedural(Math.max(3, effLvl));
+            const pq = trDyn(raw);
+            pq.superHots = effLvl === 5;
+            pq.sub = `${sLabel(chosen)} · ${gLabel('jee_adv')}`;
+            pq.timeLimit = getTime(effLvl, effLvl === 5);
+            return pq;
+          }
+          const pool = pickByLvl(B.JEE_ADV[chosen], effLvl);
+          const { item, options, answerIdx } = drawFromDeck(`jeea_${chosen}_${effLvl}`, pool, 'bilingual');
+          return { cat: chosen, lvl: effLvl, superHots: effLvl === 5, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_adv')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+        });
       }
+
+      // 5. NEET (NCERT Bank + Procedural Genetics/Physics/Chemistry!)
       if (save.goal === 'neet' && stream === 'pcb' && B.NEET) {
         const list = ['biology', 'biology', 'physics', 'chemistry'];
         const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (['biology', 'physics', 'chemistry'].includes(activeFocus) ? activeFocus : 'biology');
         const effLvl = Math.min(5, Math.max(2, lvl));
-        const pool = pickByLvl(B.NEET[chosen], effLvl);
-        const { item, options, answerIdx } = drawFromDeck(`neet_${chosen}_${effLvl}`, pool, 'bilingual');
-        return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('neet')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+        const bucket = `neet_${chosen}`;
+        return pickUniqueHybrid(bucket, (attempt) => {
+          const useProc = E && (attempt > 0 || Math.random() < 0.45);
+          if (useProc) {
+            const raw = chosen === 'biology' ? E.genBiologyProcedural(effLvl)
+              : chosen === 'physics' ? E.genPhysicsProcedural(effLvl)
+                : E.genChemistryProcedural(effLvl);
+            const pq = trDyn(raw);
+            pq.sub = `${sLabel(chosen)} · ${gLabel('neet')}`;
+            pq.timeLimit = getTime(effLvl, effLvl === 5);
+            return pq;
+          }
+          const pool = pickByLvl(B.NEET[chosen], effLvl);
+          const { item, options, answerIdx } = drawFromDeck(`neet_${chosen}_${effLvl}`, pool, 'bilingual');
+          return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('neet')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+        });
       }
-      // School Tracks (Class 6–8, 9–10, 11–12 & Fun) — strictly grade-aligned & bilingual!
+
+      // 6. SCHOOL TRACKS (Class 6–8, 9–10, 11–12 & Fun) — Grade-Aligned + Unlimited Procedural!
       const streamList = stream === 'pcm' ? ['maths', 'physics', 'chemistry', 'iq'] : ['biology', 'physics', 'chemistry', 'iq'];
       const chosen = activeFocus === 'mix' ? streamList[qIndex % streamList.length] : activeFocus;
       const effLvl = clampLvlForGrade(chosen, lvl, stream);
       const effSuper = superHots && effLvl === 5 && save.goal !== 'c68';
-      let q;
-      if (chosen === 'maths') q = trDyn(genMaths(effLvl, effSuper));
-      else if (chosen === 'biology') {
-        const { item, options, answerIdx } = drawFromDeck(`bio_${effLvl}`, BIO_BANK[effLvl] || BIO_BANK[1]);
-        q = { cat: 'biology', lvl: effLvl, superHots: effSuper, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel('biology')} · ${gLabel(save.goal)}`, hint: item.h, explain: item.e, options, answerIdx };
-      } else if (chosen === 'physics') q = trDyn(genPhysics(effLvl, effSuper));
-      else if (chosen === 'chemistry') q = genChemistry(effLvl);
-      else q = trDyn(genIQ(effLvl));
-      q.timeLimit = getTime(q.lvl, !!q.superHots);
-      return q;
+      const bucket = `school_${save.goal || 'c910'}_${chosen}`;
+      return pickUniqueHybrid(bucket, (attempt) => {
+        let q;
+        const mixProc = E && (attempt > 0 || Math.random() < 0.45);
+        if (chosen === 'maths') q = trDyn(mixProc && E.genMathsProcedural ? E.genMathsProcedural(effLvl) : genMaths(effLvl, effSuper));
+        else if (chosen === 'biology') {
+          if (mixProc && E.genBiologyProcedural) q = trDyn(E.genBiologyProcedural(effLvl));
+          else {
+            const { item, options, answerIdx } = drawFromDeck(`bio_${effLvl}`, BIO_BANK[effLvl] || BIO_BANK[1]);
+            q = { cat: 'biology', lvl: effLvl, superHots: effSuper, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel('biology')} · ${gLabel(save.goal)}`, hint: item.h, explain: item.e, options, answerIdx };
+          }
+        } else if (chosen === 'physics') q = trDyn(mixProc && E.genPhysicsProcedural ? E.genPhysicsProcedural(effLvl) : genPhysics(effLvl, effSuper));
+        else if (chosen === 'chemistry') q = (mixProc && E.genChemistryProcedural) ? trDyn(E.genChemistryProcedural(effLvl)) : genChemistry(effLvl);
+        else q = trDyn(mixProc && E.genIQProcedural ? E.genIQProcedural(effLvl, 'iq') : genIQ(effLvl));
+        q.timeLimit = getTime(q.lvl, !!q.superHots);
+        return q;
+      });
     }
 
     // =========================================================================
@@ -3152,13 +3349,18 @@
       ai: document.getElementById('aiView'),
       rewards: document.getElementById('rewardsView'),
       profile: document.getElementById('profileView'),
+      admin: document.getElementById('adminView'),
       game: document.getElementById('gameView'),
       summary: document.getElementById('summaryView')
     };
-    const isTabView = (v) => ['home', 'practice', 'hub', 'ai', 'rewards', 'profile'].includes(v);
+    const isTabView = (v) => ['home', 'practice', 'hub', 'ai', 'rewards', 'profile', 'admin'].includes(v);
     let run = null, tId = null, tLeft = 30, tMax = 30, lastShareMsg = '', adDoubledThisRun = false;
 
     function show(v) {
+      if (v === 'admin') {
+        const api = fbApi();
+        if (!api.isAdminUser || !api.isAdminUser(authUser)) v = 'home';
+      }
       if (tId) { clearInterval(tId); tId = null; } stopSim();
       document.getElementById('resultCard').classList.add('hidden');
       Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== v));
@@ -3168,6 +3370,7 @@
       document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
       if (inTab) renderHome();
       if (v === 'hub' && typeof window.__dimagRushOnHubShown === 'function') window.__dimagRushOnHubShown();
+      if (v === 'admin' && typeof window.__dimagRushOnAdminShown === 'function') window.__dimagRushOnAdminShown();
       window.scrollTo({ top: 0 });
     }
     window.__dimagRushShowView = show;
@@ -3847,8 +4050,16 @@
       const cAiCount = (cloudDoc && cloudDoc.lastAiUsageDate === tKey) ? Number(cloudDoc.aiUsageCount || 0) : (cloud.lastAiUsageDate === tKey ? Number(cloud.aiUsageCount || 0) : 0);
       const lAiCount = local.lastAiUsageDate === tKey ? Number(local.aiUsageCount || 0) : 0;
 
+      const seenFps = {};
+      const fpKeys = new Set([...Object.keys(cloud.seenFps || {}), ...Object.keys(local.seenFps || {})]);
+      for (const k of fpKeys) {
+        const union = Array.from(new Set([...(cloud.seenFps?.[k] || []), ...(local.seenFps?.[k] || [])]));
+        seenFps[k] = union.slice(-400);
+      }
+
       const merged = {
         ...cloud,
+        seenFps,
         xp: totalXP,
         totalXP,
         dailyXP: Math.max(lDaily, cDaily), lastDailyKey: tKey,
@@ -3945,6 +4156,7 @@
       renderAuthModal();
       renderHome();
       if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(user);
+      if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
     }
     window.__dimagRushOpenAuth = () => {
       setAuthMsg('authMsg', '');
@@ -3973,6 +4185,7 @@
       renderHdr();
       updateAiQuotaUI();
       if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
+      if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
     }
 
     document.getElementById('openAuthBtn').addEventListener('click', () => {
@@ -4085,5 +4298,6 @@
   </script>
   <script type="module" src="./firebase-sync.js"></script>
   <script src="./community.js" defer></script>
+  <script src="./admin.js" defer></script>
 </body>
 </html>

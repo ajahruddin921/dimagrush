@@ -1,5 +1,5 @@
-const CACHE_NAME = 'dimagrush-shell-v2';
-const ASSETS = ['./', './index.html', './styles.css', './banks.js', './firebase-sync.js', './community.js', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'dimagrush-shell-v3';
+const ASSETS = ['./', './index.html', './styles.css', './banks.js', './question-engine.js', './firebase-sync.js', './community.js', './admin.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

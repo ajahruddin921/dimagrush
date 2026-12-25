@@ -26,6 +26,7 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  updateDoc,
   addDoc,
   deleteDoc,
   query,
@@ -52,6 +53,14 @@ const firebaseConfig = {
   appId: "1:920501178898:web:a76677e12eb83b2394becb",
   measurementId: "G-1SJ7SPEMEE"
 };
+
+/* ============================================================================
+   Sole Super Admin Account (strictly enforced in firestore.rules too!)
+   ============================================================================ */
+const ADMIN_EMAIL = 'ajjubhaibhonu@gmail.com';
+function isAdminUser(user) {
+  return !!(user && user.email && String(user.email).trim().toLowerCase() === ADMIN_EMAIL);
+}
 
 /* ============================================================================
    Modular Plan & AI Usage Limits (Easily extend with "pro"/"premium" later)
@@ -247,6 +256,7 @@ let pendingSave = null;
 let cachedPublicProfile = null;
 let cachedPrivateProfile = null;
 let cachedPlan = 'free';
+let cachedBanned = false;
 let cachedAiUsage = { count: 0, date: getDailyKey() };
 
 function setSyncState(next) {
@@ -463,17 +473,20 @@ async function ensureDefaultPublicProfile(user, localSave) {
       if (!cachedPublicProfile.username) {
         const candidate = defaultUsernameFromUser(user);
         try {
-          await runTransaction(db, async (tx) => {
+          const assigned = await runTransaction(db, async (tx) => {
+            // PHASE 1: ALL READS FIRST
             const uRef = doc(db, 'usernames', candidate);
             const uSnap = await tx.get(uRef);
             const chosen = (!uSnap.exists() || uSnap.data().uid === user.uid)
               ? candidate
               : sanitizeUsername(`${candidate.slice(0, 14)}${String(Date.now()).slice(-5)}`);
+            // PHASE 2: ALL WRITES AFTER READS
             const finalRef = doc(db, 'usernames', chosen);
             tx.set(finalRef, { uid: user.uid, username: chosen, updatedAt: serverTimestamp() });
             tx.set(pubRef, { username: chosen, updatedAt: serverTimestamp() }, { merge: true });
-            cachedPublicProfile.username = chosen;
+            return chosen;
           });
+          cachedPublicProfile.username = assigned;
         } catch (_) {}
       }
       return cachedPublicProfile;
@@ -484,24 +497,25 @@ async function ensureDefaultPublicProfile(user, localSave) {
     const displayName = (user.displayName || (user.email ? user.email.split('@')[0] : 'Learner')).slice(0, 60);
     const photoURL = user.photoURL || '';
     const candidate = defaultUsernameFromUser(user);
-    let finalUsername = candidate;
 
     try {
       await runTransaction(db, async (tx) => {
+        // PHASE 1: ALL READS FIRST
         const uRef = doc(db, 'usernames', candidate);
         const uSnap = await tx.get(uRef);
-        if (uSnap.exists() && uSnap.data().uid !== user.uid) {
-          finalUsername = sanitizeUsername(`${candidate.slice(0, 14)}${String(Date.now()).slice(-5)}`);
-        }
-        tx.set(doc(db, 'usernames', finalUsername), {
+        const chosen = (uSnap.exists() && uSnap.data().uid !== user.uid)
+          ? sanitizeUsername(`${candidate.slice(0, 14)}${String(Date.now()).slice(-5)}`)
+          : candidate;
+        // PHASE 2: ALL WRITES AFTER READS
+        tx.set(doc(db, 'usernames', chosen), {
           uid: user.uid,
-          username: finalUsername,
+          username: chosen,
           updatedAt: serverTimestamp()
         });
         tx.set(pubRef, {
           uid: user.uid,
           displayName,
-          username: finalUsername,
+          username: chosen,
           photoURL,
           dailyXP: buckets.dailyXP,
           lastDailyKey: buckets.lastDailyKey,
@@ -570,21 +584,26 @@ async function saveFullProfile({ publicData, privateData, avatarFile }) {
   const oldUsername = sanitizeUsername(cachedPublicProfile?.username || '');
   const pubRef = doc(db, 'publicProfiles', uid);
   const privRef = doc(db, 'privateProfiles', uid);
+  const changingUsername = newUsername !== oldUsername;
+  const newURef = changingUsername ? doc(db, 'usernames', newUsername) : null;
+  const oldURef = (changingUsername && oldUsername) ? doc(db, 'usernames', oldUsername) : null;
 
   await runTransaction(db, async (tx) => {
-    if (newUsername !== oldUsername) {
-      const newURef = doc(db, 'usernames', newUsername);
-      const newUSnap = await tx.get(newURef);
-      if (newUSnap.exists() && newUSnap.data().uid !== uid) {
-        throw new Error(`@${newUsername} is already taken. Please pick a different username.`);
-      }
+    // === PHASE 1: ALL READS STRICTLY FIRST ===
+    const [newUSnap, oldUSnap] = await Promise.all([
+      newURef ? tx.get(newURef) : Promise.resolve(null),
+      oldURef ? tx.get(oldURef) : Promise.resolve(null)
+    ]);
+
+    if (newUSnap && newUSnap.exists() && newUSnap.data().uid !== uid) {
+      throw new Error(`@${newUsername} is already taken. Please pick a different username.`);
+    }
+
+    // === PHASE 2: ALL WRITES STRICTLY AFTER READS ===
+    if (changingUsername) {
       tx.set(newURef, { uid, username: newUsername, updatedAt: serverTimestamp() });
-      if (oldUsername) {
-        const oldURef = doc(db, 'usernames', oldUsername);
-        const oldUSnap = await tx.get(oldURef);
-        if (oldUSnap.exists() && oldUSnap.data().uid === uid) {
-          tx.delete(oldURef);
-        }
+      if (oldUSnap && oldUSnap.exists() && oldUSnap.data().uid === uid) {
+        tx.delete(oldURef);
       }
     }
 
@@ -676,6 +695,9 @@ async function consumeAiCredit() {
     const result = await runTransaction(db, async (tx) => {
       const snap = await tx.get(userRef);
       const data = snap.exists() ? snap.data() : {};
+      if (data.banned === true) {
+        return { allowed: false, reason: 'banned', message: 'Your account has been suspended by the administrator.', used: 0, remaining: 0, limit: 0, plan: String(data.plan || 'free').toLowerCase() };
+      }
       const plan = String(data.plan || 'free').toLowerCase();
       const dailyLimit = getAiDailyLimit(plan);
       const currentCount = data.lastAiUsageDate === today ? Math.max(0, Number(data.aiUsageCount || 0)) : 0;
@@ -693,6 +715,7 @@ async function consumeAiCredit() {
       return { allowed: true, used: nextCount, remaining: Math.max(0, dailyLimit - nextCount), limit: dailyLimit, plan };
     });
 
+    if (result.reason === 'banned') cachedBanned = true;
     cachedPlan = result.plan;
     cachedAiUsage = { count: result.used, date: today };
     return result;
@@ -750,6 +773,7 @@ const REACTION_KEYS = ['like', 'love', 'fire', 'bulb', 'clap'];
 
 async function createPost({ text, imageFile }) {
   if (!db || !currentUser) throw new Error('Please sign in to post in the Community.');
+  if (cachedBanned) throw new Error('Your account has been suspended and cannot post.');
   const cleanText = String(text || '').trim();
   if (!cleanText) throw new Error('Please write something to share.');
   if (cleanText.length > 300) throw new Error('Posts are limited to 300 characters.');
@@ -886,6 +910,7 @@ async function fetchComments(postId, maxCount = 50) {
 
 async function addComment(postId, text) {
   if (!db || !currentUser) throw new Error('Please sign in to comment.');
+  if (cachedBanned) throw new Error('Your account has been suspended and cannot comment.');
   const cleanText = String(text || '').trim();
   if (!cleanText) throw new Error('Write a comment first.');
   if (cleanText.length > 200) throw new Error('Comments are limited to 200 characters.');
@@ -952,6 +977,187 @@ async function reportPost(postId, reason = 'Inappropriate content') {
 }
 
 /* ============================================================================
+   Global Announcement Banner (appConfig/announcement)
+   ============================================================================ */
+async function fetchAnnouncement() {
+  if (!db) return null;
+  try {
+    const snap = await getDoc(doc(db, 'appConfig', 'announcement'));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    if (!d.active || !String(d.text || '').trim()) return null;
+    return {
+      text: String(d.text || '').trim().slice(0, 220),
+      type: ['info', 'brand', 'warn'].includes(d.type) ? d.type : 'brand',
+      active: true,
+      updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate() : new Date()
+    };
+  } catch (err) {
+    console.warn('Announcement fetch skipped:', err?.code || err?.message);
+    return null;
+  }
+}
+
+async function setAnnouncement({ text = '', type = 'brand', active = true }) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  const cleanText = String(text || '').trim().slice(0, 220);
+  await setDoc(doc(db, 'appConfig', 'announcement'), {
+    text: cleanText,
+    type: ['info', 'brand', 'warn'].includes(type) ? type : 'brand',
+    active: !!(active && cleanText),
+    updatedBy: currentUser.email || '',
+    updatedAt: serverTimestamp()
+  });
+  return true;
+}
+
+/* ============================================================================
+   Super Admin APIs (Protected by Firestore rules: email == ajjubhaibhonu@gmail.com)
+   ============================================================================ */
+async function adminFetchOverview() {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  const [usersSnap, pubSnap, postsSnap] = await Promise.all([
+    getDocs(query(collection(db, 'users'), limit(200))),
+    getDocs(query(collection(db, 'publicProfiles'), limit(200))),
+    getDocs(query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(200)))
+  ]);
+
+  const pubMap = {};
+  pubSnap.forEach(d => { pubMap[d.id] = d.data(); });
+
+  const users = [];
+  const today = getDailyKey();
+  usersSnap.forEach(d => {
+    const u = d.data() || {};
+    const pub = pubMap[d.id] || {};
+    const plan = String(u.plan || 'free').toLowerCase();
+    const limitVal = getAiDailyLimit(plan);
+    const used = u.lastAiUsageDate === today ? Math.max(0, Number(u.aiUsageCount || 0)) : 0;
+    users.push({
+      uid: d.id,
+      displayName: pub.displayName || u.displayName || 'Learner',
+      username: pub.username || '',
+      email: u.email || '',
+      photoURL: pub.photoURL || u.photoURL || '',
+      plan,
+      aiUsed: used,
+      aiLimit: limitVal,
+      banned: u.banned === true,
+      totalXP: Math.max(0, Number(pub.totalXP || u.dimagrush_v2?.totalXP || u.dimagrush_v2?.xp || 0)),
+      streak: getEffectiveStreak(pub)
+    });
+  });
+
+  // Include publicProfiles whose users/{uid} doc might not be created yet
+  Object.entries(pubMap).forEach(([uid, pub]) => {
+    if (!users.some(x => x.uid === uid)) {
+      users.push({
+        uid,
+        displayName: pub.displayName || 'Learner',
+        username: pub.username || '',
+        email: '',
+        photoURL: pub.photoURL || '',
+        plan: 'free',
+        aiUsed: 0,
+        aiLimit: getAiDailyLimit('free'),
+        banned: false,
+        totalXP: Math.max(0, Number(pub.totalXP || 0)),
+        streak: getEffectiveStreak(pub)
+      });
+    }
+  });
+
+  const posts = [];
+  let reportedCount = 0;
+  postsSnap.forEach(d => {
+    const p = d.data() || {};
+    const rCount = Number(p.reportCount || 0);
+    if (rCount > 0) reportedCount += 1;
+    posts.push({
+      id: d.id,
+      ...p,
+      reportCount: rCount,
+      commentCount: Number(p.commentCount || 0),
+      createdAt: p.createdAt?.toDate ? p.createdAt.toDate() : new Date()
+    });
+  });
+
+  return {
+    stats: {
+      totalUsers: users.length,
+      totalPosts: posts.length,
+      reportedPosts: reportedCount
+    },
+    users: users.sort((a, b) => (b.banned - a.banned) || (b.totalXP - a.totalXP)),
+    reportedPosts: posts.filter(p => p.reportCount > 0).sort((a, b) => b.reportCount - a.reportCount),
+    allPosts: posts
+  };
+}
+
+async function adminFetchPostDetails(postId) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  const [repSnap, comSnap] = await Promise.all([
+    getDocs(collection(db, 'posts', postId, 'reports')),
+    getDocs(query(collection(db, 'posts', postId, 'comments'), orderBy('createdAt', 'asc'), limit(50)))
+  ]);
+  const reports = [];
+  repSnap.forEach(d => reports.push({ id: d.id, ...d.data() }));
+  const comments = [];
+  comSnap.forEach(d => comments.push({ id: d.id, ...d.data() }));
+  return { reports, comments };
+}
+
+async function adminUpdateUserPlan(uid, plan) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  const cleanPlan = ['free', 'pro', 'premium'].includes(plan) ? plan : 'free';
+  await setDoc(doc(db, 'users', uid), { plan: cleanPlan, updatedAt: serverTimestamp() }, { merge: true });
+  if (uid === currentUser.uid) cachedPlan = cleanPlan;
+  return cleanPlan;
+}
+
+async function adminResetUserAiCredits(uid) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  const today = getDailyKey();
+  await setDoc(doc(db, 'users', uid), {
+    aiUsageCount: 0,
+    lastAiUsageDate: today,
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  if (uid === currentUser.uid) cachedAiUsage = { count: 0, date: today };
+  return true;
+}
+
+async function adminSetUserBanned(uid, banned) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  await setDoc(doc(db, 'users', uid), {
+    banned: !!banned,
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  return !!banned;
+}
+
+async function adminDeletePost(postId) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  await deleteDoc(doc(db, 'posts', postId));
+  return true;
+}
+
+async function adminDeleteComment(postId, commentId) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  await deleteDoc(doc(db, 'posts', postId, 'comments', commentId));
+  try {
+    const pRef = doc(db, 'posts', postId);
+    await runTransaction(db, async (tx) => {
+      const pSnap = await tx.get(pRef);
+      if (!pSnap.exists()) return;
+      const cur = Math.max(0, Number(pSnap.data().commentCount || 0) - 1);
+      tx.update(pRef, { commentCount: cur });
+    });
+  } catch (_) {}
+  return true;
+}
+
+/* ============================================================================
    Initialize & Export API on window.DimagRushFirebase
    ============================================================================ */
 try {
@@ -964,6 +1170,9 @@ try {
 
   window.DimagRushFirebase = {
     isAvailable: true,
+    ADMIN_EMAIL,
+    isAdminUser,
+    isBanned: () => cachedBanned,
     AI_PLAN_LIMITS,
     getAiDailyLimit,
     getDailyKey,
@@ -1005,6 +1214,7 @@ try {
       cachedPublicProfile = null;
       cachedPrivateProfile = null;
       cachedPlan = 'free';
+      cachedBanned = false;
       cachedAiUsage = { count: 0, date: getDailyKey() };
       await signOut(auth);
       setSyncState('guest');
@@ -1034,7 +1244,17 @@ try {
     fetchComments,
     addComment,
     deleteComment,
-    reportPost
+    reportPost,
+    // Announcements & Admin
+    fetchAnnouncement,
+    setAnnouncement,
+    adminFetchOverview,
+    adminFetchPostDetails,
+    adminUpdateUserPlan,
+    adminResetUserAiCredits,
+    adminSetUserBanned,
+    adminDeletePost,
+    adminDeleteComment
   };
 
   onAuthStateChanged(auth, async (user) => {
@@ -1043,6 +1263,7 @@ try {
       cachedPublicProfile = null;
       cachedPrivateProfile = null;
       cachedPlan = 'free';
+      cachedBanned = false;
       cachedAiUsage = { count: 0, date: getDailyKey() };
       setSyncState('guest');
       if (typeof window.__onDimagRushAuth === 'function') {
@@ -1057,6 +1278,7 @@ try {
       if (cloudData) {
         const today = getDailyKey();
         cachedPlan = String(cloudData.plan || 'free').toLowerCase();
+        cachedBanned = cloudData.banned === true;
         cachedAiUsage = {
           count: cloudData.lastAiUsageDate === today ? Math.max(0, Number(cloudData.aiUsageCount || 0)) : 0,
           date: today
@@ -1082,6 +1304,9 @@ try {
   console.warn('Firebase init skipped (Guest mode active):', err?.message || err);
   window.DimagRushFirebase = {
     isAvailable: false,
+    ADMIN_EMAIL,
+    isAdminUser: () => false,
+    isBanned: () => false,
     AI_PLAN_LIMITS,
     getAiDailyLimit,
     getDailyKey,
@@ -1101,6 +1326,7 @@ try {
     getPlan: () => 'free',
     getAiQuotaStatus: async () => ({ loggedIn: false, plan: 'free', limit: 10, used: 0, remaining: 0, exhausted: false }),
     consumeAiCredit: async () => ({ allowed: false, reason: 'auth_required', remaining: 0, limit: 10, plan: 'free' }),
+    fetchAnnouncement: async () => null,
     formatAuthError
   };
 }

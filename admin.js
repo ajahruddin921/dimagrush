@@ -1,0 +1,358 @@
+/* ============================================================================
+   DimagRush — Secure Super Admin Dashboard & Global Announcement Banner
+   Strictly gated to sole Super Admin (ajjubhaibhonu@gmail.com) in BOTH UI
+   and database-level Firestore Security Rules.
+   ============================================================================ */
+(() => {
+  'use strict';
+
+  const fb = () => window.DimagRushFirebase || { isAvailable: false, isAdminUser: () => false };
+  const toast = (m, t = 'info') => window.DimagRushToast ? window.DimagRushToast(m, t) : console.log(m);
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  let adminUsers = [];
+  let adminReported = [];
+  let adminTab = 'users'; // 'users' | 'moderation' | 'announce'
+  let expandedPostDetails = new Set();
+  let detailsCache = {};
+
+  function isCurrentAdmin() {
+    const api = fb();
+    const u = api.getCurrentUser ? api.getCurrentUser() : null;
+    return !!(api.isAdminUser && api.isAdminUser(u));
+  }
+
+  /* --------------------------------------------------------------------------
+     Global Announcement Banner (Displayed at top of app for ALL users)
+     -------------------------------------------------------------------------- */
+  function renderAnnouncementBanner(ann) {
+    const el = document.getElementById('globalAnnouncementBar');
+    if (!el) return;
+    if (!ann || !ann.active || !ann.text) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    const cls = ann.type === 'warn' ? 'is-warn' : ann.type === 'info' ? 'is-info' : 'is-brand';
+    el.className = `global-announcement ${cls}`;
+    el.innerHTML = `
+      <span class="ann-dot" aria-hidden="true"></span>
+      <span class="ann-text">${esc(ann.text)}</span>
+      <button type="button" id="dismissAnnBtn" class="ann-close" aria-label="Dismiss announcement">×</button>
+    `;
+    el.querySelector('#dismissAnnBtn')?.addEventListener('click', () => el.classList.add('hidden'));
+  }
+
+  async function loadGlobalAnnouncement() {
+    if (!fb().fetchAnnouncement) return;
+    try {
+      const ann = await fb().fetchAnnouncement();
+      renderAnnouncementBanner(ann);
+      if (ann && isCurrentAdmin()) {
+        const inp = document.getElementById('adminAnnText');
+        const typ = document.getElementById('adminAnnType');
+        if (inp) inp.value = ann.text || '';
+        if (typ) typ.value = ann.type || 'brand';
+      }
+    } catch (_) {}
+  }
+
+  /* --------------------------------------------------------------------------
+     Visibility Gating (Completely HIDDEN from non-admin users!)
+     -------------------------------------------------------------------------- */
+  function syncAdminVisibility() {
+    const ok = isCurrentAdmin();
+    ['adminDeskNavBtn', 'adminMobNavBtn', 'adminProfileCard'].forEach(id => {
+      document.getElementById(id)?.classList.toggle('hidden', !ok);
+    });
+    const adminView = document.getElementById('adminView');
+    if (!ok && adminView && !adminView.classList.contains('hidden')) {
+      if (typeof window.__dimagRushShowView === 'function') window.__dimagRushShowView('home');
+    }
+  }
+
+  function setAdminSubTab(tab) {
+    adminTab = tab;
+    document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('active', b.dataset.adminTab === tab));
+    document.getElementById('adminUsersPane')?.classList.toggle('hidden', tab !== 'users');
+    document.getElementById('adminModPane')?.classList.toggle('hidden', tab !== 'moderation');
+    document.getElementById('adminAnnPane')?.classList.toggle('hidden', tab !== 'announce');
+  }
+
+  /* --------------------------------------------------------------------------
+     Render Admin Dashboard
+     -------------------------------------------------------------------------- */
+  function renderUsersList() {
+    const box = document.getElementById('adminUsersList');
+    if (!box) return;
+    const q = String(document.getElementById('adminUserSearch')?.value || '').trim().toLowerCase();
+    const filtered = !q ? adminUsers : adminUsers.filter(u =>
+      String(u.displayName || '').toLowerCase().includes(q) ||
+      String(u.username || '').toLowerCase().includes(q) ||
+      String(u.email || '').toLowerCase().includes(q) ||
+      String(u.uid || '').toLowerCase().includes(q)
+    );
+
+    if (!filtered.length) {
+      box.innerHTML = `<div class="empty-state"><div class="empty-title">No matching users</div></div>`;
+      return;
+    }
+
+    box.innerHTML = filtered.map(u => {
+      const init = (String(u.displayName || 'L').charAt(0) || 'L').toUpperCase();
+      const av = (u.photoURL && (/^https:\/\//i.test(u.photoURL) || /^data:image\//i.test(u.photoURL)))
+        ? `<img src="${esc(u.photoURL)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer" />`
+        : esc(init);
+      return `<div class="admin-user-row ${u.banned ? 'is-banned' : ''}">
+        <div class="admin-user-head">
+          <div class="lb-avatar">${av}</div>
+          <div class="admin-user-info">
+            <div class="lb-name">${esc(u.displayName)} ${u.banned ? '<span class="banned-tag">Banned</span>' : ''}</div>
+            <div class="lb-username">${u.username ? '@' + esc(u.username) + ' · ' : ''}${esc(u.email || u.uid.slice(0, 10))}</div>
+            <div class="admin-user-meta tabular">XP: ${u.totalXP.toLocaleString()} · Streak: 🔥${u.streak} · AI today: <strong>${u.aiUsed}/${u.aiLimit}</strong></div>
+          </div>
+        </div>
+        <div class="admin-user-actions">
+          <select class="admin-plan-select" data-plan-uid="${esc(u.uid)}" aria-label="Plan for ${esc(u.displayName)}">
+            <option value="free" ${u.plan === 'free' ? 'selected' : ''}>Free (10/d)</option>
+            <option value="pro" ${u.plan === 'pro' ? 'selected' : ''}>Pro (50/d)</option>
+            <option value="premium" ${u.plan === 'premium' ? 'selected' : ''}>Premium (200/d)</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" data-reset-ai="${esc(u.uid)}">Reset AI</button>
+          <button type="button" class="btn btn-sm ${u.banned ? 'btn-primary' : 'btn-danger-soft'}" data-ban-uid="${esc(u.uid)}" data-ban-next="${u.banned ? '0' : '1'}">${u.banned ? 'Unban' : 'Ban'}</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    box.querySelectorAll('[data-plan-uid]').forEach(sel => {
+      sel.addEventListener('change', async () => {
+        const uid = sel.dataset.planUid;
+        const plan = sel.value;
+        sel.disabled = true;
+        try {
+          await fb().adminUpdateUserPlan(uid, plan);
+          const u = adminUsers.find(x => x.uid === uid);
+          if (u) { u.plan = plan; u.aiLimit = fb().getAiDailyLimit(plan); }
+          toast(`Updated plan to ${plan.toUpperCase()}`, 'ok');
+          renderUsersList();
+        } catch (err) {
+          toast(err?.message || 'Could not update plan.', 'error');
+          sel.disabled = false;
+        }
+      });
+    });
+
+    box.querySelectorAll('[data-reset-ai]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const uid = btn.dataset.resetAi;
+        btn.disabled = true;
+        try {
+          await fb().adminResetUserAiCredits(uid);
+          const u = adminUsers.find(x => x.uid === uid);
+          if (u) u.aiUsed = 0;
+          toast('Daily AI credits reset to 0!', 'ok');
+          renderUsersList();
+        } catch (err) {
+          toast(err?.message || 'Could not reset AI credits.', 'error');
+          btn.disabled = false;
+        }
+      });
+    });
+
+    box.querySelectorAll('[data-ban-uid]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const uid = btn.dataset.banUid;
+        const nextBan = btn.dataset.banNext === '1';
+        btn.disabled = true;
+        try {
+          await fb().adminSetUserBanned(uid, nextBan);
+          const u = adminUsers.find(x => x.uid === uid);
+          if (u) u.banned = nextBan;
+          toast(nextBan ? 'Account suspended.' : 'Account restored.', nextBan ? 'warn' : 'ok');
+          renderUsersList();
+        } catch (err) {
+          toast(err?.message || 'Could not update status.', 'error');
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function renderModerationQueue() {
+    const box = document.getElementById('adminModList');
+    if (!box) return;
+    if (!adminReported.length) {
+      box.innerHTML = `<div class="empty-state">
+        <div class="empty-title">Moderation queue is clear</div>
+        <div class="empty-sub">No reported community posts need review right now.</div>
+      </div>`;
+      return;
+    }
+
+    box.innerHTML = adminReported.map(p => {
+      const open = expandedPostDetails.has(p.id);
+      const det = detailsCache[p.id];
+      return `<article class="card post-card admin-mod-card">
+        <div class="post-head">
+          <div>
+            <div class="post-author-name">${esc(p.authorName || 'Learner')} ${p.authorUsername ? '<span class="profile-handle">@' + esc(p.authorUsername) + '</span>' : ''}</div>
+            <div class="post-author-sub">${p.reportCount} report${p.reportCount === 1 ? '' : 's'} · ${p.commentCount} comment${p.commentCount === 1 ? '' : 's'}</div>
+          </div>
+          <span class="pill-soft is-danger tabular">🚩 ${p.reportCount}</span>
+        </div>
+        <p class="post-text">${esc(p.text)}</p>
+        ${p.imageURL && (/^https:\/\//i.test(p.imageURL) || /^data:image\//i.test(p.imageURL))
+          ? `<div class="post-media"><img src="${esc(p.imageURL)}" alt="Reported attachment" loading="lazy" /></div>` : ''}
+        <div class="admin-mod-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-mod-inspect="${esc(p.id)}">${open ? 'Hide Details' : 'View Reports & Comments'}</button>
+          <button type="button" class="btn btn-danger btn-sm" data-mod-del-post="${esc(p.id)}">Delete Post</button>
+        </div>
+        ${open ? `<div class="admin-details-box">
+          <div class="hub-section-label">Report Reasons</div>
+          ${!det ? '<div class="field-hint">Loading details...</div>' :
+            (det.reports.length ? `<ul class="admin-reason-list">${det.reports.map(r => `<li><strong>${esc(r.reason)}</strong> <span class="field-hint">(by ${esc(String(r.id || '').slice(0, 8))})</span></li>`).join('')}</ul>` : '<div class="field-hint">No report details found.</div>')}
+          <div class="hub-section-label" style="margin-top:10px;">Comments (${det ? det.comments.length : '…'})</div>
+          ${det && det.comments.length ? det.comments.map(c => `<div class="admin-comment-row">
+            <span><strong>${esc(c.authorName || 'User')}:</strong> ${esc(c.text)}</span>
+            <button type="button" class="comment-del-btn" data-mod-del-com="${esc(c.id)}" data-post-id="${esc(p.id)}">Delete</button>
+          </div>`).join('') : '<div class="field-hint">No comments on this post.</div>'}
+        </div>` : ''}
+      </article>`;
+    }).join('');
+
+    box.querySelectorAll('[data-mod-inspect]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const pid = btn.dataset.modInspect;
+        if (expandedPostDetails.has(pid)) {
+          expandedPostDetails.delete(pid);
+          renderModerationQueue();
+          return;
+        }
+        expandedPostDetails.add(pid);
+        renderModerationQueue();
+        try {
+          detailsCache[pid] = await fb().adminFetchPostDetails(pid);
+        } catch (_) { detailsCache[pid] = { reports: [], comments: [] }; }
+        renderModerationQueue();
+      });
+    });
+
+    box.querySelectorAll('[data-mod-del-post]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const pid = btn.dataset.modDelPost;
+        btn.disabled = true;
+        try {
+          await fb().adminDeletePost(pid);
+          adminReported = adminReported.filter(x => x.id !== pid);
+          document.getElementById('admStatReported').textContent = adminReported.length;
+          toast('Reported post deleted.', 'ok');
+          renderModerationQueue();
+        } catch (err) {
+          toast(err?.message || 'Could not delete post.', 'error');
+          btn.disabled = false;
+        }
+      });
+    });
+
+    box.querySelectorAll('[data-mod-del-com]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const cid = btn.dataset.modDelCom, pid = btn.dataset.postId;
+        btn.disabled = true;
+        try {
+          await fb().adminDeleteComment(pid, cid);
+          if (detailsCache[pid]) {
+            detailsCache[pid].comments = detailsCache[pid].comments.filter(c => c.id !== cid);
+          }
+          toast('Comment deleted.', 'ok');
+          renderModerationQueue();
+        } catch (err) {
+          toast(err?.message || 'Could not delete comment.', 'error');
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function loadAdminDashboard() {
+    if (!isCurrentAdmin()) {
+      syncAdminVisibility();
+      return;
+    }
+    const uBox = document.getElementById('adminUsersList');
+    if (uBox) uBox.innerHTML = `<div class="loading-box">Loading admin overview...</div>`;
+    try {
+      const data = await fb().adminFetchOverview();
+      document.getElementById('admStatUsers').textContent = data.stats.totalUsers;
+      document.getElementById('admStatPosts').textContent = data.stats.totalPosts;
+      document.getElementById('admStatReported').textContent = data.stats.reportedPosts;
+      adminUsers = data.users;
+      adminReported = data.reportedPosts;
+      renderUsersList();
+      renderModerationQueue();
+    } catch (err) {
+      toast(err?.message || 'Admin load failed. Verify Firestore Security Rules are published.', 'error');
+      if (uBox) uBox.innerHTML = `<div class="empty-state"><div class="empty-title">Could not load admin data</div><div class="empty-sub">Ensure updated firestore.rules are published and your admin email is verified.</div></div>`;
+    }
+  }
+
+  function init() {
+    syncAdminVisibility();
+    loadGlobalAnnouncement();
+
+    document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+      btn.addEventListener('click', () => setAdminSubTab(btn.dataset.adminTab));
+    });
+    document.getElementById('adminUserSearch')?.addEventListener('input', renderUsersList);
+    document.getElementById('adminRefreshBtn')?.addEventListener('click', loadAdminDashboard);
+    document.getElementById('openAdminFromProfileBtn')?.addEventListener('click', () => {
+      if (isCurrentAdmin() && typeof window.__dimagRushShowView === 'function') {
+        window.__dimagRushShowView('admin');
+      }
+    });
+
+    document.getElementById('adminAnnForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = document.getElementById('adminAnnText').value.trim();
+      const type = document.getElementById('adminAnnType').value || 'brand';
+      const btn = document.getElementById('adminSaveAnnBtn');
+      btn.disabled = true;
+      try {
+        await fb().setAnnouncement({ text, type, active: !!text });
+        renderAnnouncementBanner(text ? { text, type, active: true } : null);
+        toast(text ? 'Announcement published to all users!' : 'Announcement cleared.', 'ok');
+      } catch (err) {
+        toast(err?.message || 'Could not save announcement.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('adminClearAnnBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('adminClearAnnBtn');
+      btn.disabled = true;
+      try {
+        await fb().setAnnouncement({ text: '', type: 'brand', active: false });
+        document.getElementById('adminAnnText').value = '';
+        renderAnnouncementBanner(null);
+        toast('Announcement banner cleared.', 'info');
+      } catch (err) {
+        toast(err?.message || 'Could not clear announcement.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  window.__dimagRushSyncAdmin = () => {
+    syncAdminVisibility();
+    loadGlobalAnnouncement();
+  };
+  window.__dimagRushOnAdminShown = () => {
+    syncAdminVisibility();
+    loadAdminDashboard();
+    loadGlobalAnnouncement();
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

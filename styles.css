@@ -2560,3 +2560,118 @@ canvas#fxCanvas {
 .app-toast.is-ok    { background: var(--success); color: #fff; border-color: transparent; }
 .app-toast.is-warn  { background: var(--amber); color: #fff; border-color: transparent; }
 .app-toast.is-error { background: var(--danger); color: #fff; border-color: transparent; }
+
+/* ============================================================================
+   Global Announcement Banner & Super Admin Dashboard
+   ============================================================================ */
+.global-announcement {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+.global-announcement.is-brand { background: var(--brand); color: #fff; }
+.global-announcement.is-info  { background: var(--ai); color: #fff; }
+.global-announcement.is-warn  { background: var(--amber); color: #fff; }
+.ann-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.85; flex-shrink: 0;
+}
+.ann-text { max-width: 900px; }
+.ann-close {
+  border: 0; background: rgba(255,255,255,0.2); color: #fff;
+  width: 22px; height: 22px; border-radius: 50%; font-size: 0.9rem; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; flex-shrink: 0; margin-left: 6px;
+}
+
+.desk-nav-item.is-admin-nav {
+  color: var(--amber);
+  font-weight: 700;
+}
+.admin-prof-card {
+  border-color: var(--amber-border);
+  background: linear-gradient(135deg, var(--amber-soft), var(--surface));
+}
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.admin-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 14px 8px;
+}
+.admin-stat-card strong {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.admin-stat-card.is-alert strong { color: var(--danger); }
+
+.admin-users-card { overflow: hidden; }
+.admin-user-row {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .admin-user-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+.admin-user-row:last-child { border-bottom: 0; }
+.admin-user-row.is-banned { background: var(--danger-soft); }
+.admin-user-head { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+.admin-user-info { min-width: 0; flex: 1; }
+.admin-user-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.banned-tag {
+  font-size: 0.6rem; font-weight: 800; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 999px; background: var(--danger); color: #fff; margin-left: 4px;
+}
+.admin-user-actions {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex-shrink: 0;
+}
+.admin-plan-select {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.btn-danger-soft {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+.btn-danger-soft:hover:not(:disabled) { background: var(--danger); color: #fff; }
+.pill-soft.is-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+
+.admin-mod-card { border-left: 3px solid var(--danger); }
+.admin-mod-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
+.admin-details-box {
+  margin-top: 8px; padding: 11px 12px; border-radius: 11px;
+  background: var(--surface-muted); border: 1px solid var(--border);
+}
+.admin-reason-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.78rem; color: var(--ink-2); }
+.admin-comment-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.78rem;
+}
+.admin-comment-row:last-child { border-bottom: 0; }
