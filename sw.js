@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dimagrush-shell-v6';
+const CACHE_NAME = 'dimagrush-shell-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const ASSETS = [
   './icon.svg'
 ];
 
-// Never intercept or cache Firebase Auth, Google OAuth, Firestore, or API traffic
+// Never intercept or cache Firebase Auth, Google OAuth, Firestore, Ad scripts, or API traffic
 const AUTH_BYPASS_HOSTS = [
   'identitytoolkit.googleapis.com',
   'securetoken.googleapis.com',
@@ -24,7 +24,8 @@ const AUTH_BYPASS_HOSTS = [
   'www.googleapis.com',
   'gstatic.com',
   'firebaseapp.com',
-  'web.app'
+  'web.app',
+  'bauval.org'
 ];
 
 function shouldBypassSW(req) {

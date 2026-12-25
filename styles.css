@@ -3877,3 +3877,70 @@ body:has(#authBootLoader:not(.hidden)) {
 [data-theme="dark"] .tier-row-pro {
   background: linear-gradient(90deg, rgba(30, 168, 104, 0.14), var(--surface)) !important;
 }
+
+/* ============================================================================
+   SPONSORED NATIVE BANNER (Adsterra — Free/Guest Users Only, Below Content)
+   ============================================================================ */
+.adsterra-wrap {
+  width: 100%;
+  max-width: var(--container-w);
+  margin: 0 auto;
+  padding: 0 16px calc(var(--bot-h) + var(--sab) + 18px);
+}
+@media (min-width: 768px) {
+  .adsterra-wrap {
+    padding: 0 28px 36px;
+  }
+}
+
+/* Remove extra bottom gap on main tab views when sponsored card sits below them */
+.app-shell:has(#adsterraNativeWrap:not(.hidden)) .app-screen:not(.is-quiz):not(.is-summary) {
+  padding-bottom: 16px;
+}
+@media (min-width: 768px) {
+  .app-shell:has(#adsterraNativeWrap:not(.hidden)) .app-screen:not(.is-quiz):not(.is-summary) {
+    padding-bottom: 20px;
+  }
+}
+
+.adsterra-card {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 12px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 rgba(5, 34, 23, 0.045),
+    0 10px 24px -16px rgba(5, 34, 23, 0.16);
+}
+[data-theme="dark"] .adsterra-card {
+  box-shadow:
+    inset 0 1px 0 rgba(245, 196, 81, 0.06),
+    0 2px 0 rgba(0, 0, 0, 0.28),
+    0 12px 24px -16px rgba(0, 0, 0, 0.5);
+}
+.adsterra-label {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-bottom: 8px;
+}
+.adsterra-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  min-height: 24px;
+}
+.adsterra-container img,
+.adsterra-container iframe {
+  max-width: 100% !important;
+  height: auto;
+  border-radius: 10px;
+}

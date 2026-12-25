@@ -351,11 +351,6 @@
             </div>
             <div id="questBoard" class="journey-grid"></div>
           </section>
-
-          <div class="ad-strip">
-            <span class="ad-label">Ad</span>
-            <div id="adsenseBannerSlot">Responsive Display Ad Slot — Ready for Google AdSense</div>
-          </div>
         </div>
 
         <aside class="home-side-col">
@@ -1137,6 +1132,14 @@
         </div>
       </section>
     </section>
+
+    <!-- ADSTERRA NATIVE BANNER (Shown ONLY to Free/Guest users outside Quiz & Onboarding) -->
+    <div id="adsterraNativeWrap" class="hidden adsterra-wrap" role="complementary" aria-label="Sponsored content">
+      <div class="adsterra-card">
+        <span class="adsterra-label">Sponsored</span>
+        <div id="container-06134b9a41668326a09adb2d0d654860" class="adsterra-container"></div>
+      </div>
+    </div>
 
     <!-- FIXED BOTTOM TAB NAVIGATION BAR (Native 5-Tab App Bar) -->
     <nav id="bottomNav" class="bottom-nav" aria-label="Primary app navigation">
@@ -3269,6 +3272,7 @@
         `;
       }
       updateSyncBadges();
+      if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
     }
     window.__dimagRushRefreshHdr = renderHdr;
 
@@ -3529,12 +3533,55 @@
     };
     const isTabView = (v) => ['home', 'practice', 'hub', 'ai', 'rewards', 'profile', 'admin'].includes(v);
     let run = null, tId = null, tLeft = 30, tMax = 30, lastShareMsg = '', adDoubledThisRun = false;
+    let activeViewName = 'home';
+    let adsterraScriptLoaded = false;
+
+    function isAdFreeUser() {
+      const api = window.DimagRushFirebase || {};
+      const u = (typeof getFbUser === 'function') ? getFbUser() : (api.getCurrentUser ? api.getCurrentUser() : null);
+      if (!u) return false;
+      if (api.isAdminUser && api.isAdminUser(u)) return true;
+      const pub = api.getCachedPublicProfile ? api.getCachedPublicProfile() : null;
+      if (pub && String(pub.role || '').toLowerCase() === 'admin') return true;
+      const plan = String(pub?.plan || (api.getPlan ? api.getPlan() : '') || save.plan || 'free').toLowerCase();
+      return plan === 'pro' || plan === 'premium';
+    }
+
+    function syncAdsterraBanner() {
+      const wrap = document.getElementById('adsterraNativeWrap');
+      if (!wrap) return;
+      const onbVisible = onbEl && !onbEl.classList.contains('hidden');
+      const needsInitialOnb = !authUser && !lastKnownUid && !save.onboarded;
+      const hydrating = !!lastKnownUid && !authHydrated;
+      const inEligibleTab = isTabView(activeViewName) && activeViewName !== 'admin';
+      const allowAd = inEligibleTab && !onbVisible && !needsInitialOnb && !hydrating && !isAdFreeUser();
+
+      if (!allowAd) {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      if (!adsterraScriptLoaded) {
+        adsterraScriptLoaded = true;
+        try {
+          const s = document.createElement('script');
+          s.async = true;
+          s.setAttribute('fetchpriority', 'high');
+          s.setAttribute('data-cfasync', 'false');
+          s.src = 'https://bauval.org/21/06134b9a41668326a09adb2d0d654860';
+          wrap.insertBefore(s, wrap.firstChild);
+        } catch (_) {}
+      }
+    }
+    window.__dimagRushSyncAds = syncAdsterraBanner;
 
     function show(v) {
       if (v === 'admin') {
         const api = fbApi();
         if (!api.isAdminUser || !api.isAdminUser(authUser)) v = 'home';
       }
+      activeViewName = v;
       if (tId) { clearInterval(tId); tId = null; } stopSim();
       document.getElementById('resultCard').classList.add('hidden');
       Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== v));
@@ -3545,6 +3592,7 @@
       document.getElementById('bottomNav').classList.toggle('hidden', !inTab);
       document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
       if (inTab) renderHome();
+      syncAdsterraBanner();
       if (v === 'hub' && typeof window.__dimagRushOnHubShown === 'function') window.__dimagRushOnHubShown();
       if (v === 'admin' && typeof window.__dimagRushOnAdminShown === 'function') window.__dimagRushOnAdminShown();
       window.scrollTo({ top: 0 });
@@ -4042,6 +4090,7 @@
       applyLampUI();
       showOnbStep(1);
       onbEl.classList.remove('hidden');
+      if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
     }
     document.getElementById('onbGuestBtn').addEventListener('click', () => { sfx.click(); showOnbStep(2); });
     document.getElementById('onbGoogleBtn').addEventListener('click', async () => {
