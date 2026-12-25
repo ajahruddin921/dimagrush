@@ -2675,3 +2675,4 @@ canvas#fxCanvas {
   padding: 6px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.78rem;
 }
 .admin-comment-row:last-child { border-bottom: 0; }
+.admin-diag-banner { margin: 0; line-height: 1.48; }

@@ -208,6 +208,7 @@
           <button type="button" class="btn btn-danger btn-sm" data-mod-del-post="${esc(p.id)}">Delete Post</button>
         </div>
         ${open ? `<div class="admin-details-box">
+          ${det && det.errors && det.errors.length ? `<div class="auth-msg is-err" style="margin:0 0 8px;">${det.errors.map(er => `Failed <strong>${esc(er.collection)}</strong> (${esc(er.code)}): ${esc(er.message)}`).join('<br/>')}</div>` : ''}
           <div class="hub-section-label">Report Reasons</div>
           ${!det ? '<div class="field-hint">Loading details...</div>' :
             (det.reports.length ? `<ul class="admin-reason-list">${det.reports.map(r => `<li><strong>${esc(r.reason)}</strong> <span class="field-hint">(by ${esc(String(r.id || '').slice(0, 8))})</span></li>`).join('')}</ul>` : '<div class="field-hint">No report details found.</div>')}
@@ -232,7 +233,13 @@
         renderModerationQueue();
         try {
           detailsCache[pid] = await fb().adminFetchPostDetails(pid);
-        } catch (_) { detailsCache[pid] = { reports: [], comments: [] }; }
+          if (detailsCache[pid].errors?.length) {
+            toast(`Failed loading: ${detailsCache[pid].errors.map(e => e.collection).join(', ')}`, 'warn');
+          }
+        } catch (err) {
+          console.error('[Admin] Post detail error:', err);
+          detailsCache[pid] = { reports: [], comments: [], errors: [{ collection: `posts/${pid}`, code: err?.code || 'error', message: err?.message || String(err) }] };
+        }
         renderModerationQueue();
       });
     });
@@ -248,7 +255,8 @@
           toast('Reported post deleted.', 'ok');
           renderModerationQueue();
         } catch (err) {
-          toast(err?.message || 'Could not delete post.', 'error');
+          console.error('[Admin] Delete post failed:', err);
+          toast(`Delete failed (${err?.code || 'error'}): ${err?.message || 'Could not delete post.'}`, 'error');
           btn.disabled = false;
         }
       });
@@ -266,11 +274,38 @@
           toast('Comment deleted.', 'ok');
           renderModerationQueue();
         } catch (err) {
-          toast(err?.message || 'Could not delete comment.', 'error');
+          console.error('[Admin] Delete comment failed:', err);
+          toast(`Delete failed (${err?.code || 'error'}): ${err?.message || 'Could not delete comment.'}`, 'error');
           btn.disabled = false;
         }
       });
     });
+  }
+
+  function renderAdminErrorBanner(errors, extra = '') {
+    let el = document.getElementById('adminDiagBanner');
+    if (!el) {
+      const statsGrid = document.querySelector('#adminView .admin-stats-grid');
+      if (!statsGrid) return;
+      el = document.createElement('div');
+      el.id = 'adminDiagBanner';
+      statsGrid.insertAdjacentElement('beforebegin', el);
+    }
+    if ((!errors || !errors.length) && !extra) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    const items = (errors || []).map(e =>
+      `<li><strong>${esc(e.collection)}</strong> (<code>${esc(e.code)}</code>): ${esc(e.message)}</li>`
+    ).join('');
+    el.className = 'auth-msg is-err admin-diag-banner';
+    el.innerHTML = `
+      <div style="font-weight:800;margin-bottom:4px;">Some Firestore queries failed</div>
+      ${items ? `<ul style="margin:0;padding-left:18px;font-weight:500;">${items}</ul>` : ''}
+      ${extra ? `<div style="margin-top:6px;font-weight:500;">${esc(extra)}</div>` : ''}
+      <div style="margin-top:6px;font-size:0.72rem;opacity:0.9;">Publish the updated <code>firestore.rules</code> in Firebase Console → Firestore Database → Rules.</div>
+    `;
   }
 
   async function loadAdminDashboard() {
@@ -280,6 +315,7 @@
     }
     const uBox = document.getElementById('adminUsersList');
     if (uBox) uBox.innerHTML = `<div class="loading-box">Loading admin overview...</div>`;
+    renderAdminErrorBanner([]);
     try {
       const data = await fb().adminFetchOverview();
       document.getElementById('admStatUsers').textContent = data.stats.totalUsers;
@@ -289,9 +325,18 @@
       adminReported = data.reportedPosts;
       renderUsersList();
       renderModerationQueue();
+
+      if (data.errors && data.errors.length) {
+        const who = `Signed in as ${data.adminEmail || 'unknown'} (emailVerified: ${data.emailVerified ? 'true' : 'false'}).`;
+        renderAdminErrorBanner(data.errors, who);
+        toast(`Admin query failed on: ${data.errors.map(e => e.collection).join(', ')}`, 'error');
+      }
     } catch (err) {
-      toast(err?.message || 'Admin load failed. Verify Firestore Security Rules are published.', 'error');
-      if (uBox) uBox.innerHTML = `<div class="empty-state"><div class="empty-title">Could not load admin data</div><div class="empty-sub">Ensure updated firestore.rules are published and your admin email is verified.</div></div>`;
+      console.error('[Admin] Overview load failed:', err);
+      const msg = err?.message || 'Admin load failed.';
+      renderAdminErrorBanner([{ collection: 'overview', code: err?.code || 'error', message: msg }]);
+      toast(msg, 'error');
+      if (uBox) uBox.innerHTML = `<div class="empty-state"><div class="empty-title">Could not load admin data</div><div class="empty-sub">${esc(msg)}</div></div>`;
     }
   }
 

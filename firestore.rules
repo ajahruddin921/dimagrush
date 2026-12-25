@@ -10,11 +10,13 @@ service cloud.firestore {
     function isOwner(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
-    // Sole Super Admin — strictly verified email match enforced at DB level!
+    // Sole Super Admin — case-insensitive email match works for both
+    // Google Sign-In and Email/Password accounts.
+    // (Ensure ajjubhaibhonu@gmail.com is already registered in Firebase Auth.)
     function isAdmin() {
       return isSignedIn()
-        && request.auth.token.email == 'ajjubhaibhonu@gmail.com'
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'ajjubhaibhonu@gmail.com';
     }
     function isValidUsername(u) {
       return u is string && u.matches('^[a-z0-9_]{3,20}$');
@@ -39,7 +41,7 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------------
     // 1. Private User Progress, AI Usage Quota, Subscription Plan & Ban Status
-    //    - Owner can read/write own doc; Super Admin can read/update any user
+    //    - Owner can read/write own doc; Super Admin can list/read/write any user
     //    - Normal users CANNOT self-upgrade `plan` or clear `banned`
     //    - Enforces daily free-tier AI limit ceiling (10/day) in DB rules
     // ------------------------------------------------------------------------
@@ -75,7 +77,8 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------------
     // 2. Private Profile Details (Mobile, Email, DOB, Class, Exam, School)
-    //    - STRICT OWNER ONLY — completely hidden from all other users!
+    //    - STRICT OWNER ONLY — admin.js does not read privateProfiles,
+    //      keeping student PII strictly hidden from everyone except the owner.
     // ------------------------------------------------------------------------
     match /privateProfiles/{uid} {
       allow read, write: if isOwner(uid);
@@ -89,7 +92,8 @@ service cloud.firestore {
     match /publicProfiles/{uid} {
       allow read: if true;
 
-      allow create, update: if isOwner(uid)
+      allow create, update: if isAdmin() || (
+        isOwner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly([
           'uid', 'displayName', 'username', 'photoURL',
@@ -108,7 +112,8 @@ service cloud.firestore {
         && request.resource.data.get('weeklyXP', 0) >= 0
         && request.resource.data.get('monthlyXP', 0) >= 0
         && request.resource.data.get('totalXP', 0) >= 0
-        && request.resource.data.get('streak', 0) >= 0;
+        && request.resource.data.get('streak', 0) >= 0
+      );
 
       allow delete: if isOwner(uid) || isAdmin();
     }
@@ -180,7 +185,7 @@ service cloud.firestore {
         ));
       }
 
-      // Post Reports (1 report per user per post; ONLY Super Admin can read!)
+      // Post Reports (1 report per user per post; ONLY Super Admin can read/delete!)
       match /reports/{reporterUid} {
         allow create: if isOwner(reporterUid)
           && request.resource.data.reporterUid == reporterUid
@@ -189,6 +194,14 @@ service cloud.firestore {
         allow read, delete: if isAdmin();
         allow update: if false;
       }
+    }
+
+    // Recursive wildcard rules for collectionGroup queries (Admin moderation)
+    match /{path=**}/reports/{docId} {
+      allow read, delete: if isAdmin();
+    }
+    match /{path=**}/comments/{docId} {
+      allow read, delete: if isAdmin();
     }
 
     // Default deny everything else

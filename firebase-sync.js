@@ -1016,39 +1016,58 @@ async function setAnnouncement({ text = '', type = 'brand', active = true }) {
    ============================================================================ */
 async function adminFetchOverview() {
   if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+
+  const errors = [];
+  const runSafe = async (label, promise) => {
+    try {
+      return await promise;
+    } catch (err) {
+      const code = err?.code || 'unknown';
+      const msg = err?.message || String(err);
+      console.error(`[Admin Query Failed] collection="${label}" code="${code}"`, err);
+      errors.push({ collection: label, code, message: msg });
+      return null;
+    }
+  };
+
+  // Run each collection read independently so a single failure never crashes stats/lists
   const [usersSnap, pubSnap, postsSnap] = await Promise.all([
-    getDocs(query(collection(db, 'users'), limit(200))),
-    getDocs(query(collection(db, 'publicProfiles'), limit(200))),
-    getDocs(query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(200)))
+    runSafe('users', getDocs(query(collection(db, 'users'), limit(200)))),
+    runSafe('publicProfiles', getDocs(query(collection(db, 'publicProfiles'), limit(200)))),
+    runSafe('posts', getDocs(query(collection(db, 'posts'), limit(200))))
   ]);
 
   const pubMap = {};
-  pubSnap.forEach(d => { pubMap[d.id] = d.data(); });
+  if (pubSnap) {
+    pubSnap.forEach(d => { pubMap[d.id] = d.data(); });
+  }
 
   const users = [];
   const today = getDailyKey();
-  usersSnap.forEach(d => {
-    const u = d.data() || {};
-    const pub = pubMap[d.id] || {};
-    const plan = String(u.plan || 'free').toLowerCase();
-    const limitVal = getAiDailyLimit(plan);
-    const used = u.lastAiUsageDate === today ? Math.max(0, Number(u.aiUsageCount || 0)) : 0;
-    users.push({
-      uid: d.id,
-      displayName: pub.displayName || u.displayName || 'Learner',
-      username: pub.username || '',
-      email: u.email || '',
-      photoURL: pub.photoURL || u.photoURL || '',
-      plan,
-      aiUsed: used,
-      aiLimit: limitVal,
-      banned: u.banned === true,
-      totalXP: Math.max(0, Number(pub.totalXP || u.dimagrush_v2?.totalXP || u.dimagrush_v2?.xp || 0)),
-      streak: getEffectiveStreak(pub)
+  if (usersSnap) {
+    usersSnap.forEach(d => {
+      const u = d.data() || {};
+      const pub = pubMap[d.id] || {};
+      const plan = String(u.plan || 'free').toLowerCase();
+      const limitVal = getAiDailyLimit(plan);
+      const used = u.lastAiUsageDate === today ? Math.max(0, Number(u.aiUsageCount || 0)) : 0;
+      users.push({
+        uid: d.id,
+        displayName: pub.displayName || u.displayName || 'Learner',
+        username: pub.username || '',
+        email: u.email || '',
+        photoURL: pub.photoURL || u.photoURL || '',
+        plan,
+        aiUsed: used,
+        aiLimit: limitVal,
+        banned: u.banned === true,
+        totalXP: Math.max(0, Number(pub.totalXP || u.dimagrush_v2?.totalXP || u.dimagrush_v2?.xp || 0)),
+        streak: getEffectiveStreak(pub)
+      });
     });
-  });
+  }
 
-  // Include publicProfiles whose users/{uid} doc might not be created yet
+  // Include publicProfiles whose users/{uid} doc might not exist or if `users` read failed
   Object.entries(pubMap).forEach(([uid, pub]) => {
     if (!users.some(x => x.uid === uid)) {
       users.push({
@@ -1069,42 +1088,65 @@ async function adminFetchOverview() {
 
   const posts = [];
   let reportedCount = 0;
-  postsSnap.forEach(d => {
-    const p = d.data() || {};
-    const rCount = Number(p.reportCount || 0);
-    if (rCount > 0) reportedCount += 1;
-    posts.push({
-      id: d.id,
-      ...p,
-      reportCount: rCount,
-      commentCount: Number(p.commentCount || 0),
-      createdAt: p.createdAt?.toDate ? p.createdAt.toDate() : new Date()
+  if (postsSnap) {
+    postsSnap.forEach(d => {
+      const p = d.data() || {};
+      const rCount = Number(p.reportCount || 0);
+      if (rCount > 0) reportedCount += 1;
+      posts.push({
+        id: d.id,
+        ...p,
+        reportCount: rCount,
+        commentCount: Number(p.commentCount || 0),
+        createdAt: p.createdAt?.toDate ? p.createdAt.toDate() : new Date(0)
+      });
     });
-  });
+    posts.sort((a, b) => b.createdAt - a.createdAt);
+  }
 
   return {
     stats: {
-      totalUsers: users.length,
-      totalPosts: posts.length,
-      reportedPosts: reportedCount
+      totalUsers: usersSnap || pubSnap ? users.length : '—',
+      totalPosts: postsSnap ? posts.length : '—',
+      reportedPosts: postsSnap ? reportedCount : '—'
     },
     users: users.sort((a, b) => (b.banned - a.banned) || (b.totalXP - a.totalXP)),
     reportedPosts: posts.filter(p => p.reportCount > 0).sort((a, b) => b.reportCount - a.reportCount),
-    allPosts: posts
+    allPosts: posts,
+    errors,
+    adminEmail: currentUser.email || '',
+    emailVerified: !!currentUser.emailVerified
   };
 }
 
 async function adminFetchPostDetails(postId) {
   if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  const errors = [];
+  const runSafe = async (label, promise) => {
+    try {
+      return await promise;
+    } catch (err) {
+      const code = err?.code || 'unknown';
+      console.error(`[Admin Query Failed] collection="${label}" code="${code}"`, err);
+      errors.push({ collection: label, code, message: err?.message || String(err) });
+      return null;
+    }
+  };
   const [repSnap, comSnap] = await Promise.all([
-    getDocs(collection(db, 'posts', postId, 'reports')),
-    getDocs(query(collection(db, 'posts', postId, 'comments'), orderBy('createdAt', 'asc'), limit(50)))
+    runSafe(`posts/${postId}/reports`, getDocs(collection(db, 'posts', postId, 'reports'))),
+    runSafe(`posts/${postId}/comments`, getDocs(query(collection(db, 'posts', postId, 'comments'), limit(50))))
   ]);
   const reports = [];
-  repSnap.forEach(d => reports.push({ id: d.id, ...d.data() }));
+  if (repSnap) repSnap.forEach(d => reports.push({ id: d.id, ...d.data() }));
   const comments = [];
-  comSnap.forEach(d => comments.push({ id: d.id, ...d.data() }));
-  return { reports, comments };
+  if (comSnap) {
+    comSnap.forEach(d => {
+      const cd = d.data() || {};
+      comments.push({ id: d.id, ...cd, _ts: cd.createdAt?.toMillis ? cd.createdAt.toMillis() : 0 });
+    });
+    comments.sort((a, b) => a._ts - b._ts);
+  }
+  return { reports, comments, errors };
 }
 
 async function adminUpdateUserPlan(uid, plan) {
