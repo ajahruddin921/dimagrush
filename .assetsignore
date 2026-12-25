@@ -1,0 +1,14 @@
+.git
+.gitignore
+.assetsignore
+.wrangler
+.dev.vars*
+.env*
+.npmrc
+.DS_Store
+/wrangler.jsonc
+/wrangler.json
+/wrangler.toml
+/worker.js
+/functions
+node_modules
