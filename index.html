@@ -58,12 +58,13 @@
             <span>Continue as Guest</span>
             <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
           </button>
-          <button id="onbGoogleBtn" type="button" class="btn btn-outline btn-block">
-            <svg class="icon icon-sm"><use href="#i-cloud"/></svg>
-            <span>Sign in with Google / Gmail (Optional)</span>
+          <button id="onbGoogleBtn" type="button" class="btn btn-google btn-block">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.83Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l3.99-3.1Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l3.99 3.1C6.23 6.86 8.88 4.75 12 4.75Z"/></svg>
+            <span>Sign in with Google</span>
           </button>
         </div>
-        <p class="onb-note">No account required. Your progress saves automatically on this device.</p>
+        <div id="onbAuthMsg" class="hidden auth-msg is-err"></div>
+        <p class="onb-note">No account required. Progress saves locally and syncs automatically if you sign in.</p>
       </div>
 
       <!-- STEP 2: Personalize Medium & Goal -->
@@ -529,12 +530,16 @@
       <div class="card profile-card">
         <div class="profile-left">
           <div id="profAvatar" class="profile-avatar frame-default">D</div>
-          <div>
+          <div style="min-width:0;">
             <div id="profName" class="profile-name">Guest Learner</div>
-            <div id="profSub" class="profile-sub">Saved locally on this phone</div>
+            <div id="profSub" class="profile-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Saved locally on this device</div>
+            <span id="profSyncBadge" class="hidden sync-badge is-synced">Synced</span>
           </div>
         </div>
-        <button id="openAuthBtn" type="button" class="btn btn-dark btn-sm">Sign in</button>
+        <div class="profile-actions">
+          <button id="openAuthBtn" type="button" class="btn btn-dark btn-sm">Sign in</button>
+          <button id="profSignOutBtn" type="button" class="hidden btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);">Sign out</button>
+        </div>
       </div>
 
       <div class="section-label">Study Medium (भाषा)</div>
@@ -962,22 +967,60 @@
   <div id="authModal" class="hidden modal-backdrop">
     <div class="modal-panel is-sm">
       <div class="sheet-handle"></div>
-      <div class="modal-center">
-        <div class="sum-badge-icon" style="background: var(--brand-soft); border-color: var(--brand-ring); color: var(--brand);">
-          <svg class="icon icon-lg"><use href="#i-cloud"/></svg>
+      <div class="modal-head">
+        <div>
+          <h3 id="authModalTitle">Save Your Progress</h3>
+          <p id="authModalSub">Sync levels, gems &amp; streak across devices.</p>
         </div>
-        <h3 id="authModalTitle" style="font-size: 1.18rem; font-weight: 800;">Save Your Progress</h3>
-        <p style="font-size: 0.81rem; color: var(--muted); margin-top: 6px; line-height: 1.5;">Play as a Guest, or sign in to sync your Gems, Streak &amp; Levels across phones.</p>
-        <div id="authUserCard" class="hidden auth-user-card">
-          <div class="auth-avatar">S</div>
-          <div>
-            <div style="font-size: 0.84rem; font-weight: 700;">Student Demo</div>
-            <div style="font-size: 0.74rem; color: var(--success); font-weight: 600;">Synced with Cloud Preview</div>
+        <button id="closeAuthXBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body" style="padding-top:16px;">
+        <!-- Signed-in view -->
+        <div id="authUserCard" class="hidden auth-user-card" style="margin-top:0;">
+          <div id="authUserAvatar" class="auth-avatar">S</div>
+          <div style="min-width:0;">
+            <div id="authUserName" style="font-size:0.88rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Student</div>
+            <div id="authUserEmail" style="font-size:0.75rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">email@example.com</div>
+            <span id="authSyncBadge" class="sync-badge is-synced">Synced</span>
           </div>
         </div>
-        <div class="stack-sm" style="margin-top: 16px;">
-          <button id="demoGoogleSignInBtn" type="button" class="btn btn-dark btn-block">Continue with Google (Demo)</button>
-          <button id="demoSignOutBtn" type="button" class="hidden btn btn-outline btn-block" style="color: var(--danger); border-color: var(--danger-border);">Sign Out</button>
+
+        <!-- Signed-out view: Google + Email/Password -->
+        <div id="authSignedOutBox">
+          <button id="googleSignInBtn" type="button" class="btn btn-google btn-block">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.83Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l3.99-3.1Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l3.99 3.1C6.23 6.86 8.88 4.75 12 4.75Z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <div class="auth-divider">or with email</div>
+
+          <div class="auth-mode-tabs">
+            <button id="authModeSignIn" type="button" class="auth-mode-btn active">Sign In</button>
+            <button id="authModeSignUp" type="button" class="auth-mode-btn">Create Account</button>
+          </div>
+
+          <form id="emailAuthForm" class="auth-form" autocomplete="on">
+            <div id="authNameWrap" class="hidden">
+              <label for="authNameInput" class="field-label">Your Name</label>
+              <input id="authNameInput" type="text" class="input" placeholder="e.g., Aarav Sharma" autocomplete="name" />
+            </div>
+            <div>
+              <label for="authEmailInput" class="field-label">Email</label>
+              <input id="authEmailInput" type="email" required class="input" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div>
+              <label for="authPassInput" class="field-label">Password</label>
+              <input id="authPassInput" type="password" required minlength="6" class="input" placeholder="Minimum 6 characters" autocomplete="current-password" />
+            </div>
+            <button id="emailAuthSubmitBtn" type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Sign In</button>
+          </form>
+        </div>
+
+        <div id="authMsg" class="hidden auth-msg"></div>
+
+        <div class="stack-sm" style="margin-top: 14px;">
+          <button id="syncNowBtn" type="button" class="hidden btn btn-primary btn-block btn-sm">Sync Now</button>
+          <button id="firebaseSignOutBtn" type="button" class="hidden btn btn-outline btn-block" style="color: var(--danger); border-color: var(--danger-border);">Sign Out</button>
           <button id="closeAuthBtn" type="button" class="btn btn-outline btn-block">Continue as Guest</button>
         </div>
       </div>
@@ -1119,6 +1162,10 @@
       try {
         const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
         const s = raw ? { ...defSave(), ...raw } : defSave();
+        try {
+          const m = localStorage.getItem('dimagrush_medium');
+          if ((m === 'hi' || m === 'en') && !(raw && raw.medium)) s.medium = m;
+        } catch (_) {}
         const t = todayISO();
         if (s.todayDate !== t) {
           s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0;
@@ -1132,7 +1179,16 @@
         return s;
       } catch (_) { return defSave(); }
     }
-    function writeSave() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} }
+    function writeSave(immediate = false) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(save));
+        localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
+      } catch (_) {}
+      if (window.DimagRushFirebase && window.DimagRushFirebase.isAvailable && window.DimagRushFirebase.getCurrentUser()) {
+        window.DimagRushFirebase.saveUserProgress(save, immediate);
+      }
+    }
+    window.__getDimagRushSave = () => save;
     function addDiamonds(amt, reason) {
       save.diamonds += amt;
       save.diamondLog.unshift({ label: reason, delta: amt, date: todayISO() });
@@ -2422,17 +2478,30 @@
       document.getElementById('hdrDiamonds').textContent = save.diamonds;
       document.getElementById('hdrHearts').textContent = save.hearts;
       const frameCls = `frame-${save.activeFrame || 'default'}`;
-      const init = save.demoUser ? save.demoUser.initial : 'D';
+      const fbUser = (typeof getFbUser === 'function') ? getFbUser() : null;
+      const uName = fbUser ? (fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Student')) : '';
+      const init = fbUser ? (uName.charAt(0) || 'S').toUpperCase() : 'D';
       const av = document.getElementById('avatarBox');
-      av.className = `brand-mark ${frameCls}`; av.textContent = init;
+      av.className = `brand-mark ${frameCls}`;
+      av.textContent = init;
       const pa = document.getElementById('profAvatar');
-      if (pa) { pa.className = `profile-avatar ${frameCls}`; pa.textContent = init; }
+      if (pa) {
+        pa.className = `profile-avatar ${frameCls}`;
+        if (fbUser && fbUser.photoURL) {
+          pa.innerHTML = `<img src="${escHtml(fbUser.photoURL)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
+        } else {
+          pa.textContent = init;
+        }
+      }
       const pn = document.getElementById('profName');
-      if (pn) pn.textContent = save.demoUser ? save.demoUser.name : 'Guest Learner';
+      if (pn) pn.textContent = fbUser ? uName : 'Guest Learner';
       const ps = document.getElementById('profSub');
-      if (ps) ps.textContent = save.demoUser ? 'Synced with Cloud Preview' : 'Saved locally on this phone';
+      if (ps) ps.textContent = fbUser ? (fbUser.email || 'Signed in with Google') : 'Saved locally on this device';
       const ab = document.getElementById('openAuthBtn');
-      if (ab) ab.textContent = save.demoUser ? 'Account' : 'Sign in';
+      if (ab) ab.textContent = fbUser ? 'Account' : 'Sign in';
+      const pso = document.getElementById('profSignOutBtn');
+      if (pso) pso.classList.toggle('hidden', !fbUser);
+      updateSyncBadges();
     }
 
     let coachWeakCat = 'maths';
@@ -2857,7 +2926,7 @@
       }
       run.gems += bonus;
       addDiamonds(bonus, run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? 'Language Set' : run.mode === 'ai' ? `AI Set: ${run.topic || 'Custom'}` : `Level ${key} Completed`);
-      writeSave(); show('summary');
+      writeSave(true); show('summary');
 
       document.getElementById('sumEmoji').innerHTML = svgIcon(stars === 3 ? 'i-trophy' : stars >= 1 ? 'i-sparkles' : 'i-target', 'icon icon-xl');
       document.getElementById('sumHeading').textContent = run.mode === 'daily' ? 'Daily Challenge Done' : run.mode === 'practice' ? '10-Word Set Complete' : run.mode === 'ai' ? 'AI Set Complete' : (stars >= 1 ? `Level ${key} Cleared` : 'Good Practice');
@@ -2957,13 +3026,13 @@
         save.stream = mapped;
         activeFocus = 'mix';
       }
-      writeSave(); renderHome();
+      writeSave(true); renderHome();
     }));
     document.querySelectorAll('[data-medium]').forEach(b => b.addEventListener('click', () => {
       sfx.click();
       save.medium = b.dataset.medium;
       save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
-      writeSave(); renderHome();
+      writeSave(true); renderHome();
     }));
 
     // 2-Step First-Time Onboarding Logic (no forced login)
@@ -2988,11 +3057,26 @@
       onbEl.classList.remove('hidden');
     }
     document.getElementById('onbGuestBtn').addEventListener('click', () => { sfx.click(); showOnbStep(2); });
-    document.getElementById('onbGoogleBtn').addEventListener('click', () => {
-      sfx.right();
-      save.demoUser = { name: 'Student', initial: 'S' };
-      writeSave(); renderHdr();
-      showOnbStep(2);
+    document.getElementById('onbGoogleBtn').addEventListener('click', async () => {
+      sfx.click();
+      const api = fbApi();
+      if (!api.isAvailable) {
+        setAuthMsg('onbAuthMsg', 'Cloud sign-in unavailable offline. Tap Continue as Guest to start right away!', 'is-err');
+        return;
+      }
+      const btn = document.getElementById('onbGoogleBtn');
+      btn.disabled = true;
+      setAuthMsg('onbAuthMsg', 'Opening Google Sign-In...', 'is-info');
+      onbGoogleClicked = true;
+      try {
+        await api.signInWithGoogle();
+        setAuthMsg('onbAuthMsg', '');
+      } catch (err) {
+        onbGoogleClicked = false;
+        setAuthMsg('onbAuthMsg', api.formatAuthError(err), 'is-err');
+      } finally {
+        btn.disabled = false;
+      }
     });
     document.getElementById('onbBackBtn').addEventListener('click', () => { sfx.click(); showOnbStep(1); });
     document.querySelectorAll('[data-onb-med]').forEach(b => b.addEventListener('click', () => {
@@ -3010,7 +3094,7 @@
       activeStream = GOAL_TO_STREAM[onbGoal] || 'pcm';
       save.stream = activeStream;
       activeFocus = 'mix';
-      writeSave();
+      writeSave(true);
       onbEl.classList.add('hidden');
       show('home');
     });
@@ -3147,18 +3231,288 @@
       adDoubledThisRun = false; show('game'); renderQ();
     });
 
-    function renderAuthModal() {
-      const signed = !!save.demoUser;
-      document.getElementById('authUserCard').classList.toggle('hidden', !signed);
-      document.getElementById('demoGoogleSignInBtn').classList.toggle('hidden', signed);
-      document.getElementById('demoSignOutBtn').classList.toggle('hidden', !signed);
-      document.getElementById('authModalTitle').textContent = signed ? 'Cloud Sync Active' : 'Save Your Progress';
-      document.getElementById('closeAuthBtn').textContent = signed ? 'Done' : 'Continue as Guest';
+    // =========================================================================
+    // FIREBASE AUTH + FIRESTORE CLOUD SYNC (Guest <-> Cloud Safe Merge)
+    // =========================================================================
+    let authUser = null;
+    let authMode = 'signin'; // 'signin' | 'signup'
+    let onbGoogleClicked = false;
+
+    const getFbUser = () => authUser;
+    const fbApi = () => window.DimagRushFirebase || { isAvailable: false, getSyncState: () => 'guest' };
+
+    function setAuthMsg(id, text, type = 'is-info') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.className = `auth-msg ${type}`;
+      el.textContent = text;
     }
-    document.getElementById('openAuthBtn').addEventListener('click', () => { sfx.click(); renderAuthModal(); document.getElementById('authModal').classList.remove('hidden'); });
+
+    function updateSyncBadges() {
+      const st = fbApi().getSyncState ? fbApi().getSyncState() : 'guest';
+      const labels = { synced: 'Cloud Synced', syncing: 'Syncing...', offline: 'Offline · saved locally' };
+      const cls = st === 'offline' ? 'is-offline' : st === 'syncing' ? 'is-syncing' : 'is-synced';
+      ['profSyncBadge', 'authSyncBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!authUser || st === 'guest') {
+          el.classList.add('hidden');
+        } else {
+          el.className = `sync-badge ${cls}`;
+          el.textContent = labels[st] || 'Cloud Synced';
+        }
+      });
+    }
+
+    function hasMeaningfulProgress(s) {
+      if (!s) return false;
+      return (s.xp || 0) > 0 ||
+        Object.keys(s.completed || {}).length > 0 ||
+        (s.gamesToday || 0) > 0 ||
+        (s.mistakes || []).length > 0 ||
+        (s.playedDays || []).length > 0;
+    }
+
+    function mergeProgress(local, cloudDoc) {
+      const base = defSave();
+      const cloudRaw = (cloudDoc && cloudDoc.dimagrush_v2) ? cloudDoc.dimagrush_v2 : null;
+      const cloudMed = (cloudDoc && (cloudDoc.dimagrush_medium === 'hi' || cloudDoc.dimagrush_medium === 'en'))
+        ? cloudDoc.dimagrush_medium
+        : (cloudRaw && cloudRaw.medium);
+      if (!cloudRaw) {
+        const merged = { ...base, ...local };
+        delete merged.demoUser;
+        return merged;
+      }
+      const cloud = { ...base, ...cloudRaw };
+      if (cloudMed) cloud.medium = cloudMed;
+
+      const localPlayed = hasMeaningfulProgress(local);
+      const cloudPlayed = hasMeaningfulProgress(cloud);
+
+      // Fresh device signing in -> load cloud progress completely
+      if (!localPlayed && cloudPlayed) {
+        const loaded = { ...cloud, onboarded: true };
+        delete loaded.demoUser;
+        return loaded;
+      }
+
+      // Guest has progress + cloud has progress -> smart merge (never lose anything!)
+      const completed = { ...(cloud.completed || {}) };
+      for (const [k, v] of Object.entries(local.completed || {})) {
+        completed[k] = Math.max(completed[k] || 0, v || 0);
+      }
+
+      const ownedFrames = Array.from(new Set([...(cloud.ownedFrames || ['default']), ...(local.ownedFrames || ['default'])]));
+      const playedDays = Array.from(new Set([...(cloud.playedDays || []), ...(local.playedDays || [])])).sort();
+
+      const seenM = new Set();
+      const mistakes = [...(local.mistakes || []), ...(cloud.mistakes || [])].filter(m => {
+        const key = `${m.prompt}|${m.date}`;
+        if (seenM.has(key)) return false;
+        seenM.add(key); return true;
+      }).slice(0, 25);
+
+      const seenL = new Set();
+      const diamondLog = [...(local.diamondLog || []), ...(cloud.diamondLog || [])].filter(e => {
+        const key = `${e.label}|${e.delta}|${e.date}`;
+        if (seenL.has(key)) return false;
+        seenL.add(key); return true;
+      }).slice(0, 25);
+
+      const langCursor = { ...(cloud.langCursor || {}) };
+      for (const [k, v] of Object.entries(local.langCursor || {})) {
+        langCursor[k] = Math.max(langCursor[k] || 0, v || 0);
+      }
+
+      const subjStats = { ...(cloud.subjStats || {}) };
+      for (const [k, v] of Object.entries(local.subjStats || {})) {
+        const c = subjStats[k] || { r: 0, t: 0 };
+        subjStats[k] = (v.t >= c.t) ? { ...v } : { ...c };
+      }
+
+      const localStageScore = (local.stage || 1) * 20 + (local.sub || 1);
+      const cloudStageScore = (cloud.stage || 1) * 20 + (cloud.sub || 1);
+      const stage = localStageScore >= cloudStageScore ? (local.stage || 1) : (cloud.stage || 1);
+      const sub = localStageScore >= cloudStageScore ? (local.sub || 1) : (cloud.sub || 1);
+
+      const merged = {
+        ...cloud,
+        xp: Math.max(local.xp || 0, cloud.xp || 0),
+        diamonds: Math.max(local.diamonds || 0, cloud.diamonds || 0),
+        hearts: Math.max(local.hearts || 0, cloud.hearts || 0),
+        freezes: Math.max(local.freezes || 0, cloud.freezes || 0),
+        timeBoosts: Math.max(local.timeBoosts || 0, cloud.timeBoosts || 0),
+        doubleXpUntil: Math.max(local.doubleXpUntil || 0, cloud.doubleXpUntil || 0),
+        stage, sub, completed, ownedFrames,
+        activeFrame: (local.ownedFrames && local.ownedFrames.includes(local.activeFrame)) ? local.activeFrame : (cloud.activeFrame || 'default'),
+        dailyStreak: Math.max(local.dailyStreak || 0, cloud.dailyStreak || 0),
+        bestStreak: Math.max(local.bestStreak || 0, cloud.bestStreak || 0),
+        lastPlayDate: (local.lastPlayDate || '') >= (cloud.lastPlayDate || '') ? (local.lastPlayDate || '') : (cloud.lastPlayDate || ''),
+        playedDays, mistakes, diamondLog, langCursor, subjStats,
+        deckState: Object.keys(local.deckState || {}).length >= Object.keys(cloud.deckState || {}).length ? (local.deckState || {}) : (cloud.deckState || {}),
+        claimedGifts: { ...(cloud.claimedGifts || {}), ...(local.claimedGifts || {}) },
+        goal: local.onboarded ? (local.goal || cloud.goal || 'c910') : (cloud.goal || local.goal || 'c910'),
+        medium: local.onboarded ? (local.medium || cloud.medium || 'en') : (cloud.medium || local.medium || 'en'),
+        stream: local.onboarded ? (local.stream || cloud.stream || 'pcm') : (cloud.stream || local.stream || 'pcm'),
+        onboarded: !!(local.onboarded || cloud.onboarded)
+      };
+      delete merged.demoUser;
+      return merged;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === 'signup' ? 'signup' : 'signin';
+      const isUp = authMode === 'signup';
+      document.getElementById('authModeSignIn').classList.toggle('active', !isUp);
+      document.getElementById('authModeSignUp').classList.toggle('active', isUp);
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isUp);
+      document.getElementById('emailAuthSubmitBtn').textContent = isUp ? 'Create Account' : 'Sign In';
+      document.getElementById('authPassInput').setAttribute('autocomplete', isUp ? 'new-password' : 'current-password');
+      setAuthMsg('authMsg', '');
+    }
+
+    function renderAuthModal() {
+      const signed = !!authUser;
+      document.getElementById('authUserCard').classList.toggle('hidden', !signed);
+      document.getElementById('authSignedOutBox').classList.toggle('hidden', signed);
+      document.getElementById('firebaseSignOutBtn').classList.toggle('hidden', !signed);
+      document.getElementById('syncNowBtn').classList.toggle('hidden', !signed);
+      document.getElementById('authModalTitle').textContent = signed ? 'Account & Cloud Sync' : 'Save Your Progress';
+      document.getElementById('authModalSub').textContent = signed ? 'Your progress syncs automatically to Firestore.' : 'Sync levels, gems & streak across devices.';
+      document.getElementById('closeAuthBtn').textContent = signed ? 'Done' : 'Continue as Guest';
+      if (signed) {
+        const uName = authUser.displayName || (authUser.email ? authUser.email.split('@')[0] : 'Student');
+        document.getElementById('authUserName').textContent = uName;
+        document.getElementById('authUserEmail').textContent = authUser.email || '';
+        const av = document.getElementById('authUserAvatar');
+        if (authUser.photoURL) av.innerHTML = `<img src="${escHtml(authUser.photoURL)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
+        else av.textContent = (uName.charAt(0) || 'S').toUpperCase();
+      }
+      updateSyncBadges();
+    }
+
+    async function handleAuthSuccess(user, cloudData) {
+      authUser = user;
+      if (user) {
+        save = mergeProgress(save, cloudData);
+        activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
+        save.stream = activeStream;
+        try {
+          localStorage.setItem(KEY, JSON.stringify(save));
+          localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
+        } catch (_) {}
+        // Upload merged or local progress immediately to Firestore users/{uid}
+        if (fbApi().isAvailable) {
+          await fbApi().saveUserProgress(save, true);
+        }
+        // If user signed in from Onboarding Step 1 and already had cloud onboarding, enter app directly!
+        if (onbGoogleClicked) {
+          onbGoogleClicked = false;
+          if (save.onboarded) {
+            onbEl.classList.add('hidden');
+            show('home');
+          } else {
+            showOnbStep(2);
+          }
+        }
+      }
+      renderAuthModal();
+      renderHome();
+    }
+
+    window.__onDimagRushAuth = (user, cloudData) => {
+      handleAuthSuccess(user, cloudData);
+    };
+    window.__onDimagRushSyncState = () => {
+      updateSyncBadges();
+    };
+
+    async function runSignOut() {
+      sfx.click();
+      try {
+        if (fbApi().isAvailable && fbApi().signOutUser) {
+          await fbApi().signOutUser();
+        }
+      } catch (err) {
+        console.warn('Sign out note:', err);
+      }
+      authUser = null;
+      renderAuthModal();
+      renderHdr();
+    }
+
+    document.getElementById('openAuthBtn').addEventListener('click', () => {
+      sfx.click();
+      setAuthMsg('authMsg', '');
+      renderAuthModal();
+      document.getElementById('authModal').classList.remove('hidden');
+    });
     document.getElementById('closeAuthBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
-    document.getElementById('demoGoogleSignInBtn').addEventListener('click', () => { sfx.right(); save.demoUser = { name: 'Student', initial: 'S' }; writeSave(); renderAuthModal(); renderHdr(); });
-    document.getElementById('demoSignOutBtn').addEventListener('click', () => { sfx.click(); save.demoUser = null; writeSave(); renderAuthModal(); renderHdr(); });
+    document.getElementById('closeAuthXBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
+    document.getElementById('authModeSignIn').addEventListener('click', () => { sfx.click(); setAuthMode('signin'); });
+    document.getElementById('authModeSignUp').addEventListener('click', () => { sfx.click(); setAuthMode('signup'); });
+
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      sfx.click();
+      const api = fbApi();
+      if (!api.isAvailable) {
+        setAuthMsg('authMsg', 'Firebase is currently offline. You can continue as Guest and try again when online.', 'is-err');
+        return;
+      }
+      const btn = document.getElementById('googleSignInBtn');
+      btn.disabled = true;
+      setAuthMsg('authMsg', 'Opening Google Sign-In...', 'is-info');
+      try {
+        await api.signInWithGoogle();
+        setAuthMsg('authMsg', 'Signed in! Progress synced.', 'is-ok');
+      } catch (err) {
+        setAuthMsg('authMsg', api.formatAuthError(err), 'is-err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('emailAuthForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      sfx.click();
+      const api = fbApi();
+      if (!api.isAvailable) {
+        setAuthMsg('authMsg', 'Firebase is currently offline. You can keep practicing as Guest.', 'is-err');
+        return;
+      }
+      const name = document.getElementById('authNameInput').value.trim();
+      const email = document.getElementById('authEmailInput').value.trim();
+      const pass = document.getElementById('authPassInput').value;
+      const btn = document.getElementById('emailAuthSubmitBtn');
+      btn.disabled = true;
+      setAuthMsg('authMsg', authMode === 'signup' ? 'Creating account...' : 'Signing in...', 'is-info');
+      try {
+        if (authMode === 'signup') await api.signUpEmail(name, email, pass);
+        else await api.signInEmail(email, pass);
+        document.getElementById('emailAuthForm').reset();
+        setAuthMsg('authMsg', 'Signed in! Progress synced.', 'is-ok');
+      } catch (err) {
+        setAuthMsg('authMsg', api.formatAuthError(err), 'is-err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('syncNowBtn').addEventListener('click', async () => {
+      sfx.click();
+      const btn = document.getElementById('syncNowBtn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      const ok = fbApi().syncNow ? await fbApi().syncNow() : false;
+      btn.textContent = ok ? 'Synced' : 'Retry Sync';
+      setAuthMsg('authMsg', ok ? 'All progress saved to Cloud Firestore.' : 'Could not sync right now — saved locally.', ok ? 'is-ok' : 'is-err');
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'Sync Now'; }, 1400);
+    });
+
+    document.getElementById('firebaseSignOutBtn').addEventListener('click', runSignOut);
+    document.getElementById('profSignOutBtn').addEventListener('click', runSignOut);
 
     const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'authModal'];
     MODAL_IDS.forEach(id => {
@@ -3197,5 +3551,6 @@
     };
   })();
   </script>
+  <script type="module" src="./firebase-sync.js"></script>
 </body>
 </html>
