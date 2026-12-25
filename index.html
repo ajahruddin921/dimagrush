@@ -4321,7 +4321,7 @@
       updateSyncBadges();
     }
 
-    async function handleAuthSuccess(user, cloudData, pubData = null) {
+    async function handleAuthSuccess(user, cloudData, pubData = null, loadFailed = false) {
       authUser = user || null;
       if (!user) {
         // Signed out: immediately reset to clean Guest storage (zero carryover!)
@@ -4399,9 +4399,11 @@
         localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
       } catch (_) {}
 
-      // Persist ONLY this account's own clean save back to Firestore
-      if (fbApi().isAvailable) {
+      // Persist ONLY this account's own clean save back to Firestore (skip if initial cloud read failed!)
+      if (fbApi().isAvailable && !loadFailed) {
         await fbApi().saveUserProgress(save, true);
+      } else if (loadFailed && window.DimagRushToast) {
+        window.DimagRushToast('Offline right now — showing cached progress without overwriting cloud save.', 'warn');
       }
 
       if (onbGoogleClicked) {
@@ -4425,8 +4427,8 @@
       document.getElementById('authModal').classList.remove('hidden');
     };
 
-    window.__onDimagRushAuth = (user, cloudData, pubData) => {
-      handleAuthSuccess(user, cloudData, pubData);
+    window.__onDimagRushAuth = (user, cloudData, pubData, loadFailed) => {
+      handleAuthSuccess(user, cloudData, pubData, !!loadFailed);
     };
     window.__onDimagRushSyncState = () => {
       updateSyncBadges();

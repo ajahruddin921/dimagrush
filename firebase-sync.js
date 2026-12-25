@@ -274,18 +274,28 @@ async function compressImageFile(file, opts = {}) {
     }
   }
 
-  // Last-resort JPEG compact pass if still slightly above target
-  const blob = bestCanvas ? await new Promise((res) => bestCanvas.toBlob(res, mime, bestQuality)) : null;
-  if (bestDataUrl.length >= 380000) {
-    throw new Error('Image could not be compressed small enough. Please choose a simpler or cropped photo.');
+  // Final compact JPEG pass if WebP/initial passes remained above targetMaxChars
+  const compactSide = Math.min(280, initialMaxSide);
+  const ctw = squareCrop ? Math.min(compactSide, sw) : Math.max(1, Math.round(sw * Math.min(1, compactSide / Math.max(sw, sh))));
+  const cth = squareCrop ? ctw : Math.max(1, Math.round(sh * Math.min(1, compactSide / Math.max(sw, sh))));
+  const compactCanvas = drawToCanvas(img, sx, sy, sw, sh, ctw, cth);
+  for (const q of [0.50, 0.36, 0.24]) {
+    const url = compactCanvas.toDataURL('image/jpeg', q);
+    if (url.length < 300000) {
+      const blob = await new Promise((res) => compactCanvas.toBlob(res, 'image/jpeg', q));
+      return {
+        blob: blob || null,
+        ext: 'jpg',
+        contentType: 'image/jpeg',
+        dataUrl: url,
+        size: blob ? blob.size : Math.round((url.length * 3) / 4),
+        width: ctw,
+        height: cth
+      };
+    }
   }
-  return {
-    blob,
-    ext,
-    contentType: mime,
-    dataUrl: bestDataUrl,
-    size: blob ? blob.size : Math.round((bestDataUrl.length * 3) / 4)
-  };
+
+  throw new Error('Image could not be compressed under 300 KB. Please choose a simpler or cropped photo.');
 }
 
 /* ============================================================================
@@ -362,14 +372,11 @@ async function uploadCompressedImage(path, compressed, maxDataUrlChars = MAX_DAT
       console.warn('Storage upload fallback triggered:', err?.code || err?.message);
     }
   }
-  const safeCap = Math.min(maxDataUrlChars || MAX_DATA_URL_CHARS, MAX_DATA_URL_CHARS);
+  const safeCap = Math.min(maxDataUrlChars || MAX_DATA_URL_CHARS, 299999);
   if (compressed.dataUrl && compressed.dataUrl.length <= safeCap) {
     return compressed.dataUrl;
   }
-  if (compressed.dataUrl && compressed.dataUrl.length <= 375000) {
-    return compressed.dataUrl;
-  }
-  throw new Error('Could not upload image. Please choose a smaller or cropped photo.');
+  throw new Error('Could not compress image under 300 KB. Please choose a smaller or cropped photo.');
 }
 
 async function syncPublicProfileSnapshot(user, data) {
@@ -1374,6 +1381,7 @@ try {
     setSyncState('syncing');
     let cloudData = null;
     let pubData = null;
+    let loadFailed = false;
     try {
       cloudData = await loadCloudDoc(currentUser.uid);
       if (cloudData) {
@@ -1388,11 +1396,12 @@ try {
       // CRITICAL: Seed ONLY from this exact user's own cloud save (never previous UID/guest!)
       pubData = await ensureDefaultPublicProfile(currentUser, cloudData?.dimagrush_v2 || null);
     } catch (err) {
+      loadFailed = true;
       console.warn('Could not fetch cloud save:', err?.code || err?.message || err);
       setSyncState('offline');
     }
     if (typeof window.__onDimagRushAuth === 'function') {
-      await window.__onDimagRushAuth(currentUser, cloudData, pubData);
+      await window.__onDimagRushAuth(currentUser, cloudData, pubData, loadFailed);
     }
   });
 
