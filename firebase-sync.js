@@ -166,17 +166,20 @@ function defaultUsernameFromUser(user) {
 }
 
 /* ============================================================================
-   Image Validation & Client-Side Compression (Strictly NO Video, Max 1 MB)
+   Image Validation & Client-Side Iterative Compression (NO Video, Max 5 MB)
+   Resizes & lowers quality until final base64 data URL < 300,000 chars
+   (safely below the 380,000 char ceiling in firestore.rules).
    ============================================================================ */
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_RAW_IMAGE_BYTES = 1024 * 1024; // 1 MB strict limit
+const MAX_RAW_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB raw phone-photo limit
+const MAX_DATA_URL_CHARS = 295000;           // Safely under firestore.rules 380,000 limit
 
 function validateImageFile(file) {
   if (!file) return { ok: false, error: 'No file selected.' };
   const type = String(file.type || '').toLowerCase();
   const ext = (file.name || '').toLowerCase().split('.').pop();
   if (type.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v', '3gp'].includes(ext)) {
-    return { ok: false, error: 'Video uploads are disabled. Please upload a JPG, PNG, or WebP image (max 1 MB).' };
+    return { ok: false, error: 'Video uploads are disabled. Please upload a JPG, PNG, or WebP image (max 5 MB).' };
   }
   const extOk = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
   if (!ALLOWED_IMAGE_TYPES.includes(type) && !(type === '' && extOk)) {
@@ -184,44 +187,12 @@ function validateImageFile(file) {
   }
   if (file.size > MAX_RAW_IMAGE_BYTES) {
     const mb = (file.size / (1024 * 1024)).toFixed(2);
-    return { ok: false, error: `Image is too large (${mb} MB). Maximum allowed size is 1 MB.` };
+    return { ok: false, error: `Image is too large (${mb} MB). Maximum allowed size is 5 MB.` };
   }
   return { ok: true };
 }
 
-async function compressImageFile(file, opts = {}) {
-  const check = validateImageFile(file);
-  if (!check.ok) throw new Error(check.error);
-
-  const maxSide = opts.maxSide || 1024;
-  const quality = opts.quality || 0.76;
-  const squareCrop = !!opts.squareCrop;
-
-  const img = await new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const el = new Image();
-    el.onload = () => { URL.revokeObjectURL(url); resolve(el); };
-    el.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image file.')); };
-    el.src = url;
-  });
-
-  let sx = 0, sy = 0, sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
-  let tw = sw, th = sh;
-
-  if (squareCrop) {
-    const side = Math.min(sw, sh);
-    sx = Math.floor((sw - side) / 2);
-    sy = Math.floor((sh - side) / 2);
-    sw = side;
-    sh = side;
-    tw = Math.min(maxSide, side);
-    th = tw;
-  } else {
-    const scale = Math.min(1, maxSide / Math.max(sw, sh));
-    tw = Math.max(1, Math.round(sw * scale));
-    th = Math.max(1, Math.round(sh * scale));
-  }
-
+function drawToCanvas(img, sx, sy, sw, sh, tw, th) {
   const canvas = document.createElement('canvas');
   canvas.width = tw;
   canvas.height = th;
@@ -229,16 +200,92 @@ async function compressImageFile(file, opts = {}) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, tw, th);
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+  return canvas;
+}
 
-  const mime = 'image/webp';
-  let blob = await new Promise((res) => canvas.toBlob(res, mime, quality));
-  if (!blob || blob.size === 0 || blob.type !== 'image/webp') {
-    blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', quality));
+async function compressImageFile(file, opts = {}) {
+  const check = validateImageFile(file);
+  if (!check.ok) throw new Error(check.error);
+
+  const initialMaxSide = opts.maxSide || 1080;
+  const targetMaxChars = Math.min(opts.maxChars || MAX_DATA_URL_CHARS, MAX_DATA_URL_CHARS);
+  const squareCrop = !!opts.squareCrop;
+
+  const img = await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const el = new Image();
+    el.onload = () => { URL.revokeObjectURL(url); resolve(el); };
+    el.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image file. Please try another JPG/PNG/WebP photo.')); };
+    el.src = url;
+  });
+
+  let sx = 0, sy = 0, sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+  if (squareCrop) {
+    const side = Math.min(sw, sh);
+    sx = Math.floor((sw - side) / 2);
+    sy = Math.floor((sh - side) / 2);
+    sw = side;
+    sh = side;
   }
-  if (!blob) throw new Error('Image compression failed.');
-  const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-  const dataUrl = canvas.toDataURL(blob.type, quality);
-  return { blob, ext, contentType: blob.type, dataUrl, size: blob.size };
+
+  // Test WebP encoding support once via small canvas
+  const testCanvas = document.createElement('canvas');
+  testCanvas.width = 4; testCanvas.height = 4;
+  const webpOk = testCanvas.toDataURL('image/webp', 0.8).startsWith('data:image/webp');
+  const mime = webpOk ? 'image/webp' : 'image/jpeg';
+  const ext = webpOk ? 'webp' : 'jpg';
+
+  const qualitySteps = [0.84, 0.72, 0.60, 0.48, 0.36, 0.28];
+  const scaleSteps = [1, 0.82, 0.66, 0.52, 0.4];
+
+  let bestDataUrl = '';
+  let bestCanvas = null;
+  let bestQuality = 0.72;
+
+  for (const sMul of scaleSteps) {
+    const maxSide = Math.max(160, Math.round(initialMaxSide * sMul));
+    let tw, th;
+    if (squareCrop) {
+      tw = Math.min(maxSide, sw);
+      th = tw;
+    } else {
+      const sc = Math.min(1, maxSide / Math.max(sw, sh));
+      tw = Math.max(1, Math.round(sw * sc));
+      th = Math.max(1, Math.round(sh * sc));
+    }
+    const canvas = drawToCanvas(img, sx, sy, sw, sh, tw, th);
+    for (const q of qualitySteps) {
+      const url = canvas.toDataURL(mime, q);
+      bestDataUrl = url;
+      bestCanvas = canvas;
+      bestQuality = q;
+      if (url.length <= targetMaxChars) {
+        const blob = await new Promise((res) => canvas.toBlob(res, mime, q));
+        return {
+          blob: blob || null,
+          ext,
+          contentType: mime,
+          dataUrl: url,
+          size: blob ? blob.size : Math.round((url.length * 3) / 4),
+          width: tw,
+          height: th
+        };
+      }
+    }
+  }
+
+  // Last-resort JPEG compact pass if still slightly above target
+  const blob = bestCanvas ? await new Promise((res) => bestCanvas.toBlob(res, mime, bestQuality)) : null;
+  if (bestDataUrl.length >= 380000) {
+    throw new Error('Image could not be compressed small enough. Please choose a simpler or cropped photo.');
+  }
+  return {
+    blob,
+    ext,
+    contentType: mime,
+    dataUrl: bestDataUrl,
+    size: blob ? blob.size : Math.round((bestDataUrl.length * 3) / 4)
+  };
 }
 
 /* ============================================================================
@@ -305,8 +352,8 @@ function cleanProgress(raw) {
   return copy;
 }
 
-async function uploadCompressedImage(path, compressed, maxDataUrlBytes = 140000) {
-  if (storage && currentUser) {
+async function uploadCompressedImage(path, compressed, maxDataUrlChars = MAX_DATA_URL_CHARS) {
+  if (storage && currentUser && compressed.blob) {
     try {
       const r = storageRef(storage, path);
       await uploadBytes(r, compressed.blob, { contentType: compressed.contentType });
@@ -315,11 +362,14 @@ async function uploadCompressedImage(path, compressed, maxDataUrlBytes = 140000)
       console.warn('Storage upload fallback triggered:', err?.code || err?.message);
     }
   }
-  // Safe fallback for compressed small image if Firebase Storage rules aren't set yet
-  if (compressed.dataUrl && compressed.dataUrl.length <= maxDataUrlBytes * 1.4) {
+  const safeCap = Math.min(maxDataUrlChars || MAX_DATA_URL_CHARS, MAX_DATA_URL_CHARS);
+  if (compressed.dataUrl && compressed.dataUrl.length <= safeCap) {
     return compressed.dataUrl;
   }
-  throw new Error('Could not upload image. Please check your connection or use a smaller image.');
+  if (compressed.dataUrl && compressed.dataUrl.length <= 375000) {
+    return compressed.dataUrl;
+  }
+  throw new Error('Could not upload image. Please choose a smaller or cropped photo.');
 }
 
 async function syncPublicProfileSnapshot(user, data) {
@@ -577,8 +627,8 @@ async function saveFullProfile({ publicData, privateData, avatarFile }) {
 
   let photoURL = cachedPublicProfile?.photoURL || currentUser.photoURL || '';
   if (avatarFile) {
-    const compressed = await compressImageFile(avatarFile, { maxSide: 320, quality: 0.78, squareCrop: true });
-    photoURL = await uploadCompressedImage(`avatars/${uid}/dp.${compressed.ext}`, compressed, 100000);
+    const compressed = await compressImageFile(avatarFile, { maxSide: 400, maxChars: 295000, squareCrop: true });
+    photoURL = await uploadCompressedImage(`avatars/${uid}/dp.${compressed.ext}`, compressed, 295000);
   }
 
   const oldUsername = sanitizeUsername(cachedPublicProfile?.username || '');
@@ -780,9 +830,9 @@ async function createPost({ text, imageFile }) {
 
   let imageURL = '';
   if (imageFile) {
-    const compressed = await compressImageFile(imageFile, { maxSide: 1080, quality: 0.76, squareCrop: false });
+    const compressed = await compressImageFile(imageFile, { maxSide: 1080, maxChars: 295000, squareCrop: false });
     const ts = Date.now();
-    imageURL = await uploadCompressedImage(`posts/${currentUser.uid}/${ts}.${compressed.ext}`, compressed, 260000);
+    imageURL = await uploadCompressedImage(`posts/${currentUser.uid}/${ts}.${compressed.ext}`, compressed, 295000);
   }
 
   const authorName = (cachedPublicProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Learner')).slice(0, 60);
@@ -1250,9 +1300,13 @@ try {
       return cred.user;
     },
     async signOutUser() {
+      if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
       if (pendingSave && currentUser) {
-        try { await flushSaveNow(pendingSave.user, pendingSave.data); } catch (_) {}
+        const p = pendingSave;
+        pendingSave = null;
+        try { await flushSaveNow(p.user, p.data); } catch (_) {}
       }
+      pendingSave = null;
       cachedPublicProfile = null;
       cachedPrivateProfile = null;
       cachedPlan = 'free';
@@ -1300,21 +1354,26 @@ try {
   };
 
   onAuthStateChanged(auth, async (user) => {
+    // Immediately clear previous user's pending writes & cached identity
+    if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+    pendingSave = null;
+    cachedPublicProfile = null;
+    cachedPrivateProfile = null;
+    cachedPlan = 'free';
+    cachedBanned = false;
+    cachedAiUsage = { count: 0, date: getDailyKey() };
+
     currentUser = user || null;
     if (!currentUser) {
-      cachedPublicProfile = null;
-      cachedPrivateProfile = null;
-      cachedPlan = 'free';
-      cachedBanned = false;
-      cachedAiUsage = { count: 0, date: getDailyKey() };
       setSyncState('guest');
       if (typeof window.__onDimagRushAuth === 'function') {
-        window.__onDimagRushAuth(null, null);
+        window.__onDimagRushAuth(null, null, null);
       }
       return;
     }
     setSyncState('syncing');
     let cloudData = null;
+    let pubData = null;
     try {
       cloudData = await loadCloudDoc(currentUser.uid);
       if (cloudData) {
@@ -1326,14 +1385,14 @@ try {
           date: today
         };
       }
-      const localSave = typeof window.__getDimagRushSave === 'function' ? window.__getDimagRushSave() : null;
-      await ensureDefaultPublicProfile(currentUser, localSave);
+      // CRITICAL: Seed ONLY from this exact user's own cloud save (never previous UID/guest!)
+      pubData = await ensureDefaultPublicProfile(currentUser, cloudData?.dimagrush_v2 || null);
     } catch (err) {
       console.warn('Could not fetch cloud save:', err?.code || err?.message || err);
       setSyncState('offline');
     }
     if (typeof window.__onDimagRushAuth === 'function') {
-      await window.__onDimagRushAuth(currentUser, cloudData);
+      await window.__onDimagRushAuth(currentUser, cloudData, pubData);
     }
   });
 

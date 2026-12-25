@@ -762,7 +762,7 @@
     // Post char counter
     document.getElementById('postTextInput')?.addEventListener('input', updateComposerCharCount);
 
-    // Post image picker (Strictly NO video, JPG/PNG/WebP max 1 MB, client-side compressed)
+    // Post image picker (Strictly NO video, JPG/PNG/WebP max 5 MB, auto-compressed < 300 KB)
     document.getElementById('postImageInput')?.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -777,9 +777,11 @@
       pendingPostPreviewUrl = URL.createObjectURL(file);
       const prevImg = document.getElementById('postImgPreview');
       if (prevImg) prevImg.src = pendingPostPreviewUrl;
-      const kb = Math.round(file.size / 1024);
+      const sizeStr = file.size >= 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+        : `${Math.round(file.size / 1024)} KB`;
       const meta = document.getElementById('postImgMeta');
-      if (meta) meta.textContent = `${file.name} (${kb} KB) · auto-compressed on upload`;
+      if (meta) meta.textContent = `${file.name} (${sizeStr}) · auto-compressed on post`;
       document.getElementById('postImgPreviewWrap')?.classList.remove('hidden');
     });
     document.getElementById('removePostImgBtn')?.addEventListener('click', clearPostImage);

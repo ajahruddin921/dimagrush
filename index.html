@@ -30,94 +30,154 @@
 <body>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
-  <!-- QUICK 2-STEP FIRST-TIME ONBOARDING (No Forced Login) -->
-  <div id="onboardingOverlay" class="hidden onb-backdrop" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
-    <div class="onb-card">
-      <div class="onb-top">
-        <span class="onb-brand-row">
-          <img src="./icon.svg" alt="DimagRush logo" class="onb-brand-mini" width="24" height="24" />
-          <span style="font-family:var(--font-display);font-weight:800;font-size:0.92rem;color:var(--ink);">DimagRush</span>
-        </span>
+  <!-- INTERACTIVE PULL-CORD LAMP LOGIN & 2-STEP ONBOARDING (No Forced Login) -->
+  <div id="onboardingOverlay" class="hidden onb-backdrop" data-lamp="on" data-mood="emerald" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+    <div class="lamp-topbar">
+      <span class="lamp-brand">
+        <img src="./icon.svg" alt="DimagRush logo" class="onb-brand-mini" width="28" height="28" />
+        <span>DimagRush</span>
+      </span>
+      <div class="lamp-topbar-right">
+        <button id="lampMoodBtn" type="button" class="lamp-mood-btn" aria-label="Switch lamp lighting mood">
+          <span class="lamp-mood-dot" aria-hidden="true"></span>
+          <span id="lampMoodLabel">Emerald-Gold</span>
+        </button>
         <div class="onb-dots" aria-hidden="true">
           <span id="onbDot1" class="onb-dot active"></span>
           <span id="onbDot2" class="onb-dot"></span>
         </div>
       </div>
+    </div>
 
-      <!-- STEP 1: Optional Entry -->
-      <div id="onbStep1">
-        <div class="onb-emblem-logo"><img src="./icon.svg" alt="DimagRush" width="60" height="60" /></div>
-        <h1 id="onbTitle" class="onb-title">Practice smarter every day</h1>
-        <p class="onb-sub">Short, adaptive daily quizzes for School (Class 6–12), JEE, NEET, Govt Exams &amp; Languages — in English or हिंदी माध्यम.</p>
-        <div class="onb-perks">
-          <span class="onb-perk">Class 6–12</span>
-          <span class="onb-perk">JEE Main &amp; Adv</span>
-          <span class="onb-perk">NEET</span>
-          <span class="onb-perk">Govt Exams</span>
-          <span class="onb-perk">7 Languages</span>
+    <div class="lamp-layout">
+      <!-- LEFT: Sculpted Interactive CSS Pull-Cord Lamp -->
+      <div class="lamp-stage" aria-label="Interactive study lamp">
+        <div class="lamp-ambient-halo" aria-hidden="true"></div>
+        <div class="lamp-rig">
+          <div class="lamp-shade">
+            <div class="lamp-shade-gloss"></div>
+            <div class="lamp-shade-rim"></div>
+          </div>
+          <div class="lamp-bulb-wrap">
+            <div class="lamp-bulb"></div>
+          </div>
+          <div class="lamp-cone" aria-hidden="true"></div>
+
+          <!-- Draggable / Keyboard-accessible Pull Cord -->
+          <div id="lampCordHit" class="lamp-cord-hit" role="switch" aria-checked="true" aria-label="Toggle study lamp" tabindex="0" title="Pull cord or press Enter/Space to toggle lamp">
+            <div class="lamp-cord-line"></div>
+            <div class="lamp-cord-knob"></div>
+          </div>
+
+          <div class="lamp-stem"></div>
+          <div class="lamp-base">
+            <div class="lamp-base-top"></div>
+            <div class="lamp-desk-glow" aria-hidden="true"></div>
+          </div>
         </div>
-        <div class="stack-sm">
-          <button id="onbGuestBtn" type="button" class="btn btn-primary btn-block btn-lg">
-            <span>Continue as Guest</span>
-            <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
-          </button>
-          <button id="onbGoogleBtn" type="button" class="btn btn-google btn-block">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.83Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l3.99-3.1Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l3.99 3.1C6.23 6.86 8.88 4.75 12 4.75Z"/></svg>
-            <span>Sign in with Google</span>
-          </button>
-        </div>
-        <div id="onbAuthMsg" class="hidden auth-msg is-err"></div>
-        <p class="onb-note">No account required. Progress saves locally and syncs automatically if you sign in.</p>
+        <div id="lampHintTxt" class="lamp-hint">Pull cord to toggle lamp</div>
       </div>
 
-      <!-- STEP 2: Personalize Medium & Goal -->
-      <div id="onbStep2" class="hidden">
-        <h2 class="onb-title" style="font-size:1.38rem;">Personalize your track</h2>
-        <p class="onb-sub" style="margin-top:4px;">Choose your medium &amp; exam goal. You can change both anytime in Profile.</p>
+      <!-- RIGHT: Glowing Sign-In & Onboarding Panel -->
+      <div class="onb-card lamp-panel">
+        <!-- STEP 1: Lamp Sign-In / Guest Entry -->
+        <div id="onbStep1">
+          <div class="lamp-panel-head">
+            <img src="./icon.svg" alt="DimagRush" class="lamp-panel-logo" width="44" height="44" />
+            <div>
+              <h1 id="onbTitle" class="onb-title">Practice smarter every day</h1>
+              <p class="onb-sub">Adaptive quizzes for Class 6–12, JEE, NEET, Govt Exams &amp; 7 Languages.</p>
+            </div>
+          </div>
 
-        <div class="onb-section">
-          <div class="onb-label">Study Medium (भाषा)</div>
-          <div class="medium-grid">
-            <button type="button" data-onb-med="en" class="medium-card active">
-              <strong>English Medium</strong>
-              <span>Questions &amp; explanations</span>
-            </button>
-            <button type="button" data-onb-med="hi" class="medium-card">
-              <strong>हिंदी माध्यम</strong>
-              <span>NCERT हिंदी व व्याख्या</span>
+          <button id="onbGoogleBtn" type="button" class="btn btn-google btn-block">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.83Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l3.99-3.1Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l3.99 3.1C6.23 6.86 8.88 4.75 12 4.75Z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <div class="auth-divider">or with email</div>
+
+          <div class="auth-mode-tabs">
+            <button id="onbModeSignIn" type="button" class="auth-mode-btn active">Sign In</button>
+            <button id="onbModeSignUp" type="button" class="auth-mode-btn">Create Account</button>
+          </div>
+
+          <form id="onbEmailForm" class="auth-form" autocomplete="on">
+            <div id="onbNameWrap" class="hidden">
+              <label for="onbNameInput" class="field-label">Full Name</label>
+              <input id="onbNameInput" type="text" class="input" placeholder="e.g., Aarav Sharma" autocomplete="name" />
+            </div>
+            <div>
+              <label for="onbEmailInput" class="field-label">Email</label>
+              <input id="onbEmailInput" type="email" required class="input" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div>
+              <label for="onbPassInput" class="field-label">Password</label>
+              <input id="onbPassInput" type="password" required minlength="6" class="input" placeholder="Minimum 6 characters" autocomplete="current-password" />
+            </div>
+            <button id="onbEmailSubmitBtn" type="submit" class="btn btn-gold btn-block">Sign In</button>
+          </form>
+
+          <div id="onbAuthMsg" class="hidden auth-msg is-err"></div>
+
+          <div style="margin-top:12px;">
+            <button id="onbGuestBtn" type="button" class="btn btn-primary btn-block btn-lg">
+              <span>Continue as Guest</span>
+              <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </button>
           </div>
+          <p class="onb-note">No account required. Each signed-in account keeps its own isolated XP &amp; cloud sync.</p>
         </div>
 
-        <div class="onb-section">
-          <div class="onb-label">Class / Exam Goal</div>
-          <div class="goal-group-label">School</div>
-          <div class="goal-btn-grid">
-            <button type="button" data-onb-goal="c68" class="goal-choice">Class 6–8</button>
-            <button type="button" data-onb-goal="c910" class="goal-choice active">Class 9–10</button>
-            <button type="button" data-onb-goal="c1112" class="goal-choice">Class 11–12</button>
-          </div>
-          <div class="goal-group-label">Entrance Exams</div>
-          <div class="goal-btn-grid">
-            <button type="button" data-onb-goal="jee_main" class="goal-choice">JEE Main</button>
-            <button type="button" data-onb-goal="jee_adv" class="goal-choice">JEE Advanced</button>
-            <button type="button" data-onb-goal="neet" class="goal-choice">NEET</button>
-          </div>
-          <div class="goal-group-label">Competitive &amp; Languages</div>
-          <div class="goal-btn-grid">
-            <button type="button" data-onb-goal="govt" class="goal-choice">Govt Exams (Reasoning)</button>
-            <button type="button" data-onb-goal="lang" class="goal-choice">Learn Languages</button>
-          </div>
-        </div>
+        <!-- STEP 2: Personalize Medium & Goal -->
+        <div id="onbStep2" class="hidden">
+          <h2 class="onb-title" style="font-size:1.4rem;">Personalize your track</h2>
+          <p class="onb-sub" style="margin-top:4px;">Choose your medium &amp; exam goal. You can change both anytime in Profile.</p>
 
-        <div class="onb-foot">
-          <button id="onbBackBtn" type="button" class="btn btn-outline" style="flex-shrink:0;">
-            <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
-          </button>
-          <button id="onbDoneBtn" type="button" class="btn btn-primary btn-block btn-lg">
-            <span>Start Learning</span>
-            <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
-          </button>
+          <div class="onb-section">
+            <div class="onb-label">Study Medium (भाषा)</div>
+            <div class="medium-grid">
+              <button type="button" data-onb-med="en" class="medium-card active">
+                <strong>English Medium</strong>
+                <span>Questions &amp; explanations</span>
+              </button>
+              <button type="button" data-onb-med="hi" class="medium-card">
+                <strong>हिंदी माध्यम</strong>
+                <span>NCERT हिंदी व व्याख्या</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="onb-section">
+            <div class="onb-label">Class / Exam Goal</div>
+            <div class="goal-group-label">School</div>
+            <div class="goal-btn-grid">
+              <button type="button" data-onb-goal="c68" class="goal-choice">Class 6–8</button>
+              <button type="button" data-onb-goal="c910" class="goal-choice active">Class 9–10</button>
+              <button type="button" data-onb-goal="c1112" class="goal-choice">Class 11–12</button>
+            </div>
+            <div class="goal-group-label">Entrance Exams</div>
+            <div class="goal-btn-grid">
+              <button type="button" data-onb-goal="jee_main" class="goal-choice">JEE Main</button>
+              <button type="button" data-onb-goal="jee_adv" class="goal-choice">JEE Advanced</button>
+              <button type="button" data-onb-goal="neet" class="goal-choice">NEET</button>
+            </div>
+            <div class="goal-group-label">Competitive &amp; Languages</div>
+            <div class="goal-btn-grid">
+              <button type="button" data-onb-goal="govt" class="goal-choice">Govt Exams (Reasoning)</button>
+              <button type="button" data-onb-goal="lang" class="goal-choice">Learn Languages</button>
+            </div>
+          </div>
+
+          <div class="onb-foot">
+            <button id="onbBackBtn" type="button" class="btn btn-outline" style="flex-shrink:0;">
+              <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
+            </button>
+            <button id="onbDoneBtn" type="button" class="btn btn-primary btn-block btn-lg">
+              <span>Start Learning</span>
+              <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -503,7 +563,7 @@
               <div id="commAuthGate" class="comm-auth-gate">
                 <div>
                   <div class="comm-gate-title">Join the Study Community</div>
-                  <div class="comm-gate-sub">Sign in to share doubts, tips, notes (images only, max 1 MB), react &amp; comment.</div>
+                  <div class="comm-gate-sub">Sign in to share doubts, tips, notes (images only, max 5 MB), react &amp; comment.</div>
                 </div>
                 <button id="commSignInBtn" type="button" class="btn btn-primary btn-sm">Sign in to Post</button>
               </div>
@@ -527,12 +587,12 @@
 
                 <div class="comm-composer-foot">
                   <div class="comm-composer-tools">
-                    <label class="img-upload-btn" title="Upload image only (JPG/PNG/WebP, max 1 MB)">
+                    <label class="img-upload-btn" title="Upload image only (JPG/PNG/WebP, max 5 MB)">
                       <svg class="icon icon-xs"><use href="#i-image"/></svg>
                       <span>Image</span>
                       <input id="postImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
                     </label>
-                    <span class="img-rule-note">JPG/PNG/WebP · Max 1 MB · No videos</span>
+                    <span class="img-rule-note">JPG/PNG/WebP · Max 5 MB · Auto-compressed</span>
                   </div>
                   <div class="comm-submit-group">
                     <span id="postCharCount" class="char-counter tabular">0 / 300</span>
@@ -558,7 +618,7 @@
               <div class="hub-section-label">Community Guidelines</div>
               <ul class="comm-rules-list">
                 <li>Max <strong>300 characters</strong> per post, <strong>200</strong> per comment.</li>
-                <li><strong>Images only</strong> (JPG/PNG/WebP, max 1 MB, auto-compressed). Videos are disabled.</li>
+                <li><strong>Images only</strong> (JPG/PNG/WebP, max 5 MB, auto-compressed). Videos are disabled.</li>
                 <li>Zero tolerance for profanity, adult, or abusive content — auto-rejected.</li>
                 <li>Tap any learner's name or DP to view their public profile (private info stays hidden).</li>
               </ul>
@@ -1370,7 +1430,7 @@
                 <span>Change DP</span>
                 <input id="editDpInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
               </label>
-              <div class="field-hint">JPG, PNG or WebP · max 1 MB (auto-compressed)</div>
+              <div class="field-hint">JPG, PNG or WebP · max 5 MB (auto-compressed)</div>
             </div>
           </div>
 
@@ -1546,7 +1606,11 @@
     // =========================================================================
     // PERSISTENT SAVE STATE + CROSS-LEVEL ZERO-REPEAT DECK ENGINE
     // =========================================================================
-    const KEY = 'dimagrush_v2';
+    // Strictly namespaced storage per account (eliminates cross-account XP leakage!)
+    const GUEST_KEY = 'dimagrush_save_guest';
+    const saveKeyFor = (uid) => uid ? `dimagrush_save_${uid}` : GUEST_KEY;
+    let currentSaveKey = GUEST_KEY;
+    const KEY = GUEST_KEY; // legacy alias reference for guest fallback
     const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const monthKeyLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const weekKeyLocal = (d = new Date()) => {
@@ -1616,34 +1680,45 @@
         timerOn: true, muted: false
       };
     }
-    function loadSave() {
+    function normalizeLoadedSave(raw) {
+      const s = raw ? { ...defSave(), ...raw } : defSave();
+      const t = todayISO();
+      if (s.todayDate !== t) {
+        s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0;
+        if (s.claimedGifts) { delete s.claimedGifts.q1; delete s.claimedGifts.q3; delete s.claimedGifts.q10m; }
+      }
+      if (s.lastAiUsageDate !== t) {
+        s.lastAiUsageDate = t; s.aiUsageCount = 0;
+      }
+      syncXpBuckets(s);
+      if (s.lastPlayDate) {
+        const diff = dayDiff(s.lastPlayDate, t);
+        if (diff === 2 && s.freezes > 0) { s.freezes -= 1; s.lastPlayDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10); }
+        else if (diff > 1) s.dailyStreak = 0;
+      }
+      return s;
+    }
+    function loadSave(uid = null) {
       try {
-        const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-        const s = raw ? { ...defSave(), ...raw } : defSave();
-        try {
-          const m = localStorage.getItem('dimagrush_medium');
-          if ((m === 'hi' || m === 'en') && !(raw && raw.medium)) s.medium = m;
-        } catch (_) {}
-        const t = todayISO();
-        if (s.todayDate !== t) {
-          s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0;
-          delete s.claimedGifts.q1; delete s.claimedGifts.q3; delete s.claimedGifts.q10m;
-        }
-        if (s.lastAiUsageDate !== t) {
-          s.lastAiUsageDate = t; s.aiUsageCount = 0;
-        }
-        syncXpBuckets(s);
-        if (s.lastPlayDate) {
-          const diff = dayDiff(s.lastPlayDate, t);
-          if (diff === 2 && s.freezes > 0) { s.freezes -= 1; s.lastPlayDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10); }
-          else if (diff > 1) s.dailyStreak = 0;
+        const key = saveKeyFor(uid);
+        const raw = JSON.parse(localStorage.getItem(key) || 'null');
+        const s = normalizeLoadedSave(raw);
+        if (!uid) {
+          try {
+            const m = localStorage.getItem('dimagrush_medium');
+            if ((m === 'hi' || m === 'en') && !(raw && raw.medium)) s.medium = m;
+          } catch (_) {}
         }
         return s;
       } catch (_) { return defSave(); }
     }
     function writeSave(immediate = false) {
       try {
-        localStorage.setItem(KEY, JSON.stringify(save));
+        const activeKey = (window.DimagRushFirebase && window.DimagRushFirebase.getCurrentUser && window.DimagRushFirebase.getCurrentUser())
+          ? saveKeyFor(window.DimagRushFirebase.getCurrentUser().uid)
+          : GUEST_KEY;
+        currentSaveKey = activeKey;
+        localStorage.setItem(activeKey, JSON.stringify(save));
         localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
       } catch (_) {}
       if (window.DimagRushFirebase && window.DimagRushFirebase.isAvailable && window.DimagRushFirebase.getCurrentUser()) {
@@ -1657,7 +1732,9 @@
       if (save.diamondLog.length > 25) save.diamondLog.pop();
     }
 
-    let save = loadSave();
+    // Clear old shared legacy key so it never bleeds into new accounts
+    try { localStorage.removeItem('dimagrush_v2'); } catch (_) {}
+    let save = loadSave(null);
     sfx.muted = !!save.muted;
 
     let activeStream = save.stream || 'pcm';
@@ -3727,7 +3804,127 @@
     // 2-Step First-Time Onboarding Logic (no forced login)
     let onbMed = save.medium || 'en';
     let onbGoal = save.goal || 'c910';
+    let onbAuthMode = 'signin';
     const onbEl = document.getElementById('onboardingOverlay');
+
+    // Interactive Pull-Cord Lamp State & Physics (Starts ON by default!)
+    const LAMP_MOODS = [
+      { key: 'emerald', label: 'Emerald-Gold' },
+      { key: 'amber', label: 'Amber 2200K' },
+      { key: 'daylight', label: 'Daylight 4000K' }
+    ];
+    let lampOn = true;
+    let lampMoodIdx = 0;
+    try {
+      const savedMood = localStorage.getItem('dimagrush_lamp_mood');
+      const idx = LAMP_MOODS.findIndex(m => m.key === savedMood);
+      if (idx >= 0) lampMoodIdx = idx;
+    } catch (_) {}
+
+    const cordHit = document.getElementById('lampCordHit');
+    function applyLampUI() {
+      onbEl.setAttribute('data-lamp', lampOn ? 'on' : 'off');
+      onbEl.setAttribute('data-mood', LAMP_MOODS[lampMoodIdx].key);
+      const lbl = document.getElementById('lampMoodLabel');
+      if (lbl) lbl.textContent = LAMP_MOODS[lampMoodIdx].label;
+      if (cordHit) cordHit.setAttribute('aria-checked', lampOn ? 'true' : 'false');
+      const hint = document.getElementById('lampHintTxt');
+      if (hint) hint.textContent = lampOn ? 'Pull cord to toggle lamp' : 'Lamp is off — pull cord to brighten';
+    }
+    function toggleLamp() {
+      lampOn = !lampOn;
+      sfx.click();
+      applyLampUI();
+    }
+    applyLampUI();
+
+    document.getElementById('lampMoodBtn')?.addEventListener('click', () => {
+      lampMoodIdx = (lampMoodIdx + 1) % LAMP_MOODS.length;
+      try { localStorage.setItem('dimagrush_lamp_mood', LAMP_MOODS[lampMoodIdx].key); } catch (_) {}
+      sfx.click();
+      applyLampUI();
+    });
+
+    if (cordHit) {
+      let dragging = false, startY = 0, pulled = 0, startTime = 0;
+      const onDown = (e) => {
+        dragging = true;
+        startY = e.clientY;
+        pulled = 0;
+        startTime = Date.now();
+        cordHit.classList.add('is-dragging');
+        if (cordHit.setPointerCapture) try { cordHit.setPointerCapture(e.pointerId); } catch (_) {}
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const dy = Math.max(0, Math.min(68, e.clientY - startY));
+        pulled = dy;
+        onbEl.style.setProperty('--pull-y', `${dy}px`);
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        cordHit.classList.remove('is-dragging');
+        onbEl.style.setProperty('--pull-y', '0px');
+        const wasTap = (Date.now() - startTime < 260 && pulled < 10);
+        if (pulled >= 22 || wasTap) toggleLamp();
+      };
+      cordHit.addEventListener('pointerdown', onDown);
+      cordHit.addEventListener('pointermove', onMove);
+      cordHit.addEventListener('pointerup', onUp);
+      cordHit.addEventListener('pointercancel', onUp);
+      cordHit.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onbEl.style.setProperty('--pull-y', '28px');
+          setTimeout(() => { onbEl.style.setProperty('--pull-y', '0px'); toggleLamp(); }, 110);
+        }
+      });
+    }
+
+    function setOnbAuthMode(mode) {
+      onbAuthMode = mode === 'signup' ? 'signup' : 'signin';
+      const isUp = onbAuthMode === 'signup';
+      document.getElementById('onbModeSignIn')?.classList.toggle('active', !isUp);
+      document.getElementById('onbModeSignUp')?.classList.toggle('active', isUp);
+      document.getElementById('onbNameWrap')?.classList.toggle('hidden', !isUp);
+      const sub = document.getElementById('onbEmailSubmitBtn');
+      if (sub) sub.textContent = isUp ? 'Create Account' : 'Sign In';
+      const pw = document.getElementById('onbPassInput');
+      if (pw) pw.setAttribute('autocomplete', isUp ? 'new-password' : 'current-password');
+      setAuthMsg('onbAuthMsg', '');
+    }
+    document.getElementById('onbModeSignIn')?.addEventListener('click', () => { sfx.click(); setOnbAuthMode('signin'); });
+    document.getElementById('onbModeSignUp')?.addEventListener('click', () => { sfx.click(); setOnbAuthMode('signup'); });
+
+    document.getElementById('onbEmailForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      sfx.click();
+      const api = fbApi();
+      if (!api.isAvailable) {
+        setAuthMsg('onbAuthMsg', 'Cloud sign-in unavailable offline. Tap Continue as Guest to start right away!', 'is-err');
+        return;
+      }
+      const name = (document.getElementById('onbNameInput')?.value || '').trim();
+      const email = (document.getElementById('onbEmailInput')?.value || '').trim();
+      const pass = document.getElementById('onbPassInput')?.value || '';
+      const btn = document.getElementById('onbEmailSubmitBtn');
+      btn.disabled = true;
+      onbGoogleClicked = true;
+      setAuthMsg('onbAuthMsg', onbAuthMode === 'signup' ? 'Creating account...' : 'Signing in...', 'is-info');
+      try {
+        if (onbAuthMode === 'signup') await api.signUpEmail(name, email, pass);
+        else await api.signInEmail(email, pass);
+        document.getElementById('onbEmailForm').reset();
+        setAuthMsg('onbAuthMsg', '');
+      } catch (err) {
+        onbGoogleClicked = false;
+        setAuthMsg('onbAuthMsg', api.formatAuthError(err), 'is-err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     function syncOnbUI() {
       document.querySelectorAll('[data-onb-med]').forEach(b => b.classList.toggle('active', b.dataset.onbMed === onbMed));
       document.querySelectorAll('[data-onb-goal]').forEach(b => b.classList.toggle('active', b.dataset.onbGoal === onbGoal));
@@ -3742,6 +3939,8 @@
     function openOnboarding() {
       onbMed = save.medium || 'en';
       onbGoal = save.goal || 'c910';
+      setOnbAuthMode('signin');
+      applyLampUI();
       showOnbStep(1);
       onbEl.classList.remove('hidden');
     }
@@ -4122,39 +4321,101 @@
       updateSyncBadges();
     }
 
-    async function handleAuthSuccess(user, cloudData) {
-      authUser = user;
-      if (user) {
-        save = mergeProgress(save, cloudData);
-        const t = todayISO();
-        if (save.lastLoginXpDate !== t) {
-          save.lastLoginXpDate = t;
-          awardXP(15);
-          if (window.DimagRushToast) window.DimagRushToast('Daily check-in bonus: +15 XP! 🔥', 'ok');
-        }
+    async function handleAuthSuccess(user, cloudData, pubData = null) {
+      authUser = user || null;
+      if (!user) {
+        // Signed out: immediately reset to clean Guest storage (zero carryover!)
+        currentSaveKey = GUEST_KEY;
+        save = loadSave(null);
         activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
-        save.stream = activeStream;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(save));
-          localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
-        } catch (_) {}
-        // Upload merged or local progress immediately to Firestore users/{uid} + publicProfiles/{uid}
-        if (fbApi().isAvailable) {
-          await fbApi().saveUserProgress(save, true);
+        activeFocus = 'mix';
+        renderAuthModal();
+        renderHome();
+        updateAiQuotaUI();
+        if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
+        if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
+        return;
+      }
+
+      // Strictly switch to THIS exact UID's namespaced save slot!
+      currentSaveKey = saveKeyFor(user.uid);
+      const t = todayISO();
+      const cloudRaw = (cloudData && cloudData.dimagrush_v2) ? cloudData.dimagrush_v2 : null;
+      const uidLocalRaw = (() => {
+        try { return JSON.parse(localStorage.getItem(currentSaveKey) || 'null'); }
+        catch (_) { return null; }
+      })();
+
+      if (cloudRaw) {
+        // Existing cloud account -> load ONLY its own Firestore progress!
+        save = normalizeLoadedSave(cloudRaw);
+        if (cloudData.dimagrush_medium === 'hi' || cloudData.dimagrush_medium === 'en') {
+          save.medium = cloudData.dimagrush_medium;
         }
-        // If user signed in from Onboarding Step 1 and already had cloud onboarding, enter app directly!
+        if (cloudData.plan) save.plan = String(cloudData.plan).toLowerCase();
+        if (cloudData.lastAiUsageDate === t) {
+          save.aiUsageCount = Math.max(0, Number(cloudData.aiUsageCount || 0));
+          save.lastAiUsageDate = t;
+        }
+        // Only reconcile strictly with THIS SAME uid's local cache if offline edits were newer
+        if (uidLocalRaw && Number(uidLocalRaw.totalXP || uidLocalRaw.xp || 0) > Number(save.totalXP || save.xp || 0)) {
+          save = mergeProgress(uidLocalRaw, cloudData);
+        }
+        // Reflect own publicProfile XP only if higher (same UID)
+        if (pubData && pubData.uid === user.uid && Number(pubData.totalXP || 0) > Number(save.totalXP || 0)) {
+          save.totalXP = Number(pubData.totalXP || 0);
+          save.xp = save.totalXP;
+        }
+        save.onboarded = true;
+      } else if (uidLocalRaw) {
+        // Returning offline cache for THIS exact UID only
+        save = normalizeLoadedSave(uidLocalRaw);
+      } else {
+        // Brand-new account -> MUST start strictly at 0 XP, 0 streak, empty completed/seenFps!
+        save = defSave();
+        if (pubData && pubData.uid === user.uid && Number(pubData.totalXP || 0) > 0) {
+          save.totalXP = Number(pubData.totalXP || 0);
+          save.xp = save.totalXP;
+        }
         if (onbGoogleClicked) {
-          onbGoogleClicked = false;
-          if (save.onboarded) {
-            onbEl.classList.add('hidden');
-            show('home');
-          } else {
-            showOnbStep(2);
-          }
+          save.medium = onbMed || 'en';
+          save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
+        }
+      }
+
+      if (save.lastLoginXpDate !== t && save.totalXP > 0) {
+        save.lastLoginXpDate = t;
+        awardXP(15);
+        if (window.DimagRushToast) window.DimagRushToast('Daily check-in bonus: +15 XP! 🔥', 'ok');
+      } else if (save.lastLoginXpDate !== t) {
+        save.lastLoginXpDate = t;
+      }
+
+      activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
+      save.stream = activeStream;
+      activeFocus = 'mix';
+      try {
+        localStorage.setItem(currentSaveKey, JSON.stringify(save));
+        localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
+      } catch (_) {}
+
+      // Persist ONLY this account's own clean save back to Firestore
+      if (fbApi().isAvailable) {
+        await fbApi().saveUserProgress(save, true);
+      }
+
+      if (onbGoogleClicked) {
+        onbGoogleClicked = false;
+        if (save.onboarded) {
+          onbEl.classList.add('hidden');
+          show('home');
+        } else {
+          showOnbStep(2);
         }
       }
       renderAuthModal();
       renderHome();
+      updateAiQuotaUI();
       if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(user);
       if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
     }
@@ -4164,8 +4425,8 @@
       document.getElementById('authModal').classList.remove('hidden');
     };
 
-    window.__onDimagRushAuth = (user, cloudData) => {
-      handleAuthSuccess(user, cloudData);
+    window.__onDimagRushAuth = (user, cloudData, pubData) => {
+      handleAuthSuccess(user, cloudData, pubData);
     };
     window.__onDimagRushSyncState = () => {
       updateSyncBadges();
@@ -4180,9 +4441,14 @@
       } catch (err) {
         console.warn('Sign out note:', err);
       }
+      // Immediately clear in-memory state to clean Guest slot (zero carryover!)
       authUser = null;
+      currentSaveKey = GUEST_KEY;
+      save = loadSave(null);
+      activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
+      activeFocus = 'mix';
       renderAuthModal();
-      renderHdr();
+      renderHome();
       updateAiQuotaUI();
       if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
       if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
@@ -4279,7 +4545,21 @@
     });
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'SW_UPDATED' && !swRefreshing) {
+          swRefreshing = true;
+          window.location.reload();
+        }
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        try { reg.update(); } catch (_) {}
+      }).catch(() => {});
     }
 
     window.addEventListener('resize', () => { resizeFx(); if (!physCanvas.classList.contains('hidden')) sizePhys(); });
