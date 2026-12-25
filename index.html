@@ -30,6 +30,96 @@
 <body>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
+  <!-- QUICK 2-STEP FIRST-TIME ONBOARDING (No Forced Login) -->
+  <div id="onboardingOverlay" class="hidden onb-backdrop" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+    <div class="onb-card">
+      <div class="onb-top">
+        <span style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:var(--ink);">DimagRush</span>
+        <div class="onb-dots" aria-hidden="true">
+          <span id="onbDot1" class="onb-dot active"></span>
+          <span id="onbDot2" class="onb-dot"></span>
+        </div>
+      </div>
+
+      <!-- STEP 1: Optional Entry -->
+      <div id="onbStep1">
+        <div class="onb-emblem">D</div>
+        <h1 id="onbTitle" class="onb-title">Practice smarter every day</h1>
+        <p class="onb-sub">Short, adaptive daily quizzes for School (Class 6–12), JEE, NEET, Govt Exams &amp; Languages — in English or हिंदी माध्यम.</p>
+        <div class="onb-perks">
+          <span class="onb-perk">Class 6–12</span>
+          <span class="onb-perk">JEE Main &amp; Adv</span>
+          <span class="onb-perk">NEET</span>
+          <span class="onb-perk">Govt Exams</span>
+          <span class="onb-perk">7 Languages</span>
+        </div>
+        <div class="stack-sm">
+          <button id="onbGuestBtn" type="button" class="btn btn-primary btn-block btn-lg">
+            <span>Continue as Guest</span>
+            <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+          </button>
+          <button id="onbGoogleBtn" type="button" class="btn btn-outline btn-block">
+            <svg class="icon icon-sm"><use href="#i-cloud"/></svg>
+            <span>Sign in with Google / Gmail (Optional)</span>
+          </button>
+        </div>
+        <p class="onb-note">No account required. Your progress saves automatically on this device.</p>
+      </div>
+
+      <!-- STEP 2: Personalize Medium & Goal -->
+      <div id="onbStep2" class="hidden">
+        <h2 class="onb-title" style="font-size:1.38rem;">Personalize your track</h2>
+        <p class="onb-sub" style="margin-top:4px;">Choose your medium &amp; exam goal. You can change both anytime in Profile.</p>
+
+        <div class="onb-section">
+          <div class="onb-label">Study Medium (भाषा)</div>
+          <div class="medium-grid">
+            <button type="button" data-onb-med="en" class="medium-card active">
+              <strong>English Medium</strong>
+              <span>Questions &amp; explanations</span>
+            </button>
+            <button type="button" data-onb-med="hi" class="medium-card">
+              <strong>हिंदी माध्यम</strong>
+              <span>NCERT हिंदी व व्याख्या</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="onb-section">
+          <div class="onb-label">Class / Exam Goal</div>
+          <div class="goal-group-label">School</div>
+          <div class="goal-btn-grid">
+            <button type="button" data-onb-goal="c68" class="goal-choice">Class 6–8</button>
+            <button type="button" data-onb-goal="c910" class="goal-choice active">Class 9–10</button>
+            <button type="button" data-onb-goal="c1112" class="goal-choice">Class 11–12</button>
+          </div>
+          <div class="goal-group-label">Entrance Exams</div>
+          <div class="goal-btn-grid">
+            <button type="button" data-onb-goal="jee_main" class="goal-choice">JEE Main</button>
+            <button type="button" data-onb-goal="jee_adv" class="goal-choice">JEE Advanced</button>
+            <button type="button" data-onb-goal="neet" class="goal-choice">NEET</button>
+          </div>
+          <div class="goal-group-label">Competitive &amp; Languages</div>
+          <div class="goal-btn-grid">
+            <button type="button" data-onb-goal="govt" class="goal-choice">Govt Exams (Reasoning)</button>
+            <button type="button" data-onb-goal="lang" class="goal-choice">Learn Languages</button>
+          </div>
+        </div>
+
+        <div class="onb-foot">
+          <button id="onbBackBtn" type="button" class="btn btn-outline" style="flex-shrink:0;">
+            <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
+          </button>
+          <button id="onbDoneBtn" type="button" class="btn btn-primary btn-block btn-lg">
+            <span>Start Learning</span>
+            <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <!-- Inline SVG Sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
     <defs>
@@ -118,9 +208,10 @@
       <div class="home-toolbar">
         <div class="home-toolbar-top">
           <div class="seg-control" role="tablist" aria-label="Study stream">
-            <button type="button" data-stream="pcm" class="stream-tab active">PCM + IQ</button>
-            <button type="button" data-stream="pcb" class="stream-tab">PCB + IQ</button>
-            <button type="button" data-stream="languages" class="stream-tab">Languages</button>
+            <button type="button" data-stream="pcm" class="stream-tab active">PCM</button>
+            <button type="button" data-stream="pcb" class="stream-tab">PCB</button>
+            <button type="button" data-stream="govt" class="stream-tab">Govt</button>
+            <button type="button" data-stream="languages" class="stream-tab">Lang</button>
           </div>
           <div id="subFilterRow" class="chip-scroll no-scrollbar"></div>
         </div>
@@ -446,13 +537,39 @@
         <button id="openAuthBtn" type="button" class="btn btn-dark btn-sm">Sign in</button>
       </div>
 
-      <div class="section-label">Class / Goal</div>
+      <div class="section-label">Study Medium (भाषा)</div>
       <div class="card card-pad">
-        <div class="chip-wrap">
-          <button type="button" data-goal="c68" class="chip-btn">Class 6–8</button>
-          <button type="button" data-goal="c910" class="chip-btn active">Class 9–10</button>
-          <button type="button" data-goal="c1112" class="chip-btn">Class 11–12</button>
-          <button type="button" data-goal="fun" class="chip-btn">Just for Fun</button>
+        <div class="medium-grid">
+          <button type="button" data-medium="en" class="medium-card active">
+            <strong>English Medium</strong>
+            <span>Default English</span>
+          </button>
+          <button type="button" data-medium="hi" class="medium-card">
+            <strong>हिंदी माध्यम</strong>
+            <span>NCERT हिंदी</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-label">Class / Exam Goal</div>
+      <div class="card card-pad">
+        <div class="goal-group-label">School</div>
+        <div class="goal-btn-grid">
+          <button type="button" data-goal="c68" class="goal-choice">Class 6–8</button>
+          <button type="button" data-goal="c910" class="goal-choice active">Class 9–10</button>
+          <button type="button" data-goal="c1112" class="goal-choice">Class 11–12</button>
+        </div>
+        <div class="goal-group-label">Entrance Exams</div>
+        <div class="goal-btn-grid">
+          <button type="button" data-goal="jee_main" class="goal-choice">JEE Main</button>
+          <button type="button" data-goal="jee_adv" class="goal-choice">JEE Advanced</button>
+          <button type="button" data-goal="neet" class="goal-choice">NEET</button>
+        </div>
+        <div class="goal-group-label">Competitive &amp; Languages</div>
+        <div class="goal-btn-grid">
+          <button type="button" data-goal="govt" class="goal-choice">Govt Exams</button>
+          <button type="button" data-goal="lang" class="goal-choice">Learn Languages</button>
+          <button type="button" data-goal="fun" class="goal-choice">Just for Fun</button>
         </div>
       </div>
 
@@ -881,6 +998,7 @@
     </div>
   </div>
 
+  <script src="./banks.js"></script>
   <script>
   (() => {
     'use strict';
@@ -979,6 +1097,8 @@
         xp: 0, diamonds: 60,
         diamondLog: [{ label: 'Welcome Bonus', delta: 60, date: todayISO() }],
         hearts: 5, freezes: 0, timeBoosts: 1, doubleXpUntil: 0,
+        onboarded: false,
+        medium: 'en',      // 'en' = English Medium, 'hi' = हिंदी माध्यम
         goal: 'c910',
         stream: 'pcm',
         stage: 1, sub: 1, completed: {},
@@ -1027,7 +1147,23 @@
     let activeLang = 'german';
     let activeLangLvl = 'beginner';
 
-    const GOAL_LABELS = { c68: 'Class 6–8', c910: 'Class 9–10', c1112: 'Class 11–12', fun: 'Just for Fun' };
+    const GOAL_LABELS = {
+      c68: 'Class 6–8', c910: 'Class 9–10', c1112: 'Class 11–12',
+      jee_main: 'JEE Main', jee_adv: 'JEE Advanced', neet: 'NEET',
+      govt: 'Govt Exams', lang: 'Languages', fun: 'Just for Fun'
+    };
+    const GOAL_LABELS_HI = {
+      c68: 'कक्षा 6–8', c910: 'कक्षा 9–10', c1112: 'कक्षा 11–12',
+      jee_main: 'JEE मेन', jee_adv: 'JEE एडवांस्ड', neet: 'NEET',
+      govt: 'सरकारी परीक्षाएँ', lang: 'भाषाएँ सीखें', fun: 'मनोरंजन'
+    };
+    const GOAL_TO_STREAM = {
+      c68: 'pcm', c910: 'pcm', c1112: 'pcm',
+      jee_main: 'pcm', jee_adv: 'pcm', neet: 'pcb',
+      govt: 'govt', lang: 'languages', fun: 'pcm'
+    };
+    const isHiMode = () => save.medium === 'hi';
+    const gLabel = (g) => (isHiMode() && GOAL_LABELS_HI[g]) ? GOAL_LABELS_HI[g] : (GOAL_LABELS[g] || 'Class 9–10');
     const getTime = (lvl, superHots = false) => lvl === 1 ? 30 : lvl === 2 ? 40 : lvl === 3 ? 50 : lvl === 4 ? 60 : (superHots ? 120 : 90);
     const fmtClock = (s) => { const n = Math.max(0, Math.ceil(s)); return n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `${n}s`; };
     const fmtMMSS = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -1039,7 +1175,15 @@
       4: { label: 'Pro · 1m', cls: 'diff-4' },
       5: { label: 'HOTS · 1:30', cls: 'diff-5' }
     };
-    const SUBJ_LABEL = { maths: 'Maths', biology: 'Biology', physics: 'Physics', chemistry: 'Chemistry', iq: 'IQ', languages: 'Languages' };
+    const SUBJ_LABEL = {
+      maths: 'Maths', biology: 'Biology', physics: 'Physics', chemistry: 'Chemistry', iq: 'IQ', languages: 'Languages',
+      series: 'Series', coding: 'Coding', blood: 'Blood Rel.', direction: 'Directions', analogy: 'Analogy', syllogism: 'Syllogism'
+    };
+    const SUBJ_LABEL_HI = {
+      maths: 'गणित', biology: 'जीव विज्ञान', physics: 'भौतिकी', chemistry: 'रसायन', iq: 'तर्कशक्ति', languages: 'भाषाएँ',
+      series: 'शृंखला', coding: 'कोडिंग', blood: 'रक्त संबंध', direction: 'दिशा ज्ञान', analogy: 'सादृश्य', syllogism: 'न्याय निगमन'
+    };
+    const sLabel = (k) => (isHiMode() && k !== 'languages' && SUBJ_LABEL_HI[k]) ? SUBJ_LABEL_HI[k] : (SUBJ_LABEL[k] || k);
     const LANG_NAMES = { german: 'Deutsch (German)', hindi: 'हिन्दी (Hindi)', english: 'English', french: 'Français (French)', spanish: 'Español (Spanish)', japanese: '日本語 (Japanese)', korean: '한국어 (Korean)' };
 
     function buildCurve(stageNum, sub = 1) {
@@ -1053,6 +1197,26 @@
         if (isChest) return [1, 1, 2, 2, 2, 3];
         if (stageNum <= 2) return sub <= 4 ? [1, 1, 1, 2, 2, 2] : [1, 1, 2, 2, 2, 3];
         return [1, 2, 2, 2, 3, 3];
+      }
+      // JEE Main / NEET: Balanced formula & NCERT speed progression
+      if (g === 'jee_main' || g === 'neet') {
+        if (sub <= 2 && stageNum === 1) return [2, 2, 3, 3, 3, 4];
+        if (isBoss) return [3, 4, 4, 5, 5, 5];
+        if (isChest) return [3, 3, 4, 4, 4, 5];
+        return stageNum >= 2 ? [3, 3, 4, 4, 5, 5] : [2, 3, 3, 4, 4, 4];
+      }
+      // JEE Advanced: Multi-concept & HOTS progression
+      if (g === 'jee_adv') {
+        if (sub <= 2 && stageNum === 1) return [3, 3, 3, 4, 4, 4];
+        if (isBoss) return [4, 4, 5, 5, 5, 5];
+        return [3, 4, 4, 4, 5, 5];
+      }
+      // Govt Exams (SSC/Railway/Banking): Friendly speed warm-up -> exam level
+      if (g === 'govt') {
+        if (sub <= 2 && stageNum === 1) return [1, 1, 2, 2, 2, 3];
+        if (isBoss) return [2, 3, 3, 4, 4, 5];
+        if (isChest) return [2, 2, 3, 3, 4, 4];
+        return stageNum >= 2 ? [2, 3, 3, 4, 4, 5] : [1, 2, 2, 3, 3, 4];
       }
       // Class 11–12: Respects senior-secondary level (no elementary arithmetic warm-ups)
       if (g === 'c1112') {
@@ -1096,7 +1260,29 @@
     }
 
     // Cross-level persistent shuffled deck — ZERO repeats until the entire bank is exhausted!
-    function drawFromDeck(deckKey, pool) {
+    function localizeSchoolItem(item) {
+      if (!isHiMode() || !window.DIMAGRUSH_BANKS || !window.DIMAGRUSH_BANKS.SCHOOL_HI) return item;
+      const key = `${item.q}||${item.eq}`;
+      const hi = window.DIMAGRUSH_BANKS.SCHOOL_HI[key];
+      if (!hi) return item;
+      return { q: hi.q, eq: hi.eq, o: hi.o, h: hi.h, e: hi.e };
+    }
+
+    function localizeBilingualItem(item) {
+      if (isHiMode() && item.q_hi) {
+        return {
+          q: item.q_hi,
+          eq: item.eq_hi || item.eq,
+          o: item.o_hi || item.o,
+          h: item.h_hi || item.h,
+          e: item.e_hi || item.e,
+          lvl: item.lvl
+        };
+      }
+      return item;
+    }
+
+    function drawFromDeck(deckKey, pool, mode = 'school') {
       let st = save.deckState[deckKey];
       if (!st || !Array.isArray(st.order) || st.order.length !== pool.length || st.pos >= st.order.length) {
         const prevLast = st && st.order && st.order.length ? st.order[st.order.length - 1] : -1;
@@ -1107,9 +1293,17 @@
       const chosenIdx = st.order[st.pos];
       st.pos += 1;
       save.deckState[deckKey] = st;
-      const item = pool[chosenIdx];
+      const raw = pool[chosenIdx];
+      const item = mode === 'bilingual' ? localizeBilingualItem(raw) : localizeSchoolItem(raw);
       const opts = shuffle(item.o.map((t, i) => ({ t, r: i === 0 })));
       return { item, options: opts.map(x => x.t), answerIdx: opts.findIndex(x => x.r) };
+    }
+
+    function pickByLvl(arr, targetLvl) {
+      const exact = arr.filter(x => x.lvl === targetLvl);
+      if (exact.length >= 2) return exact;
+      const near = arr.filter(x => Math.abs(x.lvl - targetLvl) <= 1);
+      return near.length ? near : arr;
     }
 
     // Dynamic signature guard so even generated Maths/Physics/IQ don't repeat across consecutive levels
@@ -1396,12 +1590,13 @@
         if (lvl === 1) {
           if (save.goal !== 'c68') {
             const mode = pick(['perim', 'pct10', 'sq', 'onestep', 'mul9', 'unit']);
-            if (mode === 'pct10') { const base = rand(4, 15) * 20, pct = pick([10, 20, 25]); const ans = Math.round(base * pct / 100); return { cat: 'maths', lvl, prompt: 'Find quickly:', vis: 'eq', eq: `${pct}% of ${base} = ?`, sub: 'Percentage Warm-up', hint: `10% of ${base} = ${base / 10}.`, explain: `${pct}% of ${base} = ${ans}.`, ...numOpts(ans, [-10, -5, 5, 10]) }; }
-            if (mode === 'sq') { const n = rand(11, 16); return { cat: 'maths', lvl, prompt: 'Find the square:', vis: 'eq', eq: `${n}² = ?`, sub: 'Quick Squares', hint: `${n} × ${n}.`, explain: `${n}² = ${n * n}.`, ...numOpts(n * n, [-10, -2, 2, 10]) }; }
-            if (mode === 'onestep') { const x = rand(4, 14), m = pick([2, 3, 4]), b = rand(3, 12), rhs = m * x + b; return { cat: 'maths', lvl, prompt: 'Solve for x:', vis: 'eq', eq: `${m}x + ${b} = ${rhs}`, sub: 'Algebra Warm-up', hint: `Subtract ${b}, then divide by ${m}.`, explain: `${m}x = ${rhs - b} ⇒ x = ${x}.`, ...numOpts(x, [-3, -1, 1, 2, 3]) }; }
-            if (mode === 'mul9') { const a = rand(12, 28); return { cat: 'maths', lvl, prompt: 'Use the ×9 shortcut:', vis: 'eq', eq: `${a} × 9 = ?`, sub: '(×10) − number', hint: `${a * 10} − ${a}.`, explain: `${a * 10} − ${a} = ${a * 9}.`, ...numOpts(a * 9, [-9, -2, 2, 9, 10]) }; }
-            if (mode === 'perim') { const l = rand(6, 16), w = rand(4, 11), p = 2 * (l + w); return { cat: 'maths', lvl, prompt: `Perimeter of a rectangle (${l} cm × ${w} cm):`, vis: 'eq', eq: `2 × (${l} + ${w})`, sub: 'Geometry Warm-up', hint: 'Add length + width, then double.', explain: `2 × ${l + w} = ${p} cm.`, ...numOpts(p, [-4, -2, 2, 4, () => l * w], 'cm') }; }
-            const km = rand(2, 12); return { cat: 'maths', lvl, prompt: `Convert ${km} km into metres:`, vis: 'eq', eq: `${km} km = ? m`, sub: 'Unit Conversion', hint: '1 km = 1000 m.', explain: `${km} × 1000 = ${km * 1000} m.`, ...numOpts(km * 1000, [-500, 500, 1000, () => km * 100], 'm') };
+            const hi = isHiMode();
+            if (mode === 'pct10') { const base = rand(4, 15) * 20, pct = pick([10, 20, 25]); const ans = Math.round(base * pct / 100); return { cat: 'maths', lvl, prompt: hi ? 'जल्दी ज्ञात करें:' : 'Find quickly:', vis: 'eq', eq: hi ? `${base} का ${pct}% = ?` : `${pct}% of ${base} = ?`, sub: hi ? 'प्रतिशत अभ्यास' : 'Percentage Warm-up', hint: hi ? `${base} का 10% = ${base / 10}।` : `10% of ${base} = ${base / 10}.`, explain: hi ? `${base} का ${pct}% = ${ans}।` : `${pct}% of ${base} = ${ans}.`, ...numOpts(ans, [-10, -5, 5, 10]) }; }
+            if (mode === 'sq') { const n = rand(11, 16); return { cat: 'maths', lvl, prompt: hi ? 'वर्ग ज्ञात करें:' : 'Find the square:', vis: 'eq', eq: `${n}² = ?`, sub: hi ? 'त्वरित वर्ग' : 'Quick Squares', hint: `${n} × ${n}`, explain: `${n}² = ${n * n}`, ...numOpts(n * n, [-10, -2, 2, 10]) }; }
+            if (mode === 'onestep') { const x = rand(4, 14), m = pick([2, 3, 4]), b = rand(3, 12), rhs = m * x + b; return { cat: 'maths', lvl, prompt: hi ? 'x का मान ज्ञात करें:' : 'Solve for x:', vis: 'eq', eq: `${m}x + ${b} = ${rhs}`, sub: hi ? 'बीजगणित' : 'Algebra Warm-up', hint: hi ? `${b} घटाएँ, फिर ${m} से भाग दें।` : `Subtract ${b}, then divide by ${m}.`, explain: `${m}x = ${rhs - b} ⇒ x = ${x}`, ...numOpts(x, [-3, -1, 1, 2, 3]) }; }
+            if (mode === 'mul9') { const a = rand(12, 28); return { cat: 'maths', lvl, prompt: hi ? '×9 ट्रिक से गुणा करें:' : 'Use the ×9 shortcut:', vis: 'eq', eq: `${a} × 9 = ?`, sub: hi ? '(×10) − संख्या' : '(×10) − number', hint: `${a * 10} − ${a}`, explain: `${a * 10} − ${a} = ${a * 9}`, ...numOpts(a * 9, [-9, -2, 2, 9, 10]) }; }
+            if (mode === 'perim') { const l = rand(6, 16), w = rand(4, 11), p = 2 * (l + w); return { cat: 'maths', lvl, prompt: hi ? `आयत (${l} cm × ${w} cm) का परिमाप:` : `Perimeter of a rectangle (${l} cm × ${w} cm):`, vis: 'eq', eq: `2 × (${l} + ${w})`, sub: hi ? 'ज्यामिति' : 'Geometry Warm-up', hint: hi ? 'लंबाई + चौड़ाई जोड़कर दोगुना करें।' : 'Add length + width, then double.', explain: `2 × ${l + w} = ${p} cm`, ...numOpts(p, [-4, -2, 2, 4, () => l * w], 'cm') }; }
+            const km = rand(2, 12); return { cat: 'maths', lvl, prompt: hi ? `${km} km को मीटर में बदलें:` : `Convert ${km} km into metres:`, vis: 'eq', eq: `${km} km = ? m`, sub: hi ? 'इकाई रूपांतरण' : 'Unit Conversion', hint: '1 km = 1000 m', explain: `${km} × 1000 = ${km * 1000} m`, ...numOpts(km * 1000, [-500, 500, 1000, () => km * 100], 'm') };
           }
           const mode = pick(['add', 'sub', 'mul', 'missing', 'perim', 'unit']);
           if (mode === 'add') { const a = rand(12, 38), b = rand(7, 29); return { cat: 'maths', lvl, prompt: 'Add mentally:', vis: 'eq', eq: `${a} + ${b} = ?`, sub: 'Mental Speed', hint: `Add tens first, then ones.`, explain: `${a} + ${b} = ${a + b}.`, ...numOpts(a + b, [-4, -2, -1, 1, 2, 4]) }; }
@@ -1806,6 +2001,91 @@
       return rawLvl;
     }
 
+    function trDyn(q) {
+      if (!isHiMode() || !q) return q;
+      const reps = [
+        ['Add mentally:', 'मन में जोड़ें:'],
+        ['Find the difference:', 'अंतर ज्ञात करें:'],
+        ['Multiply quickly:', 'जल्दी गुणा करें:'],
+        ['Find the missing number:', 'लुप्त संख्या ज्ञात करें:'],
+        ['Perimeter of a rectangle', 'आयत का परिमाप'],
+        ['Convert ', 'बदलें: '],
+        ['into metres:', 'को मीटर में:'],
+        ['Use the ×5 trick:', '×5 ट्रिक का उपयोग करें:'],
+        ['Use the ×9 trick:', '×9 ट्रिक का उपयोग करें:'],
+        ['Use the ×11 shortcut:', '×11 शॉर्टकट लगाएँ:'],
+        ['Find the percentage:', 'प्रतिशत ज्ञात करें:'],
+        ['Find the square root:', 'वर्गमूल ज्ञात करें:'],
+        ['Find the square:', 'वर्ग ज्ञात करें:'],
+        ['Find the average of', 'औसत ज्ञात करें:'],
+        ['Divide ₹', '₹ बाँटें: '],
+        ['in ratio', 'को अनुपात'],
+        ['Larger share?', 'बड़ा हिस्सा?'],
+        ['Evaluate using', 'मान ज्ञात करें:'],
+        ['Simple Interest on', 'साधारण ब्याज:'],
+        ['at ', 'दर '],
+        ['Right triangle legs are', 'समकोण त्रिभुज की भुजाएँ'],
+        ['Hypotenuse?', 'कर्ण?'],
+        ['Bought for', 'खरीद मूल्य'],
+        ['profit. Selling price?', 'लाभ पर विक्रय मूल्य?'],
+        ['Solve for x:', 'x का मान ज्ञात करें:'],
+        ['If x + y =', 'यदि x + y ='],
+        ['Two angles of a triangle are', 'त्रिभुज के दो कोण'],
+        ['Find the 3rd angle:', 'तीसरा कोण?'],
+        ['Value of ', 'मान: '],
+        ['A car moves at', 'एक कार की चाल'],
+        ['Distance covered?', 'तय दूरी?'],
+        ['Momentum of a', 'संवेग:'],
+        ['ball moving at', 'गेंद की चाल'],
+        ['Push a', 'बल लगाएँ:'],
+        ['Required force?', 'आवश्यक बल?'],
+        ['force pushes a box', 'बल बक्से को धकेलता है'],
+        ['Work done?', 'किया गया कार्य?'],
+        ['Kinetic energy of a', 'गतिज ऊर्जा:'],
+        ['object moving at', 'वस्तु की चाल'],
+        ['flows through a', 'धारा प्रवाहित'],
+        ['Voltage?', 'विभवांतर (V)?'],
+        ['Complete the number pattern:', 'संख्या पैटर्न पूरा करें:'],
+        ['Mental Speed', 'मानसिक गति'],
+        ['Mental Subtraction', 'मानसिक घटाव'],
+        ['Tables Fluency', 'पहाड़ा अभ्यास'],
+        ['Reverse Thinking', 'विपरीत चिंतन'],
+        ['Geometry Warm-up', 'ज्यामिति'],
+        ['Unit Conversion', 'इकाई रूपांतरण'],
+        ['Percentage Sense', 'प्रतिशत समझ'],
+        ['Key Squares', 'महत्वपूर्ण वर्ग'],
+        ['Square Roots', 'वर्गमूल'],
+        ['Ratio & Proportion', 'अनुपात व समानुपात'],
+        ['Algebraic Identity', 'बीजगणितीय सर्वसमिका'],
+        ['Commercial Maths', 'व्यावसायिक गणित'],
+        ['Pythagoras Theorem', 'पाइथागोरस प्रमेय'],
+        ['Profit & Loss', 'लाभ व हानि'],
+        ['Linear Equations', 'रैखिक समीकरण'],
+        ['Speed Conversion', 'चाल रूपांतरण'],
+        ['Triangle Geometry', 'त्रिभुज ज्यामिति'],
+        ['Arithmetic Progression · HOTS', 'समांतर श्रेणी · HOTS'],
+        ['Time & Work · HOTS', 'समय व कार्य · HOTS'],
+        ['Relative Motion · HOTS', 'सापेक्ष गति · HOTS'],
+        ['Successive Discounts · HOTS', 'क्रमिक छूट · HOTS'],
+        ['Adds +', 'हर बार +'],
+        ['each step.', 'जुड़ता है।'],
+        ['Doubles (×2).', 'दोगुना (×2) हो रहा है।'],
+        ['Consecutive perfect squares!', 'लगातार पूर्ण वर्ग संख्याएँ!'],
+        ['Gap grows by +1 each step.', 'अंतर हर बार +1 बढ़ता है।'],
+        ['Each tile = sum of previous 2.', 'प्रत्येक पद = पिछले 2 का योग।'],
+        ['days', 'दिन']
+      ];
+      let p = q.prompt || '', h = q.hint || '', e = q.explain || '', s = q.sub || '';
+      for (const [en, hi] of reps) {
+        p = p.split(en).join(hi);
+        h = h.split(en).join(hi);
+        e = e.split(en).join(hi);
+        s = s.split(en).join(hi);
+      }
+      const opts = Array.isArray(q.options) ? q.options.map(o => String(o).replace(/days$/, 'दिन')) : q.options;
+      return { ...q, prompt: p, hint: h, explain: e, sub: s, options: opts };
+    }
+
     function makeQuestion(lvl, superHots, qIndex, forcedStream = null) {
       const stream = forcedStream || activeStream;
       if (stream === 'languages') {
@@ -1814,18 +2094,58 @@
         q.timeLimit = getTime(q.lvl, false);
         return q;
       }
+      const B = window.DIMAGRUSH_BANKS || {};
+      // Dedicated Govt Exams Track (SSC, Railway, Banking, State Exams Reasoning)
+      if (stream === 'govt' && B.GOVT) {
+        const gCats = ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'];
+        const chosen = activeFocus === 'mix' ? gCats[qIndex % gCats.length] : (gCats.includes(activeFocus) ? activeFocus : gCats[0]);
+        const pool = pickByLvl(B.GOVT[chosen] || B.GOVT.series, lvl);
+        const { item, options, answerIdx } = drawFromDeck(`govt_${chosen}_${lvl}`, pool, 'bilingual');
+        const q = {
+          cat: chosen, lvl: item.lvl || lvl, prompt: item.q, vis: 'eq', eq: item.eq,
+          sub: `${sLabel(chosen)} · ${gLabel('govt')}`, hint: item.h, explain: item.e,
+          options, answerIdx, timeLimit: getTime(lvl, false)
+        };
+        return q;
+      }
+      // Dedicated JEE Main / JEE Advanced / NEET Exam Banks (blended cleanly with goal)
+      if (save.goal === 'jee_main' && stream === 'pcm' && B.JEE_MAIN) {
+        const list = ['physics', 'chemistry', 'maths'];
+        const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (list.includes(activeFocus) ? activeFocus : 'physics');
+        const effLvl = Math.min(5, Math.max(2, lvl));
+        const pool = pickByLvl(B.JEE_MAIN[chosen], effLvl);
+        const { item, options, answerIdx } = drawFromDeck(`jeem_${chosen}_${effLvl}`, pool, 'bilingual');
+        return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_main')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+      }
+      if (save.goal === 'jee_adv' && stream === 'pcm' && B.JEE_ADV) {
+        const list = ['physics', 'chemistry', 'maths'];
+        const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (list.includes(activeFocus) ? activeFocus : 'physics');
+        const effLvl = Math.min(5, Math.max(3, lvl));
+        const pool = pickByLvl(B.JEE_ADV[chosen], effLvl);
+        const { item, options, answerIdx } = drawFromDeck(`jeea_${chosen}_${effLvl}`, pool, 'bilingual');
+        return { cat: chosen, lvl: effLvl, superHots: effLvl === 5, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_adv')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+      }
+      if (save.goal === 'neet' && stream === 'pcb' && B.NEET) {
+        const list = ['biology', 'biology', 'physics', 'chemistry'];
+        const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (['biology', 'physics', 'chemistry'].includes(activeFocus) ? activeFocus : 'biology');
+        const effLvl = Math.min(5, Math.max(2, lvl));
+        const pool = pickByLvl(B.NEET[chosen], effLvl);
+        const { item, options, answerIdx } = drawFromDeck(`neet_${chosen}_${effLvl}`, pool, 'bilingual');
+        return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('neet')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+      }
+      // School Tracks (Class 6–8, 9–10, 11–12 & Fun) — strictly grade-aligned & bilingual!
       const streamList = stream === 'pcm' ? ['maths', 'physics', 'chemistry', 'iq'] : ['biology', 'physics', 'chemistry', 'iq'];
       const chosen = activeFocus === 'mix' ? streamList[qIndex % streamList.length] : activeFocus;
       const effLvl = clampLvlForGrade(chosen, lvl, stream);
       const effSuper = superHots && effLvl === 5 && save.goal !== 'c68';
       let q;
-      if (chosen === 'maths') q = genMaths(effLvl, effSuper);
+      if (chosen === 'maths') q = trDyn(genMaths(effLvl, effSuper));
       else if (chosen === 'biology') {
         const { item, options, answerIdx } = drawFromDeck(`bio_${effLvl}`, BIO_BANK[effLvl] || BIO_BANK[1]);
-        q = { cat: 'biology', lvl: effLvl, superHots: effSuper, prompt: item.q, vis: 'eq', eq: item.eq, sub: `Biology · ${GOAL_LABELS[save.goal] || 'PCB'}`, hint: item.h, explain: item.e, options, answerIdx };
-      } else if (chosen === 'physics') q = genPhysics(effLvl, effSuper);
+        q = { cat: 'biology', lvl: effLvl, superHots: effSuper, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel('biology')} · ${gLabel(save.goal)}`, hint: item.h, explain: item.e, options, answerIdx };
+      } else if (chosen === 'physics') q = trDyn(genPhysics(effLvl, effSuper));
       else if (chosen === 'chemistry') q = genChemistry(effLvl);
-      else q = genIQ(effLvl);
+      else q = trDyn(genIQ(effLvl));
       q.timeLimit = getTime(q.lvl, !!q.superHots);
       return q;
     }
@@ -2053,11 +2373,38 @@
           b.addEventListener('click', () => { sfx.click(); activeLang = item.k; renderHome(); });
           row.appendChild(b);
         });
+      } else if (activeStream === 'govt') {
+        langRow.classList.remove('is-open');
+        const hi = isHiMode();
+        const opts = [
+          { k: 'mix', l: hi ? 'सभी विषय' : 'All Reasoning' },
+          { k: 'series', l: hi ? 'शृंखला' : 'Series' },
+          { k: 'coding', l: hi ? 'कोडिंग' : 'Coding' },
+          { k: 'blood', l: hi ? 'रक्त संबंध' : 'Blood Rel.' },
+          { k: 'direction', l: hi ? 'दिशा ज्ञान' : 'Directions' },
+          { k: 'analogy', l: hi ? 'सादृश्य' : 'Analogy' },
+          { k: 'syllogism', l: hi ? 'न्याय निगमन' : 'Syllogism' }
+        ];
+        if (!opts.some(o => o.k === activeFocus)) activeFocus = 'mix';
+        opts.forEach(item => {
+          const b = document.createElement('button'); b.type = 'button';
+          b.className = `chip-btn ${activeFocus === item.k ? 'active' : ''}`;
+          b.textContent = item.l;
+          b.addEventListener('click', () => { sfx.click(); activeFocus = item.k; renderHome(); });
+          row.appendChild(b);
+        });
       } else {
         langRow.classList.remove('is-open');
+        const hi = isHiMode();
+        const isJee = (save.goal === 'jee_main' || save.goal === 'jee_adv') && activeStream === 'pcm';
+        const isNeet = save.goal === 'neet' && activeStream === 'pcb';
         const opts = activeStream === 'pcm'
-          ? [{ k: 'mix', l: 'All PCM + IQ' }, { k: 'maths', l: 'Maths' }, { k: 'physics', l: 'Physics' }, { k: 'chemistry', l: 'Chemistry' }, { k: 'iq', l: 'IQ' }]
-          : [{ k: 'mix', l: 'All PCB + IQ' }, { k: 'biology', l: 'Biology' }, { k: 'physics', l: 'Physics' }, { k: 'chemistry', l: 'Chemistry' }, { k: 'iq', l: 'IQ' }];
+          ? (isJee
+            ? [{ k: 'mix', l: hi ? 'सभी (PCM)' : 'All PCM' }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }, { k: 'maths', l: sLabel('maths') }]
+            : [{ k: 'mix', l: hi ? 'सभी PCM + IQ' : 'All PCM + IQ' }, { k: 'maths', l: sLabel('maths') }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }, { k: 'iq', l: sLabel('iq') }])
+          : (isNeet
+            ? [{ k: 'mix', l: hi ? 'सभी (PCB)' : 'All PCB' }, { k: 'biology', l: sLabel('biology') }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }]
+            : [{ k: 'mix', l: hi ? 'सभी PCB + IQ' : 'All PCB + IQ' }, { k: 'biology', l: sLabel('biology') }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }, { k: 'iq', l: sLabel('iq') }]);
         if (!opts.some(o => o.k === activeFocus)) activeFocus = 'mix';
         opts.forEach(item => {
           const b = document.createElement('button'); b.type = 'button';
@@ -2129,16 +2476,48 @@
       document.querySelectorAll('.stream-tab').forEach(b => b.classList.toggle('active', b.dataset.stream === activeStream));
       document.querySelectorAll('[data-langlvl]').forEach(b => b.classList.toggle('active', b.dataset.langlvl === activeLangLvl));
       document.querySelectorAll('[data-goal]').forEach(b => b.classList.toggle('active', b.dataset.goal === save.goal));
+      document.querySelectorAll('[data-medium]').forEach(b => b.classList.toggle('active', b.dataset.medium === (save.medium || 'en')));
 
-      const streamName = activeStream === 'pcm' ? 'PCM + IQ' : activeStream === 'pcb' ? 'PCB + IQ' : `${LANG_NAMES[activeLang]}`;
+      const hi = isHiMode();
+      const streamName = activeStream === 'pcm'
+        ? (hi ? 'PCM ट्रैक' : 'PCM Track')
+        : activeStream === 'pcb'
+          ? (hi ? 'PCB ट्रैक' : 'PCB Track')
+          : activeStream === 'govt'
+            ? (hi ? 'सरकारी परीक्षाएँ' : 'Govt Exams')
+            : `${LANG_NAMES[activeLang]}`;
       document.getElementById('heroStreamBadge').textContent = streamName;
-      document.getElementById('heroGoalBadge').textContent = GOAL_LABELS[save.goal] || 'Class 9–10';
-      document.getElementById('stageTitle').textContent = `Stage ${save.stage} · ${activeStream === 'languages' ? 'Languages' : activeStream === 'pcb' ? 'PCB Track' : 'PCM Track'}`;
+      document.getElementById('heroGoalBadge').textContent = activeStream === 'languages'
+        ? activeLangLvl.toUpperCase()
+        : activeStream === 'govt'
+          ? (hi ? 'SSC · रेलवे · बैंकिंग' : 'SSC · RRB · Banking')
+          : gLabel(save.goal);
+      document.getElementById('stageTitle').textContent = activeStream === 'languages'
+        ? `Stage ${save.stage} · ${LANG_NAMES[activeLang].split(' ')[0]}`
+        : activeStream === 'govt'
+          ? (hi ? `स्टेज ${save.stage} · तर्कशक्ति व अभिरुचि` : `Stage ${save.stage} · Reasoning & Aptitude`)
+          : save.goal === 'jee_adv' && activeStream === 'pcm'
+            ? (hi ? `स्टेज ${save.stage} · JEE एडवांस्ड` : `Stage ${save.stage} · JEE Advanced`)
+            : save.goal === 'jee_main' && activeStream === 'pcm'
+              ? (hi ? `स्टेज ${save.stage} · JEE मेन` : `Stage ${save.stage} · JEE Main`)
+              : save.goal === 'neet' && activeStream === 'pcb'
+                ? (hi ? `स्टेज ${save.stage} · NEET अभ्यास` : `Stage ${save.stage} · NEET Track`)
+                : hi
+                  ? `स्टेज ${save.stage} · ${activeStream === 'pcb' ? 'PCB ट्रैक' : 'PCM ट्रैक'}`
+                  : `Stage ${save.stage} · ${activeStream === 'pcb' ? 'PCB Track' : 'PCM Track'}`;
       document.getElementById('stageSub').textContent = activeStream === 'languages'
         ? `Sequential ${activeLangLvl} words with Listen, Slow & Speak checks.`
-        : activeStream === 'pcb'
-          ? 'NCERT Biology, PCB Physics, Chemistry & IQ.'
-          : 'Speed Maths, Physics, Chemistry & Logic IQ.';
+        : activeStream === 'govt'
+          ? (hi ? 'SSC, रेलवे, बैंकिंग व राज्य परीक्षाओं के लिए शृंखला, कोडिंग, रक्त संबंध व दिशा प्रश्न।' : 'SSC, Railway, Banking & State level Series, Coding, Blood Relations, Directions & Logic.')
+          : save.goal === 'jee_adv' && activeStream === 'pcm'
+            ? (hi ? 'गहन बहु-संकल्पना भौतिकी, रसायन और गणित प्रश्न।' : 'Multi-concept Physics, Chemistry & Maths problems.')
+            : save.goal === 'jee_main' && activeStream === 'pcm'
+              ? (hi ? 'NCERT + गति आधारित भौतिकी, रसायन और गणित।' : 'NCERT concepts & speed numericals in Physics, Chemistry & Maths.')
+              : save.goal === 'neet' && activeStream === 'pcb'
+                ? (hi ? 'NCERT आधारित वनस्पति व जंतु विज्ञान, भौतिकी और रसायन।' : 'NCERT-aligned Botany, Zoology, Physics & Chemistry.')
+                : activeStream === 'pcb'
+                  ? (hi ? 'NCERT जीव विज्ञान, भौतिकी, रसायन व तर्कशक्ति।' : 'NCERT Biology, PCB Physics, Chemistry & IQ.')
+                  : (hi ? 'त्वरित गणित, भौतिकी, रसायन व तर्कशक्ति।' : 'Speed Maths, Physics, Chemistry & Logic IQ.');
 
       document.getElementById('stageNumTxt').textContent = save.stage;
       document.getElementById('quickPlayCode').textContent = `${save.stage}.${save.sub}`;
@@ -2335,7 +2714,7 @@
     function startDailyChallenge() {
       sfx.click();
       if (save.hearts <= 0) save.hearts = 5;
-      const dLvls = save.goal === 'c68' ? [1, 2, 3] : save.goal === 'c1112' ? [3, 4, 5] : [2, 3, 4];
+      const dLvls = save.goal === 'c68' ? [1, 2, 3] : (save.goal === 'c1112' || save.goal === 'jee_main' || save.goal === 'neet') ? [3, 4, 5] : save.goal === 'jee_adv' ? [3, 4, 5] : [2, 3, 4];
       run = { mode: 'daily', stageNum: save.stage, sub: save.sub, questions: dLvls.map((lvl, i) => makeQuestion(lvl, i === 2 && save.goal === 'c1112', i)), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
@@ -2369,12 +2748,16 @@
       document.getElementById('hudSubCode').textContent = run.mode === 'daily' ? 'DAILY' : run.mode === 'practice' ? 'SET 10' : run.mode === 'ai' ? 'AI SET' : `${run.stageNum}.${run.sub}`;
       const ds = DIFF_STYLE[q.lvl], dp = document.getElementById('hudDiffPill');
       dp.className = `diff-pill ${ds.cls}`; dp.textContent = q.superHots ? 'HOTS · 2m' : ds.label;
-      document.getElementById('hudSubjPill').textContent = SUBJ_LABEL[q.cat] || q.cat;
+      document.getElementById('hudSubjPill').textContent = sLabel(q.cat);
       document.getElementById('qMeta').textContent = `Question ${run.idx + 1} of ${run.questions.length}`;
       document.getElementById('qTitle').textContent = q.prompt;
       document.getElementById('hintBox').classList.add('hidden');
       document.getElementById('hintTxt').textContent = q.hint;
       document.getElementById('hintBtn').disabled = false;
+      const _useHi = isHiMode() && q.cat !== 'languages';
+      document.getElementById('hintBtn').textContent = _useHi ? 'संकेत' : 'Hint';
+      const _nq = document.querySelector('#nextQBtn span'); if (_nq) _nq.textContent = _useHi ? 'आगे बढ़ें' : 'Continue';
+      const _ai = document.querySelector('#askAiExplainBtn span'); if (_ai) _ai.textContent = _useHi ? 'AI से समझें' : 'AI Explain';
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('aiExplainDrawer').classList.add('hidden');
       document.getElementById('micFeedback').classList.add('hidden');
@@ -2434,14 +2817,14 @@
         const gm = q.lvl >= 5 ? 8 : q.lvl >= 3 ? 5 : 3;
         run.xp += xp; run.gems += gm; save.xp += xp;
         addDiamonds(gm, `Right Answer (${SUBJ_LABEL[q.cat]})`);
-        rt.className = 'result-title is-ok'; rt.textContent = `Correct · +${xp} XP · +${gm} Gems`;
+        rt.className = 'result-title is-ok'; rt.textContent = (isHiMode() && q.cat !== 'languages') ? `सही उत्तर · +${xp} XP · +${gm} जेम्स` : `Correct · +${xp} XP · +${gm} Gems`;
         if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 16); }
       } else {
         sfx.wrong(); save.hearts = Math.max(0, save.hearts - 1);
         document.getElementById('hudHearts').textContent = save.hearts;
         rt.className = 'result-title is-bad';
-        rt.textContent = timedOut ? `Time’s up — ${q.options[q.answerIdx]}` : `Answer: ${q.options[q.answerIdx]}`;
-        save.mistakes.unshift({ cat: SUBJ_LABEL[q.cat] || q.cat, prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, date: todayISO() });
+        rt.textContent = (isHiMode() && q.cat !== 'languages') ? (timedOut ? `समय समाप्त — ${q.options[q.answerIdx]}` : `सही उत्तर: ${q.options[q.answerIdx]}`) : (timedOut ? `Time’s up — ${q.options[q.answerIdx]}` : `Answer: ${q.options[q.answerIdx]}`);
+        save.mistakes.unshift({ cat: sLabel(q.cat), prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, date: todayISO() });
         if (save.mistakes.length > 25) save.mistakes.pop();
       }
       re.textContent = q.explain; rc.classList.remove('hidden');
@@ -2501,7 +2884,13 @@
       chemistry: { en: 'Match valence, formula subscripts, and pH scale (<7 acid, >7 base).', hi: 'Valency, formula और pH स्केल (<7 acid, >7 base) पहले दिमाग में दोहराएँ।' },
       biology:   { en: 'Link the organ/organelle name to its exact primary function (NCERT keyword).', hi: 'NCERT कीवर्ड को उसके मुख्य कार्य (function) से जोड़कर याद करें।' },
       iq:        { en: 'Test the gap between consecutive items (+, ×, squares) before guessing.', hi: 'अंदाज़ा लगाने से पहले लगातार दो स्टेप्स के बीच का अंतर (+, ×, square) देखें।' },
-      languages: { en: 'Say the word aloud twice with Listen and notice the root or polite ending.', hi: 'Listen दबाकर शब्द को 2 बार ज़ोर से बोलें — उच्चारण से अर्थ जल्दी याद रहता है।' }
+      languages: { en: 'Say the word aloud twice with Listen and notice the root or polite ending.', hi: 'Listen दबाकर शब्द को 2 बार ज़ोर से बोलें — उच्चारण से अर्थ जल्दी याद रहता है।' },
+      series:    { en: 'Check differences, squares/cubes, and alternating terms in sequence.', hi: 'पहले अंतर, वर्ग/घन और एकांतर पदों (alternating terms) का पैटर्न जाँचें।' },
+      coding:    { en: 'Write A=1..Z=26 shifts or check if the word is simply reversed.', hi: 'A=1..Z=26 स्थान मान लिखें या उल्टा क्रम (reverse) जाँचें।' },
+      blood:     { en: 'Sketch a quick 2-line family tree with arrows for parent/sibling.', hi: 'पीढ़ी और संबंध दर्शाने हेतु 2 लाइन का छोटा परिवार वृक्ष बनाएँ।' },
+      direction: { en: 'Mark N-E-S-W on a cross and apply Pythagoras for shortest distance.', hi: 'N-E-S-W का चिह्न बनाएँ और न्यूनतम दूरी के लिए पाइथागोरस लगाएँ।' },
+      analogy:   { en: 'Find the exact relationship (square, capital, function) before checking options.', hi: 'ऑप्शन देखने से पहले सटीक संबंध (वर्ग, राजधानी, कार्य) पहचानें।' },
+      syllogism: { en: 'Draw quick overlapping Venn circles to test every conclusion.', hi: 'सही निष्कर्ष जाँचने के लिए तुरंत वेन आरेख (Venn diagram) बनाएँ।' }
     };
 
     function buildAiTutorHtml(item, lang) {
@@ -2518,7 +2907,7 @@
       const drawer = document.getElementById('aiExplainDrawer'), body = document.getElementById('aiExplainBody');
       drawer.classList.remove('hidden');
       body.innerHTML = `<div class="ai-loading"><span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span><span>${lang === 'hinglish' ? 'आसान भाषा में समझा रहा हूँ...' : 'Preparing step-by-step...'}</span></div>`;
-      const payload = { prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, hint: q.hint, cat: SUBJ_LABEL[q.cat] || q.cat, lang };
+      const payload = { prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, hint: q.hint, cat: sLabel(q.cat), lang };
       if (GEMINI_CONFIG.liveEnabled) {
         try {
           const res = await fetch(GEMINI_CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -2559,7 +2948,72 @@
 
     document.querySelectorAll('.stream-tab').forEach(b => b.addEventListener('click', () => { sfx.click(); activeStream = b.dataset.stream; save.stream = activeStream; activeFocus = 'mix'; writeSave(); renderHome(); }));
     document.querySelectorAll('[data-langlvl]').forEach(b => b.addEventListener('click', () => { sfx.click(); activeLangLvl = b.dataset.langlvl; renderHome(); }));
-    document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => { sfx.click(); save.goal = b.dataset.goal; writeSave(); renderHome(); }));
+    document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      save.goal = b.dataset.goal;
+      const mapped = GOAL_TO_STREAM[save.goal];
+      if (mapped && (save.goal === 'jee_main' || save.goal === 'jee_adv' || save.goal === 'neet' || save.goal === 'govt' || save.goal === 'lang')) {
+        activeStream = mapped;
+        save.stream = mapped;
+        activeFocus = 'mix';
+      }
+      writeSave(); renderHome();
+    }));
+    document.querySelectorAll('[data-medium]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      save.medium = b.dataset.medium;
+      save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
+      writeSave(); renderHome();
+    }));
+
+    // 2-Step First-Time Onboarding Logic (no forced login)
+    let onbMed = save.medium || 'en';
+    let onbGoal = save.goal || 'c910';
+    const onbEl = document.getElementById('onboardingOverlay');
+    function syncOnbUI() {
+      document.querySelectorAll('[data-onb-med]').forEach(b => b.classList.toggle('active', b.dataset.onbMed === onbMed));
+      document.querySelectorAll('[data-onb-goal]').forEach(b => b.classList.toggle('active', b.dataset.onbGoal === onbGoal));
+    }
+    function showOnbStep(step) {
+      document.getElementById('onbStep1').classList.toggle('hidden', step !== 1);
+      document.getElementById('onbStep2').classList.toggle('hidden', step !== 2);
+      document.getElementById('onbDot1').classList.toggle('active', step === 1);
+      document.getElementById('onbDot2').classList.toggle('active', step === 2);
+      syncOnbUI();
+    }
+    function openOnboarding() {
+      onbMed = save.medium || 'en';
+      onbGoal = save.goal || 'c910';
+      showOnbStep(1);
+      onbEl.classList.remove('hidden');
+    }
+    document.getElementById('onbGuestBtn').addEventListener('click', () => { sfx.click(); showOnbStep(2); });
+    document.getElementById('onbGoogleBtn').addEventListener('click', () => {
+      sfx.right();
+      save.demoUser = { name: 'Student', initial: 'S' };
+      writeSave(); renderHdr();
+      showOnbStep(2);
+    });
+    document.getElementById('onbBackBtn').addEventListener('click', () => { sfx.click(); showOnbStep(1); });
+    document.querySelectorAll('[data-onb-med]').forEach(b => b.addEventListener('click', () => {
+      sfx.click(); onbMed = b.dataset.onbMed; syncOnbUI();
+    }));
+    document.querySelectorAll('[data-onb-goal]').forEach(b => b.addEventListener('click', () => {
+      sfx.click(); onbGoal = b.dataset.onbGoal; syncOnbUI();
+    }));
+    document.getElementById('onbDoneBtn').addEventListener('click', () => {
+      sfx.right();
+      save.onboarded = true;
+      save.medium = onbMed;
+      save.aiLang = onbMed === 'hi' ? 'hinglish' : 'english';
+      save.goal = onbGoal;
+      activeStream = GOAL_TO_STREAM[onbGoal] || 'pcm';
+      save.stream = activeStream;
+      activeFocus = 'mix';
+      writeSave();
+      onbEl.classList.add('hidden');
+      show('home');
+    });
     document.querySelectorAll('[data-policy]').forEach(b => b.addEventListener('click', () => { sfx.click(); openPolicy(b.dataset.policy); }));
 
     document.getElementById('quickPlayBtn').addEventListener('click', () => startLesson(save.stage, save.sub));
@@ -2586,7 +3040,7 @@
     document.getElementById('gCloseBtn').addEventListener('click', () => document.getElementById('giftModal').classList.add('hidden'));
     document.getElementById('resetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
     document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
-    document.getElementById('confirmResetBtn').addEventListener('click', () => { save = defSave(); activeStream = 'pcm'; activeFocus = 'mix'; writeSave(); document.getElementById('resetModal').classList.add('hidden'); show('home'); });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => { save = defSave(); activeStream = 'pcm'; activeFocus = 'mix'; writeSave(); document.getElementById('resetModal').classList.add('hidden'); show('home'); openOnboarding(); });
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => { sfx.click(); applyTheme(!isDark()); });
     document.getElementById('timerSwitchBtn').addEventListener('click', () => { sfx.click(); save.timerOn = !save.timerOn; writeSave(); updateSwitches(); });
@@ -2649,7 +3103,7 @@
         save.aiHelpsUsed = (save.aiHelpsUsed || 0) + 1; writeSave();
       }
       updateAiLangButtons();
-      runGeminiExplain(run.questions[run.idx], save.aiLang || 'hinglish');
+      const _effAiLang = (isHiMode() && run.questions[run.idx].cat !== 'languages') ? 'hinglish' : (save.aiLang || 'hinglish'); runGeminiExplain(run.questions[run.idx], _effAiLang);
     });
     document.getElementById('aiLangHinglish').addEventListener('click', () => { save.aiLang = 'hinglish'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'hinglish'); });
     document.getElementById('aiLangEnglish').addEventListener('click', () => { save.aiLang = 'english'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'english'); });
@@ -2739,6 +3193,7 @@
       if (dt) dt.setAttribute('href', isDark() ? '#i-sun' : '#i-moon');
       resizeFx();
       renderHome();
+      if (!save.onboarded) openOnboarding();
     };
   })();
   </script>
