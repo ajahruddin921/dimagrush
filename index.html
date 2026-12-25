@@ -34,7 +34,10 @@
   <div id="onboardingOverlay" class="hidden onb-backdrop" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
     <div class="onb-card">
       <div class="onb-top">
-        <span style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:var(--ink);">DimagRush</span>
+        <span class="onb-brand-row">
+          <img src="./icon.svg" alt="DimagRush logo" class="onb-brand-mini" width="24" height="24" />
+          <span style="font-family:var(--font-display);font-weight:800;font-size:0.92rem;color:var(--ink);">DimagRush</span>
+        </span>
         <div class="onb-dots" aria-hidden="true">
           <span id="onbDot1" class="onb-dot active"></span>
           <span id="onbDot2" class="onb-dot"></span>
@@ -43,7 +46,7 @@
 
       <!-- STEP 1: Optional Entry -->
       <div id="onbStep1">
-        <div class="onb-emblem">D</div>
+        <div class="onb-emblem-logo"><img src="./icon.svg" alt="DimagRush" width="60" height="60" /></div>
         <h1 id="onbTitle" class="onb-title">Practice smarter every day</h1>
         <p class="onb-sub">Short, adaptive daily quizzes for School (Class 6–12), JEE, NEET, Govt Exams &amp; Languages — in English or हिंदी माध्यम.</p>
         <div class="onb-perks">
@@ -157,6 +160,12 @@
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
     </defs>
   </svg>
 
@@ -167,7 +176,7 @@
     <header id="appHeader" class="app-header">
       <div class="app-header-inner">
         <button id="homeBtn" type="button" class="brand-btn" aria-label="DimagRush">
-          <div id="avatarBox" class="brand-mark frame-default">D</div>
+          <div id="avatarBox" class="brand-mark frame-default"><img src="./icon.svg" alt="DimagRush" class="brand-logo-img" /></div>
           <div class="brand-title-wrap">
             <span class="brand-name">DimagRush</span>
             <span id="topLvlBadge" class="brand-sub tabular">Stage 1.1</span>
@@ -177,6 +186,7 @@
         <nav class="desktop-nav" aria-label="Main navigation">
           <button type="button" data-tab="home" class="desk-nav-item active">Learn</button>
           <button type="button" data-tab="practice" class="desk-nav-item">Practice</button>
+          <button type="button" data-tab="hub" class="desk-nav-item">Hub</button>
           <button type="button" data-tab="ai" class="desk-nav-item">AI Coach</button>
           <button type="button" data-tab="rewards" class="desk-nav-item"><span>Rewards</span><span id="rewardsDeskDot" class="hidden desk-nav-dot"></span></button>
           <button type="button" data-tab="profile" class="desk-nav-item">Profile</button>
@@ -308,6 +318,26 @@
               </div>
               <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
             </button>
+            <button id="deskOpenHubBtn" type="button" class="list-row">
+              <div class="list-row-left">
+                <span class="icon-tile is-sm is-amber"><svg class="icon icon-sm"><use href="#i-trophy"/></svg></span>
+                <div>
+                  <div class="list-row-title">Leaderboard</div>
+                  <div class="list-row-sub">Daily, weekly &amp; monthly ranks</div>
+                </div>
+              </div>
+              <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+            </button>
+            <button id="deskOpenCommBtn" type="button" class="list-row">
+              <div class="list-row-left">
+                <span class="icon-tile is-sm is-brand"><svg class="icon icon-sm"><use href="#i-users"/></svg></span>
+                <div>
+                  <div class="list-row-title">Study Community</div>
+                  <div class="list-row-sub">Posts, doubts &amp; reactions</div>
+                </div>
+              </div>
+              <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+            </button>
             <button id="deskTricksBtn" type="button" class="list-row">
               <div class="list-row-left">
                 <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
@@ -413,20 +443,150 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- TAB: HUB (LEADERBOARD + COMMUNITY — Two Separate Tabs)              -->
+    <!-- =================================================================== -->
+    <section id="hubView" class="hidden app-screen">
+      <div class="screen-heading hub-head-row">
+        <div>
+          <h2>Hub</h2>
+          <p>Compete on live rankings &amp; learn with the study community.</p>
+        </div>
+        <div class="hub-main-tabs" role="tablist" aria-label="Hub sections">
+          <button type="button" data-hubtab="leaderboard" class="hub-tab active" role="tab">
+            <svg class="icon icon-xs"><use href="#i-trophy"/></svg>
+            <span>Leaderboard</span>
+          </button>
+          <button type="button" data-hubtab="community" class="hub-tab" role="tab">
+            <svg class="icon icon-xs"><use href="#i-users"/></svg>
+            <span>Community</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB A: LEADERBOARD -->
+      <div id="hubLeaderboardPane" class="stack-md">
+        <div class="card card-pad stack-sm">
+          <div class="row-between">
+            <span class="hub-section-label">Your 4-Bucket XP</span>
+            <button id="lbRefreshBtn" type="button" class="btn btn-outline btn-sm">
+              <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+          <div id="lbMySummary" class="lb-xp-strip"></div>
+        </div>
+
+        <div class="lb-subtabs-row">
+          <div class="lb-subtabs" role="tablist" aria-label="Leaderboard period">
+            <button type="button" data-lb-bucket="daily" class="lb-subtab active">Daily</button>
+            <button type="button" data-lb-bucket="weekly" class="lb-subtab">Weekly</button>
+            <button type="button" data-lb-bucket="monthly" class="lb-subtab">Monthly</button>
+          </div>
+          <div id="lbResetNote" class="lb-reset-note">Resets daily at midnight · Outdated scores show as 0 XP</div>
+        </div>
+
+        <div id="lbPodium" class="lb-podium"></div>
+        <div class="card lb-list-card">
+          <div id="lbList" class="lb-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB B: COMMUNITY -->
+      <div id="hubCommunityPane" class="hidden stack-md">
+        <div class="comm-layout">
+          <div class="comm-main">
+            <!-- Composer Card -->
+            <div class="card card-pad">
+              <div id="commAuthGate" class="comm-auth-gate">
+                <div>
+                  <div class="comm-gate-title">Join the Study Community</div>
+                  <div class="comm-gate-sub">Sign in to share doubts, tips, notes (images only, max 1 MB), react &amp; comment.</div>
+                </div>
+                <button id="commSignInBtn" type="button" class="btn btn-primary btn-sm">Sign in to Post</button>
+              </div>
+
+              <form id="commComposerForm" class="hidden comm-composer">
+                <div class="comm-composer-top">
+                  <div id="commComposerAvatar" class="comm-avatar">L</div>
+                  <div style="flex:1;min-width:0;">
+                    <textarea id="postTextInput" class="post-textarea" maxlength="300" rows="3" placeholder="Share a study tip, question, formula trick, or today's win..."></textarea>
+                    <div class="comm-policy-hint">Keep it respectful &amp; study-focused. Abusive content is automatically rejected.</div>
+                  </div>
+                </div>
+
+                <div id="postImgPreviewWrap" class="hidden post-img-preview-wrap">
+                  <img id="postImgPreview" alt="Selected preview" />
+                  <div class="post-img-preview-foot">
+                    <span id="postImgMeta">Image ready</span>
+                    <button id="removePostImgBtn" type="button" class="post-action-link is-danger">Remove</button>
+                  </div>
+                </div>
+
+                <div class="comm-composer-foot">
+                  <div class="comm-composer-tools">
+                    <label class="img-upload-btn" title="Upload image only (JPG/PNG/WebP, max 1 MB)">
+                      <svg class="icon icon-xs"><use href="#i-image"/></svg>
+                      <span>Image</span>
+                      <input id="postImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                    </label>
+                    <span class="img-rule-note">JPG/PNG/WebP · Max 1 MB · No videos</span>
+                  </div>
+                  <div class="comm-submit-group">
+                    <span id="postCharCount" class="char-counter tabular">0 / 300</span>
+                    <button id="publishPostBtn" type="submit" class="btn btn-primary btn-sm">Post</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="row-between">
+              <span class="hub-section-label">Recent Study Posts</span>
+              <button id="commRefreshBtn" type="button" class="btn btn-outline btn-sm">
+                <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <div id="commFeedList" class="comm-feed-list"></div>
+          </div>
+
+          <aside class="comm-side">
+            <div class="card card-pad stack-sm">
+              <div class="hub-section-label">Community Guidelines</div>
+              <ul class="comm-rules-list">
+                <li>Max <strong>300 characters</strong> per post, <strong>200</strong> per comment.</li>
+                <li><strong>Images only</strong> (JPG/PNG/WebP, max 1 MB, auto-compressed). Videos are disabled.</li>
+                <li>Zero tolerance for profanity, adult, or abusive content — auto-rejected.</li>
+                <li>Tap any learner's name or DP to view their public profile (private info stays hidden).</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- TAB 3: AI COACH (INLINE STUDIO + DIAGNOSTIC)                        -->
     <!-- =================================================================== -->
     <section id="aiView" class="hidden app-screen">
       <div class="ai-hero-card">
-        <span class="hero-tag is-accent">Local Preview Ready</span>
+        <span class="hero-tag is-accent">Daily AI Limit Protected</span>
         <h2>AI Study Coach</h2>
-        <p>Generate custom 5-question chapter sets or check which subject needs your focus today. Live Gemini proxy stays cleanly dormant until your API key is connected.</p>
+        <p>Generate custom 5-question chapter sets or check which subject needs your focus today. Sign in to claim your daily free AI credits (10/day for free plan — Pro tier coming soon!).</p>
       </div>
 
       <div class="two-col-desk">
       <div class="card card-pad stack-md">
         <div class="row-between">
           <h3 style="font-size: 0.96rem; font-weight: 800;">Custom Chapter Quiz</h3>
-          <span id="aiQuotaBadge" class="pill-soft is-ai mono tabular">5/5 free</span>
+          <span id="aiQuotaBadge" class="ai-credit-badge tabular">⚡ 10/10 Free AI Credits left today</span>
+        </div>
+        <div id="aiLoginNote" class="hidden ai-limit-banner">
+          <span>Sign in required to use AI Coach so daily credits stay fair.</span>
+          <button id="aiSignInGateBtn" type="button" class="btn btn-primary btn-sm">Sign in</button>
+        </div>
+        <div id="aiLimitExhaustedBox" class="hidden ai-limit-banner is-err">
+          <span>You've used all your free AI credits for today! Your limit will reset tomorrow. (Pro plan with higher limits coming soon!)</span>
         </div>
         <div>
           <label for="aiTopicInput" class="field-label">Topic or chapter</label>
@@ -527,18 +687,38 @@
       </div>
       <div class="two-col-desk">
       <div class="two-col-desk-stack">
-      <div class="card profile-card">
-        <div class="profile-left">
-          <div id="profAvatar" class="profile-avatar frame-default">D</div>
-          <div style="min-width:0;">
-            <div id="profName" class="profile-name">Guest Learner</div>
-            <div id="profSub" class="profile-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Saved locally on this device</div>
-            <span id="profSyncBadge" class="hidden sync-badge is-synced">Synced</span>
+      <div class="card profile-card-v2">
+        <div class="profile-card-top">
+          <div class="profile-left">
+            <div id="profAvatar" class="profile-avatar frame-default"><img src="./icon.svg" alt="DimagRush" class="brand-logo-img" /></div>
+            <div style="min-width:0;">
+              <div id="profName" class="profile-name">Guest Learner</div>
+              <div id="profUsername" class="profile-handle hidden">@learner</div>
+              <div id="profSub" class="profile-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Saved locally on this device</div>
+              <span id="profSyncBadge" class="hidden sync-badge is-synced">Synced</span>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button id="openAuthBtn" type="button" class="btn btn-dark btn-sm">Sign in</button>
+            <button id="profSignOutBtn" type="button" class="hidden btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);">Sign out</button>
           </div>
         </div>
-        <div class="profile-actions">
-          <button id="openAuthBtn" type="button" class="btn btn-dark btn-sm">Sign in</button>
-          <button id="profSignOutBtn" type="button" class="hidden btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);">Sign out</button>
+
+        <div id="profXpStrip" class="lb-xp-strip" style="margin-top:14px;"></div>
+
+        <div class="profile-btn-row">
+          <button id="openEditProfileBtn" type="button" class="btn btn-primary btn-sm">
+            <svg class="icon icon-xs"><use href="#i-edit"/></svg>
+            <span>Edit Profile &amp; DP</span>
+          </button>
+          <button id="viewMyPublicBtn" type="button" class="btn btn-outline btn-sm">
+            <svg class="icon icon-xs"><use href="#i-user"/></svg>
+            <span>Public View</span>
+          </button>
+        </div>
+        <div class="privacy-mini-note">
+          <svg class="icon icon-xs"><use href="#i-lock"/></svg>
+          <span>Private details (Mobile, Email, DOB, Class, Exam) are hidden from everyone except you.</span>
         </div>
       </div>
 
@@ -719,6 +899,7 @@
               <svg class="icon icon-xs"><use href="#i-sparkles"/></svg>
               <span>Gemini AI Tutor</span>
               <span id="aiModeChip" class="ai-mode-chip">Preview</span>
+              <span id="aiDrawerQuotaBadge" class="ai-mode-chip tabular">⚡ 10/10</span>
             </div>
             <div class="lang-toggle">
               <button type="button" id="aiLangHinglish" class="active">Hinglish</button>
@@ -813,9 +994,13 @@
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-compass"/></svg></span>
           <span>Practice</span>
         </button>
+        <button type="button" data-tab="hub" class="tab-item">
+          <span class="tab-icon-wrap"><svg class="icon"><use href="#i-trophy"/></svg></span>
+          <span>Hub</span>
+        </button>
         <button type="button" data-tab="ai" class="tab-item">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-          <span>AI Coach</span>
+          <span>AI</span>
         </button>
         <button type="button" data-tab="rewards" class="tab-item">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-gift"/></svg><span id="rewardsTabDot" class="hidden tab-dot"></span></span>
@@ -1041,6 +1226,152 @@
     </div>
   </div>
 
+  <!-- PUBLIC PROFILE MODAL (STRICTLY PUBLIC FIELDS ONLY — NO PRIVATE INFO) -->
+  <div id="publicProfileModal" class="hidden modal-backdrop">
+    <div class="modal-panel is-sm">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3>Public Profile</h3>
+          <p>Only public study stats are visible.</p>
+        </div>
+        <button id="closePubProfBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body pub-prof-body">
+        <div id="pubProfAvatar" class="pub-prof-avatar">L</div>
+        <h3 id="pubProfName" class="pub-prof-name">Learner</h3>
+        <div id="pubProfUser" class="pub-prof-user">@learner</div>
+
+        <div class="pub-prof-metrics">
+          <div class="pub-prof-stat">
+            <span class="pub-prof-stat-label">Total XP</span>
+            <strong id="pubProfXP" class="tabular">0</strong>
+          </div>
+          <div class="pub-prof-stat is-streak">
+            <span class="pub-prof-stat-label">Daily Streak</span>
+            <strong id="pubProfStreak" class="tabular">🔥 0 days</strong>
+          </div>
+        </div>
+
+        <div class="privacy-mini-note" style="margin-top:14px;justify-content:center;">
+          <svg class="icon icon-xs"><use href="#i-lock"/></svg>
+          <span>Mobile, Email, DOB, Class &amp; Exam details are strictly private.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER PROFILE EDITOR MODAL (Public + Private Details) -->
+  <div id="editProfileModal" class="hidden modal-backdrop">
+    <div class="modal-panel">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3>Edit My Profile</h3>
+          <p>Customize your DP, username &amp; private study details.</p>
+        </div>
+        <button id="closeEditProfileBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <form id="editProfileForm" class="modal-body stack-md">
+        <div class="edit-group-box">
+          <div class="edit-group-head">
+            <span class="edit-group-title">Public Profile</span>
+            <span class="pill-soft is-brand">Visible on Leaderboard</span>
+          </div>
+
+          <div class="edit-dp-row">
+            <div id="editDpPreview" class="edit-dp-preview">L</div>
+            <div>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                <svg class="icon icon-xs"><use href="#i-image"/></svg>
+                <span>Change DP</span>
+                <input id="editDpInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              </label>
+              <div class="field-hint">JPG, PNG or WebP · max 1 MB (auto-compressed)</div>
+            </div>
+          </div>
+
+          <div class="edit-grid-2">
+            <div>
+              <label for="editFullName" class="field-label">Full Name *</label>
+              <input id="editFullName" type="text" required maxlength="60" class="input" placeholder="e.g., Aarav Sharma" />
+            </div>
+            <div>
+              <label for="editUsername" class="field-label">Unique Username *</label>
+              <input id="editUsername" type="text" required minlength="3" maxlength="20" class="input" placeholder="e.g., aarav_jee" />
+              <div id="editUsernameStatus" class="field-hint">3–20 lowercase letters, numbers or _</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="edit-group-box is-private">
+          <div class="edit-group-head">
+            <span class="edit-group-title"><svg class="icon icon-xs"><use href="#i-lock"/></svg> Private Details</span>
+            <span class="pill-soft">Only You Can See</span>
+          </div>
+
+          <div class="edit-grid-2">
+            <div>
+              <label for="editMobile" class="field-label">Mobile Number</label>
+              <input id="editMobile" type="tel" maxlength="16" class="input" placeholder="+91 98765 43210" />
+            </div>
+            <div>
+              <label for="editEmail" class="field-label">Email ID</label>
+              <input id="editEmail" type="email" maxlength="120" class="input" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label for="editDob" class="field-label">Date of Birth</label>
+              <input id="editDob" type="date" class="input" />
+            </div>
+            <div>
+              <label for="editClassGrade" class="field-label">Class / Grade</label>
+              <input id="editClassGrade" type="text" maxlength="40" class="input" placeholder="e.g., Class 11 / Dropper" />
+            </div>
+            <div>
+              <label for="editTargetExam" class="field-label">Target Exam</label>
+              <input id="editTargetExam" type="text" maxlength="50" class="input" placeholder="e.g., JEE Main 2027 / NEET" />
+            </div>
+            <div>
+              <label for="editSchool" class="field-label">School / Coaching</label>
+              <input id="editSchool" type="text" maxlength="100" class="input" placeholder="School or institute name" />
+            </div>
+          </div>
+          <div>
+            <label for="editBio" class="field-label">Basic Study Details / Goal</label>
+            <textarea id="editBio" class="post-textarea" rows="2" maxlength="200" placeholder="Subjects you're focusing on, target score, etc."></textarea>
+          </div>
+        </div>
+
+        <div id="editProfileMsg" class="hidden auth-msg"></div>
+        <button id="saveProfileBtn" type="submit" class="btn btn-primary btn-block">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- REPORT POST MODAL -->
+  <div id="reportModal" class="hidden modal-backdrop">
+    <div class="modal-panel is-sm">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3>Report Post</h3>
+          <p>Help keep DimagRush safe for students.</p>
+        </div>
+        <button id="closeReportBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <form id="reportForm" class="modal-body stack-sm">
+        <label class="radio-row"><input type="radio" name="reportReason" value="Abusive or profanity" checked /> <span>Abusive language or profanity</span></label>
+        <label class="radio-row"><input type="radio" name="reportReason" value="Adult or inappropriate content" /> <span>Adult or inappropriate content</span></label>
+        <label class="radio-row"><input type="radio" name="reportReason" value="Spam or misleading" /> <span>Spam, scam, or misleading info</span></label>
+        <label class="radio-row"><input type="radio" name="reportReason" value="Harassment or bullying" /> <span>Harassment or bullying</span></label>
+        <button id="submitReportBtn" type="submit" class="btn btn-danger btn-block" style="margin-top:8px;">Submit Report</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- GLOBAL APP TOAST -->
+  <div id="appToast" class="hidden app-toast" role="status" aria-live="polite"></div>
+
   <script src="./banks.js"></script>
   <script>
   (() => {
@@ -1055,9 +1386,9 @@
     };
 
     const GEMINI_CONFIG = {
-      liveEnabled: false,     // Keep false until GEMINI_API_KEY is configured in Cloudflare Pages (/functions/api/gemini.js)
-      endpoint: '/api/gemini', // Cloudflare Pages Function proxy (keeps API key hidden server-side)
-      dailyLimit: 5
+      liveEnabled: false,     // Keep false until GEMINI_API_KEY is configured in Cloudflare Settings (/functions/api/gemini.js)
+      endpoint: '/api/gemini', // Cloudflare Worker / Pages Function proxy (keeps API key hidden server-side)
+      dailyLimit: 10
     };
 
     const LANG_VOICE = {
@@ -1133,11 +1464,52 @@
     // =========================================================================
     const KEY = 'dimagrush_v2';
     const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const monthKeyLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const weekKeyLocal = (d = new Date()) => {
+      const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = dt.getDay() || 7; // ISO week: Monday = 1 .. Sunday = 7
+      dt.setDate(dt.getDate() + 4 - day);
+      const yearStart = new Date(dt.getFullYear(), 0, 1);
+      const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+      return `${dt.getFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    };
     const dayDiff = (a, b) => (!a || !b) ? 999 : Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+
+    function syncXpBuckets(s) {
+      const dKey = todayISO(), wKey = weekKeyLocal(), mKey = monthKeyLocal();
+      const baseTotal = Math.max(0, Number(s.totalXP ?? s.xp ?? 0) || 0);
+      s.totalXP = baseTotal;
+      s.xp = baseTotal;
+      if (s.lastDailyKey !== dKey) { s.dailyXP = 0; s.lastDailyKey = dKey; }
+      else s.dailyXP = Math.max(0, Number(s.dailyXP || 0) || 0);
+      if (s.lastWeeklyKey !== wKey) { s.weeklyXP = 0; s.lastWeeklyKey = wKey; }
+      else s.weeklyXP = Math.max(0, Number(s.weeklyXP || 0) || 0);
+      if (s.lastMonthlyKey !== mKey) { s.monthlyXP = 0; s.lastMonthlyKey = mKey; }
+      else s.monthlyXP = Math.max(0, Number(s.monthlyXP || 0) || 0);
+      return s;
+    }
+
+    function awardXP(amt) {
+      const n = Math.max(0, Math.round(Number(amt) || 0));
+      if (!n) return 0;
+      syncXpBuckets(save);
+      save.dailyXP += n;
+      save.weeklyXP += n;
+      save.monthlyXP += n;
+      save.totalXP += n;
+      save.xp = save.totalXP;
+      return n;
+    }
 
     function defSave() {
       return {
-        xp: 0, diamonds: 60,
+        xp: 0,
+        dailyXP: 0, lastDailyKey: todayISO(),
+        weeklyXP: 0, lastWeeklyKey: weekKeyLocal(),
+        monthlyXP: 0, lastMonthlyKey: monthKeyLocal(),
+        totalXP: 0,
+        lastLoginXpDate: '',
+        diamonds: 60,
         diamondLog: [{ label: 'Welcome Bonus', delta: 60, date: todayISO() }],
         hearts: 5, freezes: 0, timeBoosts: 1, doubleXpUntil: 0,
         onboarded: false,
@@ -1153,7 +1525,8 @@
         deckState: {},     // Cross-level non-repeating shuffled decks per bank!
         recentDyn: [],     // Prevents recent dynamic question repeats across levels!
         subjStats: {},     // { maths: { r: 0, t: 0 }, ... }
-        aiHelpsUsed: 0, aiLang: 'hinglish',
+        aiHelpsUsed: 0, aiUsageCount: 0, lastAiUsageDate: todayISO(), plan: 'free',
+        aiLang: 'hinglish',
         demoUser: null,
         timerOn: true, muted: false
       };
@@ -1171,6 +1544,10 @@
           s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0;
           delete s.claimedGifts.q1; delete s.claimedGifts.q3; delete s.claimedGifts.q10m;
         }
+        if (s.lastAiUsageDate !== t) {
+          s.lastAiUsageDate = t; s.aiUsageCount = 0;
+        }
+        syncXpBuckets(s);
         if (s.lastPlayDate) {
           const diff = dayDiff(s.lastPlayDate, t);
           if (diff === 2 && s.freezes > 0) { s.freezes -= 1; s.lastPlayDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10); }
@@ -2479,30 +2856,50 @@
       document.getElementById('hdrHearts').textContent = save.hearts;
       const frameCls = `frame-${save.activeFrame || 'default'}`;
       const fbUser = (typeof getFbUser === 'function') ? getFbUser() : null;
-      const uName = fbUser ? (fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Student')) : '';
-      const init = fbUser ? (uName.charAt(0) || 'S').toUpperCase() : 'D';
+      const pubProf = (window.DimagRushFirebase && window.DimagRushFirebase.getCachedPublicProfile) ? window.DimagRushFirebase.getCachedPublicProfile() : null;
+      const uName = fbUser ? (pubProf?.displayName || fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Student')) : '';
+      const uHandle = pubProf?.username || '';
+      const uPhoto = pubProf?.photoURL || (fbUser && fbUser.photoURL) || '';
       const av = document.getElementById('avatarBox');
       av.className = `brand-mark ${frameCls}`;
-      av.textContent = init;
+      av.innerHTML = `<img src="./icon.svg" alt="DimagRush" class="brand-logo-img" />`;
       const pa = document.getElementById('profAvatar');
       if (pa) {
         pa.className = `profile-avatar ${frameCls}`;
-        if (fbUser && fbUser.photoURL) {
-          pa.innerHTML = `<img src="${escHtml(fbUser.photoURL)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
+        if (fbUser && uPhoto && (/^https:\/\//i.test(uPhoto) || /^data:image\//i.test(uPhoto))) {
+          pa.innerHTML = `<img src="${escHtml(uPhoto)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
+        } else if (fbUser) {
+          pa.textContent = (uName.charAt(0) || 'S').toUpperCase();
         } else {
-          pa.textContent = init;
+          pa.innerHTML = `<img src="./icon.svg" alt="DimagRush" class="brand-logo-img" />`;
         }
       }
       const pn = document.getElementById('profName');
       if (pn) pn.textContent = fbUser ? uName : 'Guest Learner';
+      const ph = document.getElementById('profUsername');
+      if (ph) {
+        if (fbUser && uHandle) { ph.textContent = `@${uHandle}`; ph.classList.remove('hidden'); }
+        else ph.classList.add('hidden');
+      }
       const ps = document.getElementById('profSub');
       if (ps) ps.textContent = fbUser ? (fbUser.email || 'Signed in with Google') : 'Saved locally on this device';
       const ab = document.getElementById('openAuthBtn');
       if (ab) ab.textContent = fbUser ? 'Account' : 'Sign in';
       const pso = document.getElementById('profSignOutBtn');
       if (pso) pso.classList.toggle('hidden', !fbUser);
+      const px = document.getElementById('profXpStrip');
+      if (px) {
+        syncXpBuckets(save);
+        px.innerHTML = `
+          <div class="lb-xp-pill"><span>Today</span><strong class="tabular">${save.dailyXP}</strong></div>
+          <div class="lb-xp-pill"><span>Week</span><strong class="tabular">${save.weeklyXP}</strong></div>
+          <div class="lb-xp-pill"><span>Month</span><strong class="tabular">${save.monthlyXP}</strong></div>
+          <div class="lb-xp-pill is-total"><span>Total</span><strong class="tabular">${save.totalXP}</strong></div>
+        `;
+      }
       updateSyncBadges();
     }
+    window.__dimagRushRefreshHdr = renderHdr;
 
     let coachWeakCat = 'maths';
     function renderInlineCoach() {
@@ -2599,8 +2996,7 @@
       document.getElementById('dailySubTxt').textContent = dailyDone ? 'Completed today · Tap to replay' : '3 HOTS questions · Ready';
       document.getElementById('dailyBadge').textContent = dailyDone ? 'Done' : '+25';
 
-      const aiLeft = Math.max(0, GEMINI_CONFIG.dailyLimit - (save.aiHelpsUsed || 0));
-      document.getElementById('aiQuotaBadge').textContent = `${aiLeft}/${GEMINI_CONFIG.dailyLimit} free`;
+      updateAiQuotaUI();
 
       const board = document.getElementById('questBoard'); board.innerHTML = '';
       let cleared = 0;
@@ -2752,13 +3148,14 @@
     const views = {
       home: document.getElementById('homeView'),
       practice: document.getElementById('practiceView'),
+      hub: document.getElementById('hubView'),
       ai: document.getElementById('aiView'),
       rewards: document.getElementById('rewardsView'),
       profile: document.getElementById('profileView'),
       game: document.getElementById('gameView'),
       summary: document.getElementById('summaryView')
     };
-    const isTabView = (v) => ['home', 'practice', 'ai', 'rewards', 'profile'].includes(v);
+    const isTabView = (v) => ['home', 'practice', 'hub', 'ai', 'rewards', 'profile'].includes(v);
     let run = null, tId = null, tLeft = 30, tMax = 30, lastShareMsg = '', adDoubledThisRun = false;
 
     function show(v) {
@@ -2770,8 +3167,10 @@
       document.getElementById('bottomNav').classList.toggle('hidden', !inTab);
       document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
       if (inTab) renderHome();
+      if (v === 'hub' && typeof window.__dimagRushOnHubShown === 'function') window.__dimagRushOnHubShown();
       window.scrollTo({ top: 0 });
     }
+    window.__dimagRushShowView = show;
 
     function startLesson(stageNum, sub) {
       sfx.click();
@@ -2884,7 +3283,7 @@
         const mult = Date.now() < save.doubleXpUntil ? 2 : 1;
         const xp = ((q.lvl * 10) + (run.hintUsed ? 0 : 5)) * mult;
         const gm = q.lvl >= 5 ? 8 : q.lvl >= 3 ? 5 : 3;
-        run.xp += xp; run.gems += gm; save.xp += xp;
+        run.xp += xp; run.gems += gm; awardXP(xp);
         addDiamonds(gm, `Right Answer (${SUBJ_LABEL[q.cat]})`);
         rt.className = 'result-title is-ok'; rt.textContent = (isHiMode() && q.cat !== 'languages') ? `सही उत्तर · +${xp} XP · +${gm} जेम्स` : `Correct · +${xp} XP · +${gm} Gems`;
         if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 16); }
@@ -2913,18 +3312,21 @@
         save.bestStreak = Math.max(save.bestStreak, save.dailyStreak);
         save.lastPlayDate = t; if (!save.playedDays.includes(t)) save.playedDays.push(t);
       }
-      let bonus = 10;
-      if (run.mode === 'daily') { bonus = save.dailyDoneDate !== t ? 25 : 5; save.dailyDoneDate = t; }
-      else if (run.mode === 'practice') bonus = stars >= 2 ? 25 : 10;
-      else if (run.mode === 'ai') bonus = stars >= 2 ? 20 : 10;
+      let bonus = 10, xpBonus = 10;
+      if (run.mode === 'daily') { bonus = save.dailyDoneDate !== t ? 25 : 5; xpBonus = save.dailyDoneDate !== t ? 30 : 10; save.dailyDoneDate = t; }
+      else if (run.mode === 'practice') { bonus = stars >= 2 ? 25 : 10; xpBonus = stars >= 2 ? 25 : 10; }
+      else if (run.mode === 'ai') { bonus = stars >= 2 ? 20 : 10; xpBonus = stars >= 2 ? 25 : 10; }
       else {
         bonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
+        xpBonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
         if (stars >= 1) {
           save.completed[key] = Math.max(save.completed[key] || 0, stars);
           if (run.stageNum === save.stage && run.sub === save.sub) { if (save.sub < 10) save.sub += 1; else { save.stage += 1; save.sub = 1; } }
         }
       }
       run.gems += bonus;
+      run.xp += xpBonus;
+      awardXP(xpBonus);
       addDiamonds(bonus, run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? 'Language Set' : run.mode === 'ai' ? `AI Set: ${run.topic || 'Custom'}` : `Level ${key} Completed`);
       writeSave(true); show('summary');
 
@@ -2991,6 +3393,90 @@
         } catch (_) {}
       }
       setTimeout(() => { body.innerHTML = buildAiTutorHtml(payload, lang); }, 340);
+    }
+
+    const AI_LIMIT_MSG = "You've used all your free AI credits for today! Your limit will reset tomorrow. (Pro plan with higher limits coming soon!)";
+    const getPlanCap = () => {
+      const api = fbApi();
+      const plan = (api.getPlan ? api.getPlan() : save.plan) || 'free';
+      return api.getAiDailyLimit ? api.getAiDailyLimit(plan) : GEMINI_CONFIG.dailyLimit;
+    };
+
+    function updateAiQuotaUI() {
+      const loggedIn = !!authUser;
+      const today = todayISO();
+      if (save.lastAiUsageDate !== today) { save.lastAiUsageDate = today; save.aiUsageCount = 0; }
+      const limit = getPlanCap();
+      const plan = ((fbApi().getPlan ? fbApi().getPlan() : save.plan) || 'free').toLowerCase();
+      const planLabel = plan === 'free' ? 'Free' : plan.charAt(0).toUpperCase() + plan.slice(1);
+      const used = Math.max(0, Number(save.aiUsageCount || 0));
+      const left = Math.max(0, limit - used);
+
+      const badge = document.getElementById('aiQuotaBadge');
+      const drawerBadge = document.getElementById('aiDrawerQuotaBadge');
+      const loginNote = document.getElementById('aiLoginNote');
+      const exhBox = document.getElementById('aiLimitExhaustedBox');
+      const genBtn = document.getElementById('generateAiQuizBtn');
+
+      if (!loggedIn) {
+        if (badge) badge.textContent = `⚡ Sign in · ${limit} ${planLabel} AI Credits/day`;
+        if (drawerBadge) drawerBadge.textContent = 'Sign in';
+        if (loginNote) loginNote.classList.remove('hidden');
+        if (exhBox) exhBox.classList.add('hidden');
+        if (genBtn) genBtn.disabled = false;
+        return;
+      }
+
+      if (badge) badge.textContent = `⚡ ${left}/${limit} ${planLabel} AI Credits left today`;
+      if (drawerBadge) drawerBadge.textContent = `⚡ ${left}/${limit}`;
+      if (loginNote) loginNote.classList.add('hidden');
+      if (exhBox) exhBox.classList.toggle('hidden', left > 0);
+      if (genBtn) genBtn.disabled = false;
+    }
+
+    async function requireAiCredit() {
+      const notify = (msg, type) => (window.DimagRushToast ? window.DimagRushToast(msg, type) : alert(msg));
+      if (!authUser) {
+        notify('Please sign in to use AI features and claim your 10 daily free AI credits!', 'warn');
+        setAuthMsg('authMsg', 'Sign in to unlock your 10 daily free AI credits.', 'is-info');
+        renderAuthModal();
+        document.getElementById('authModal').classList.remove('hidden');
+        return false;
+      }
+      const api = fbApi();
+      const today = todayISO();
+      if (api.isAvailable && api.consumeAiCredit) {
+        const res = await api.consumeAiCredit();
+        if (!res.allowed) {
+          if (res.reason === 'limit_reached') {
+            save.aiUsageCount = res.used ?? getPlanCap();
+            save.lastAiUsageDate = today;
+            updateAiQuotaUI();
+            notify(AI_LIMIT_MSG, 'warn');
+          } else {
+            notify(res.message || 'Could not verify AI credits right now. Please try again.', 'error');
+          }
+          return false;
+        }
+        save.aiUsageCount = res.used;
+        save.lastAiUsageDate = today;
+        save.plan = res.plan || save.plan || 'free';
+        writeSave();
+        updateAiQuotaUI();
+        return true;
+      }
+      // Fallback if Firestore temporarily unreachable while signed in
+      const limit = getPlanCap();
+      if (save.lastAiUsageDate !== today) { save.lastAiUsageDate = today; save.aiUsageCount = 0; }
+      if ((save.aiUsageCount || 0) >= limit) {
+        updateAiQuotaUI();
+        notify(AI_LIMIT_MSG, 'warn');
+        return false;
+      }
+      save.aiUsageCount = (save.aiUsageCount || 0) + 1;
+      writeSave();
+      updateAiQuotaUI();
+      return true;
     }
 
     function updateAiLangButtons() {
@@ -3180,23 +3666,36 @@
     document.getElementById('useBoostBtn').addEventListener('click', () => { if (!run || run.answered || save.timeBoosts <= 0) return; sfx.click(); save.timeBoosts -= 1; tLeft += 15; tMax = Math.max(tMax, tLeft); document.getElementById('quizBoosts').textContent = save.timeBoosts; if (save.timeBoosts <= 0) document.getElementById('useBoostBtn').classList.add('hidden'); document.getElementById('timerTxt').textContent = fmtClock(tLeft); writeSave(); });
     document.getElementById('nextQBtn').addEventListener('click', () => { if (!run || !run.answered) return; sfx.click(); if (save.hearts <= 0 || run.idx >= run.questions.length - 1) finishRun(); else { run.idx += 1; renderQ(); } });
 
-    document.getElementById('askAiExplainBtn').addEventListener('click', () => {
+    document.getElementById('askAiExplainBtn').addEventListener('click', async () => {
       if (!run) return; sfx.click();
       const drawer = document.getElementById('aiExplainDrawer');
-      if (drawer.classList.contains('hidden') && (save.aiHelpsUsed || 0) < GEMINI_CONFIG.dailyLimit) {
-        save.aiHelpsUsed = (save.aiHelpsUsed || 0) + 1; writeSave();
+      if (drawer.classList.contains('hidden')) {
+        const ok = await requireAiCredit();
+        if (!ok) return;
+        awardXP(5);
       }
       updateAiLangButtons();
-      const _effAiLang = (isHiMode() && run.questions[run.idx].cat !== 'languages') ? 'hinglish' : (save.aiLang || 'hinglish'); runGeminiExplain(run.questions[run.idx], _effAiLang);
+      const _effAiLang = (isHiMode() && run.questions[run.idx].cat !== 'languages') ? 'hinglish' : (save.aiLang || 'hinglish');
+      runGeminiExplain(run.questions[run.idx], _effAiLang);
     });
     document.getElementById('aiLangHinglish').addEventListener('click', () => { save.aiLang = 'hinglish'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'hinglish'); });
     document.getElementById('aiLangEnglish').addEventListener('click', () => { save.aiLang = 'english'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'english'); });
+    document.getElementById('aiSignInGateBtn')?.addEventListener('click', () => {
+      sfx.click();
+      setAuthMsg('authMsg', 'Sign in to claim your 10 free daily AI credits.', 'is-info');
+      renderAuthModal();
+      document.getElementById('authModal').classList.remove('hidden');
+    });
 
     let selectedAiDiff = 3;
     document.querySelectorAll('[data-aitopic]').forEach(b => b.addEventListener('click', () => { sfx.click(); document.getElementById('aiTopicInput').value = b.dataset.aitopic; }));
     document.querySelectorAll('[data-aidiff]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiDiff = Number(b.dataset.aidiff); document.querySelectorAll('[data-aidiff]').forEach(x => x.classList.toggle('active', x === b)); }));
-    document.getElementById('generateAiQuizBtn').addEventListener('click', () => {
+    document.getElementById('generateAiQuizBtn').addEventListener('click', async () => {
       sfx.click();
+      const ok = await requireAiCredit();
+      if (!ok) return;
+      awardXP(10);
+      writeSave();
       const topic = (document.getElementById('aiTopicInput').value || '').trim() || (activeStream === 'pcb' ? 'Biology & NEET' : activeStream === 'languages' ? LANG_NAMES[activeLang] : 'PCM Speed & Logic');
       const tLow = topic.toLowerCase();
       let fs = activeStream, ff = activeFocus;
@@ -3337,9 +3836,28 @@
       const stage = localStageScore >= cloudStageScore ? (local.stage || 1) : (cloud.stage || 1);
       const sub = localStageScore >= cloudStageScore ? (local.sub || 1) : (cloud.sub || 1);
 
+      const totalXP = Math.max(local.totalXP ?? local.xp ?? 0, cloud.totalXP ?? cloud.xp ?? 0);
+      const tKey = todayISO(), wKey = weekKeyLocal(), mKey = monthKeyLocal();
+      const lDaily = local.lastDailyKey === tKey ? Number(local.dailyXP || 0) : 0;
+      const cDaily = cloud.lastDailyKey === tKey ? Number(cloud.dailyXP || 0) : 0;
+      const lWeekly = local.lastWeeklyKey === wKey ? Number(local.weeklyXP || 0) : 0;
+      const cWeekly = cloud.lastWeeklyKey === wKey ? Number(cloud.weeklyXP || 0) : 0;
+      const lMonthly = local.lastMonthlyKey === mKey ? Number(local.monthlyXP || 0) : 0;
+      const cMonthly = cloud.lastMonthlyKey === mKey ? Number(cloud.monthlyXP || 0) : 0;
+      const cAiCount = (cloudDoc && cloudDoc.lastAiUsageDate === tKey) ? Number(cloudDoc.aiUsageCount || 0) : (cloud.lastAiUsageDate === tKey ? Number(cloud.aiUsageCount || 0) : 0);
+      const lAiCount = local.lastAiUsageDate === tKey ? Number(local.aiUsageCount || 0) : 0;
+
       const merged = {
         ...cloud,
-        xp: Math.max(local.xp || 0, cloud.xp || 0),
+        xp: totalXP,
+        totalXP,
+        dailyXP: Math.max(lDaily, cDaily), lastDailyKey: tKey,
+        weeklyXP: Math.max(lWeekly, cWeekly), lastWeeklyKey: wKey,
+        monthlyXP: Math.max(lMonthly, cMonthly), lastMonthlyKey: mKey,
+        lastLoginXpDate: (local.lastLoginXpDate || '') >= (cloud.lastLoginXpDate || '') ? (local.lastLoginXpDate || '') : (cloud.lastLoginXpDate || ''),
+        aiUsageCount: Math.max(lAiCount, cAiCount),
+        lastAiUsageDate: tKey,
+        plan: String((cloudDoc && cloudDoc.plan) || cloud.plan || 'free').toLowerCase(),
         diamonds: Math.max(local.diamonds || 0, cloud.diamonds || 0),
         hearts: Math.max(local.hearts || 0, cloud.hearts || 0),
         freezes: Math.max(local.freezes || 0, cloud.freezes || 0),
@@ -3397,13 +3915,19 @@
       authUser = user;
       if (user) {
         save = mergeProgress(save, cloudData);
+        const t = todayISO();
+        if (save.lastLoginXpDate !== t) {
+          save.lastLoginXpDate = t;
+          awardXP(15);
+          if (window.DimagRushToast) window.DimagRushToast('Daily check-in bonus: +15 XP! 🔥', 'ok');
+        }
         activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
         save.stream = activeStream;
         try {
           localStorage.setItem(KEY, JSON.stringify(save));
           localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
         } catch (_) {}
-        // Upload merged or local progress immediately to Firestore users/{uid}
+        // Upload merged or local progress immediately to Firestore users/{uid} + publicProfiles/{uid}
         if (fbApi().isAvailable) {
           await fbApi().saveUserProgress(save, true);
         }
@@ -3420,7 +3944,13 @@
       }
       renderAuthModal();
       renderHome();
+      if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(user);
     }
+    window.__dimagRushOpenAuth = () => {
+      setAuthMsg('authMsg', '');
+      renderAuthModal();
+      document.getElementById('authModal').classList.remove('hidden');
+    };
 
     window.__onDimagRushAuth = (user, cloudData) => {
       handleAuthSuccess(user, cloudData);
@@ -3441,6 +3971,8 @@
       authUser = null;
       renderAuthModal();
       renderHdr();
+      updateAiQuotaUI();
+      if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
     }
 
     document.getElementById('openAuthBtn').addEventListener('click', () => {
@@ -3552,5 +4084,6 @@
   })();
   </script>
   <script type="module" src="./firebase-sync.js"></script>
+  <script src="./community.js" defer></script>
 </body>
 </html>

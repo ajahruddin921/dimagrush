@@ -12,3 +12,4 @@
 /worker.js
 /functions
 node_modules
+/firestore.rules

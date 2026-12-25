@@ -1,5 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="116" fill="#0a6c5e"/>
-  <path d="M156 138h110c74 0 124 49 124 118s-50 118-124 118H156V138zm64 56v124h46c38 0 60-26 60-62s-22-62-60-62h-46z" fill="#f6f5f1"/>
-  <circle cx="388" cy="128" r="24" fill="#fbbf24"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="DimagRush logo">
+  <defs>
+    <linearGradient id="drBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#119986"/>
+      <stop offset="52%" stop-color="#0a6c5e"/>
+      <stop offset="100%" stop-color="#063f37"/>
+    </linearGradient>
+    <radialGradient id="drGlow" cx="28%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="drSpark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="55%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="drMark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e8f3f0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle app badge -->
+  <rect width="512" height="512" rx="116" fill="url(#drBg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#drGlow)"/>
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="4"/>
+
+  <!-- Subtle neural arc ring -->
+  <path d="M126 356c-18-30-26-64-26-100 0-86 68-156 156-156 26 0 51 6 72 17" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Modern geometric "D" formed as open book spine + bold neural curve -->
+  <path d="M148 134c0-13 11-24 24-24h88c92 0 156 58 156 146s-64 146-156 146h-88c-13 0-24-11-24-24V134Z" fill="url(#drMark)"/>
+
+  <!-- Inner cutout shaped as dynamic forward bolt / study page -->
+  <path d="M214 176h46c50 0 88 32 88 80s-38 80-88 80h-46V176Z" fill="#0a6c5e"/>
+
+  <!-- Knowledge lightning bolt inside the D counter -->
+  <path d="M286 196l-46 66h34l-14 54 48-68h-36l14-52Z" fill="url(#drSpark)" stroke="#06453c" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- AI 4-point spark star (top-right) -->
+  <path d="M396 86l11 33 33 11-33 11-11 33-11-33-33-11 33-11 11-33Z" fill="url(#drSpark)"/>
+  <circle cx="348" cy="100" r="9" fill="#fde68a" fill-opacity="0.9"/>
 </svg>

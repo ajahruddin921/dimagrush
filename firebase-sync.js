@@ -1,7 +1,11 @@
 /* ============================================================================
-   DimagRush — Firebase Auth & Cloud Firestore Sync (Web Modular SDK v10.12.2)
-   Loaded as ES module via CDN. Guest mode stays 100% functional offline even
-   if Firebase CDN or network is unavailable.
+   DimagRush — Firebase Auth, Cloud Firestore & Storage (Modular SDK v10.12.2)
+   - Strict Public vs. Private profile separation (publicProfiles / privateProfiles)
+   - Unique username registry (usernames/{username}) via transaction
+   - 4-Bucket XP system (daily / weekly Mon-reset / monthly / total)
+   - Plan-modular daily AI usage limits (default: 10/day for "free")
+   - Community Feed (posts, reactions, comments, reports) + image-only upload
+   - Guest mode stays 100% functional offline even if Firebase CDN is unavailable.
    ============================================================================ */
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -18,10 +22,26 @@ import {
 import {
   getFirestore,
   doc,
+  collection,
   getDoc,
+  getDocs,
   setDoc,
-  serverTimestamp
+  addDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  runTransaction,
+  serverTimestamp,
+  increment
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyAu0ZAt04XAZ8LIUM5KcdQd8h1naKVT9Sw",
@@ -33,14 +53,201 @@ const firebaseConfig = {
   measurementId: "G-1SJ7SPEMEE"
 };
 
+/* ============================================================================
+   Modular Plan & AI Usage Limits (Easily extend with "pro"/"premium" later)
+   ============================================================================ */
+const AI_PLAN_LIMITS = {
+  free: 10,
+  pro: 50,
+  premium: 200
+};
+
+function getAiDailyLimit(plan = 'free') {
+  const key = String(plan || 'free').toLowerCase();
+  return Object.prototype.hasOwnProperty.call(AI_PLAN_LIMITS, key)
+    ? AI_PLAN_LIMITS[key]
+    : AI_PLAN_LIMITS.free;
+}
+
+/* ============================================================================
+   4-Bucket XP Period Keys (Zero cron jobs needed!)
+   - Daily:   YYYY-MM-DD (resets every calendar day)
+   - Weekly:  YYYY-Www   (ISO week, resets every MONDAY)
+   - Monthly: YYYY-MM    (resets on the 1st of each month)
+   - Total:   lifetime   (never resets)
+   ============================================================================ */
+function getDailyKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getMonthlyKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getWeeklyKey(d = new Date()) {
+  const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const day = dt.getDay() || 7; // Mon=1 .. Sun=7
+  dt.setDate(dt.getDate() + 4 - day); // Shift to ISO Thursday
+  const yearStart = new Date(dt.getFullYear(), 0, 1);
+  const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+  return `${dt.getFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+function normalizeXpBuckets(src = {}, now = new Date()) {
+  const dKey = getDailyKey(now);
+  const wKey = getWeeklyKey(now);
+  const mKey = getMonthlyKey(now);
+  const totalXP = Math.max(0, Number(src.totalXP ?? src.xp ?? 0) || 0);
+  const dailyXP = src.lastDailyKey === dKey ? Math.max(0, Number(src.dailyXP || 0) || 0) : 0;
+  const weeklyXP = src.lastWeeklyKey === wKey ? Math.max(0, Number(src.weeklyXP || 0) || 0) : 0;
+  const monthlyXP = src.lastMonthlyKey === mKey ? Math.max(0, Number(src.monthlyXP || 0) || 0) : 0;
+  return {
+    dailyXP, lastDailyKey: dKey,
+    weeklyXP, lastWeeklyKey: wKey,
+    monthlyXP, lastMonthlyKey: mKey,
+    totalXP
+  };
+}
+
+function getEffectiveBucketXP(profile, bucket = 'daily', now = new Date()) {
+  if (!profile) return 0;
+  if (bucket === 'daily') return profile.lastDailyKey === getDailyKey(now) ? Math.max(0, Number(profile.dailyXP || 0)) : 0;
+  if (bucket === 'weekly') return profile.lastWeeklyKey === getWeeklyKey(now) ? Math.max(0, Number(profile.weeklyXP || 0)) : 0;
+  if (bucket === 'monthly') return profile.lastMonthlyKey === getMonthlyKey(now) ? Math.max(0, Number(profile.monthlyXP || 0)) : 0;
+  return Math.max(0, Number(profile.totalXP || 0));
+}
+
+function dayDiffISO(a, b) {
+  if (!a || !b) return 999;
+  return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+}
+
+function getEffectiveStreak(profile, now = new Date()) {
+  if (!profile) return 0;
+  const s = Math.max(0, Number(profile.streak || 0));
+  const last = profile.lastActiveDate || '';
+  if (!last) return 0;
+  const diff = dayDiffISO(last, getDailyKey(now));
+  return diff <= 1 ? s : 0;
+}
+
+/* ============================================================================
+   Username Validation & Helpers
+   ============================================================================ */
+function sanitizeUsername(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^@+/, '')
+    .replace(/[^a-z0-9_]/g, '')
+    .slice(0, 20);
+}
+
+function isValidUsername(u) {
+  return /^[a-z0-9_]{3,20}$/.test(u);
+}
+
+function defaultUsernameFromUser(user) {
+  const base = (user?.email ? user.email.split('@')[0] : user?.displayName || 'learner')
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, '')
+    .slice(0, 14) || 'learner';
+  const suffix = (user?.uid || '1000').slice(-4).toLowerCase().replace(/[^a-z0-9]/g, '1');
+  return sanitizeUsername(`${base}_${suffix}`);
+}
+
+/* ============================================================================
+   Image Validation & Client-Side Compression (Strictly NO Video, Max 1 MB)
+   ============================================================================ */
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_RAW_IMAGE_BYTES = 1024 * 1024; // 1 MB strict limit
+
+function validateImageFile(file) {
+  if (!file) return { ok: false, error: 'No file selected.' };
+  const type = String(file.type || '').toLowerCase();
+  const ext = (file.name || '').toLowerCase().split('.').pop();
+  if (type.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v', '3gp'].includes(ext)) {
+    return { ok: false, error: 'Video uploads are disabled. Please upload a JPG, PNG, or WebP image (max 1 MB).' };
+  }
+  const extOk = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+  if (!ALLOWED_IMAGE_TYPES.includes(type) && !(type === '' && extOk)) {
+    return { ok: false, error: 'Only JPG, PNG, and WebP images are allowed.' };
+  }
+  if (file.size > MAX_RAW_IMAGE_BYTES) {
+    const mb = (file.size / (1024 * 1024)).toFixed(2);
+    return { ok: false, error: `Image is too large (${mb} MB). Maximum allowed size is 1 MB.` };
+  }
+  return { ok: true };
+}
+
+async function compressImageFile(file, opts = {}) {
+  const check = validateImageFile(file);
+  if (!check.ok) throw new Error(check.error);
+
+  const maxSide = opts.maxSide || 1024;
+  const quality = opts.quality || 0.76;
+  const squareCrop = !!opts.squareCrop;
+
+  const img = await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const el = new Image();
+    el.onload = () => { URL.revokeObjectURL(url); resolve(el); };
+    el.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image file.')); };
+    el.src = url;
+  });
+
+  let sx = 0, sy = 0, sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+  let tw = sw, th = sh;
+
+  if (squareCrop) {
+    const side = Math.min(sw, sh);
+    sx = Math.floor((sw - side) / 2);
+    sy = Math.floor((sh - side) / 2);
+    sw = side;
+    sh = side;
+    tw = Math.min(maxSide, side);
+    th = tw;
+  } else {
+    const scale = Math.min(1, maxSide / Math.max(sw, sh));
+    tw = Math.max(1, Math.round(sw * scale));
+    th = Math.max(1, Math.round(sh * scale));
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, tw, th);
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+
+  const mime = 'image/webp';
+  let blob = await new Promise((res) => canvas.toBlob(res, mime, quality));
+  if (!blob || blob.size === 0 || blob.type !== 'image/webp') {
+    blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', quality));
+  }
+  if (!blob) throw new Error('Image compression failed.');
+  const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+  const dataUrl = canvas.toDataURL(blob.type, quality);
+  return { blob, ext, contentType: blob.type, dataUrl, size: blob.size };
+}
+
+/* ============================================================================
+   Firebase App Init
+   ============================================================================ */
 let app = null;
 let auth = null;
 let db = null;
+let storage = null;
 let googleProvider = null;
 let currentUser = null;
 let syncState = 'guest'; // 'guest' | 'syncing' | 'synced' | 'offline'
 let debounceTimer = null;
 let pendingSave = null;
+let cachedPublicProfile = null;
+let cachedPrivateProfile = null;
+let cachedPlan = 'free';
+let cachedAiUsage = { count: 0, date: getDailyKey() };
 
 function setSyncState(next) {
   syncState = next;
@@ -88,6 +295,59 @@ function cleanProgress(raw) {
   return copy;
 }
 
+async function uploadCompressedImage(path, compressed, maxDataUrlBytes = 140000) {
+  if (storage && currentUser) {
+    try {
+      const r = storageRef(storage, path);
+      await uploadBytes(r, compressed.blob, { contentType: compressed.contentType });
+      return await getDownloadURL(r);
+    } catch (err) {
+      console.warn('Storage upload fallback triggered:', err?.code || err?.message);
+    }
+  }
+  // Safe fallback for compressed small image if Firebase Storage rules aren't set yet
+  if (compressed.dataUrl && compressed.dataUrl.length <= maxDataUrlBytes * 1.4) {
+    return compressed.dataUrl;
+  }
+  throw new Error('Could not upload image. Please check your connection or use a smaller image.');
+}
+
+async function syncPublicProfileSnapshot(user, data) {
+  if (!db || !user) return null;
+  const buckets = normalizeXpBuckets(data || {});
+  const streak = Math.max(0, Number(data?.dailyStreak || 0));
+  const lastActiveDate = data?.lastPlayDate || getDailyKey();
+  const displayName = (cachedPublicProfile?.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'Learner')).slice(0, 60);
+  const photoURL = cachedPublicProfile?.photoURL || user.photoURL || '';
+  const username = cachedPublicProfile?.username || '';
+
+  const payload = {
+    uid: user.uid,
+    displayName,
+    username,
+    photoURL,
+    dailyXP: buckets.dailyXP,
+    lastDailyKey: buckets.lastDailyKey,
+    weeklyXP: buckets.weeklyXP,
+    lastWeeklyKey: buckets.lastWeeklyKey,
+    monthlyXP: buckets.monthlyXP,
+    lastMonthlyKey: buckets.lastMonthlyKey,
+    totalXP: buckets.totalXP,
+    streak,
+    lastActiveDate,
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    await setDoc(doc(db, 'publicProfiles', user.uid), payload, { merge: true });
+    cachedPublicProfile = { ...(cachedPublicProfile || {}), ...payload };
+    return cachedPublicProfile;
+  } catch (err) {
+    console.warn('publicProfiles sync skipped:', err?.code || err?.message);
+    return null;
+  }
+}
+
 async function flushSaveNow(user, data) {
   if (!db || !user || !data) return false;
   if (debounceTimer) {
@@ -99,14 +359,24 @@ async function flushSaveNow(user, data) {
   try {
     const clean = cleanProgress(data);
     const medium = clean.medium === 'hi' ? 'hi' : 'en';
-    await setDoc(doc(db, 'users', user.uid), {
+    const today = getDailyKey();
+    const aiDate = clean.lastAiUsageDate || today;
+    const aiCount = aiDate === today ? Math.max(0, Number(clean.aiUsageCount || 0)) : 0;
+
+    // Note: Do NOT overwrite server-managed `plan` from client! Only set on initial creation via merge-safe omission when already loaded.
+    const userPayload = {
       dimagrush_v2: clean,
       dimagrush_medium: medium,
       email: user.email || '',
-      displayName: user.displayName || '',
-      photoURL: user.photoURL || '',
+      displayName: cachedPublicProfile?.displayName || user.displayName || '',
+      photoURL: cachedPublicProfile?.photoURL || user.photoURL || '',
+      aiUsageCount: aiCount,
+      lastAiUsageDate: today,
       updatedAt: serverTimestamp()
-    }, { merge: true });
+    };
+
+    await setDoc(doc(db, 'users', user.uid), userPayload, { merge: true });
+    await syncPublicProfileSnapshot(user, clean);
     setSyncState('synced');
     return true;
   } catch (err) {
@@ -139,17 +409,578 @@ async function loadCloudDoc(uid) {
   return snap.data();
 }
 
+async function loadPublicProfile(uid) {
+  if (!db || !uid) return null;
+  try {
+    const snap = await getDoc(doc(db, 'publicProfiles', uid));
+    if (!snap.exists()) return null;
+    return snap.data();
+  } catch (err) {
+    console.warn('Could not load public profile:', err?.code || err?.message);
+    return null;
+  }
+}
+
+async function loadOwnPrivateProfile() {
+  if (!db || !currentUser) return null;
+  try {
+    const snap = await getDoc(doc(db, 'privateProfiles', currentUser.uid));
+    if (!snap.exists()) return null;
+    cachedPrivateProfile = snap.data();
+    return cachedPrivateProfile;
+  } catch (err) {
+    console.warn('Could not load private profile:', err?.code || err?.message);
+    return null;
+  }
+}
+
+async function checkUsernameAvailable(raw) {
+  const username = sanitizeUsername(raw);
+  if (!isValidUsername(username)) {
+    return { available: false, reason: 'Use 3–20 lowercase letters, numbers, or underscores.' };
+  }
+  if (!db) return { available: false, reason: 'Offline — cannot verify username right now.' };
+  try {
+    const snap = await getDoc(doc(db, 'usernames', username));
+    if (!snap.exists()) return { available: true, username };
+    if (currentUser && snap.data().uid === currentUser.uid) {
+      return { available: true, username, ownedByMe: true };
+    }
+    return { available: false, reason: `@${username} is already taken. Try another.` };
+  } catch (err) {
+    return { available: false, reason: 'Could not check availability right now.' };
+  }
+}
+
+async function ensureDefaultPublicProfile(user, localSave) {
+  if (!db || !user) return null;
+  try {
+    const pubRef = doc(db, 'publicProfiles', user.uid);
+    const snap = await getDoc(pubRef);
+    if (snap.exists()) {
+      cachedPublicProfile = snap.data();
+      // Backfill username if missing
+      if (!cachedPublicProfile.username) {
+        const candidate = defaultUsernameFromUser(user);
+        try {
+          await runTransaction(db, async (tx) => {
+            const uRef = doc(db, 'usernames', candidate);
+            const uSnap = await tx.get(uRef);
+            const chosen = (!uSnap.exists() || uSnap.data().uid === user.uid)
+              ? candidate
+              : sanitizeUsername(`${candidate.slice(0, 14)}${String(Date.now()).slice(-5)}`);
+            const finalRef = doc(db, 'usernames', chosen);
+            tx.set(finalRef, { uid: user.uid, username: chosen, updatedAt: serverTimestamp() });
+            tx.set(pubRef, { username: chosen, updatedAt: serverTimestamp() }, { merge: true });
+            cachedPublicProfile.username = chosen;
+          });
+        } catch (_) {}
+      }
+      return cachedPublicProfile;
+    }
+
+    // Create initial public profile + reserve default unique username
+    const buckets = normalizeXpBuckets(localSave || {});
+    const displayName = (user.displayName || (user.email ? user.email.split('@')[0] : 'Learner')).slice(0, 60);
+    const photoURL = user.photoURL || '';
+    const candidate = defaultUsernameFromUser(user);
+    let finalUsername = candidate;
+
+    try {
+      await runTransaction(db, async (tx) => {
+        const uRef = doc(db, 'usernames', candidate);
+        const uSnap = await tx.get(uRef);
+        if (uSnap.exists() && uSnap.data().uid !== user.uid) {
+          finalUsername = sanitizeUsername(`${candidate.slice(0, 14)}${String(Date.now()).slice(-5)}`);
+        }
+        tx.set(doc(db, 'usernames', finalUsername), {
+          uid: user.uid,
+          username: finalUsername,
+          updatedAt: serverTimestamp()
+        });
+        tx.set(pubRef, {
+          uid: user.uid,
+          displayName,
+          username: finalUsername,
+          photoURL,
+          dailyXP: buckets.dailyXP,
+          lastDailyKey: buckets.lastDailyKey,
+          weeklyXP: buckets.weeklyXP,
+          lastWeeklyKey: buckets.lastWeeklyKey,
+          monthlyXP: buckets.monthlyXP,
+          lastMonthlyKey: buckets.lastMonthlyKey,
+          totalXP: buckets.totalXP,
+          streak: Math.max(0, Number(localSave?.dailyStreak || 0)),
+          lastActiveDate: localSave?.lastPlayDate || getDailyKey(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      });
+    } catch (_) {
+      await setDoc(pubRef, {
+        uid: user.uid,
+        displayName,
+        username: '',
+        photoURL,
+        ...buckets,
+        streak: Math.max(0, Number(localSave?.dailyStreak || 0)),
+        lastActiveDate: localSave?.lastPlayDate || getDailyKey(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    // Initialize user's free plan document safely if missing
+    const userRef = doc(db, 'users', user.uid);
+    const uDoc = await getDoc(userRef);
+    if (!uDoc.exists()) {
+      await setDoc(userRef, {
+        plan: 'free',
+        aiUsageCount: 0,
+        lastAiUsageDate: getDailyKey(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } else if (!uDoc.data().plan) {
+      await setDoc(userRef, { plan: 'free' }, { merge: true });
+    }
+
+    cachedPublicProfile = (await getDoc(pubRef)).data() || null;
+    return cachedPublicProfile;
+  } catch (err) {
+    console.warn('Could not initialize public profile:', err?.code || err?.message);
+    return null;
+  }
+}
+
+async function saveFullProfile({ publicData, privateData, avatarFile }) {
+  if (!db || !currentUser) throw new Error('Please sign in to save your profile.');
+  const uid = currentUser.uid;
+  const displayName = String(publicData?.displayName || '').trim().slice(0, 60);
+  if (!displayName) throw new Error('Full Name is required.');
+
+  const newUsername = sanitizeUsername(publicData?.username || '');
+  if (!isValidUsername(newUsername)) {
+    throw new Error('Username must be 3–20 lowercase letters, numbers, or underscores.');
+  }
+
+  let photoURL = cachedPublicProfile?.photoURL || currentUser.photoURL || '';
+  if (avatarFile) {
+    const compressed = await compressImageFile(avatarFile, { maxSide: 320, quality: 0.78, squareCrop: true });
+    photoURL = await uploadCompressedImage(`avatars/${uid}/dp.${compressed.ext}`, compressed, 100000);
+  }
+
+  const oldUsername = sanitizeUsername(cachedPublicProfile?.username || '');
+  const pubRef = doc(db, 'publicProfiles', uid);
+  const privRef = doc(db, 'privateProfiles', uid);
+
+  await runTransaction(db, async (tx) => {
+    if (newUsername !== oldUsername) {
+      const newURef = doc(db, 'usernames', newUsername);
+      const newUSnap = await tx.get(newURef);
+      if (newUSnap.exists() && newUSnap.data().uid !== uid) {
+        throw new Error(`@${newUsername} is already taken. Please pick a different username.`);
+      }
+      tx.set(newURef, { uid, username: newUsername, updatedAt: serverTimestamp() });
+      if (oldUsername) {
+        const oldURef = doc(db, 'usernames', oldUsername);
+        const oldUSnap = await tx.get(oldURef);
+        if (oldUSnap.exists() && oldUSnap.data().uid === uid) {
+          tx.delete(oldURef);
+        }
+      }
+    }
+
+    // Strict Public Profile — ONLY safe public fields!
+    tx.set(pubRef, {
+      uid,
+      displayName,
+      username: newUsername,
+      photoURL,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    // Strict Private Profile — PROTECTED by Firestore rules (owner read/write only)
+    tx.set(privRef, {
+      mobile: String(privateData?.mobile || '').trim().slice(0, 20),
+      email: String(privateData?.email || currentUser.email || '').trim().slice(0, 120),
+      dob: String(privateData?.dob || '').trim().slice(0, 16),
+      classGrade: String(privateData?.classGrade || '').trim().slice(0, 40),
+      targetExam: String(privateData?.targetExam || '').trim().slice(0, 50),
+      schoolCoaching: String(privateData?.schoolCoaching || '').trim().slice(0, 100),
+      bio: String(privateData?.bio || '').trim().slice(0, 200),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  });
+
+  // Update Firebase Auth profile display name (and https photoURL if Storage URL)
+  try {
+    const authPatch = { displayName };
+    if (photoURL && /^https:\/\//i.test(photoURL)) authPatch.photoURL = photoURL;
+    await updateProfile(currentUser, authPatch);
+  } catch (_) {}
+
+  cachedPublicProfile = { ...(cachedPublicProfile || {}), uid, displayName, username: newUsername, photoURL };
+  cachedPrivateProfile = {
+    mobile: String(privateData?.mobile || '').trim().slice(0, 20),
+    email: String(privateData?.email || currentUser.email || '').trim().slice(0, 120),
+    dob: String(privateData?.dob || '').trim().slice(0, 16),
+    classGrade: String(privateData?.classGrade || '').trim().slice(0, 40),
+    targetExam: String(privateData?.targetExam || '').trim().slice(0, 50),
+    schoolCoaching: String(privateData?.schoolCoaching || '').trim().slice(0, 100),
+    bio: String(privateData?.bio || '').trim().slice(0, 200)
+  };
+  return { publicProfile: cachedPublicProfile, privateProfile: cachedPrivateProfile };
+}
+
+/* ============================================================================
+   AI Usage Quota Enforcement (10/day for "free", modular for future plans)
+   ============================================================================ */
+async function getAiQuotaStatus(forceRefresh = false) {
+  const today = getDailyKey();
+  if (db && currentUser && forceRefresh) {
+    try {
+      const snap = await getDoc(doc(db, 'users', currentUser.uid));
+      if (snap.exists()) {
+        const d = snap.data();
+        cachedPlan = String(d.plan || 'free').toLowerCase();
+        cachedAiUsage = {
+          count: d.lastAiUsageDate === today ? Math.max(0, Number(d.aiUsageCount || 0)) : 0,
+          date: today
+        };
+      }
+    } catch (_) {}
+  }
+  const limitVal = getAiDailyLimit(cachedPlan);
+  const used = cachedAiUsage.date === today ? cachedAiUsage.count : 0;
+  const remaining = Math.max(0, limitVal - used);
+  return {
+    loggedIn: !!currentUser,
+    plan: cachedPlan,
+    limit: limitVal,
+    used,
+    remaining,
+    date: today,
+    exhausted: used >= limitVal
+  };
+}
+
+async function consumeAiCredit() {
+  if (!currentUser) {
+    return { allowed: false, reason: 'auth_required', remaining: 0, limit: getAiDailyLimit('free'), plan: 'free' };
+  }
+  const today = getDailyKey();
+  if (!db) {
+    return { allowed: false, reason: 'offline', remaining: 0, limit: getAiDailyLimit(cachedPlan), plan: cachedPlan };
+  }
+
+  const userRef = doc(db, 'users', currentUser.uid);
+  try {
+    const result = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(userRef);
+      const data = snap.exists() ? snap.data() : {};
+      const plan = String(data.plan || 'free').toLowerCase();
+      const dailyLimit = getAiDailyLimit(plan);
+      const currentCount = data.lastAiUsageDate === today ? Math.max(0, Number(data.aiUsageCount || 0)) : 0;
+
+      if (currentCount >= dailyLimit) {
+        return { allowed: false, reason: 'limit_reached', used: currentCount, remaining: 0, limit: dailyLimit, plan };
+      }
+      const nextCount = currentCount + 1;
+      tx.set(userRef, {
+        aiUsageCount: nextCount,
+        lastAiUsageDate: today,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      return { allowed: true, used: nextCount, remaining: Math.max(0, dailyLimit - nextCount), limit: dailyLimit, plan };
+    });
+
+    cachedPlan = result.plan;
+    cachedAiUsage = { count: result.used, date: today };
+    return result;
+  } catch (err) {
+    console.warn('AI quota check failed:', err?.code || err?.message);
+    return { allowed: false, reason: 'error', message: 'Could not verify AI credits right now. Please try again.' };
+  }
+}
+
+/* ============================================================================
+   Leaderboard Queries (Zero composite indexes required, Zero cron jobs!)
+   ============================================================================ */
+async function fetchLeaderboard(bucket = 'daily', maxCount = 50) {
+  if (!db) return [];
+  const now = new Date();
+  let q;
+  if (bucket === 'daily') {
+    q = query(collection(db, 'publicProfiles'), where('lastDailyKey', '==', getDailyKey(now)), limit(100));
+  } else if (bucket === 'weekly') {
+    q = query(collection(db, 'publicProfiles'), where('lastWeeklyKey', '==', getWeeklyKey(now)), limit(100));
+  } else if (bucket === 'monthly') {
+    q = query(collection(db, 'publicProfiles'), where('lastMonthlyKey', '==', getMonthlyKey(now)), limit(100));
+  } else {
+    q = query(collection(db, 'publicProfiles'), orderBy('totalXP', 'desc'), limit(100));
+  }
+
+  const snap = await getDocs(q);
+  const rows = [];
+  snap.forEach((docSnap) => {
+    const d = docSnap.data();
+    const xp = getEffectiveBucketXP(d, bucket, now);
+    const streak = getEffectiveStreak(d, now);
+    rows.push({
+      uid: docSnap.id,
+      displayName: d.displayName || 'Learner',
+      username: d.username || '',
+      photoURL: d.photoURL || '',
+      xp,
+      totalXP: Math.max(0, Number(d.totalXP || 0)),
+      streak,
+      lastDailyKey: d.lastDailyKey || '',
+      lastWeeklyKey: d.lastWeeklyKey || '',
+      lastMonthlyKey: d.lastMonthlyKey || ''
+    });
+  });
+
+  rows.sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak) || (b.totalXP - a.totalXP));
+  return rows.slice(0, maxCount);
+}
+
+/* ============================================================================
+   Community Feed CRUD (Posts, Image-Only Upload, Reactions, Comments, Reports)
+   ============================================================================ */
+const REACTION_KEYS = ['like', 'love', 'fire', 'bulb', 'clap'];
+
+async function createPost({ text, imageFile }) {
+  if (!db || !currentUser) throw new Error('Please sign in to post in the Community.');
+  const cleanText = String(text || '').trim();
+  if (!cleanText) throw new Error('Please write something to share.');
+  if (cleanText.length > 300) throw new Error('Posts are limited to 300 characters.');
+
+  let imageURL = '';
+  if (imageFile) {
+    const compressed = await compressImageFile(imageFile, { maxSide: 1080, quality: 0.76, squareCrop: false });
+    const ts = Date.now();
+    imageURL = await uploadCompressedImage(`posts/${currentUser.uid}/${ts}.${compressed.ext}`, compressed, 260000);
+  }
+
+  const authorName = (cachedPublicProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Learner')).slice(0, 60);
+  const authorUsername = cachedPublicProfile?.username || '';
+  const authorPhoto = cachedPublicProfile?.photoURL || currentUser.photoURL || '';
+
+  const docRef = await addDoc(collection(db, 'posts'), {
+    authorUid: currentUser.uid,
+    authorName,
+    authorUsername,
+    authorPhoto,
+    text: cleanText,
+    imageURL,
+    reactionCounts: { like: 0, love: 0, fire: 0, bulb: 0, clap: 0 },
+    commentCount: 0,
+    reportCount: 0,
+    createdAt: serverTimestamp()
+  });
+
+  return {
+    id: docRef.id,
+    authorUid: currentUser.uid,
+    authorName,
+    authorUsername,
+    authorPhoto,
+    text: cleanText,
+    imageURL,
+    reactionCounts: { like: 0, love: 0, fire: 0, bulb: 0, clap: 0 },
+    commentCount: 0,
+    reportCount: 0,
+    createdAt: new Date()
+  };
+}
+
+async function fetchPosts(maxCount = 30) {
+  if (!db) return [];
+  const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(maxCount));
+  const snap = await getDocs(q);
+  const list = [];
+  snap.forEach((d) => {
+    const data = d.data();
+    list.push({
+      id: d.id,
+      ...data,
+      reactionCounts: {
+        like: Number(data.reactionCounts?.like || 0),
+        love: Number(data.reactionCounts?.love || 0),
+        fire: Number(data.reactionCounts?.fire || 0),
+        bulb: Number(data.reactionCounts?.bulb || 0),
+        clap: Number(data.reactionCounts?.clap || 0)
+      },
+      commentCount: Number(data.commentCount || 0),
+      createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date()
+    });
+  });
+  return list;
+}
+
+async function fetchMyReaction(postId) {
+  if (!db || !currentUser || !postId) return null;
+  try {
+    const snap = await getDoc(doc(db, 'posts', postId, 'reactions', currentUser.uid));
+    return snap.exists() ? (snap.data().type || null) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function setPostReaction(postId, reactionType) {
+  if (!db || !currentUser) throw new Error('Please sign in to react.');
+  if (!REACTION_KEYS.includes(reactionType)) throw new Error('Invalid reaction.');
+
+  const postRef = doc(db, 'posts', postId);
+  const reactRef = doc(db, 'posts', postId, 'reactions', currentUser.uid);
+
+  return await runTransaction(db, async (tx) => {
+    const [pSnap, rSnap] = await Promise.all([tx.get(postRef), tx.get(reactRef)]);
+    if (!pSnap.exists()) throw new Error('Post no longer exists.');
+    const counts = {
+      like: Number(pSnap.data().reactionCounts?.like || 0),
+      love: Number(pSnap.data().reactionCounts?.love || 0),
+      fire: Number(pSnap.data().reactionCounts?.fire || 0),
+      bulb: Number(pSnap.data().reactionCounts?.bulb || 0),
+      clap: Number(pSnap.data().reactionCounts?.clap || 0)
+    };
+    const prev = rSnap.exists() ? rSnap.data().type : null;
+    let next = reactionType;
+
+    if (prev === reactionType) {
+      // Toggle off
+      counts[prev] = Math.max(0, counts[prev] - 1);
+      tx.delete(reactRef);
+      next = null;
+    } else {
+      if (prev && counts[prev] !== undefined) counts[prev] = Math.max(0, counts[prev] - 1);
+      counts[reactionType] = (counts[reactionType] || 0) + 1;
+      tx.set(reactRef, { uid: currentUser.uid, type: reactionType, updatedAt: serverTimestamp() });
+    }
+    tx.update(postRef, { reactionCounts: counts });
+    return { nextReaction: next, reactionCounts: counts };
+  });
+}
+
+async function deletePost(postId) {
+  if (!db || !currentUser) throw new Error('Please sign in.');
+  await deleteDoc(doc(db, 'posts', postId));
+  return true;
+}
+
+async function fetchComments(postId, maxCount = 50) {
+  if (!db || !postId) return [];
+  const q = query(collection(db, 'posts', postId, 'comments'), orderBy('createdAt', 'asc'), limit(maxCount));
+  const snap = await getDocs(q);
+  const out = [];
+  snap.forEach((d) => {
+    const data = d.data();
+    out.push({
+      id: d.id,
+      ...data,
+      createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date()
+    });
+  });
+  return out;
+}
+
+async function addComment(postId, text) {
+  if (!db || !currentUser) throw new Error('Please sign in to comment.');
+  const cleanText = String(text || '').trim();
+  if (!cleanText) throw new Error('Write a comment first.');
+  if (cleanText.length > 200) throw new Error('Comments are limited to 200 characters.');
+
+  const authorName = (cachedPublicProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Learner')).slice(0, 60);
+  const authorUsername = cachedPublicProfile?.username || '';
+  const authorPhoto = cachedPublicProfile?.photoURL || currentUser.photoURL || '';
+
+  const cRef = await addDoc(collection(db, 'posts', postId, 'comments'), {
+    authorUid: currentUser.uid,
+    authorName,
+    authorUsername,
+    authorPhoto,
+    text: cleanText,
+    createdAt: serverTimestamp()
+  });
+
+  try {
+    await setDoc(doc(db, 'posts', postId), { commentCount: increment(1) }, { merge: true });
+  } catch (_) {}
+
+  return {
+    id: cRef.id,
+    authorUid: currentUser.uid,
+    authorName,
+    authorUsername,
+    authorPhoto,
+    text: cleanText,
+    createdAt: new Date()
+  };
+}
+
+async function deleteComment(postId, commentId) {
+  if (!db || !currentUser) throw new Error('Please sign in.');
+  await deleteDoc(doc(db, 'posts', postId, 'comments', commentId));
+  try {
+    const pRef = doc(db, 'posts', postId);
+    await runTransaction(db, async (tx) => {
+      const pSnap = await tx.get(pRef);
+      if (!pSnap.exists()) return;
+      const cur = Math.max(0, Number(pSnap.data().commentCount || 0) - 1);
+      tx.update(pRef, { commentCount: cur });
+    });
+  } catch (_) {}
+  return true;
+}
+
+async function reportPost(postId, reason = 'Inappropriate content') {
+  if (!db || !currentUser) throw new Error('Please sign in to report posts.');
+  const rRef = doc(db, 'posts', postId, 'reports', currentUser.uid);
+  const existing = await getDoc(rRef);
+  if (existing.exists()) {
+    throw new Error('You have already reported this post.');
+  }
+  await setDoc(rRef, {
+    reporterUid: currentUser.uid,
+    reason: String(reason || 'Inappropriate content').slice(0, 120),
+    createdAt: serverTimestamp()
+  });
+  try {
+    await setDoc(doc(db, 'posts', postId), { reportCount: increment(1) }, { merge: true });
+  } catch (_) {}
+  return true;
+}
+
+/* ============================================================================
+   Initialize & Export API on window.DimagRushFirebase
+   ============================================================================ */
 try {
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
+  storage = getStorage(app);
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: 'select_account' });
 
   window.DimagRushFirebase = {
     isAvailable: true,
+    AI_PLAN_LIMITS,
+    getAiDailyLimit,
+    getDailyKey,
+    getWeeklyKey,
+    getMonthlyKey,
+    normalizeXpBuckets,
+    getEffectiveBucketXP,
+    getEffectiveStreak,
+    sanitizeUsername,
+    isValidUsername,
+    validateImageFile,
+    compressImageFile,
     getCurrentUser: () => currentUser,
     getSyncState: () => syncState,
+    getCachedPublicProfile: () => cachedPublicProfile,
+    getCachedPrivateProfile: () => cachedPrivateProfile,
+    getPlan: () => cachedPlan,
     formatAuthError,
     async signInWithGoogle() {
       const cred = await signInWithPopup(auth, googleProvider);
@@ -171,6 +1002,10 @@ try {
       if (pendingSave && currentUser) {
         try { await flushSaveNow(pendingSave.user, pendingSave.data); } catch (_) {}
       }
+      cachedPublicProfile = null;
+      cachedPrivateProfile = null;
+      cachedPlan = 'free';
+      cachedAiUsage = { count: 0, date: getDailyKey() };
       await signOut(auth);
       setSyncState('guest');
     },
@@ -179,12 +1014,36 @@ try {
     syncNow: () => {
       const data = typeof window.__getDimagRushSave === 'function' ? window.__getDimagRushSave() : null;
       return (currentUser && data) ? flushSaveNow(currentUser, data) : Promise.resolve(false);
-    }
+    },
+    // Profiles & Privacy
+    loadPublicProfile,
+    loadOwnPrivateProfile,
+    checkUsernameAvailable,
+    saveFullProfile,
+    syncPublicProfileSnapshot: (data) => syncPublicProfileSnapshot(currentUser, data),
+    // AI Quota
+    getAiQuotaStatus,
+    consumeAiCredit,
+    // Leaderboard & Community
+    fetchLeaderboard,
+    createPost,
+    fetchPosts,
+    fetchMyReaction,
+    setPostReaction,
+    deletePost,
+    fetchComments,
+    addComment,
+    deleteComment,
+    reportPost
   };
 
   onAuthStateChanged(auth, async (user) => {
     currentUser = user || null;
     if (!currentUser) {
+      cachedPublicProfile = null;
+      cachedPrivateProfile = null;
+      cachedPlan = 'free';
+      cachedAiUsage = { count: 0, date: getDailyKey() };
       setSyncState('guest');
       if (typeof window.__onDimagRushAuth === 'function') {
         window.__onDimagRushAuth(null, null);
@@ -195,6 +1054,16 @@ try {
     let cloudData = null;
     try {
       cloudData = await loadCloudDoc(currentUser.uid);
+      if (cloudData) {
+        const today = getDailyKey();
+        cachedPlan = String(cloudData.plan || 'free').toLowerCase();
+        cachedAiUsage = {
+          count: cloudData.lastAiUsageDate === today ? Math.max(0, Number(cloudData.aiUsageCount || 0)) : 0,
+          date: today
+        };
+      }
+      const localSave = typeof window.__getDimagRushSave === 'function' ? window.__getDimagRushSave() : null;
+      await ensureDefaultPublicProfile(currentUser, localSave);
     } catch (err) {
       console.warn('Could not fetch cloud save:', err?.code || err?.message || err);
       setSyncState('offline');
@@ -204,7 +1073,6 @@ try {
     }
   });
 
-  // Flush any pending save when user switches tab/closes page
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && pendingSave && currentUser) {
       flushSaveNow(pendingSave.user, pendingSave.data);
@@ -214,8 +1082,25 @@ try {
   console.warn('Firebase init skipped (Guest mode active):', err?.message || err);
   window.DimagRushFirebase = {
     isAvailable: false,
+    AI_PLAN_LIMITS,
+    getAiDailyLimit,
+    getDailyKey,
+    getWeeklyKey,
+    getMonthlyKey,
+    normalizeXpBuckets,
+    getEffectiveBucketXP,
+    getEffectiveStreak,
+    sanitizeUsername,
+    isValidUsername,
+    validateImageFile,
+    compressImageFile,
     getCurrentUser: () => null,
     getSyncState: () => 'guest',
+    getCachedPublicProfile: () => null,
+    getCachedPrivateProfile: () => null,
+    getPlan: () => 'free',
+    getAiQuotaStatus: async () => ({ loggedIn: false, plan: 'free', limit: 10, used: 0, remaining: 0, exhausted: false }),
+    consumeAiCredit: async () => ({ allowed: false, reason: 'auth_required', remaining: 0, limit: 10, plan: 'free' }),
     formatAuthError
   };
 }

@@ -1,0 +1,170 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isValidUsername(u) {
+      return u is string && u.matches('^[a-z0-9_]{3,20}$');
+    }
+    function isSafeImage(val) {
+      return val is string && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        (val.matches('^data:image/(jpeg|png|webp);base64,.*') && val.size() <= 380000)
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // 1. Private User Progress, AI Usage Quota & Subscription Plan
+    //    - Owner ONLY (cannot read/write another user's progress or quota)
+    //    - Clients CANNOT self-upgrade `plan` from "free" to "pro"/"premium"
+    //    - Enforces daily free-tier AI limit ceiling (10/day) in DB rules
+    // ------------------------------------------------------------------------
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && request.resource.data.get('plan', 'free') == 'free'
+        && request.resource.data.get('aiUsageCount', 0) is int
+        && request.resource.data.get('aiUsageCount', 0) >= 0
+        && request.resource.data.get('aiUsageCount', 0) <= 10;
+
+      allow update: if isOwner(uid)
+        && request.resource.data.get('plan', resource.data.get('plan', 'free'))
+           == resource.data.get('plan', 'free')
+        && request.resource.data.get('aiUsageCount', 0) is int
+        && request.resource.data.get('aiUsageCount', 0) >= 0
+        && (
+          resource.data.get('plan', 'free') != 'free'
+          || request.resource.data.get('aiUsageCount', 0) <= 10
+        );
+
+      allow delete: if isOwner(uid);
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Private Profile Details (Mobile, Email, DOB, Class, Exam, School)
+    //    - STRICT OWNER ONLY — completely hidden from all other users!
+    // ------------------------------------------------------------------------
+    match /privateProfiles/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. Public Profile (Leaderboard & Public Profile Modal)
+    //    - Strictly allow-listed public fields ONLY (no PII permitted!)
+    //    - 4-bucket XP fields validated as non-negative numbers
+    // ------------------------------------------------------------------------
+    match /publicProfiles/{uid} {
+      allow read: if true;
+
+      allow create, update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'username', 'photoURL',
+          'dailyXP', 'lastDailyKey',
+          'weeklyXP', 'lastWeeklyKey',
+          'monthlyXP', 'lastMonthlyKey',
+          'totalXP', 'streak', 'lastActiveDate',
+          'updatedAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 1
+        && request.resource.data.displayName.size() <= 60
+        && isSafeImage(request.resource.data.get('photoURL', ''))
+        && (request.resource.data.get('username', '') == '' || isValidUsername(request.resource.data.username))
+        && request.resource.data.get('dailyXP', 0) >= 0
+        && request.resource.data.get('weeklyXP', 0) >= 0
+        && request.resource.data.get('monthlyXP', 0) >= 0
+        && request.resource.data.get('totalXP', 0) >= 0
+        && request.resource.data.get('streak', 0) >= 0;
+
+      allow delete: if isOwner(uid);
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Unique Username Registry
+    //    - Prevents duplicate usernames across accounts
+    // ------------------------------------------------------------------------
+    match /usernames/{username} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && isValidUsername(username)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username == username
+        && !exists(/databases/$(database)/documents/usernames/$(username));
+
+      allow update, delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. Community Study Feed Posts (Max 300 chars, Image Only, No Videos)
+    // ------------------------------------------------------------------------
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 300
+        && isSafeImage(request.resource.data.get('imageURL', ''))
+        && request.resource.data.get('commentCount', 0) == 0
+        && request.resource.data.get('reportCount', 0) == 0;
+
+      // Any signed-in user may only update engagement counters (reactions/comments/reports)
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['reactionCounts', 'commentCount', 'reportCount']);
+
+      allow delete: if isSignedIn()
+        && resource.data.authorUid == request.auth.uid;
+
+      // Per-user reactions (1 reaction per user per post)
+      match /reactions/{uid} {
+        allow read: if true;
+        allow create, update: if isOwner(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.type in ['like', 'love', 'fire', 'bulb', 'clap'];
+        allow delete: if isOwner(uid);
+      }
+
+      // Comments (max 200 chars, delete by comment author or post author)
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isSignedIn()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 200;
+        allow delete: if isSignedIn() && (
+          resource.data.authorUid == request.auth.uid ||
+          get(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid
+        );
+      }
+
+      // Post Reports (1 report per user per post, private to admins/moderators)
+      match /reports/{reporterUid} {
+        allow create: if isOwner(reporterUid)
+          && request.resource.data.reporterUid == reporterUid
+          && request.resource.data.reason is string
+          && request.resource.data.reason.size() <= 120;
+        allow read, update, delete: if false;
+      }
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
