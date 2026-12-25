@@ -3523,3 +3523,217 @@ body:has(#onboardingOverlay:not(.hidden)) {
 .onb-card.lamp-panel .auth-divider { margin: 12px 0 10px; }
 .onb-card.lamp-panel .auth-mode-tabs { margin-bottom: 10px; }
 .onb-card.lamp-panel .onb-note { margin-top: 10px; }
+
+/* ============================================================================
+   STRUCTURED OFFICIAL ADMIN NOTICE CARD (Below fixed navbar, inside main flow)
+   ============================================================================ */
+.announcement-slot {
+  width: 100%;
+  max-width: var(--container-w);
+  margin: 0 auto;
+  padding: calc(var(--top-h) + var(--sat) + 12px) 16px 0;
+}
+.announcement-slot.is-empty,
+.announcement-slot.hidden {
+  display: none !important;
+}
+@media (min-width: 768px) {
+  .announcement-slot {
+    padding: calc(var(--top-h) + 20px) 28px 0;
+  }
+}
+
+/* Remove duplicate top offset on main tab screens when notice card is visible */
+.app-shell:has(#announcementSlot:not(.is-empty):not(.hidden)) .app-screen:not(.is-quiz):not(.is-summary) {
+  padding-top: 14px;
+}
+@media (min-width: 768px) {
+  .app-shell:has(#announcementSlot:not(.is-empty):not(.hidden)) .app-screen:not(.is-quiz):not(.is-summary) {
+    padding-top: 18px;
+  }
+}
+
+.official-notice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 15px 14px;
+  border-radius: 18px;
+  background:
+    radial-gradient(360px 120px at 96% 0%, rgba(245, 196, 81, 0.14), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 5px solid var(--brand);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 rgba(5, 34, 23, 0.06),
+    0 12px 26px -14px rgba(5, 34, 23, 0.22);
+  color: var(--ink);
+  animation: screenIn 220ms var(--ease);
+}
+[data-theme="dark"] .official-notice-card {
+  background:
+    radial-gradient(360px 120px at 96% 0%, rgba(245, 196, 81, 0.12), transparent 70%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 196, 81, 0.08),
+    0 3px 0 rgba(0, 0, 0, 0.34),
+    0 14px 28px -14px rgba(0, 0, 0, 0.56);
+}
+.official-notice-card.is-brand {
+  border-color: var(--gold-border);
+  border-left-color: var(--gold);
+}
+.official-notice-card.is-info {
+  border-color: var(--ai-border);
+  border-left-color: var(--ai);
+}
+.official-notice-card.is-warn {
+  border-color: var(--amber-border);
+  border-left-color: var(--amber-bright);
+}
+
+.notice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.notice-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.notice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  background: var(--gold-soft);
+  color: #6b4700;
+  border: 1px solid var(--gold-border);
+  white-space: nowrap;
+}
+[data-theme="dark"] .notice-pill {
+  color: #fbd66c;
+}
+.official-notice-card.is-info .notice-pill {
+  background: var(--ai-soft);
+  color: var(--ai);
+  border-color: var(--ai-border);
+}
+.official-notice-card.is-warn .notice-pill {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+.notice-date {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.notice-body {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.48;
+  color: var(--ink);
+  word-break: break-word;
+}
+@media (min-width: 768px) {
+  .official-notice-card { padding: 15px 18px 16px; }
+  .notice-body { font-size: 0.92rem; }
+}
+
+.notice-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 120ms ease, background 120ms ease, color 120ms ease;
+}
+.notice-close:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+  transform: scale(1.06);
+}
+.notice-close:active { transform: scale(0.94); }
+
+/* ============================================================================
+   AUTH HYDRATION BOOT LOADER (Clean splash while restoring persisted login)
+   ============================================================================ */
+body:has(#authBootLoader:not(.hidden)) {
+  overflow: hidden;
+}
+.auth-boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(640px 420px at 20% 20%, rgba(245, 196, 81, 0.2), transparent 64%),
+    linear-gradient(160deg, #041710 0%, #0b3a26 100%);
+}
+.auth-boot-card {
+  width: 100%;
+  max-width: 300px;
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0a1f16;
+  border: 1.5px solid rgba(245, 196, 81, 0.42);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.65), 0 0 36px -8px rgba(245, 196, 81, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+[data-theme="dark"] .auth-boot-card {
+  background: rgba(12, 34, 25, 0.96);
+  color: #f4f6f3;
+}
+.auth-boot-logo {
+  border-radius: 14px;
+  box-shadow: 0 8px 18px -8px rgba(5, 34, 23, 0.45);
+}
+.auth-boot-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid rgba(10, 92, 54, 0.18);
+  border-top-color: #0a5c36;
+  animation: bootSpin 0.72s linear infinite;
+  margin-top: 2px;
+}
+[data-theme="dark"] .auth-boot-spinner {
+  border-color: rgba(245, 196, 81, 0.2);
+  border-top-color: #f5c451;
+}
+@keyframes bootSpin { to { transform: rotate(360deg); } }
+.auth-boot-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.auth-boot-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}

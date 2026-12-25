@@ -1,5 +1,45 @@
-const CACHE_NAME = 'dimagrush-shell-v4';
-const ASSETS = ['./', './index.html', './styles.css', './banks.js', './question-engine.js', './firebase-sync.js', './community.js', './admin.js', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'dimagrush-shell-v5';
+const ASSETS = [
+  './',
+  './index.html',
+  './styles.css',
+  './banks.js',
+  './question-engine.js',
+  './firebase-sync.js',
+  './community.js',
+  './admin.js',
+  './manifest.json',
+  './icon.svg'
+];
+
+// Never intercept or cache Firebase Auth, Google OAuth, Firestore, or API traffic
+const AUTH_BYPASS_HOSTS = [
+  'identitytoolkit.googleapis.com',
+  'securetoken.googleapis.com',
+  'accounts.google.com',
+  'apis.google.com',
+  'oauth2.googleapis.com',
+  'firestore.googleapis.com',
+  'firebasestorage.googleapis.com',
+  'www.googleapis.com',
+  'gstatic.com',
+  'firebaseapp.com',
+  'web.app'
+];
+
+function shouldBypassSW(req) {
+  if (!req || req.method !== 'GET') return true;
+  let url;
+  try { url = new URL(req.url); } catch (_) { return true; }
+  if (url.pathname.includes('/api/') || url.pathname.includes('/__/auth/')) return true;
+  if (url.origin !== self.location.origin) {
+    const host = url.hostname.toLowerCase();
+    if (AUTH_BYPASS_HOSTS.some((h) => host === h || host.endsWith('.' + h))) return true;
+    // Never cache arbitrary cross-origin auth/CDN requests
+    return true;
+  }
+  return false;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,7 +64,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || req.url.includes('/api/')) return;
+  if (shouldBypassSW(req)) return;
   event.respondWith(
     fetch(req)
       .then((res) => {

@@ -12,7 +12,11 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth,
   GoogleAuthProvider,
+  setPersistence,
+  browserLocalPersistence,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut,
@@ -1047,7 +1051,7 @@ async function fetchAnnouncement() {
       text: String(d.text || '').trim().slice(0, 220),
       type: ['info', 'brand', 'warn'].includes(d.type) ? d.type : 'brand',
       active: true,
-      updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate() : new Date()
+      updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate() : null
     };
   } catch (err) {
     console.warn('Announcement fetch skipped:', err?.code || err?.message);
@@ -1267,8 +1271,33 @@ try {
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: 'select_account' });
 
+  // Explicitly persist login across tab closes & standalone PWA relaunches
+  let authHydrated = false;
+  const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch((err) => {
+    console.warn('Auth persistence setup note:', err?.code || err?.message);
+  });
+
+  // Complete any pending Google redirect login (used on mobile standalone PWAs)
+  getRedirectResult(auth).then((res) => {
+    if (res && res.user) {
+      window.__dimagRushAuthInProgress = false;
+    }
+  }).catch((err) => {
+    window.__dimagRushAuthInProgress = false;
+    if (err && err.code && err.code !== 'auth/no-current-user') {
+      console.warn('Redirect sign-in note:', err?.code || err?.message);
+    }
+  });
+
+  const isStandalonePWA = () => {
+    try {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    } catch (_) { return false; }
+  };
+
   window.DimagRushFirebase = {
     isAvailable: true,
+    isAuthHydrated: () => authHydrated,
     ADMIN_EMAIL,
     isAdminUser,
     isBanned: () => cachedBanned,
@@ -1291,14 +1320,33 @@ try {
     getPlan: () => cachedPlan,
     formatAuthError,
     async signInWithGoogle() {
-      const cred = await signInWithPopup(auth, googleProvider);
-      return cred.user;
+      await authPersistenceReady;
+      window.__dimagRushAuthInProgress = true;
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        window.__dimagRushAuthInProgress = false;
+        return cred.user;
+      } catch (err) {
+        const code = err?.code || '';
+        const shouldRedirect =
+          code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment' ||
+          (isStandalonePWA() && (code === 'auth/internal-error' || code === 'auth/web-storage-unsupported'));
+        if (shouldRedirect) {
+          await signInWithRedirect(auth, googleProvider);
+          return null;
+        }
+        window.__dimagRushAuthInProgress = false;
+        throw err;
+      }
     },
     async signInEmail(email, password) {
+      await authPersistenceReady;
       const cred = await signInWithEmailAndPassword(auth, email, password);
       return cred.user;
     },
     async signUpEmail(name, email, password) {
+      await authPersistenceReady;
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       const trimmed = (name || '').trim();
       if (trimmed) {
@@ -1360,49 +1408,53 @@ try {
     adminDeleteComment
   };
 
-  onAuthStateChanged(auth, async (user) => {
-    // Immediately clear previous user's pending writes & cached identity
-    if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
-    pendingSave = null;
-    cachedPublicProfile = null;
-    cachedPrivateProfile = null;
-    cachedPlan = 'free';
-    cachedBanned = false;
-    cachedAiUsage = { count: 0, date: getDailyKey() };
+  authPersistenceReady.finally(() => {
+    onAuthStateChanged(auth, async (user) => {
+      // Clear pending timers/cache only when switching identities or signing out
+      if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+      pendingSave = null;
+      cachedPublicProfile = null;
+      cachedPrivateProfile = null;
+      cachedPlan = 'free';
+      cachedBanned = false;
+      cachedAiUsage = { count: 0, date: getDailyKey() };
 
-    currentUser = user || null;
-    if (!currentUser) {
-      setSyncState('guest');
+      currentUser = user || null;
+      if (!currentUser) {
+        authHydrated = true;
+        setSyncState('guest');
+        if (typeof window.__onDimagRushAuth === 'function') {
+          window.__onDimagRushAuth(null, null, null, false);
+        }
+        return;
+      }
+      setSyncState('syncing');
+      let cloudData = null;
+      let pubData = null;
+      let loadFailed = false;
+      try {
+        cloudData = await loadCloudDoc(currentUser.uid);
+        if (cloudData) {
+          const today = getDailyKey();
+          cachedPlan = String(cloudData.plan || 'free').toLowerCase();
+          cachedBanned = cloudData.banned === true;
+          cachedAiUsage = {
+            count: cloudData.lastAiUsageDate === today ? Math.max(0, Number(cloudData.aiUsageCount || 0)) : 0,
+            date: today
+          };
+        }
+        // CRITICAL: Seed ONLY from this exact user's own cloud save (never previous UID/guest!)
+        pubData = await ensureDefaultPublicProfile(currentUser, cloudData?.dimagrush_v2 || null);
+      } catch (err) {
+        loadFailed = true;
+        console.warn('Could not fetch cloud save:', err?.code || err?.message || err);
+        setSyncState('offline');
+      }
+      authHydrated = true;
       if (typeof window.__onDimagRushAuth === 'function') {
-        window.__onDimagRushAuth(null, null, null);
+        await window.__onDimagRushAuth(currentUser, cloudData, pubData, loadFailed);
       }
-      return;
-    }
-    setSyncState('syncing');
-    let cloudData = null;
-    let pubData = null;
-    let loadFailed = false;
-    try {
-      cloudData = await loadCloudDoc(currentUser.uid);
-      if (cloudData) {
-        const today = getDailyKey();
-        cachedPlan = String(cloudData.plan || 'free').toLowerCase();
-        cachedBanned = cloudData.banned === true;
-        cachedAiUsage = {
-          count: cloudData.lastAiUsageDate === today ? Math.max(0, Number(cloudData.aiUsageCount || 0)) : 0,
-          date: today
-        };
-      }
-      // CRITICAL: Seed ONLY from this exact user's own cloud save (never previous UID/guest!)
-      pubData = await ensureDefaultPublicProfile(currentUser, cloudData?.dimagrush_v2 || null);
-    } catch (err) {
-      loadFailed = true;
-      console.warn('Could not fetch cloud save:', err?.code || err?.message || err);
-      setSyncState('offline');
-    }
-    if (typeof window.__onDimagRushAuth === 'function') {
-      await window.__onDimagRushAuth(currentUser, cloudData, pubData, loadFailed);
-    }
+    });
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -1414,6 +1466,7 @@ try {
   console.warn('Firebase init skipped (Guest mode active):', err?.message || err);
   window.DimagRushFirebase = {
     isAvailable: false,
+    isAuthHydrated: () => true,
     ADMIN_EMAIL,
     isAdminUser: () => false,
     isBanned: () => false,
@@ -1439,4 +1492,7 @@ try {
     fetchAnnouncement: async () => null,
     formatAuthError
   };
+  if (typeof window.__onDimagRushAuth === 'function') {
+    window.__onDimagRushAuth(null, null, null, true);
+  }
 }

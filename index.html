@@ -30,6 +30,16 @@
 <body>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
+  <!-- BRIEF AUTH HYDRATION LOADER (Prevents login flash while restoring persisted session) -->
+  <div id="authBootLoader" class="hidden auth-boot-loader" role="status" aria-live="polite" aria-label="Restoring your session">
+    <div class="auth-boot-card">
+      <img src="./icon.svg" alt="DimagRush" class="auth-boot-logo" width="52" height="52" />
+      <div class="auth-boot-spinner" aria-hidden="true"></div>
+      <div class="auth-boot-title">Restoring your session…</div>
+      <div class="auth-boot-sub">Syncing your saved DimagRush progress</div>
+    </div>
+  </div>
+
   <!-- INTERACTIVE PULL-CORD LAMP LOGIN & 2-STEP ONBOARDING (No Forced Login) -->
   <div id="onboardingOverlay" class="hidden onb-backdrop" data-lamp="on" data-mood="emerald" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
     <div class="lamp-topbar">
@@ -231,9 +241,6 @@
 
   <!-- NATIVE PHONE APP SHELL -->
   <div class="app-shell">
-    <!-- GLOBAL ANNOUNCEMENT BANNER (Controlled via Admin Panel -> appConfig/announcement) -->
-    <div id="globalAnnouncementBar" class="hidden global-announcement is-brand" role="region" aria-label="Announcement"></div>
-
     <!-- FIXED TOP APP BAR (Hidden during Quiz / Summary) -->
     <header id="appHeader" class="app-header">
       <div class="app-header-inner">
@@ -274,6 +281,11 @@
         </div>
       </div>
     </header>
+
+    <!-- STRUCTURED OFFICIAL ADMIN NOTICE CARD (Below navbar, inside main layout) -->
+    <div id="announcementSlot" class="announcement-slot is-empty">
+      <div id="globalAnnouncementBar" class="hidden official-notice-card is-brand" role="region" aria-label="Official Admin Notice"></div>
+    </div>
 
     <!-- =================================================================== -->
     <!-- TAB 1: LEARN (HOME)                                                 -->
@@ -1714,9 +1726,10 @@
     }
     function writeSave(immediate = false) {
       try {
-        const activeKey = (window.DimagRushFirebase && window.DimagRushFirebase.getCurrentUser && window.DimagRushFirebase.getCurrentUser())
-          ? saveKeyFor(window.DimagRushFirebase.getCurrentUser().uid)
-          : GUEST_KEY;
+        const curU = (window.DimagRushFirebase && window.DimagRushFirebase.getCurrentUser) ? window.DimagRushFirebase.getCurrentUser() : null;
+        const activeKey = curU
+          ? saveKeyFor(curU.uid)
+          : (currentSaveKey || GUEST_KEY);
         currentSaveKey = activeKey;
         localStorage.setItem(activeKey, JSON.stringify(save));
         localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
@@ -1734,7 +1747,22 @@
 
     // Clear old shared legacy key so it never bleeds into new accounts
     try { localStorage.removeItem('dimagrush_v2'); } catch (_) {}
-    let save = loadSave(null);
+    const LAST_UID_KEY = 'dimagrush_last_uid';
+    let lastKnownUid = null;
+    try { lastKnownUid = localStorage.getItem(LAST_UID_KEY) || null; } catch (_) {}
+    let authHydrated = false;
+    let authHydrationTimer = null;
+    let explicitSignOutPending = false;
+    const bootLoaderEl = document.getElementById('authBootLoader');
+    const hideBootLoader = () => {
+      if (authHydrationTimer) { clearTimeout(authHydrationTimer); authHydrationTimer = null; }
+      if (bootLoaderEl) bootLoaderEl.classList.add('hidden');
+    };
+    const showBootLoader = () => {
+      if (bootLoaderEl) bootLoaderEl.classList.remove('hidden');
+    };
+    let save = loadSave(lastKnownUid || null);
+    currentSaveKey = saveKeyFor(lastKnownUid || null);
     sfx.muted = !!save.muted;
 
     let activeStream = save.stream || 'pcm';
@@ -3443,6 +3471,8 @@
       Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== v));
       const inTab = isTabView(v);
       document.getElementById('appHeader').classList.toggle('hidden', !inTab);
+      const annSlot = document.getElementById('announcementSlot');
+      if (annSlot) annSlot.classList.toggle('hidden', !inTab);
       document.getElementById('bottomNav').classList.toggle('hidden', !inTab);
       document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
       if (inTab) renderHome();
@@ -4322,20 +4352,33 @@
     }
 
     async function handleAuthSuccess(user, cloudData, pubData = null, loadFailed = false) {
+      authHydrated = true;
+      hideBootLoader();
       authUser = user || null;
       if (!user) {
-        // Signed out: immediately reset to clean Guest storage (zero carryover!)
-        currentSaveKey = GUEST_KEY;
-        save = loadSave(null);
-        activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
-        activeFocus = 'mix';
+        // Only clear to Guest on explicit sign-out OR when Firebase confirms no persisted session
+        if (!loadFailed || explicitSignOutPending) {
+          explicitSignOutPending = false;
+          try { localStorage.removeItem(LAST_UID_KEY); } catch (_) {}
+          lastKnownUid = null;
+          currentSaveKey = GUEST_KEY;
+          save = loadSave(null);
+          activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
+          activeFocus = 'mix';
+        }
         renderAuthModal();
         renderHome();
         updateAiQuotaUI();
+        if (!save.onboarded && !lastKnownUid) openOnboarding();
         if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
         if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
         return;
       }
+
+      // Signed-in user confirmed -> remember ONLY their UID for fast, flash-free PWA relaunches
+      explicitSignOutPending = false;
+      lastKnownUid = user.uid;
+      try { localStorage.setItem(LAST_UID_KEY, user.uid); } catch (_) {}
 
       // Strictly switch to THIS exact UID's namespaced save slot!
       currentSaveKey = saveKeyFor(user.uid);
@@ -4414,6 +4457,9 @@
         } else {
           showOnbStep(2);
         }
+      } else if (save.onboarded) {
+        // Never leave a returning signed-in user stranded on the login overlay
+        onbEl.classList.add('hidden');
       }
       renderAuthModal();
       renderHome();
@@ -4436,6 +4482,7 @@
 
     async function runSignOut() {
       sfx.click();
+      explicitSignOutPending = true;
       try {
         if (fbApi().isAvailable && fbApi().signOutUser) {
           await fbApi().signOutUser();
@@ -4443,12 +4490,15 @@
       } catch (err) {
         console.warn('Sign out note:', err);
       }
-      // Immediately clear in-memory state to clean Guest slot (zero carryover!)
+      // Explicitly clear persisted UID & reset in-memory state to clean Guest slot (zero carryover!)
+      try { localStorage.removeItem(LAST_UID_KEY); } catch (_) {}
+      lastKnownUid = null;
       authUser = null;
       currentSaveKey = GUEST_KEY;
       save = loadSave(null);
       activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
       activeFocus = 'mix';
+      explicitSignOutPending = false;
       renderAuthModal();
       renderHome();
       updateAiQuotaUI();
@@ -4549,12 +4599,12 @@
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       let swRefreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (swRefreshing) return;
+        if (swRefreshing || window.__dimagRushAuthInProgress) return;
         swRefreshing = true;
         window.location.reload();
       });
       navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'SW_UPDATED' && !swRefreshing) {
+        if (event.data && event.data.type === 'SW_UPDATED' && !swRefreshing && !window.__dimagRushAuthInProgress) {
           swRefreshing = true;
           window.location.reload();
         }
@@ -4574,7 +4624,20 @@
       if (dt) dt.setAttribute('href', isDark() ? '#i-sun' : '#i-moon');
       resizeFx();
       renderHome();
-      if (!save.onboarded) openOnboarding();
+
+      const fbReady = window.DimagRushFirebase && window.DimagRushFirebase.isAuthHydrated && window.DimagRushFirebase.isAuthHydrated();
+      if (!authHydrated && !fbReady) {
+        // Returning signed-in user or fresh visitor: wait briefly for Firebase Auth persistence hydration
+        if (lastKnownUid || !save.onboarded) {
+          showBootLoader();
+          authHydrationTimer = setTimeout(() => {
+            hideBootLoader();
+            if (!authUser && !lastKnownUid && !save.onboarded) openOnboarding();
+          }, lastKnownUid ? 3500 : 1200);
+        }
+      } else if (!authUser && !lastKnownUid && !save.onboarded) {
+        openOnboarding();
+      }
     };
   })();
   </script>

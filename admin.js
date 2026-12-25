@@ -23,24 +23,78 @@
   }
 
   /* --------------------------------------------------------------------------
-     Global Announcement Banner (Displayed at top of app for ALL users)
+     Official Admin Notice Card (Inside main area, right below top header)
+     Dismissal is remembered per announcement key so new notices reappear.
      -------------------------------------------------------------------------- */
-  function renderAnnouncementBanner(ann) {
+  const DISMISSED_NOTICE_KEY = 'dimagrush_dismissed_notice';
+
+  function getNoticeKey(ann) {
+    if (!ann || !ann.text) return '';
+    const ts = ann.updatedAt
+      ? (ann.updatedAt instanceof Date ? ann.updatedAt.getTime() : new Date(ann.updatedAt).getTime())
+      : 0;
+    const safeTs = Number.isFinite(ts) ? ts : 0;
+    return `${ann.type || 'brand'}|${safeTs}|${String(ann.text).trim()}`;
+  }
+
+  function formatNoticeDate(val) {
+    if (!val) return '';
+    const d = val instanceof Date ? val : new Date(val);
+    if (Number.isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (_) {
+      return d.toISOString().slice(0, 10);
+    }
+  }
+
+  function isNoticeDismissed(key) {
+    if (!key) return false;
+    try { return localStorage.getItem(DISMISSED_NOTICE_KEY) === key; }
+    catch (_) { return false; }
+  }
+
+  function renderAnnouncementBanner(ann, opts = {}) {
     const el = document.getElementById('globalAnnouncementBar');
+    const slot = document.getElementById('announcementSlot');
     if (!el) return;
-    if (!ann || !ann.active || !ann.text) {
+    if (!ann || !ann.active || !String(ann.text || '').trim()) {
       el.classList.add('hidden');
       el.innerHTML = '';
+      if (slot) slot.classList.add('is-empty');
       return;
     }
+
+    const key = getNoticeKey(ann);
+    if (!opts.forceShow && isNoticeDismissed(key)) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      if (slot) slot.classList.add('is-empty');
+      return;
+    }
+
     const cls = ann.type === 'warn' ? 'is-warn' : ann.type === 'info' ? 'is-info' : 'is-brand';
-    el.className = `global-announcement ${cls}`;
+    const typeLabel = ann.type === 'warn' ? 'Important Update' : ann.type === 'info' ? 'Announcement' : 'Official Notice';
+    const dateStr = formatNoticeDate(ann.updatedAt);
+
+    el.className = `official-notice-card ${cls}`;
     el.innerHTML = `
-      <span class="ann-dot" aria-hidden="true"></span>
-      <span class="ann-text">${esc(ann.text)}</span>
-      <button type="button" id="dismissAnnBtn" class="ann-close" aria-label="Dismiss announcement">×</button>
+      <div class="notice-head">
+        <div class="notice-badges">
+          <span class="notice-pill">📢 ${esc(typeLabel)} · Admin</span>
+          ${dateStr ? `<span class="notice-date">${esc(dateStr)}</span>` : ''}
+        </div>
+        <button type="button" id="dismissAnnBtn" class="notice-close" aria-label="Dismiss official notice" title="Dismiss notice">×</button>
+      </div>
+      <div class="notice-body">${esc(ann.text)}</div>
     `;
-    el.querySelector('#dismissAnnBtn')?.addEventListener('click', () => el.classList.add('hidden'));
+    if (slot) slot.classList.remove('is-empty');
+
+    el.querySelector('#dismissAnnBtn')?.addEventListener('click', () => {
+      try { localStorage.setItem(DISMISSED_NOTICE_KEY, key); } catch (_) {}
+      el.classList.add('hidden');
+      if (slot) slot.classList.add('is-empty');
+    });
   }
 
   async function loadGlobalAnnouncement() {
@@ -363,8 +417,9 @@
       btn.disabled = true;
       try {
         await fb().setAnnouncement({ text, type, active: !!text });
-        renderAnnouncementBanner(text ? { text, type, active: true } : null);
-        toast(text ? 'Announcement published to all users!' : 'Announcement cleared.', 'ok');
+        try { localStorage.removeItem(DISMISSED_NOTICE_KEY); } catch (_) {}
+        renderAnnouncementBanner(text ? { text, type, active: true, updatedAt: new Date() } : null, { forceShow: true });
+        toast(text ? 'Official notice published to all users!' : 'Notice cleared.', 'ok');
       } catch (err) {
         toast(err?.message || 'Could not save announcement.', 'error');
       } finally {
