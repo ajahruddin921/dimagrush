@@ -174,6 +174,15 @@
     `;
   }
 
+  const tierApi = () => window.DimagRushTier || {
+    getTier: () => 'free',
+    badgeHtml: () => '',
+    avatarRingClass: () => '',
+    cardClass: () => '',
+    rowClass: () => ''
+  };
+  let authorProfileMap = {}; // uid -> tamper-proof publicProfiles data
+
   function renderLeaderboardRows(rows, bucket) {
     const podiumEl = document.getElementById('lbPodium');
     const listEl = document.getElementById('lbList');
@@ -193,6 +202,7 @@
 
     const me = fb().getCurrentUser ? fb().getCurrentUser() : null;
     const myUid = me?.uid || '';
+    const tApi = tierApi();
 
     // Podium (Top 3 — order: 2nd, 1st, 3rd on visual display)
     const top3 = rows.slice(0, 3);
@@ -201,10 +211,14 @@
       const u = top3[idx];
       const rank = idx + 1;
       const isMe = myUid && u.uid === myUid;
-      return `<button type="button" class="lb-pod lb-pod-${rank} ${isMe ? 'is-me' : ''}" data-open-pub="${esc(u.uid)}" data-pub-name="${esc(u.displayName)}" data-pub-user="${esc(u.username)}" data-pub-photo="${esc(u.photoURL)}" data-pub-xp="${u.totalXP}" data-pub-streak="${u.streak}">
+      const tier = tApi.getTier(u);
+      const ringCls = tApi.avatarRingClass(tier);
+      const rowCls = tApi.rowClass(tier);
+      const badge = tApi.badgeHtml(tier, { compact: true });
+      return `<button type="button" class="lb-pod lb-pod-${rank} ${rowCls} ${isMe ? 'is-me' : ''}" data-open-pub="${esc(u.uid)}" data-pub-name="${esc(u.displayName)}" data-pub-user="${esc(u.username)}" data-pub-photo="${esc(u.photoURL)}" data-pub-xp="${u.totalXP}" data-pub-streak="${u.streak}" data-pub-plan="${esc(u.plan || 'free')}" data-pub-role="${esc(u.role || 'user')}">
         <span class="lb-pod-crown">${rank === 1 ? '👑' : rank === 2 ? '🥈' : '🥉'}</span>
-        ${avatarHtml(u.photoURL, u.displayName, 'lb-pod-avatar')}
-        <div class="lb-pod-name">${esc(u.displayName)}</div>
+        ${avatarHtml(u.photoURL, u.displayName, `lb-pod-avatar ${ringCls}`.trim())}
+        <div class="lb-pod-name tier-name-wrap"><span>${esc(u.displayName)}</span>${badge}</div>
         <div class="lb-pod-user">${u.username ? '@' + esc(u.username) : 'Learner'}</div>
         <div class="lb-pod-xp tabular">${u.xp.toLocaleString()} XP</div>
         <div class="lb-pod-streak tabular">🔥 ${u.streak}</div>
@@ -214,11 +228,15 @@
     listEl.innerHTML = rows.map((u, idx) => {
       const rank = idx + 1;
       const isMe = myUid && u.uid === myUid;
-      return `<button type="button" class="lb-row ${isMe ? 'is-me' : ''}" data-open-pub="${esc(u.uid)}" data-pub-name="${esc(u.displayName)}" data-pub-user="${esc(u.username)}" data-pub-photo="${esc(u.photoURL)}" data-pub-xp="${u.totalXP}" data-pub-streak="${u.streak}">
+      const tier = tApi.getTier(u);
+      const ringCls = tApi.avatarRingClass(tier);
+      const rowCls = tApi.rowClass(tier);
+      const badge = tApi.badgeHtml(tier);
+      return `<button type="button" class="lb-row ${rowCls} ${isMe ? 'is-me' : ''}" data-open-pub="${esc(u.uid)}" data-pub-name="${esc(u.displayName)}" data-pub-user="${esc(u.username)}" data-pub-photo="${esc(u.photoURL)}" data-pub-xp="${u.totalXP}" data-pub-streak="${u.streak}" data-pub-plan="${esc(u.plan || 'free')}" data-pub-role="${esc(u.role || 'user')}">
         <span class="lb-rank tabular ${rank <= 3 ? 'is-top' : ''}">#${rank}</span>
-        ${avatarHtml(u.photoURL, u.displayName, 'lb-avatar')}
+        ${avatarHtml(u.photoURL, u.displayName, `lb-avatar ${ringCls}`.trim())}
         <div class="lb-info">
-          <div class="lb-name">${esc(u.displayName)}${isMe ? ' <span class="you-tag">You</span>' : ''}</div>
+          <div class="lb-name tier-name-wrap"><span>${esc(u.displayName)}</span>${badge}${isMe ? ' <span class="you-tag">You</span>' : ''}</div>
           <div class="lb-username">${u.username ? '@' + esc(u.username) : 'Learner'}</div>
         </div>
         <div class="lb-stats">
@@ -237,7 +255,9 @@
             username: btn.dataset.pubUser,
             photoURL: btn.dataset.pubPhoto,
             totalXP: Number(btn.dataset.pubXp || 0),
-            streak: Number(btn.dataset.pubStreak || 0)
+            streak: Number(btn.dataset.pubStreak || 0),
+            plan: btn.dataset.pubPlan || 'free',
+            role: btn.dataset.pubRole || 'user'
           });
         });
       });
@@ -341,17 +361,24 @@
 
   function renderCommentsHtml(postId, postAuthorUid) {
     const me = fb().getCurrentUser ? fb().getCurrentUser() : null;
+    const tApi = tierApi();
     const list = commentsCache[postId] || [];
     const items = list.length
       ? list.map(c => {
           const canDel = me && (me.uid === c.authorUid || me.uid === postAuthorUid);
+          const prof = authorProfileMap[c.authorUid] || null;
+          const tier = tApi.getTier(prof);
+          const ringCls = tApi.avatarRingClass(tier);
+          const badge = tApi.badgeHtml(tier, { compact: true });
+          const plan = prof?.plan || 'free';
+          const role = prof?.role || 'user';
           return `<div class="comment-item">
-            <button type="button" class="comment-avatar-btn" data-open-pub="${esc(c.authorUid)}" data-pub-name="${esc(c.authorName)}" data-pub-user="${esc(c.authorUsername || '')}" data-pub-photo="${esc(c.authorPhoto || '')}">
-              ${avatarHtml(c.authorPhoto, c.authorName, 'comment-avatar')}
+            <button type="button" class="comment-avatar-btn" data-open-pub="${esc(c.authorUid)}" data-pub-name="${esc(c.authorName)}" data-pub-user="${esc(c.authorUsername || '')}" data-pub-photo="${esc(c.authorPhoto || '')}" data-pub-plan="${esc(plan)}" data-pub-role="${esc(role)}">
+              ${avatarHtml(c.authorPhoto, c.authorName, `comment-avatar ${ringCls}`.trim())}
             </button>
             <div class="comment-body">
               <div class="comment-meta">
-                <button type="button" class="comment-author" data-open-pub="${esc(c.authorUid)}" data-pub-name="${esc(c.authorName)}" data-pub-user="${esc(c.authorUsername || '')}" data-pub-photo="${esc(c.authorPhoto || '')}">${esc(c.authorName)}</button>
+                <button type="button" class="comment-author tier-name-wrap" data-open-pub="${esc(c.authorUid)}" data-pub-name="${esc(c.authorName)}" data-pub-user="${esc(c.authorUsername || '')}" data-pub-photo="${esc(c.authorPhoto || '')}" data-pub-plan="${esc(plan)}" data-pub-role="${esc(role)}"><span>${esc(c.authorName)}</span>${badge}</button>
                 <span class="comment-time">${timeAgo(c.createdAt)}</span>
                 ${canDel ? `<button type="button" class="comment-del-btn" data-del-comment="${esc(c.id)}" data-post-id="${esc(postId)}" aria-label="Delete comment">Delete</button>` : ''}
               </div>
@@ -385,6 +412,7 @@
     }
 
     const me = fb().getCurrentUser ? fb().getCurrentUser() : null;
+    const tApi = tierApi();
 
     box.innerHTML = postsList.map(p => {
       const isOwner = me && me.uid === p.authorUid;
@@ -392,13 +420,20 @@
       const myMeta = myReact ? REACTION_MAP[myReact] : null;
       const rTotal = totalReactions(p.reactionCounts);
       const commentsOpen = openComments.has(p.id);
+      const prof = authorProfileMap[p.authorUid] || null;
+      const tier = tApi.getTier(prof);
+      const ringCls = tApi.avatarRingClass(tier);
+      const cardCls = tApi.cardClass(tier);
+      const badge = tApi.badgeHtml(tier);
+      const plan = prof?.plan || 'free';
+      const role = prof?.role || 'user';
 
-      return `<article class="card post-card" data-post-card="${esc(p.id)}">
+      return `<article class="card post-card ${cardCls}" data-post-card="${esc(p.id)}">
         <div class="post-head">
-          <button type="button" class="post-author-btn" data-open-pub="${esc(p.authorUid)}" data-pub-name="${esc(p.authorName)}" data-pub-user="${esc(p.authorUsername || '')}" data-pub-photo="${esc(p.authorPhoto || '')}">
-            ${avatarHtml(p.authorPhoto, p.authorName, 'post-avatar')}
+          <button type="button" class="post-author-btn" data-open-pub="${esc(p.authorUid)}" data-pub-name="${esc(p.authorName)}" data-pub-user="${esc(p.authorUsername || '')}" data-pub-photo="${esc(p.authorPhoto || '')}" data-pub-plan="${esc(plan)}" data-pub-role="${esc(role)}">
+            ${avatarHtml(p.authorPhoto, p.authorName, `post-avatar ${ringCls}`.trim())}
             <div class="post-author-meta">
-              <div class="post-author-name">${esc(p.authorName)}</div>
+              <div class="post-author-name tier-name-wrap"><span>${esc(p.authorName)}</span>${badge}</div>
               <div class="post-author-sub">${p.authorUsername ? '@' + esc(p.authorUsername) + ' · ' : ''}${timeAgo(p.createdAt)}</div>
             </div>
           </button>
@@ -449,7 +484,9 @@
           uid: btn.dataset.openPub,
           displayName: btn.dataset.pubName,
           username: btn.dataset.pubUser,
-          photoURL: btn.dataset.pubPhoto
+          photoURL: btn.dataset.pubPhoto,
+          plan: btn.dataset.pubPlan || 'free',
+          role: btn.dataset.pubRole || 'user'
         });
       });
     });
@@ -507,7 +544,12 @@
         renderPostsFeed();
         if (fb().fetchComments) {
           try {
-            commentsCache[pid] = await fb().fetchComments(pid);
+            const list = await fb().fetchComments(pid);
+            commentsCache[pid] = list;
+            if (fb().fetchPublicProfilesMap && list.length) {
+              const cUids = list.map(c => c.authorUid).filter(Boolean);
+              Object.assign(authorProfileMap, await fb().fetchPublicProfilesMap(cUids));
+            }
           } catch (_) {}
           renderPostsFeed();
         }
@@ -629,6 +671,10 @@
     if (box) box.innerHTML = `<div class="loading-box">Loading community feed...</div>`;
     try {
       postsList = await api.fetchPosts(30);
+      if (api.fetchPublicProfilesMap && postsList.length) {
+        const uids = postsList.map(p => p.authorUid).filter(Boolean);
+        Object.assign(authorProfileMap, await api.fetchPublicProfilesMap(uids));
+      }
       if (api.getCurrentUser && api.getCurrentUser() && api.fetchMyReaction) {
         await Promise.all(postsList.slice(0, 20).map(async p => {
           myReactions[p.id] = await api.fetchMyReaction(p.id);
@@ -660,12 +706,30 @@
       const photo = data?.photoURL || fallback.photoURL || '';
       const totalXP = Math.max(0, Number(data?.totalXP ?? fallback.totalXP ?? 0));
       const streak = fb().getEffectiveStreak ? fb().getEffectiveStreak(data) : Number(data?.streak ?? fallback.streak ?? 0);
+      const tApi = tierApi();
+      const tier = tApi.getTier({
+        role: data?.role ?? fallback.role ?? 'user',
+        plan: data?.plan ?? fallback.plan ?? 'free'
+      });
+      const ringCls = tApi.avatarRingClass(tier);
+      const cardCls = tApi.cardClass(tier);
 
+      const card = document.getElementById('pubProfCard');
+      if (card) {
+        card.className = `modal-panel is-sm ${cardCls}`.trim();
+      }
       const avBox = document.getElementById('pubProfAvatar');
       if (avBox) {
-        avBox.outerHTML = avatarHtml(photo, name, 'pub-prof-avatar').replace('class="pub-prof-avatar"', 'id="pubProfAvatar" class="pub-prof-avatar"');
+        const cls = `pub-prof-avatar ${ringCls}`.trim();
+        avBox.outerHTML = avatarHtml(photo, name, cls).replace(`class="${cls}"`, `id="pubProfAvatar" class="${cls}"`);
       }
-      document.getElementById('pubProfName').textContent = name;
+      const nameEl = document.getElementById('pubProfName');
+      if (nameEl) {
+        const badge = tApi.badgeHtml(tier, { full: true });
+        nameEl.innerHTML = badge
+          ? `<span class="tier-name-wrap" style="justify-content:center;"><span>${esc(name)}</span>${badge}</span>`
+          : esc(name);
+      }
       document.getElementById('pubProfUser').textContent = user ? `@${user}` : 'DimagRush Learner';
       document.getElementById('pubProfXP').textContent = totalXP.toLocaleString();
       document.getElementById('pubProfStreak').textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
@@ -676,7 +740,10 @@
 
     if (fb().isAvailable && fb().loadPublicProfile && uid) {
       const fresh = await fb().loadPublicProfile(uid);
-      if (fresh) fill(fresh);
+      if (fresh) {
+        authorProfileMap[uid] = fresh;
+        fill(fresh);
+      }
     }
   }
   window.DimagRushOpenPublicProfile = openPublicProfile;

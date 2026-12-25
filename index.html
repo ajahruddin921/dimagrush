@@ -762,7 +762,7 @@
       </div>
       <div class="two-col-desk">
       <div class="two-col-desk-stack">
-      <div class="card profile-card-v2">
+      <div id="profHeroCard" class="card profile-card-v2">
         <div class="profile-card-top">
           <div class="profile-left">
             <div id="profAvatar" class="profile-avatar frame-default"><img src="./icon.svg" alt="DimagRush" class="brand-logo-img" /></div>
@@ -1383,7 +1383,7 @@
 
   <!-- PUBLIC PROFILE MODAL (STRICTLY PUBLIC FIELDS ONLY — NO PRIVATE INFO) -->
   <div id="publicProfileModal" class="hidden modal-backdrop">
-    <div class="modal-panel is-sm">
+    <div id="pubProfCard" class="modal-panel is-sm">
       <div class="sheet-handle"></div>
       <div class="modal-head">
         <div>
@@ -3151,23 +3151,83 @@
       }
     }
 
+    const VERIFIED_TICK_SVG = (lg = false) =>
+      `<svg class="verified-tick${lg ? ' is-lg' : ''}" viewBox="0 0 24 24" aria-label="Verified Super Admin" role="img">` +
+      `<path fill="#1D9BF0" d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484z"/>` +
+      `<path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.6l2.3 2.3 4.8-5.1"/>` +
+      `</svg>`;
+
+    window.DimagRushTier = {
+      getTier(profile) {
+        if (!profile) return 'free';
+        if (typeof profile === 'string') {
+          return ['admin', 'premium', 'pro'].includes(profile) ? profile : 'free';
+        }
+        const role = String(profile.role || '').toLowerCase();
+        const plan = String(profile.plan || 'free').toLowerCase();
+        if (role === 'admin') return 'admin';
+        if (plan === 'premium') return 'premium';
+        if (plan === 'pro') return 'pro';
+        return 'free';
+      },
+      verifiedTickSvg: VERIFIED_TICK_SVG,
+      badgeHtml(tier, opts = {}) {
+        const t = this.getTier(tier);
+        const cCls = opts.compact ? ' is-compact' : '';
+        if (t === 'admin') {
+          const lbl = opts.full ? 'Admin · Founder' : 'Admin';
+          return `<span class="tier-inline-badges">${VERIFIED_TICK_SVG(!!opts.full)}<span class="tier-pill tier-admin${cCls}">${lbl}</span></span>`;
+        }
+        if (t === 'premium') {
+          return `<span class="tier-inline-badges"><span class="tier-pill tier-premium${cCls}">👑 Premium</span></span>`;
+        }
+        if (t === 'pro') {
+          return `<span class="tier-inline-badges"><span class="tier-pill tier-pro${cCls}">✦ Pro</span></span>`;
+        }
+        return '';
+      },
+      avatarRingClass(tier) {
+        const t = this.getTier(tier);
+        return t === 'admin' ? 'tier-ring-admin' : t === 'premium' ? 'tier-ring-premium' : t === 'pro' ? 'tier-ring-pro' : '';
+      },
+      cardClass(tier) {
+        const t = this.getTier(tier);
+        return t === 'admin' ? 'tier-card-admin' : t === 'premium' ? 'tier-card-premium' : t === 'pro' ? 'tier-card-pro' : '';
+      },
+      rowClass(tier) {
+        const t = this.getTier(tier);
+        return t === 'admin' ? 'tier-row-admin' : t === 'premium' ? 'tier-row-premium' : t === 'pro' ? 'tier-row-pro' : '';
+      }
+    };
+
     function renderHdr() {
       document.getElementById('topLvlBadge').textContent = `Stage ${save.stage}.${save.sub}`;
       document.getElementById('hdrStreak').textContent = save.dailyStreak;
       document.getElementById('hdrDiamonds').textContent = save.diamonds;
       document.getElementById('hdrHearts').textContent = save.hearts;
       const frameCls = `frame-${save.activeFrame || 'default'}`;
+      const fbApiRef = window.DimagRushFirebase || {};
       const fbUser = (typeof getFbUser === 'function') ? getFbUser() : null;
-      const pubProf = (window.DimagRushFirebase && window.DimagRushFirebase.getCachedPublicProfile) ? window.DimagRushFirebase.getCachedPublicProfile() : null;
+      const pubProf = fbApiRef.getCachedPublicProfile ? fbApiRef.getCachedPublicProfile() : null;
       const uName = fbUser ? (pubProf?.displayName || fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Student')) : '';
       const uHandle = pubProf?.username || '';
       const uPhoto = pubProf?.photoURL || (fbUser && fbUser.photoURL) || '';
+      const myRole = fbUser && (fbApiRef.isAdminUser?.(fbUser) || pubProf?.role === 'admin') ? 'admin' : 'user';
+      const myPlan = fbUser ? String(pubProf?.plan || fbApiRef.getPlan?.() || save.plan || 'free').toLowerCase() : 'free';
+      const myTier = fbUser ? window.DimagRushTier.getTier({ role: myRole, plan: myPlan }) : 'free';
+      const tierRing = window.DimagRushTier.avatarRingClass(myTier);
+      const tierCard = window.DimagRushTier.cardClass(myTier);
+
       const av = document.getElementById('avatarBox');
-      av.className = `brand-mark ${frameCls}`;
+      av.className = `brand-mark ${frameCls} ${tierRing}`.trim();
       av.innerHTML = `<img src="./icon.svg" alt="DimagRush" class="brand-logo-img" />`;
+
+      const pCard = document.getElementById('profHeroCard');
+      if (pCard) pCard.className = `card profile-card-v2 ${tierCard}`.trim();
+
       const pa = document.getElementById('profAvatar');
       if (pa) {
-        pa.className = `profile-avatar ${frameCls}`;
+        pa.className = `profile-avatar ${frameCls} ${tierRing}`.trim();
         if (fbUser && uPhoto && (/^https:\/\//i.test(uPhoto) || /^data:image\//i.test(uPhoto))) {
           pa.innerHTML = `<img src="${escHtml(uPhoto)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
         } else if (fbUser) {
@@ -3177,7 +3237,16 @@
         }
       }
       const pn = document.getElementById('profName');
-      if (pn) pn.textContent = fbUser ? uName : 'Guest Learner';
+      if (pn) {
+        if (fbUser) {
+          const badge = window.DimagRushTier.badgeHtml(myTier, { full: true });
+          pn.innerHTML = badge
+            ? `<span class="tier-name-wrap"><span>${escHtml(uName)}</span>${badge}</span>`
+            : escHtml(uName);
+        } else {
+          pn.textContent = 'Guest Learner';
+        }
+      }
       const ph = document.getElementById('profUsername');
       if (ph) {
         if (fbUser && uHandle) { ph.textContent = `@${uHandle}`; ph.classList.remove('hidden'); }

@@ -409,6 +409,11 @@ async function syncPublicProfileSnapshot(user, data) {
     updatedAt: serverTimestamp()
   };
 
+  // Only Super Admin writes role='admin'; normal users never modify plan/role
+  if (isAdminUser(user)) {
+    payload.role = 'admin';
+  }
+
   try {
     await setDoc(doc(db, 'publicProfiles', user.uid), payload, { merge: true });
     cachedPublicProfile = { ...(cachedPublicProfile || {}), ...payload };
@@ -530,6 +535,13 @@ async function ensureDefaultPublicProfile(user, localSave) {
     const snap = await getDoc(pubRef);
     if (snap.exists()) {
       cachedPublicProfile = snap.data();
+      // Ensure Super Admin always carries role='admin' on their publicProfile
+      if (isAdminUser(user) && cachedPublicProfile.role !== 'admin') {
+        try {
+          await setDoc(pubRef, { role: 'admin', updatedAt: serverTimestamp() }, { merge: true });
+          cachedPublicProfile.role = 'admin';
+        } catch (_) {}
+      }
       // Backfill username if missing
       if (!cachedPublicProfile.username) {
         const candidate = defaultUsernameFromUser(user);
@@ -558,6 +570,7 @@ async function ensureDefaultPublicProfile(user, localSave) {
     const displayName = (user.displayName || (user.email ? user.email.split('@')[0] : 'Learner')).slice(0, 60);
     const photoURL = user.photoURL || '';
     const candidate = defaultUsernameFromUser(user);
+    const initialRole = isAdminUser(user) ? 'admin' : 'user';
 
     try {
       await runTransaction(db, async (tx) => {
@@ -587,6 +600,8 @@ async function ensureDefaultPublicProfile(user, localSave) {
           totalXP: buckets.totalXP,
           streak: Math.max(0, Number(localSave?.dailyStreak || 0)),
           lastActiveDate: localSave?.lastPlayDate || getDailyKey(),
+          plan: 'free',
+          role: initialRole,
           updatedAt: serverTimestamp()
         }, { merge: true });
       });
@@ -599,6 +614,8 @@ async function ensureDefaultPublicProfile(user, localSave) {
         ...buckets,
         streak: Math.max(0, Number(localSave?.dailyStreak || 0)),
         lastActiveDate: localSave?.lastPlayDate || getDailyKey(),
+        plan: 'free',
+        role: initialRole,
         updatedAt: serverTimestamp()
       }, { merge: true });
     }
@@ -814,6 +831,8 @@ async function fetchLeaderboard(bucket = 'daily', maxCount = 50) {
       displayName: d.displayName || 'Learner',
       username: d.username || '',
       photoURL: d.photoURL || '',
+      plan: String(d.plan || 'free').toLowerCase(),
+      role: String(d.role || 'user').toLowerCase(),
       xp,
       totalXP: Math.max(0, Number(d.totalXP || 0)),
       streak,
@@ -825,6 +844,52 @@ async function fetchLeaderboard(bucket = 'daily', maxCount = 50) {
 
   rows.sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak) || (b.totalXP - a.totalXP));
   return rows.slice(0, maxCount);
+}
+
+/* ============================================================================
+   Tamper-Proof Public Tier Lookup (publicProfiles/{uid} -> admin/premium/pro/free)
+   ============================================================================ */
+const _pubProfileCache = new Map(); // uid -> { data, ts }
+const PUB_CACHE_TTL_MS = 60 * 1000;
+
+function resolveUserTier(profile) {
+  const role = String(profile?.role || '').toLowerCase();
+  const plan = String(profile?.plan || 'free').toLowerCase();
+  if (role === 'admin') return 'admin';
+  if (plan === 'premium') return 'premium';
+  if (plan === 'pro') return 'pro';
+  return 'free';
+}
+
+async function fetchPublicProfilesMap(uids = []) {
+  const out = {};
+  if (!db || !Array.isArray(uids) || !uids.length) return out;
+  const unique = Array.from(new Set(uids.filter(Boolean).map(String)));
+  const now = Date.now();
+  const toFetch = [];
+
+  unique.forEach((uid) => {
+    const hit = _pubProfileCache.get(uid);
+    if (hit && (now - hit.ts) < PUB_CACHE_TTL_MS) {
+      out[uid] = hit.data;
+    } else {
+      toFetch.push(uid);
+    }
+  });
+
+  if (toFetch.length) {
+    await Promise.all(toFetch.slice(0, 40).map(async (uid) => {
+      try {
+        const snap = await getDoc(doc(db, 'publicProfiles', uid));
+        if (snap.exists()) {
+          const data = snap.data();
+          _pubProfileCache.set(uid, { data, ts: now });
+          out[uid] = data;
+        }
+      } catch (_) {}
+    }));
+  }
+  return out;
 }
 
 /* ============================================================================
@@ -1213,8 +1278,15 @@ async function adminFetchPostDetails(postId) {
 async function adminUpdateUserPlan(uid, plan) {
   if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
   const cleanPlan = ['free', 'pro', 'premium'].includes(plan) ? plan : 'free';
-  await setDoc(doc(db, 'users', uid), { plan: cleanPlan, updatedAt: serverTimestamp() }, { merge: true });
-  if (uid === currentUser.uid) cachedPlan = cleanPlan;
+  await Promise.all([
+    setDoc(doc(db, 'users', uid), { plan: cleanPlan, updatedAt: serverTimestamp() }, { merge: true }),
+    setDoc(doc(db, 'publicProfiles', uid), { uid, plan: cleanPlan, updatedAt: serverTimestamp() }, { merge: true })
+  ]);
+  _pubProfileCache.delete(uid);
+  if (uid === currentUser.uid) {
+    cachedPlan = cleanPlan;
+    if (cachedPublicProfile) cachedPublicProfile.plan = cleanPlan;
+  }
   return cleanPlan;
 }
 
@@ -1379,6 +1451,8 @@ try {
     // Profiles & Privacy
     loadPublicProfile,
     loadOwnPrivateProfile,
+    fetchPublicProfilesMap,
+    resolveUserTier,
     checkUsernameAvailable,
     saveFullProfile,
     syncPublicProfileSnapshot: (data) => syncPublicProfileSnapshot(currentUser, data),
@@ -1486,6 +1560,8 @@ try {
     getSyncState: () => 'guest',
     getCachedPublicProfile: () => null,
     getCachedPrivateProfile: () => null,
+    fetchPublicProfilesMap: async () => ({}),
+    resolveUserTier: () => 'free',
     getPlan: () => 'free',
     getAiQuotaStatus: async () => ({ loggedIn: false, plan: 'free', limit: 10, used: 0, remaining: 0, exhausted: false }),
     consumeAiCredit: async () => ({ allowed: false, reason: 'auth_required', remaining: 0, limit: 10, plan: 'free' }),
