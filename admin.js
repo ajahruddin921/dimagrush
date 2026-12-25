@@ -12,9 +12,18 @@
 
   let adminUsers = [];
   let adminReported = [];
-  let adminTab = 'users'; // 'users' | 'moderation' | 'announce'
+  let adminUpgradeReqs = [];
+  let adminTab = 'users'; // 'users' | 'upgrades' | 'moderation' | 'announce'
   let expandedPostDetails = new Set();
   let detailsCache = {};
+
+  function formatShortDate(val) {
+    if (!val) return '';
+    const d = val instanceof Date ? val : new Date(val);
+    if (Number.isNaN(d.getTime())) return '';
+    try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch (_) { return d.toISOString().slice(0, 10); }
+  }
 
   function isCurrentAdmin() {
     const api = fb();
@@ -129,6 +138,7 @@
     adminTab = tab;
     document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('active', b.dataset.adminTab === tab));
     document.getElementById('adminUsersPane')?.classList.toggle('hidden', tab !== 'users');
+    document.getElementById('adminUpgradesPane')?.classList.toggle('hidden', tab !== 'upgrades');
     document.getElementById('adminModPane')?.classList.toggle('hidden', tab !== 'moderation');
     document.getElementById('adminAnnPane')?.classList.toggle('hidden', tab !== 'announce');
   }
@@ -157,23 +167,32 @@
       const av = (u.photoURL && (/^https:\/\//i.test(u.photoURL) || /^data:image\//i.test(u.photoURL)))
         ? `<img src="${esc(u.photoURL)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer" />`
         : esc(init);
+      const aiTxt = u.unlimited
+        ? '<strong>∞ Unlimited</strong>'
+        : `<strong>${u.aiUsed}/${u.aiLimit}</strong>${u.aiPeriod === 'month' ? ' this mo' : ' today'}`;
+      const expStr = (u.isPro && !u.unlimited && u.planExpiresAt) ? ` · Exp: ${formatShortDate(u.planExpiresAt)}` : '';
+      const selVal = u.isPro && ['monthly', 'quarterly', 'halfyearly', 'yearly'].includes(u.planTier)
+        ? u.planTier
+        : (u.plan === 'premium' ? 'yearly' : u.plan === 'pro' ? 'monthly' : 'free');
       return `<div class="admin-user-row ${u.banned ? 'is-banned' : ''}">
         <div class="admin-user-head">
           <div class="lb-avatar">${av}</div>
           <div class="admin-user-info">
-            <div class="lb-name">${esc(u.displayName)} ${u.banned ? '<span class="banned-tag">Banned</span>' : ''}</div>
+            <div class="lb-name">${esc(u.displayName)} ${u.banned ? '<span class="banned-tag">Banned</span>' : ''} ${u.isAdmin ? '<span class="tier-pill tier-admin is-compact">Admin</span>' : (u.isPro ? '<span class="tier-pill tier-pro is-compact">👑 Pro</span>' : '')}</div>
             <div class="lb-username">${u.username ? '@' + esc(u.username) + ' · ' : ''}${esc(u.email || u.uid.slice(0, 10))}</div>
-            <div class="admin-user-meta tabular">XP: ${u.totalXP.toLocaleString()} · Streak: 🔥${u.streak} · AI today: <strong>${u.aiUsed}/${u.aiLimit}</strong></div>
+            <div class="admin-user-meta tabular">XP: ${u.totalXP.toLocaleString()} · 🔥${u.streak} · AI: ${aiTxt}${esc(expStr)}</div>
           </div>
         </div>
         <div class="admin-user-actions">
-          <select class="admin-plan-select" data-plan-uid="${esc(u.uid)}" aria-label="Plan for ${esc(u.displayName)}">
-            <option value="free" ${u.plan === 'free' ? 'selected' : ''}>Free (10/d)</option>
-            <option value="pro" ${u.plan === 'pro' ? 'selected' : ''}>Pro (50/d)</option>
-            <option value="premium" ${u.plan === 'premium' ? 'selected' : ''}>Premium (200/d)</option>
+          <select class="admin-plan-select" data-plan-uid="${esc(u.uid)}" aria-label="Plan for ${esc(u.displayName)}" ${u.isAdmin ? 'disabled' : ''}>
+            <option value="free" ${selVal === 'free' ? 'selected' : ''}>Free (5/d)</option>
+            <option value="monthly" ${selVal === 'monthly' ? 'selected' : ''}>1M Pro ₹49 (150/mo)</option>
+            <option value="quarterly" ${selVal === 'quarterly' ? 'selected' : ''}>3M Pro ₹99 (150/mo)</option>
+            <option value="halfyearly" ${selVal === 'halfyearly' ? 'selected' : ''}>6M Pro ₹149 (250/mo)</option>
+            <option value="yearly" ${selVal === 'yearly' ? 'selected' : ''}>1Y Pro ₹249 (500/mo)</option>
           </select>
           <button type="button" class="btn btn-outline btn-sm" data-reset-ai="${esc(u.uid)}">Reset AI</button>
-          <button type="button" class="btn btn-sm ${u.banned ? 'btn-primary' : 'btn-danger-soft'}" data-ban-uid="${esc(u.uid)}" data-ban-next="${u.banned ? '0' : '1'}">${u.banned ? 'Unban' : 'Ban'}</button>
+          ${u.isAdmin ? '' : `<button type="button" class="btn btn-sm ${u.banned ? 'btn-primary' : 'btn-danger-soft'}" data-ban-uid="${esc(u.uid)}" data-ban-next="${u.banned ? '0' : '1'}">${u.banned ? 'Unban' : 'Ban'}</button>`}
         </div>
       </div>`;
     }).join('');
@@ -181,13 +200,23 @@
     box.querySelectorAll('[data-plan-uid]').forEach(sel => {
       sel.addEventListener('change', async () => {
         const uid = sel.dataset.planUid;
-        const plan = sel.value;
+        const val = sel.value;
         sel.disabled = true;
         try {
-          await fb().adminUpdateUserPlan(uid, plan);
+          const res = await fb().adminUpdateUserPlan(uid, val);
           const u = adminUsers.find(x => x.uid === uid);
-          if (u) { u.plan = plan; u.aiLimit = fb().getAiDailyLimit(plan); }
-          toast(`Updated plan to ${plan.toUpperCase()}`, 'ok');
+          if (u && res) {
+            u.plan = res.plan;
+            u.planTier = res.planTier;
+            u.isPro = res.plan !== 'free';
+            u.monthlyAiLimit = res.monthlyAiLimit || 0;
+            u.planExpiresAt = res.planExpiresAt ? Date.parse(res.planExpiresAt) : 0;
+            u.aiLimit = u.isPro ? res.monthlyAiLimit : 5;
+            u.aiPeriod = u.isPro ? 'month' : 'day';
+            u.aiUsed = 0;
+          }
+          const planName = fb().PRO_PLANS?.[val]?.label || val.toUpperCase();
+          toast(`Activated ${planName}!`, 'ok');
           renderUsersList();
         } catch (err) {
           toast(err?.message || 'Could not update plan.', 'error');
@@ -362,6 +391,100 @@
     `;
   }
 
+  function renderUpgradeRequests() {
+    const box = document.getElementById('adminUpgradesList');
+    if (!box) return;
+    if (!adminUpgradeReqs.length) {
+      box.innerHTML = `<div class="empty-state">
+        <div class="empty-title">No upgrade requests yet</div>
+        <div class="empty-sub">When students submit UPI payment UTRs for Pro plans, they will appear here for 1-click approval.</div>
+      </div>`;
+      return;
+    }
+    const plans = fb().PRO_PLANS || {};
+    box.innerHTML = adminUpgradeReqs.map(r => {
+      const meta = plans[r.planTier] || { label: r.planLabel || r.planTier, price: r.amount || 0, days: r.durationDays || 30, monthlyAiLimit: r.monthlyAiLimit || 150 };
+      const st = String(r.status || 'pending').toLowerCase();
+      const statusPill = st === 'approved'
+        ? `<span class="pill-soft" style="color:var(--success);background:var(--success-soft);">Approved</span>`
+        : st === 'rejected'
+          ? `<span class="pill-soft is-danger">Rejected</span>`
+          : `<span class="pill-soft is-amber">Pending</span>`;
+      const when = r.createdAt ? formatShortDate(r.createdAt) : '';
+      const expNote = r.activatedExpiresAt ? ` · Active till ${formatShortDate(r.activatedExpiresAt)}` : '';
+
+      return `<div class="card admin-req-card is-${st}">
+        <div class="admin-req-head">
+          <div style="min-width:0;">
+            <div class="lb-name">${esc(r.displayName || 'Learner')} ${r.username ? `<span class="profile-handle">@${esc(r.username)}</span>` : ''}</div>
+            <div class="admin-req-meta">${esc(r.email || r.uid || '')}${when ? ` · ${esc(when)}` : ''}</div>
+          </div>
+          ${statusPill}
+        </div>
+        <div class="admin-req-meta tabular">
+          <strong>${esc(meta.label)}</strong> · ₹${esc(r.amount || meta.price)} · ${esc(r.durationDays || meta.days)} days · <strong>${esc(r.monthlyAiLimit || meta.monthlyAiLimit)} AI/mo</strong><br />
+          UTR: <code>${esc(r.utr || '—')}</code>${esc(expNote)}
+        </div>
+        ${st === 'pending' ? `
+          <div class="admin-req-actions">
+            <button type="button" class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}" data-req-uid="${esc(r.uid)}" data-req-tier="${esc(r.planTier)}">Approve &amp; Activate Plan</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-reject-req="${esc(r.id)}">Reject</button>
+          </div>
+        ` : ''}
+      </div>`;
+    }).join('');
+
+    box.querySelectorAll('[data-approve-req]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const reqId = btn.dataset.approveReq;
+        const uid = btn.dataset.reqUid;
+        const tier = btn.dataset.reqTier;
+        btn.disabled = true;
+        btn.textContent = 'Activating…';
+        try {
+          const res = await fb().adminApproveUpgradeRequest(reqId, uid, tier);
+          const r = adminUpgradeReqs.find(x => x.id === reqId);
+          if (r) { r.status = 'approved'; r.activatedExpiresAt = res.planExpiresAt; }
+          const u = adminUsers.find(x => x.uid === uid);
+          if (u) {
+            u.plan = 'pro'; u.planTier = res.planTier; u.isPro = true;
+            u.monthlyAiLimit = res.monthlyAiLimit;
+            u.planExpiresAt = res.planExpiresAt ? Date.parse(res.planExpiresAt) : 0;
+            u.aiLimit = res.monthlyAiLimit; u.aiPeriod = 'month'; u.aiUsed = 0;
+          }
+          const pendingEl = document.getElementById('admStatUpgrades');
+          if (pendingEl) pendingEl.textContent = adminUpgradeReqs.filter(x => x.status === 'pending').length;
+          toast(`Approved & activated ${tier.toUpperCase()} Pro plan!`, 'ok');
+          renderUpgradeRequests();
+          renderUsersList();
+        } catch (err) {
+          toast(err?.message || 'Could not approve request.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Approve & Activate Plan';
+        }
+      });
+    });
+
+    box.querySelectorAll('[data-reject-req]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const reqId = btn.dataset.rejectReq;
+        btn.disabled = true;
+        try {
+          await fb().adminRejectUpgradeRequest(reqId);
+          const r = adminUpgradeReqs.find(x => x.id === reqId);
+          if (r) r.status = 'rejected';
+          const pendingEl = document.getElementById('admStatUpgrades');
+          if (pendingEl) pendingEl.textContent = adminUpgradeReqs.filter(x => x.status === 'pending').length;
+          toast('Upgrade request rejected.', 'info');
+          renderUpgradeRequests();
+        } catch (err) {
+          toast(err?.message || 'Could not reject request.', 'error');
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
   async function loadAdminDashboard() {
     if (!isCurrentAdmin()) {
       syncAdminVisibility();
@@ -375,9 +498,13 @@
       document.getElementById('admStatUsers').textContent = data.stats.totalUsers;
       document.getElementById('admStatPosts').textContent = data.stats.totalPosts;
       document.getElementById('admStatReported').textContent = data.stats.reportedPosts;
+      const upStat = document.getElementById('admStatUpgrades');
+      if (upStat) upStat.textContent = data.stats.pendingUpgrades ?? 0;
       adminUsers = data.users;
       adminReported = data.reportedPosts;
+      adminUpgradeReqs = data.upgradeRequests || [];
       renderUsersList();
+      renderUpgradeRequests();
       renderModerationQueue();
 
       if (data.errors && data.errors.length) {

@@ -500,6 +500,36 @@
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
         </button>
+        <button id="proMistakeRetestBtn" type="button" class="list-row">
+          <div class="list-row-left">
+            <span class="icon-tile is-amber"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></span>
+            <div>
+              <div class="list-row-title">Mistake Notebook Re-Test <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+              <div class="list-row-sub">Focused re-quiz of all your saved mistakes</div>
+            </div>
+          </div>
+          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button id="proMockTestBtn" type="button" class="list-row">
+          <div class="list-row-left">
+            <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
+            <div>
+              <div class="list-row-title">Timed Exam Mock Tests <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+              <div class="list-row-sub">Full 20-question JEE / NEET / Govt mock mode</div>
+            </div>
+          </div>
+          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button id="proCheatSheetsBtn" type="button" class="list-row">
+          <div class="list-row-left">
+            <span class="icon-tile is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
+            <div>
+              <div class="list-row-title">AI Cheat Sheets <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+              <div class="list-row-sub">1-page rapid revision sheets before exams</div>
+            </div>
+          </div>
+          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+        </button>
       </div>
 
       <div class="section-label">Study Subjects</div>
@@ -640,23 +670,24 @@
     <!-- =================================================================== -->
     <section id="aiView" class="hidden app-screen">
       <div class="ai-hero-card">
-        <span class="hero-tag is-accent">Daily AI Limit Protected</span>
+        <span class="hero-tag is-accent">Free 5/day · Pro up to 500/mo</span>
         <h2>AI Study Coach</h2>
-        <p>Generate custom 5-question chapter sets or check which subject needs your focus today. Sign in to claim your daily free AI credits (10/day for free plan — Pro tier coming soon!).</p>
+        <p>Generate custom 5-question chapter sets or check which subject needs your focus today. Free users get <strong>5 AI credits/day</strong> — upgrade to Pro for up to <strong>500 AI credits/month</strong>, Photo Doubt Solver &amp; 100% ad-free study.</p>
       </div>
 
       <div class="two-col-desk">
       <div class="card card-pad stack-md">
         <div class="row-between">
           <h3 style="font-size: 0.96rem; font-weight: 800;">Custom Chapter Quiz</h3>
-          <span id="aiQuotaBadge" class="ai-credit-badge tabular">⚡ 10/10 Free AI Credits left today</span>
+          <span id="aiQuotaBadge" class="ai-credit-badge tabular">⚡ 5/5 Free AI Credits left today</span>
         </div>
         <div id="aiLoginNote" class="hidden ai-limit-banner">
-          <span>Sign in required to use AI Coach so daily credits stay fair.</span>
+          <span>Sign in required to claim your 5 free daily AI credits.</span>
           <button id="aiSignInGateBtn" type="button" class="btn btn-primary btn-sm">Sign in</button>
         </div>
         <div id="aiLimitExhaustedBox" class="hidden ai-limit-banner is-err">
-          <span>You've used all your free AI credits for today! Your limit will reset tomorrow. (Pro plan with higher limits coming soon!)</span>
+          <span>You've used all your AI credits! Upgrade to Pro (from ₹49) for up to 500/month.</span>
+          <button type="button" class="btn btn-gold btn-sm" data-open-pro>Upgrade</button>
         </div>
         <div>
           <label for="aiTopicInput" class="field-label">Topic or chapter</label>
@@ -685,6 +716,19 @@
           <svg class="icon icon-sm"><use href="#i-sparkles"/></svg>
           <span>Generate 5-Question Set</span>
         </button>
+
+        <div class="list-group" style="margin-top:2px;">
+          <button id="proPhotoDoubtBtn" type="button" class="list-row">
+            <div class="list-row-left">
+              <span class="icon-tile is-sm is-amber"><svg class="icon icon-sm"><use href="#i-image"/></svg></span>
+              <div>
+                <div class="list-row-title">Photo Doubt Solver <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+                <div class="list-row-sub">Snap any question photo for step-by-step AI solution</div>
+              </div>
+            </div>
+            <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="card card-pad stack-md">
@@ -790,6 +834,14 @@
           <svg class="icon icon-xs"><use href="#i-lock"/></svg>
           <span>Private details (Mobile, Email, DOB, Class, Exam) are hidden from everyone except you.</span>
         </div>
+      </div>
+
+      <div id="profProCtaCard" class="pro-cta-card">
+        <div style="min-width:0;">
+          <div id="profProCtaTitle" class="pro-cta-title">👑 Upgrade to DimagRush Pro</div>
+          <div id="profProCtaSub" class="pro-cta-sub">Starting at ₹49 · Up to 500 AI credits/mo, Photo Doubt Solver &amp; 100% Ad-Free.</div>
+        </div>
+        <button id="openProUpgradeBtn" type="button" class="btn btn-gold btn-sm" style="flex-shrink:0;" data-open-pro>View Plans</button>
       </div>
 
       <div id="adminProfileCard" class="hidden card card-pad admin-prof-card">
@@ -915,10 +967,14 @@
         </button>
       </div>
 
-      <div class="admin-stats-grid">
+      <div class="admin-stats-grid is-4">
         <div class="card card-pad admin-stat-card">
           <span class="hub-section-label">Total Users</span>
           <strong id="admStatUsers" class="tabular">—</strong>
+        </div>
+        <div class="card card-pad admin-stat-card">
+          <span class="hub-section-label">Pending Upgrades</span>
+          <strong id="admStatUpgrades" class="tabular">—</strong>
         </div>
         <div class="card card-pad admin-stat-card">
           <span class="hub-section-label">Community Posts</span>
@@ -932,6 +988,7 @@
 
       <div class="lb-subtabs" role="tablist" aria-label="Admin sections">
         <button type="button" data-admin-tab="users" class="lb-subtab active">Users &amp; Plans</button>
+        <button type="button" data-admin-tab="upgrades" class="lb-subtab">Upgrades</button>
         <button type="button" data-admin-tab="moderation" class="lb-subtab">Moderation</button>
         <button type="button" data-admin-tab="announce" class="lb-subtab">Banner</button>
       </div>
@@ -940,6 +997,11 @@
       <div id="adminUsersPane" class="stack-sm">
         <input id="adminUserSearch" type="search" class="input" placeholder="Search by name, @username, email, or UID..." />
         <div id="adminUsersList" class="card admin-users-card"></div>
+      </div>
+
+      <!-- Admin Tab 2: Pro Upgrade Requests (UPI Verification) -->
+      <div id="adminUpgradesPane" class="hidden stack-sm">
+        <div id="adminUpgradesList" class="comm-feed-list"></div>
       </div>
 
       <!-- Admin Tab 2: Reported Posts Moderation Queue -->
@@ -1049,7 +1111,7 @@
               <svg class="icon icon-xs"><use href="#i-sparkles"/></svg>
               <span>Gemini AI Tutor</span>
               <span id="aiModeChip" class="ai-mode-chip">Preview</span>
-              <span id="aiDrawerQuotaBadge" class="ai-mode-chip tabular">⚡ 10/10</span>
+              <span id="aiDrawerQuotaBadge" class="ai-mode-chip tabular">⚡ 5/5</span>
             </div>
             <div class="lang-toggle">
               <button type="button" id="aiLangHinglish" class="active">Hinglish</button>
@@ -1419,6 +1481,102 @@
     </div>
   </div>
 
+  <!-- DIMAGRUSH PRO PRICING & DYNAMIC UPI QR CHECKOUT MODAL -->
+  <div id="proUpgradeModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-panel is-pro-wide">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3 id="proModalTitle">👑 Upgrade to DimagRush Pro</h3>
+          <p>Unlock Photo Doubt Solver, Mock Tests, AI Cheat Sheets &amp; 100% Ad-Free learning.</p>
+        </div>
+        <button id="closeProModalBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="pro-perks-row" aria-label="Included Pro benefits">
+          <span class="pro-perk-chip">✓ Photo Doubt Solver</span>
+          <span class="pro-perk-chip">✓ Mistake Re-Test</span>
+          <span class="pro-perk-chip">✓ Timed Mock Tests</span>
+          <span class="pro-perk-chip">✓ AI Cheat Sheets</span>
+          <span class="pro-perk-chip">✓ 100% Ad-Free</span>
+          <span class="pro-perk-chip">✓ Golden Pro Badge</span>
+        </div>
+
+        <!-- 4 Selectable Pro Plans (2x2 Desktop · Vertical Stack Mobile) -->
+        <div class="pro-plans-grid" role="radiogroup" aria-label="Select Pro Plan">
+          <button type="button" class="pro-plan-card" data-pro-tier="monthly" role="radio" aria-checked="false">
+            <div class="pro-plan-top">
+              <span class="pro-plan-name">1 Month Pro</span>
+            </div>
+            <div class="pro-plan-price tabular">₹49<span>/ 30 days</span></div>
+            <div class="pro-plan-meta">⚡ 150 AI Credits / month</div>
+            <div class="pro-plan-sub">All Pro features unlocked · Ad-Free</div>
+          </button>
+
+          <button type="button" class="pro-plan-card" data-pro-tier="quarterly" role="radio" aria-checked="false">
+            <div class="pro-plan-top">
+              <span class="pro-plan-name">3 Months Pro</span>
+              <span class="pro-plan-badge is-emerald">SAVE 33%</span>
+            </div>
+            <div class="pro-plan-price tabular">₹99<span>/ 90 days</span></div>
+            <div class="pro-plan-meta">⚡ 150 AI Credits / month</div>
+            <div class="pro-plan-sub">₹33/month · Great for semester exams</div>
+          </button>
+
+          <button type="button" class="pro-plan-card is-selected" data-pro-tier="halfyearly" role="radio" aria-checked="true">
+            <div class="pro-plan-top">
+              <span class="pro-plan-name">6 Months Pro</span>
+              <span class="pro-plan-badge is-blue">MOST POPULAR</span>
+            </div>
+            <div class="pro-plan-price tabular">₹149<span>/ 180 days</span></div>
+            <div class="pro-plan-meta">⚡ 250 AI Credits / month</div>
+            <div class="pro-plan-sub">₹24.8/month · Ideal for Boards / JEE / NEET</div>
+          </button>
+
+          <button type="button" class="pro-plan-card is-best-value" data-pro-tier="yearly" role="radio" aria-checked="false">
+            <div class="pro-plan-top">
+              <span class="pro-plan-name">1 Year Pro</span>
+              <span class="pro-plan-badge is-gold">BEST VALUE</span>
+            </div>
+            <div class="pro-plan-price tabular">₹249<span>/ 365 days</span></div>
+            <div class="pro-plan-meta">⚡ 500 AI Credits / month</div>
+            <div class="pro-plan-sub">₹20.7/month · Full-year mastery pass</div>
+          </button>
+        </div>
+
+        <!-- Dynamic UPI QR & Direct App Payment -->
+        <div class="upi-checkout-box">
+          <div class="upi-qr-wrap">
+            <img id="proUpiQrImg" src="" alt="Scan UPI QR code to pay for DimagRush Pro" referrerpolicy="no-referrer" />
+          </div>
+          <div class="upi-info-col">
+            <div style="font-family:var(--font-display);font-weight:800;font-size:0.95rem;" id="proSelectedSummary">6 Months Pro · ₹149 (180 days · 250 AI/mo)</div>
+            <div style="font-size:0.75rem;color:var(--muted);line-height:1.4;">Scan the QR code with PhonePe, GPay, Paytm, or BHIM, or tap below to pay directly.</div>
+            <div class="upi-id-row">
+              <code id="proUpiIdCode">7307475143-2@ibl</code>
+              <button id="copyProUpiBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:0.7rem;">Copy</button>
+            </div>
+            <a id="proUpiPayLink" href="upi://pay?pa=7307475143-2@ibl&amp;pn=DimagRush&amp;am=149&amp;cu=INR&amp;tn=DimagRushPro" class="btn btn-gold btn-block btn-sm" style="text-decoration:none;">
+              <span>Pay ₹149 via UPI App</span>
+              <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Payment Confirmation / UTR Request Form -->
+        <form id="proUpgradeForm" class="stack-sm" style="margin-top:14px;">
+          <div>
+            <label for="proUtrInput" class="field-label">UPI Transaction ID / UTR Number</label>
+            <input id="proUtrInput" type="text" required minlength="6" maxlength="40" class="input" placeholder="e.g., 435912847561 (after paying)" />
+          </div>
+          <div id="proUpgradeMsg" class="hidden auth-msg is-info"></div>
+          <button id="proSubmitReqBtn" type="submit" class="btn btn-primary btn-block">Submit Upgrade Request</button>
+          <p style="font-size:0.7rem;color:var(--muted);text-align:center;margin:2px 0 0;">Super Admin verifies payment &amp; activates your Golden Pro Badge and AI credits promptly.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- OWNER PROFILE EDITOR MODAL (Public + Private Details) -->
   <div id="editProfileModal" class="hidden modal-backdrop">
     <div class="modal-panel">
@@ -1547,7 +1705,7 @@
     const GEMINI_CONFIG = {
       liveEnabled: false,     // Keep false until GEMINI_API_KEY is configured in Cloudflare Settings (/functions/api/gemini.js)
       endpoint: '/api/gemini', // Cloudflare Worker / Pages Function proxy (keeps API key hidden server-side)
-      dailyLimit: 10
+      dailyLimit: 5
     };
 
     const LANG_VOICE = {
@@ -3185,7 +3343,7 @@
           return `<span class="tier-inline-badges"><span class="tier-pill tier-premium${cCls}">👑 Premium</span></span>`;
         }
         if (t === 'pro') {
-          return `<span class="tier-inline-badges"><span class="tier-pill tier-pro${cCls}">✦ Pro</span></span>`;
+          return `<span class="tier-inline-badges"><span class="tier-pill tier-pro${cCls}">👑 Pro</span></span>`;
         }
         return '';
       },
@@ -3541,6 +3699,7 @@
       const u = (typeof getFbUser === 'function') ? getFbUser() : (api.getCurrentUser ? api.getCurrentUser() : null);
       if (!u) return false;
       if (api.isAdminUser && api.isAdminUser(u)) return true;
+      if (api.getPlanInfo) return !!api.getPlanInfo().isPro;
       const pub = api.getCachedPublicProfile ? api.getCachedPublicProfile() : null;
       if (pub && String(pub.role || '').toLowerCase() === 'admin') return true;
       const plan = String(pub?.plan || (api.getPlan ? api.getPlan() : '') || save.plan || 'free').toLowerCase();
@@ -3822,31 +3981,120 @@
       setTimeout(() => { body.innerHTML = buildAiTutorHtml(payload, lang); }, 340);
     }
 
-    const AI_LIMIT_MSG = "You've used all your free AI credits for today! Your limit will reset tomorrow. (Pro plan with higher limits coming soon!)";
-    const getPlanCap = () => {
-      const api = fbApi();
-      const plan = (api.getPlan ? api.getPlan() : save.plan) || 'free';
-      return api.getAiDailyLimit ? api.getAiDailyLimit(plan) : GEMINI_CONFIG.dailyLimit;
+    const AI_LIMIT_MSG = "You've used all 5 free AI credits for today! Upgrade to DimagRush Pro (from ₹49) for up to 500 AI credits/month.";
+    const AI_MONTHLY_LIMIT_MSG = "You've used all your monthly Pro AI credits! Upgrade to a higher tier or wait for next month's reset.";
+    const PRO_UPI_ID = '7307475143-2@ibl';
+    const PRO_PLANS_UI = {
+      monthly:    { tier: 'monthly',    label: '1 Month Pro',  price: 49,  days: 30,  monthlyAiLimit: 150 },
+      quarterly:  { tier: 'quarterly',  label: '3 Months Pro', price: 99,  days: 90,  monthlyAiLimit: 150 },
+      halfyearly: { tier: 'halfyearly', label: '6 Months Pro', price: 149, days: 180, monthlyAiLimit: 250 },
+      yearly:     { tier: 'yearly',     label: '1 Year Pro',   price: 249, days: 365, monthlyAiLimit: 500 }
     };
+    let selectedProTier = 'halfyearly';
+
+    function buildClientUpiUri(amount) {
+      return `upi://pay?pa=${PRO_UPI_ID}&pn=DimagRush&am=${Number(amount || 49)}&cu=INR&tn=DimagRushPro`;
+    }
+
+    function getMyPlanState() {
+      const api = fbApi();
+      if (authUser && api.isAdminUser && api.isAdminUser(authUser)) {
+        return { plan: 'admin', planTier: 'admin', isPro: true, isAdmin: true, unlimited: true, period: 'unlimited', limit: Infinity, expiresAtMs: 0 };
+      }
+      if (api.getPlanInfo && authUser) {
+        const info = api.getPlanInfo();
+        if (info) return info;
+      }
+      const p = String(save.plan || 'free').toLowerCase();
+      if (p === 'pro' || p === 'premium') {
+        const tier = PRO_PLANS_UI[save.planTier] || (p === 'premium' ? PRO_PLANS_UI.yearly : PRO_PLANS_UI.monthly);
+        return { plan: p, planTier: tier.tier, isPro: true, isAdmin: false, unlimited: false, period: 'month', limit: Number(save.monthlyAiLimit || tier.monthlyAiLimit), expiresAtMs: 0 };
+      }
+      return { plan: 'free', planTier: 'free', isPro: false, isAdmin: false, unlimited: false, period: 'day', limit: GEMINI_CONFIG.dailyLimit, expiresAtMs: 0 };
+    }
+
+    const getPlanCap = () => getMyPlanState().limit;
+
+    function selectProPlan(tierKey) {
+      const key = PRO_PLANS_UI[tierKey] ? tierKey : 'halfyearly';
+      selectedProTier = key;
+      const meta = PRO_PLANS_UI[key];
+      const upiUri = buildClientUpiUri(meta.price);
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(upiUri)}`;
+
+      document.querySelectorAll('[data-pro-tier]').forEach(btn => {
+        const active = btn.dataset.proTier === key;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+      const sumEl = document.getElementById('proSelectedSummary');
+      if (sumEl) sumEl.textContent = `${meta.label} · ₹${meta.price} (${meta.days} days · ${meta.monthlyAiLimit} AI/mo)`;
+      const qrEl = document.getElementById('proUpiQrImg');
+      if (qrEl) qrEl.src = qrSrc;
+      const payLink = document.getElementById('proUpiPayLink');
+      if (payLink) {
+        payLink.href = upiUri;
+        const span = payLink.querySelector('span');
+        if (span) span.textContent = `Pay ₹${meta.price} via UPI App`;
+      }
+    }
+
+    function openProUpgradeModal(defaultTier) {
+      const modal = document.getElementById('proUpgradeModal');
+      if (!modal) return;
+      const msg = document.getElementById('proUpgradeMsg');
+      if (msg) msg.classList.add('hidden');
+      selectProPlan(defaultTier || selectedProTier || 'halfyearly');
+      modal.classList.remove('hidden');
+    }
+    window.DimagRushOpenProModal = openProUpgradeModal;
+
+    function syncProCtaAndLocks() {
+      const info = getMyPlanState();
+      const locked = !info.isPro && !info.isAdmin;
+      document.querySelectorAll('[data-pro-lock]').forEach(el => {
+        el.classList.toggle('hidden', !locked);
+      });
+      const ctaTitle = document.getElementById('profProCtaTitle');
+      const ctaSub = document.getElementById('profProCtaSub');
+      const ctaBtn = document.getElementById('openProUpgradeBtn');
+      if (!ctaTitle || !ctaSub || !ctaBtn) return;
+
+      if (info.unlimited) {
+        ctaTitle.textContent = '🛡️ Super Admin · ∞ Unlimited AI';
+        ctaSub.textContent = 'All Pro features unlocked · 100% Ad-Free · Unlimited AI credits.';
+        ctaBtn.textContent = 'View Plans';
+      } else if (info.isPro) {
+        const tierLabel = PRO_PLANS_UI[info.planTier]?.label || 'DimagRush Pro';
+        const exp = info.expiresAtMs ? ` · Valid till ${new Date(info.expiresAtMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
+        ctaTitle.textContent = `👑 ${tierLabel} Active`;
+        ctaSub.textContent = `${info.limit} AI credits/month · Photo Doubt Solver & Ad-Free active${exp}.`;
+        ctaBtn.textContent = 'Extend Plan';
+      } else {
+        ctaTitle.textContent = '👑 Upgrade to DimagRush Pro';
+        ctaSub.textContent = 'From ₹49 · Up to 500 AI credits/mo, Photo Doubt Solver & 100% Ad-Free.';
+        ctaBtn.textContent = 'View Plans';
+      }
+    }
 
     function updateAiQuotaUI() {
       const loggedIn = !!authUser;
       const today = todayISO();
+      const thisMonth = `${today.slice(0, 7)}`;
       if (save.lastAiUsageDate !== today) { save.lastAiUsageDate = today; save.aiUsageCount = 0; }
-      const limit = getPlanCap();
-      const plan = ((fbApi().getPlan ? fbApi().getPlan() : save.plan) || 'free').toLowerCase();
-      const planLabel = plan === 'free' ? 'Free' : plan.charAt(0).toUpperCase() + plan.slice(1);
-      const used = Math.max(0, Number(save.aiUsageCount || 0));
-      const left = Math.max(0, limit - used);
+      if (save.lastAiUsageMonth !== thisMonth) { save.lastAiUsageMonth = thisMonth; save.monthlyAiUsageCount = 0; }
 
+      const info = getMyPlanState();
       const badge = document.getElementById('aiQuotaBadge');
       const drawerBadge = document.getElementById('aiDrawerQuotaBadge');
       const loginNote = document.getElementById('aiLoginNote');
       const exhBox = document.getElementById('aiLimitExhaustedBox');
       const genBtn = document.getElementById('generateAiQuizBtn');
 
+      syncProCtaAndLocks();
+
       if (!loggedIn) {
-        if (badge) badge.textContent = `⚡ Sign in · ${limit} ${planLabel} AI Credits/day`;
+        if (badge) badge.textContent = `⚡ Sign in · 5 Free AI Credits/day`;
         if (drawerBadge) drawerBadge.textContent = 'Sign in';
         if (loginNote) loginNote.classList.remove('hidden');
         if (exhBox) exhBox.classList.add('hidden');
@@ -3854,53 +4102,109 @@
         return;
       }
 
-      if (badge) badge.textContent = `⚡ ${left}/${limit} ${planLabel} AI Credits left today`;
-      if (drawerBadge) drawerBadge.textContent = `⚡ ${left}/${limit}`;
+      if (info.unlimited) {
+        if (badge) badge.textContent = '⚡ ∞ Unlimited · Admin';
+        if (drawerBadge) drawerBadge.textContent = '⚡ ∞';
+        if (loginNote) loginNote.classList.add('hidden');
+        if (exhBox) exhBox.classList.add('hidden');
+        if (genBtn) genBtn.disabled = false;
+        return;
+      }
+
+      if (info.isPro && info.period === 'month') {
+        const usedM = Math.max(0, Number(save.monthlyAiUsageCount || 0));
+        const leftM = Math.max(0, info.limit - usedM);
+        if (badge) badge.textContent = `⚡ ${leftM}/${info.limit} Pro AI Credits left this month`;
+        if (drawerBadge) drawerBadge.textContent = `⚡ ${leftM}/${info.limit}`;
+        if (loginNote) loginNote.classList.add('hidden');
+        if (exhBox) exhBox.classList.toggle('hidden', leftM > 0);
+        if (genBtn) genBtn.disabled = false;
+        return;
+      }
+
+      const usedD = Math.max(0, Number(save.aiUsageCount || 0));
+      const leftD = Math.max(0, info.limit - usedD);
+      if (badge) badge.textContent = `⚡ ${leftD}/${info.limit} Free AI Credits left today`;
+      if (drawerBadge) drawerBadge.textContent = `⚡ ${leftD}/${info.limit}`;
       if (loginNote) loginNote.classList.add('hidden');
-      if (exhBox) exhBox.classList.toggle('hidden', left > 0);
+      if (exhBox) exhBox.classList.toggle('hidden', leftD > 0);
       if (genBtn) genBtn.disabled = false;
     }
 
     async function requireAiCredit() {
       const notify = (msg, type) => (window.DimagRushToast ? window.DimagRushToast(msg, type) : alert(msg));
       if (!authUser) {
-        notify('Please sign in to use AI features and claim your 10 daily free AI credits!', 'warn');
-        setAuthMsg('authMsg', 'Sign in to unlock your 10 daily free AI credits.', 'is-info');
+        notify('Please sign in to claim your 5 daily free AI credits!', 'warn');
+        setAuthMsg('authMsg', 'Sign in to unlock your 5 daily free AI credits.', 'is-info');
         renderAuthModal();
         document.getElementById('authModal').classList.remove('hidden');
         return false;
       }
       const api = fbApi();
+      if (api.isAdminUser && api.isAdminUser(authUser)) {
+        updateAiQuotaUI();
+        return true;
+      }
       const today = todayISO();
+      const thisMonth = today.slice(0, 7);
       if (api.isAvailable && api.consumeAiCredit) {
         const res = await api.consumeAiCredit();
         if (!res.allowed) {
           if (res.reason === 'limit_reached') {
-            save.aiUsageCount = res.used ?? getPlanCap();
-            save.lastAiUsageDate = today;
-            updateAiQuotaUI();
-            notify(AI_LIMIT_MSG, 'warn');
+            if (res.period === 'month') {
+              save.monthlyAiUsageCount = res.used ?? res.limit;
+              save.lastAiUsageMonth = thisMonth;
+              updateAiQuotaUI();
+              notify(AI_MONTHLY_LIMIT_MSG, 'warn');
+            } else {
+              save.aiUsageCount = res.used ?? GEMINI_CONFIG.dailyLimit;
+              save.lastAiUsageDate = today;
+              updateAiQuotaUI();
+              notify(AI_LIMIT_MSG, 'warn');
+            }
+            openProUpgradeModal('halfyearly');
           } else {
             notify(res.message || 'Could not verify AI credits right now. Please try again.', 'error');
           }
           return false;
         }
-        save.aiUsageCount = res.used;
-        save.lastAiUsageDate = today;
+        if (res.unlimited) {
+          updateAiQuotaUI();
+          return true;
+        }
+        if (res.period === 'month') {
+          save.monthlyAiUsageCount = res.used;
+          save.lastAiUsageMonth = thisMonth;
+          save.monthlyAiLimit = res.limit;
+        } else {
+          save.aiUsageCount = res.used;
+          save.lastAiUsageDate = today;
+        }
         save.plan = res.plan || save.plan || 'free';
+        save.planTier = res.planTier || save.planTier || 'free';
         writeSave();
         updateAiQuotaUI();
         return true;
       }
-      // Fallback if Firestore temporarily unreachable while signed in
-      const limit = getPlanCap();
-      if (save.lastAiUsageDate !== today) { save.lastAiUsageDate = today; save.aiUsageCount = 0; }
-      if ((save.aiUsageCount || 0) >= limit) {
-        updateAiQuotaUI();
-        notify(AI_LIMIT_MSG, 'warn');
-        return false;
+      // Offline fallback while signed in
+      const info = getMyPlanState();
+      if (info.period === 'month') {
+        if (save.lastAiUsageMonth !== thisMonth) { save.lastAiUsageMonth = thisMonth; save.monthlyAiUsageCount = 0; }
+        if ((save.monthlyAiUsageCount || 0) >= info.limit) {
+          updateAiQuotaUI();
+          notify(AI_MONTHLY_LIMIT_MSG, 'warn');
+          return false;
+        }
+        save.monthlyAiUsageCount = (save.monthlyAiUsageCount || 0) + 1;
+      } else {
+        if (save.lastAiUsageDate !== today) { save.lastAiUsageDate = today; save.aiUsageCount = 0; }
+        if ((save.aiUsageCount || 0) >= info.limit) {
+          updateAiQuotaUI();
+          notify(AI_LIMIT_MSG, 'warn');
+          return false;
+        }
+        save.aiUsageCount = (save.aiUsageCount || 0) + 1;
       }
-      save.aiUsageCount = (save.aiUsageCount || 0) + 1;
       writeSave();
       updateAiQuotaUI();
       return true;
@@ -4514,9 +4818,17 @@
           save.medium = cloudData.dimagrush_medium;
         }
         if (cloudData.plan) save.plan = String(cloudData.plan).toLowerCase();
+        if (cloudData.planTier) save.planTier = String(cloudData.planTier).toLowerCase();
+        if (cloudData.monthlyAiLimit !== undefined) save.monthlyAiLimit = Number(cloudData.monthlyAiLimit || 0);
+        if (cloudData.planExpiresAt) save.planExpiresAt = cloudData.planExpiresAt;
         if (cloudData.lastAiUsageDate === t) {
           save.aiUsageCount = Math.max(0, Number(cloudData.aiUsageCount || 0));
           save.lastAiUsageDate = t;
+        }
+        const curMo = t.slice(0, 7);
+        if (cloudData.lastAiUsageMonth === curMo) {
+          save.monthlyAiUsageCount = Math.max(0, Number(cloudData.monthlyAiUsageCount || 0));
+          save.lastAiUsageMonth = curMo;
         }
         // Only reconcile strictly with THIS SAME uid's local cache if offline edits were newer
         if (uidLocalRaw && Number(uidLocalRaw.totalXP || uidLocalRaw.xp || 0) > Number(save.totalXP || save.xp || 0)) {
@@ -4695,9 +5007,109 @@
     document.getElementById('firebaseSignOutBtn').addEventListener('click', runSignOut);
     document.getElementById('profSignOutBtn').addEventListener('click', runSignOut);
 
-    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'authModal'];
+    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'authModal', 'proUpgradeModal'];
     MODAL_IDS.forEach(id => {
-      document.getElementById(id).addEventListener('click', e => { if (e.target.id === id && id !== 'adModal') document.getElementById(id).classList.add('hidden'); });
+      document.getElementById(id)?.addEventListener('click', e => { if (e.target.id === id && id !== 'adModal') document.getElementById(id).classList.add('hidden'); });
+    });
+
+    // Pro Pricing Modal, Dynamic UPI QR & Feature Locks
+    document.querySelectorAll('[data-open-pro]').forEach(btn => {
+      btn.addEventListener('click', () => { sfx.click(); openProUpgradeModal('halfyearly'); });
+    });
+    document.getElementById('closeProModalBtn')?.addEventListener('click', () => {
+      document.getElementById('proUpgradeModal')?.classList.add('hidden');
+    });
+    document.querySelectorAll('[data-pro-tier]').forEach(card => {
+      card.addEventListener('click', () => {
+        sfx.click();
+        selectProPlan(card.dataset.proTier);
+      });
+    });
+    document.getElementById('copyProUpiBtn')?.addEventListener('click', async () => {
+      sfx.click();
+      const btn = document.getElementById('copyProUpiBtn');
+      try {
+        await navigator.clipboard.writeText(PRO_UPI_ID);
+        if (btn) btn.textContent = 'Copied!';
+        if (window.DimagRushToast) window.DimagRushToast(`Copied UPI ID: ${PRO_UPI_ID}`, 'ok');
+      } catch (_) {
+        if (window.DimagRushToast) window.DimagRushToast(`UPI ID: ${PRO_UPI_ID}`, 'info');
+      }
+      setTimeout(() => { if (btn) btn.textContent = 'Copy'; }, 1600);
+    });
+    document.getElementById('proUpgradeForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      sfx.click();
+      const msgEl = document.getElementById('proUpgradeMsg');
+      const setMsg = (txt, cls) => {
+        if (!msgEl) return;
+        msgEl.textContent = txt;
+        msgEl.className = `auth-msg ${cls}`;
+      };
+      if (!authUser) {
+        setMsg('Please sign in first so we can activate Pro on your account.', 'is-err');
+        renderAuthModal();
+        document.getElementById('authModal').classList.remove('hidden');
+        return;
+      }
+      const api = fbApi();
+      if (!api.isAvailable || !api.submitUpgradeRequest) {
+        setMsg('Please connect online to submit your upgrade request.', 'is-err');
+        return;
+      }
+      const utr = (document.getElementById('proUtrInput')?.value || '').trim();
+      const btn = document.getElementById('proSubmitReqBtn');
+      if (btn) btn.disabled = true;
+      setMsg('Submitting your upgrade request…', 'is-info');
+      try {
+        await api.submitUpgradeRequest({ planTier: selectedProTier, utr });
+        document.getElementById('proUpgradeForm').reset();
+        const meta = PRO_PLANS_UI[selectedProTier];
+        setMsg(`Request submitted for ${meta.label} (₹${meta.price})! Admin will verify & activate shortly.`, 'is-ok');
+        if (window.DimagRushToast) window.DimagRushToast('Upgrade request sent to Admin for verification!', 'ok');
+      } catch (err) {
+        setMsg(err?.message || 'Could not submit request. Check your UTR and try again.', 'is-err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    const gateProFeature = (featureName, onUnlocked) => {
+      sfx.click();
+      const info = getMyPlanState();
+      if (info.isPro || info.isAdmin) {
+        onUnlocked();
+        return;
+      }
+      if (window.DimagRushToast) {
+        window.DimagRushToast(`${featureName} is a Pro feature. Upgrade starting at ₹49!`, 'warn');
+      }
+      openProUpgradeModal('halfyearly');
+    };
+    document.getElementById('proPhotoDoubtBtn')?.addEventListener('click', () => {
+      gateProFeature('Photo Doubt Solver', () => {
+        if (window.DimagRushToast) window.DimagRushToast('Photo Doubt Solver unlocked! Connect Gemini Vision API key to solve live photos.', 'ok');
+      });
+    });
+    document.getElementById('proMistakeRetestBtn')?.addEventListener('click', () => {
+      gateProFeature('Mistake Notebook Re-Test', () => {
+        if (!save.mistakes || !save.mistakes.length) {
+          if (window.DimagRushToast) window.DimagRushToast('No saved mistakes yet! Play a quiz first.', 'info');
+          return;
+        }
+        renderMistakes();
+        document.getElementById('mistakeModal').classList.remove('hidden');
+      });
+    });
+    document.getElementById('proMockTestBtn')?.addEventListener('click', () => {
+      gateProFeature('Timed Exam Mock Tests', () => {
+        startLesson(save.stage || 1, 5);
+      });
+    });
+    document.getElementById('proCheatSheetsBtn')?.addEventListener('click', () => {
+      gateProFeature('AI Cheat Sheets', () => {
+        document.getElementById('tricksModal').classList.remove('hidden');
+      });
     });
 
     window.addEventListener('keydown', (e) => {

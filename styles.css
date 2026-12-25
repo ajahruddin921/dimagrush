@@ -3944,3 +3944,338 @@ body:has(#authBootLoader:not(.hidden)) {
   height: auto;
   border-radius: 10px;
 }
+
+/* ============================================================================
+   PRO PRICING 4-CARD GRID, DYNAMIC UPI QR & GOLDEN PRO BADGE
+   ============================================================================ */
+/* Golden Pro Badge upgrade */
+.tier-pill.tier-pro {
+  background: linear-gradient(135deg, #fde68a 0%, #f5c451 100%);
+  color: #462a00;
+  border: 1px solid rgba(180, 118, 0, 0.38);
+  box-shadow: 0 2px 8px -3px rgba(201, 146, 20, 0.5);
+}
+[data-theme="dark"] .tier-pill.tier-pro {
+  background: linear-gradient(135deg, rgba(245, 196, 81, 0.3) 0%, rgba(201, 146, 20, 0.22) 100%);
+  color: #fde68a;
+  border-color: rgba(245, 196, 81, 0.45);
+}
+.tier-ring-pro {
+  border: 2.5px solid #f5c451 !important;
+  box-shadow:
+    0 0 0 2px rgba(201, 146, 20, 0.35),
+    0 0 12px rgba(245, 196, 81, 0.45) !important;
+}
+.pro-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #fbd66c 0%, #f5c451 100%);
+  color: #412700;
+  border: 1px solid rgba(180, 118, 0, 0.38);
+  flex-shrink: 0;
+}
+
+/* Profile Upgrade CTA Card */
+.pro-cta-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(320px 120px at 92% 10%, rgba(245, 196, 81, 0.24), transparent 68%),
+    linear-gradient(135deg, #052217 0%, #0a5c36 100%);
+  color: #f8f7f2;
+  border: 1.5px solid rgba(245, 196, 81, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 4px 0 #041911,
+    0 14px 28px -14px rgba(5, 34, 23, 0.5);
+}
+.pro-cta-title {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #f8f7f2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pro-cta-sub {
+  font-size: 0.76rem;
+  color: rgba(248, 247, 242, 0.8);
+  margin-top: 3px;
+  line-height: 1.38;
+}
+
+/* Modal sizing for 4-card Pro Pricing */
+.modal-panel.is-pro-wide {
+  max-width: 680px;
+}
+
+.pro-perks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.pro-perk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid rgba(10, 92, 54, 0.18);
+}
+
+/* Responsive 4-Card 3D Grid (1 col Mobile · 2x2 Desktop) */
+.pro-plans-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+  margin-bottom: 16px;
+}
+@media (min-width: 640px) {
+  .pro-plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+}
+
+.pro-plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 15px 15px 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-strong);
+  border-bottom: 4px solid rgba(5, 34, 23, 0.12);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 8px 18px -12px rgba(5, 34, 23, 0.18);
+  transition: transform 130ms var(--ease), box-shadow 140ms var(--ease), border-color 140ms ease, background 140ms ease;
+}
+[data-theme="dark"] .pro-plan-card {
+  border-bottom-color: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 20px -14px rgba(0, 0, 0, 0.52);
+}
+.pro-plan-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+}
+.pro-plan-card:active {
+  transform: translateY(1px);
+}
+.pro-plan-card.is-selected {
+  border-color: var(--brand);
+  border-bottom-color: #05351f;
+  background: linear-gradient(180deg, var(--brand-soft) 0%, var(--surface) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 2px var(--brand-ring),
+    0 12px 24px -14px rgba(10, 92, 54, 0.38);
+}
+.pro-plan-card.is-best-value {
+  border-color: rgba(201, 146, 20, 0.52);
+  border-bottom-color: #b8840d;
+  background:
+    radial-gradient(220px 100px at 94% 0%, rgba(245, 196, 81, 0.22), transparent 68%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 0 22px -8px rgba(245, 196, 81, 0.46),
+    0 10px 22px -14px rgba(201, 146, 20, 0.32);
+}
+.pro-plan-card.is-best-value.is-selected {
+  border-color: #c99214;
+  border-bottom-color: #9e6f08;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 2.5px rgba(245, 196, 81, 0.65),
+    0 0 26px -4px rgba(245, 196, 81, 0.55);
+}
+
+.pro-plan-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pro-plan-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.pro-plan-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pro-plan-badge.is-emerald {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid rgba(10, 92, 54, 0.28);
+}
+.pro-plan-badge.is-blue {
+  background: var(--ai-soft);
+  color: var(--ai);
+  border: 1px solid var(--ai-border);
+}
+.pro-plan-badge.is-gold {
+  background: linear-gradient(135deg, #fbd66c 0%, #f5c451 100%);
+  color: #412700;
+  border: 1px solid rgba(180, 118, 0, 0.42);
+}
+.pro-plan-price {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.pro-plan-price span {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 3px;
+}
+.pro-plan-meta {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+[data-theme="dark"] .pro-plan-meta { color: #34d399; }
+.pro-plan-sub {
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+
+/* Dynamic UPI QR Checkout Box */
+.upi-checkout-box {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 15px;
+  border-radius: 18px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+}
+@media (min-width: 600px) {
+  .upi-checkout-box {
+    grid-template-columns: 154px 1fr;
+    align-items: center;
+  }
+}
+.upi-qr-wrap {
+  width: 154px;
+  height: 154px;
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 8px 20px -12px rgba(5, 34, 23, 0.25);
+  display: grid;
+  place-items: center;
+}
+.upi-qr-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+}
+.upi-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.upi-id-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.upi-id-row code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Admin Upgrade Requests Cards */
+.admin-req-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 15px;
+  border-left: 4px solid var(--gold);
+}
+.admin-req-card.is-approved { border-left-color: var(--success); opacity: 0.85; }
+.admin-req-card.is-rejected { border-left-color: var(--danger); opacity: 0.72; }
+.admin-req-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.admin-req-meta {
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.admin-req-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-stats-grid.is-4 {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 640px) {
+  .admin-stats-grid.is-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Lock background page scroll while Pro Pricing Modal is open */
+body:has(#proUpgradeModal:not(.hidden)) {
+  overflow: hidden;
+}

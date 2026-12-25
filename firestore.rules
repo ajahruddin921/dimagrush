@@ -42,8 +42,8 @@ service cloud.firestore {
     // ------------------------------------------------------------------------
     // 1. Private User Progress, AI Usage Quota, Subscription Plan & Ban Status
     //    - Owner can read/write own doc; Super Admin can list/read/write any user
-    //    - Normal users CANNOT self-upgrade `plan` or clear `banned`
-    //    - Enforces daily free-tier AI limit ceiling (10/day) in DB rules
+    //    - Normal users CANNOT self-upgrade `plan`/`planTier`/`monthlyAiLimit`/`planExpiresAt` or clear `banned`
+    //    - Enforces daily free-tier AI limit ceiling (5/day) in DB rules
     // ------------------------------------------------------------------------
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
@@ -51,16 +51,23 @@ service cloud.firestore {
       allow create: if isAdmin() || (
         isOwner(uid)
         && request.resource.data.get('plan', 'free') == 'free'
+        && request.resource.data.get('planTier', 'free') == 'free'
         && request.resource.data.get('banned', false) == false
         && request.resource.data.get('aiUsageCount', 0) is int
         && request.resource.data.get('aiUsageCount', 0) >= 0
-        && request.resource.data.get('aiUsageCount', 0) <= 10
+        && request.resource.data.get('aiUsageCount', 0) <= 5
       );
 
       allow update: if isAdmin() || (
         isOwner(uid)
         && request.resource.data.get('plan', resource.data.get('plan', 'free'))
            == resource.data.get('plan', 'free')
+        && request.resource.data.get('planTier', resource.data.get('planTier', 'free'))
+           == resource.data.get('planTier', 'free')
+        && request.resource.data.get('monthlyAiLimit', resource.data.get('monthlyAiLimit', 0))
+           == resource.data.get('monthlyAiLimit', 0)
+        && request.resource.data.get('planExpiresAt', resource.data.get('planExpiresAt', null))
+           == resource.data.get('planExpiresAt', null)
         && request.resource.data.get('banned', resource.data.get('banned', false))
            == resource.data.get('banned', false)
         && resource.data.get('banned', false) != true
@@ -68,7 +75,7 @@ service cloud.firestore {
         && request.resource.data.get('aiUsageCount', 0) >= 0
         && (
           resource.data.get('plan', 'free') != 'free'
-          || request.resource.data.get('aiUsageCount', 0) <= 10
+          || request.resource.data.get('aiUsageCount', 0) <= 5
         )
       );
 
@@ -87,8 +94,9 @@ service cloud.firestore {
     // ------------------------------------------------------------------------
     // 3. Public Profile (Leaderboard, Community Badges & Public Profile Modal)
     //    - Strictly allow-listed public fields ONLY (no PII permitted!)
-    //    - Anti-spoofing: non-admins CANNOT set or modify `plan` or `role`.
-    //      ONLY isAdmin() can assign role=='admin' or upgrade `plan`.
+    //    - Anti-spoofing: non-admins CANNOT set or modify `plan`, `planTier`,
+    //      `monthlyAiLimit`, `planExpiresAt`, or `role`.
+    //      ONLY isAdmin() can assign role=='admin' or activate/upgrade Pro plans.
     //    - 4-bucket XP fields validated as non-negative numbers
     // ------------------------------------------------------------------------
     function isValidPublicProfileFields(data, uid) {
@@ -99,7 +107,7 @@ service cloud.firestore {
           'weeklyXP', 'lastWeeklyKey',
           'monthlyXP', 'lastMonthlyKey',
           'totalXP', 'streak', 'lastActiveDate',
-          'plan', 'role',
+          'plan', 'planTier', 'monthlyAiLimit', 'planExpiresAt', 'role',
           'updatedAt'
         ])
         && data.displayName is string
@@ -121,6 +129,7 @@ service cloud.firestore {
         isOwner(uid)
         && isValidPublicProfileFields(request.resource.data, uid)
         && request.resource.data.get('plan', 'free') == 'free'
+        && request.resource.data.get('planTier', 'free') == 'free'
         && request.resource.data.get('role', 'user') == 'user'
       );
 
@@ -129,11 +138,36 @@ service cloud.firestore {
         && isValidPublicProfileFields(request.resource.data, uid)
         && request.resource.data.get('plan', resource.data.get('plan', 'free'))
            == resource.data.get('plan', 'free')
+        && request.resource.data.get('planTier', resource.data.get('planTier', 'free'))
+           == resource.data.get('planTier', 'free')
+        && request.resource.data.get('monthlyAiLimit', resource.data.get('monthlyAiLimit', 0))
+           == resource.data.get('monthlyAiLimit', 0)
+        && request.resource.data.get('planExpiresAt', resource.data.get('planExpiresAt', null))
+           == resource.data.get('planExpiresAt', null)
         && request.resource.data.get('role', resource.data.get('role', 'user'))
            == resource.data.get('role', 'user')
       );
 
       allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ------------------------------------------------------------------------
+    // 3b. Pro Plan Upgrade Requests (UPI Payment Verification Queue)
+    //     - Signed-in users can create their own pending request ONLY
+    //     - Users can read their own requests; ONLY Super Admin can read all,
+    //       approve, reject, or delete requests.
+    // ------------------------------------------------------------------------
+    match /upgradeRequests/{reqId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.planTier in ['monthly', 'quarterly', 'halfyearly', 'yearly']
+        && request.resource.data.amount in [49, 99, 149, 249]
+        && request.resource.data.utr is string
+        && request.resource.data.utr.size() >= 6
+        && request.resource.data.utr.size() <= 40;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
     }
 
     // ------------------------------------------------------------------------

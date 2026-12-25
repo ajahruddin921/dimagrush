@@ -67,19 +67,141 @@ function isAdminUser(user) {
 }
 
 /* ============================================================================
-   Modular Plan & AI Usage Limits (Easily extend with "pro"/"premium" later)
+   Pro Pricing Tiers, UPI Config & Balanced AI Credit Limits
+   - Free:       5 AI Credits / day (text only, Photo Doubt locked, Ads shown)
+   - monthly:    ₹49  · 30 days  · 150 AI Credits / month
+   - quarterly:  ₹99  · 90 days  · 150 AI Credits / month (SAVE 33%)
+   - halfyearly: ₹149 · 180 days · 250 AI Credits / month (MOST POPULAR)
+   - yearly:     ₹249 · 365 days · 500 AI Credits / month (BEST VALUE)
+   - Admin:      ∞ Unlimited AI Credits
    ============================================================================ */
-const AI_PLAN_LIMITS = {
-  free: 10,
-  pro: 50,
-  premium: 200
+const FREE_DAILY_AI_LIMIT = 5;
+const UPI_ID = '7307475143-2@ibl';
+
+const PRO_PLANS = {
+  monthly: {
+    tier: 'monthly',
+    label: '1 Month Pro',
+    shortLabel: '1 Month',
+    price: 49,
+    days: 30,
+    monthlyAiLimit: 150,
+    badge: '',
+    badgeTone: ''
+  },
+  quarterly: {
+    tier: 'quarterly',
+    label: '3 Months Pro',
+    shortLabel: '3 Months',
+    price: 99,
+    days: 90,
+    monthlyAiLimit: 150,
+    badge: 'SAVE 33%',
+    badgeTone: 'emerald'
+  },
+  halfyearly: {
+    tier: 'halfyearly',
+    label: '6 Months Pro',
+    shortLabel: '6 Months',
+    price: 149,
+    days: 180,
+    monthlyAiLimit: 250,
+    badge: 'MOST POPULAR',
+    badgeTone: 'blue'
+  },
+  yearly: {
+    tier: 'yearly',
+    label: '1 Year Pro',
+    shortLabel: '1 Year',
+    price: 249,
+    days: 365,
+    monthlyAiLimit: 500,
+    badge: 'BEST VALUE',
+    badgeTone: 'gold'
+  }
 };
+
+const AI_PLAN_LIMITS = {
+  free: FREE_DAILY_AI_LIMIT,
+  pro: 150,
+  premium: 500
+};
+
+function buildUpiUri(amount) {
+  const amt = Number(amount || 49);
+  return `upi://pay?pa=${UPI_ID}&pn=DimagRush&am=${amt}&cu=INR&tn=DimagRushPro`;
+}
+
+function parsePlanExpiryMs(val) {
+  if (!val) return 0;
+  if (typeof val === 'number' && Number.isFinite(val)) return val;
+  if (typeof val === 'string') {
+    const ms = Date.parse(val);
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (typeof val.toMillis === 'function') return val.toMillis();
+  if (typeof val.toDate === 'function') return val.toDate().getTime();
+  return 0;
+}
+
+function getEffectivePlanInfo(data = {}, user = null) {
+  if (user && isAdminUser(user)) {
+    return {
+      plan: 'admin',
+      planTier: 'admin',
+      isPro: true,
+      isAdmin: true,
+      unlimited: true,
+      period: 'unlimited',
+      limit: Infinity,
+      expiresAtMs: 0,
+      expired: false
+    };
+  }
+  const rawPlan = String(data?.plan || 'free').toLowerCase();
+  const rawTier = String(data?.planTier || '').toLowerCase();
+  const expiresAtMs = parsePlanExpiryMs(data?.planExpiresAt);
+  const expired = expiresAtMs > 0 && Date.now() > expiresAtMs;
+
+  if ((rawPlan === 'pro' || rawPlan === 'premium') && !expired) {
+    const tierMeta = PRO_PLANS[rawTier] || null;
+    const defaultMonthly = rawPlan === 'premium' ? 500 : 150;
+    const monthlyLimit = Math.max(
+      1,
+      Number(data?.monthlyAiLimit || tierMeta?.monthlyAiLimit || defaultMonthly)
+    );
+    return {
+      plan: rawPlan,
+      planTier: tierMeta ? tierMeta.tier : (rawPlan === 'premium' ? 'yearly' : 'monthly'),
+      isPro: true,
+      isAdmin: false,
+      unlimited: false,
+      period: 'month',
+      limit: monthlyLimit,
+      expiresAtMs,
+      expired: false
+    };
+  }
+
+  return {
+    plan: 'free',
+    planTier: 'free',
+    isPro: false,
+    isAdmin: false,
+    unlimited: false,
+    period: 'day',
+    limit: FREE_DAILY_AI_LIMIT,
+    expiresAtMs,
+    expired
+  };
+}
 
 function getAiDailyLimit(plan = 'free') {
   const key = String(plan || 'free').toLowerCase();
+  if (PRO_PLANS[key]) return PRO_PLANS[key].monthlyAiLimit;
   return Object.prototype.hasOwnProperty.call(AI_PLAN_LIMITS, key)
     ? AI_PLAN_LIMITS[key]
-    : AI_PLAN_LIMITS.free;
+    : FREE_DAILY_AI_LIMIT;
 }
 
 /* ============================================================================
@@ -317,8 +439,12 @@ let pendingSave = null;
 let cachedPublicProfile = null;
 let cachedPrivateProfile = null;
 let cachedPlan = 'free';
+let cachedPlanTier = 'free';
+let cachedMonthlyAiLimit = 0;
+let cachedPlanExpiresAt = 0;
 let cachedBanned = false;
 let cachedAiUsage = { count: 0, date: getDailyKey() };
+let cachedMonthlyAiUsage = { count: 0, month: getMonthlyKey() };
 
 function setSyncState(next) {
   syncState = next;
@@ -732,40 +858,93 @@ async function saveFullProfile({ publicData, privateData, avatarFile }) {
    ============================================================================ */
 async function getAiQuotaStatus(forceRefresh = false) {
   const today = getDailyKey();
+  const thisMonth = getMonthlyKey();
   if (db && currentUser && forceRefresh) {
     try {
       const snap = await getDoc(doc(db, 'users', currentUser.uid));
       if (snap.exists()) {
         const d = snap.data();
-        cachedPlan = String(d.plan || 'free').toLowerCase();
+        const info = getEffectivePlanInfo(d, currentUser);
+        cachedPlan = info.plan;
+        cachedPlanTier = info.planTier;
+        cachedMonthlyAiLimit = info.isPro ? info.limit : 0;
+        cachedPlanExpiresAt = info.expiresAtMs || 0;
         cachedAiUsage = {
           count: d.lastAiUsageDate === today ? Math.max(0, Number(d.aiUsageCount || 0)) : 0,
           date: today
         };
+        cachedMonthlyAiUsage = {
+          count: d.lastAiUsageMonth === thisMonth ? Math.max(0, Number(d.monthlyAiUsageCount || 0)) : 0,
+          month: thisMonth
+        };
       }
     } catch (_) {}
   }
-  const limitVal = getAiDailyLimit(cachedPlan);
-  const used = cachedAiUsage.date === today ? cachedAiUsage.count : 0;
-  const remaining = Math.max(0, limitVal - used);
+
+  const info = getEffectivePlanInfo({
+    plan: cachedPlan,
+    planTier: cachedPlanTier,
+    monthlyAiLimit: cachedMonthlyAiLimit,
+    planExpiresAt: cachedPlanExpiresAt
+  }, currentUser);
+
+  if (info.unlimited) {
+    return {
+      loggedIn: true,
+      plan: 'admin',
+      planTier: 'admin',
+      isPro: true,
+      unlimited: true,
+      period: 'unlimited',
+      limit: Infinity,
+      used: 0,
+      remaining: Infinity,
+      expiresAtMs: 0,
+      date: today,
+      month: thisMonth,
+      exhausted: false
+    };
+  }
+
+  const used = info.period === 'month'
+    ? (cachedMonthlyAiUsage.month === thisMonth ? cachedMonthlyAiUsage.count : 0)
+    : (cachedAiUsage.date === today ? cachedAiUsage.count : 0);
+  const remaining = Math.max(0, info.limit - used);
   return {
     loggedIn: !!currentUser,
-    plan: cachedPlan,
-    limit: limitVal,
+    plan: info.plan,
+    planTier: info.planTier,
+    isPro: info.isPro,
+    unlimited: false,
+    period: info.period,
+    limit: info.limit,
     used,
     remaining,
+    expiresAtMs: info.expiresAtMs,
     date: today,
-    exhausted: used >= limitVal
+    month: thisMonth,
+    exhausted: used >= info.limit
   };
 }
 
 async function consumeAiCredit() {
   if (!currentUser) {
-    return { allowed: false, reason: 'auth_required', remaining: 0, limit: getAiDailyLimit('free'), plan: 'free' };
+    return { allowed: false, reason: 'auth_required', remaining: 0, limit: FREE_DAILY_AI_LIMIT, period: 'day', plan: 'free', planTier: 'free' };
   }
+  if (isAdminUser(currentUser)) {
+    return { allowed: true, used: 0, remaining: Infinity, limit: Infinity, unlimited: true, period: 'unlimited', plan: 'admin', planTier: 'admin', isPro: true };
+  }
+
   const today = getDailyKey();
+  const thisMonth = getMonthlyKey();
   if (!db) {
-    return { allowed: false, reason: 'offline', remaining: 0, limit: getAiDailyLimit(cachedPlan), plan: cachedPlan };
+    const info = getEffectivePlanInfo({
+      plan: cachedPlan,
+      planTier: cachedPlanTier,
+      monthlyAiLimit: cachedMonthlyAiLimit,
+      planExpiresAt: cachedPlanExpiresAt
+    }, currentUser);
+    return { allowed: false, reason: 'offline', remaining: 0, limit: info.limit, period: info.period, plan: info.plan, planTier: info.planTier };
   }
 
   const userRef = doc(db, 'users', currentUser.uid);
@@ -774,33 +953,80 @@ async function consumeAiCredit() {
       const snap = await tx.get(userRef);
       const data = snap.exists() ? snap.data() : {};
       if (data.banned === true) {
-        return { allowed: false, reason: 'banned', message: 'Your account has been suspended by the administrator.', used: 0, remaining: 0, limit: 0, plan: String(data.plan || 'free').toLowerCase() };
+        return { allowed: false, reason: 'banned', message: 'Your account has been suspended by the administrator.', used: 0, remaining: 0, limit: 0, period: 'day', plan: String(data.plan || 'free').toLowerCase(), planTier: 'free' };
       }
-      const plan = String(data.plan || 'free').toLowerCase();
-      const dailyLimit = getAiDailyLimit(plan);
-      const currentCount = data.lastAiUsageDate === today ? Math.max(0, Number(data.aiUsageCount || 0)) : 0;
 
-      if (currentCount >= dailyLimit) {
-        return { allowed: false, reason: 'limit_reached', used: currentCount, remaining: 0, limit: dailyLimit, plan };
+      const info = getEffectivePlanInfo(data, currentUser);
+      if (info.isPro && info.period === 'month') {
+        const curM = data.lastAiUsageMonth === thisMonth ? Math.max(0, Number(data.monthlyAiUsageCount || 0)) : 0;
+        if (curM >= info.limit) {
+          return { allowed: false, reason: 'limit_reached', used: curM, remaining: 0, limit: info.limit, period: 'month', plan: info.plan, planTier: info.planTier, isPro: true, expiresAtMs: info.expiresAtMs };
+        }
+        const nextM = curM + 1;
+        tx.set(userRef, {
+          monthlyAiUsageCount: nextM,
+          lastAiUsageMonth: thisMonth,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        return { allowed: true, used: nextM, remaining: Math.max(0, info.limit - nextM), limit: info.limit, period: 'month', plan: info.plan, planTier: info.planTier, isPro: true, expiresAtMs: info.expiresAtMs };
       }
-      const nextCount = currentCount + 1;
+
+      const curD = data.lastAiUsageDate === today ? Math.max(0, Number(data.aiUsageCount || 0)) : 0;
+      if (curD >= FREE_DAILY_AI_LIMIT) {
+        return { allowed: false, reason: 'limit_reached', used: curD, remaining: 0, limit: FREE_DAILY_AI_LIMIT, period: 'day', plan: 'free', planTier: 'free', isPro: false };
+      }
+      const nextD = curD + 1;
       tx.set(userRef, {
-        aiUsageCount: nextCount,
+        aiUsageCount: nextD,
         lastAiUsageDate: today,
         updatedAt: serverTimestamp()
       }, { merge: true });
-
-      return { allowed: true, used: nextCount, remaining: Math.max(0, dailyLimit - nextCount), limit: dailyLimit, plan };
+      return { allowed: true, used: nextD, remaining: Math.max(0, FREE_DAILY_AI_LIMIT - nextD), limit: FREE_DAILY_AI_LIMIT, period: 'day', plan: 'free', planTier: 'free', isPro: false };
     });
 
     if (result.reason === 'banned') cachedBanned = true;
-    cachedPlan = result.plan;
-    cachedAiUsage = { count: result.used, date: today };
+    cachedPlan = result.plan || 'free';
+    cachedPlanTier = result.planTier || 'free';
+    if (result.period === 'month') {
+      cachedMonthlyAiLimit = result.limit || 0;
+      cachedMonthlyAiUsage = { count: result.used, month: thisMonth };
+    } else {
+      cachedAiUsage = { count: result.used, date: today };
+    }
     return result;
   } catch (err) {
     console.warn('AI quota check failed:', err?.code || err?.message);
     return { allowed: false, reason: 'error', message: 'Could not verify AI credits right now. Please try again.' };
   }
+}
+
+async function submitUpgradeRequest({ planTier, utr }) {
+  if (!db || !currentUser) throw new Error('Please sign in first to submit an upgrade request.');
+  const tier = PRO_PLANS[planTier];
+  if (!tier) throw new Error('Please select a valid Pro plan.');
+  const cleanUtr = String(utr || '').trim().replace(/\s+/g, '');
+  if (cleanUtr.length < 6 || cleanUtr.length > 40) {
+    throw new Error('Please enter a valid UPI Transaction ID / UTR (6–40 characters).');
+  }
+  const displayName = (cachedPublicProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Learner')).slice(0, 60);
+  const username = cachedPublicProfile?.username || '';
+  const payload = {
+    uid: currentUser.uid,
+    displayName,
+    username,
+    email: currentUser.email || '',
+    planTier: tier.tier,
+    planLabel: tier.label,
+    amount: tier.price,
+    durationDays: tier.days,
+    monthlyAiLimit: tier.monthlyAiLimit,
+    utr: cleanUtr,
+    upiId: UPI_ID,
+    status: 'pending',
+    createdAt: serverTimestamp()
+  };
+  const docRef = await addDoc(collection(db, 'upgradeRequests'), payload);
+  return { id: docRef.id, ...payload, createdAt: new Date() };
 }
 
 /* ============================================================================
@@ -1157,10 +1383,11 @@ async function adminFetchOverview() {
   };
 
   // Run each collection read independently so a single failure never crashes stats/lists
-  const [usersSnap, pubSnap, postsSnap] = await Promise.all([
+  const [usersSnap, pubSnap, postsSnap, reqSnap] = await Promise.all([
     runSafe('users', getDocs(query(collection(db, 'users'), limit(200)))),
     runSafe('publicProfiles', getDocs(query(collection(db, 'publicProfiles'), limit(200)))),
-    runSafe('posts', getDocs(query(collection(db, 'posts'), limit(200))))
+    runSafe('posts', getDocs(query(collection(db, 'posts'), limit(200)))),
+    runSafe('upgradeRequests', getDocs(query(collection(db, 'upgradeRequests'), limit(100))))
   ]);
 
   const pubMap = {};
@@ -1170,22 +1397,32 @@ async function adminFetchOverview() {
 
   const users = [];
   const today = getDailyKey();
+  const thisMonth = getMonthlyKey();
   if (usersSnap) {
     usersSnap.forEach(d => {
       const u = d.data() || {};
       const pub = pubMap[d.id] || {};
-      const plan = String(u.plan || 'free').toLowerCase();
-      const limitVal = getAiDailyLimit(plan);
-      const used = u.lastAiUsageDate === today ? Math.max(0, Number(u.aiUsageCount || 0)) : 0;
+      const isAdm = (u.email && String(u.email).trim().toLowerCase() === ADMIN_EMAIL) || pub.role === 'admin';
+      const info = getEffectivePlanInfo(u, isAdm ? { email: ADMIN_EMAIL } : null);
+      const dailyUsed = u.lastAiUsageDate === today ? Math.max(0, Number(u.aiUsageCount || 0)) : 0;
+      const monthlyUsed = u.lastAiUsageMonth === thisMonth ? Math.max(0, Number(u.monthlyAiUsageCount || 0)) : 0;
       users.push({
         uid: d.id,
         displayName: pub.displayName || u.displayName || 'Learner',
         username: pub.username || '',
         email: u.email || '',
         photoURL: pub.photoURL || u.photoURL || '',
-        plan,
-        aiUsed: used,
-        aiLimit: limitVal,
+        plan: info.plan,
+        planTier: info.planTier,
+        isPro: info.isPro,
+        isAdmin: isAdm,
+        unlimited: info.unlimited,
+        monthlyAiLimit: info.isPro && !info.unlimited ? info.limit : 0,
+        planExpiresAt: info.expiresAtMs || 0,
+        expired: info.expired,
+        aiUsed: info.isPro && !info.unlimited ? monthlyUsed : dailyUsed,
+        aiLimit: info.unlimited ? Infinity : info.limit,
+        aiPeriod: info.period,
         banned: u.banned === true,
         totalXP: Math.max(0, Number(pub.totalXP || u.dimagrush_v2?.totalXP || u.dimagrush_v2?.xp || 0)),
         streak: getEffectiveStreak(pub)
@@ -1196,15 +1433,25 @@ async function adminFetchOverview() {
   // Include publicProfiles whose users/{uid} doc might not exist or if `users` read failed
   Object.entries(pubMap).forEach(([uid, pub]) => {
     if (!users.some(x => x.uid === uid)) {
+      const isAdm = pub.role === 'admin';
+      const info = getEffectivePlanInfo(pub, isAdm ? { email: ADMIN_EMAIL } : null);
       users.push({
         uid,
         displayName: pub.displayName || 'Learner',
         username: pub.username || '',
         email: '',
         photoURL: pub.photoURL || '',
-        plan: 'free',
+        plan: info.plan,
+        planTier: info.planTier,
+        isPro: info.isPro,
+        isAdmin: isAdm,
+        unlimited: info.unlimited,
+        monthlyAiLimit: info.isPro && !info.unlimited ? info.limit : 0,
+        planExpiresAt: info.expiresAtMs || 0,
+        expired: info.expired,
         aiUsed: 0,
-        aiLimit: getAiDailyLimit('free'),
+        aiLimit: info.unlimited ? Infinity : info.limit,
+        aiPeriod: info.period,
         banned: false,
         totalXP: Math.max(0, Number(pub.totalXP || 0)),
         streak: getEffectiveStreak(pub)
@@ -1230,14 +1477,38 @@ async function adminFetchOverview() {
     posts.sort((a, b) => b.createdAt - a.createdAt);
   }
 
+  const upgradeRequests = [];
+  let pendingUpgrades = 0;
+  if (reqSnap) {
+    reqSnap.forEach(d => {
+      const r = d.data() || {};
+      const st = String(r.status || 'pending').toLowerCase();
+      if (st === 'pending') pendingUpgrades += 1;
+      upgradeRequests.push({
+        id: d.id,
+        ...r,
+        status: st,
+        createdAt: r.createdAt?.toDate ? r.createdAt.toDate() : new Date(0)
+      });
+    });
+    upgradeRequests.sort((a, b) => {
+      const ap = a.status === 'pending' ? 1 : 0;
+      const bp = b.status === 'pending' ? 1 : 0;
+      if (ap !== bp) return bp - ap;
+      return b.createdAt - a.createdAt;
+    });
+  }
+
   return {
     stats: {
       totalUsers: usersSnap || pubSnap ? users.length : '—',
       totalPosts: postsSnap ? posts.length : '—',
-      reportedPosts: postsSnap ? reportedCount : '—'
+      reportedPosts: postsSnap ? reportedCount : '—',
+      pendingUpgrades: reqSnap ? pendingUpgrades : '—'
     },
     users: users.sort((a, b) => (b.banned - a.banned) || (b.totalXP - a.totalXP)),
     reportedPosts: posts.filter(p => p.reportCount > 0).sort((a, b) => b.reportCount - a.reportCount),
+    upgradeRequests,
     allPosts: posts,
     errors,
     adminEmail: currentUser.email || '',
@@ -1275,30 +1546,130 @@ async function adminFetchPostDetails(postId) {
   return { reports, comments, errors };
 }
 
-async function adminUpdateUserPlan(uid, plan) {
+async function adminUpdateUserPlan(uid, planOrTier) {
   if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
-  const cleanPlan = ['free', 'pro', 'premium'].includes(plan) ? plan : 'free';
+  const key = String(planOrTier || 'free').toLowerCase();
+  const thisMonth = getMonthlyKey();
+
+  if (PRO_PLANS[key]) {
+    const meta = PRO_PLANS[key];
+    let baseMs = Date.now();
+    try {
+      const existingSnap = await getDoc(doc(db, 'users', uid));
+      if (existingSnap.exists()) {
+        const curExp = parsePlanExpiryMs(existingSnap.data()?.planExpiresAt);
+        if (curExp > baseMs) baseMs = curExp;
+      }
+    } catch (_) {}
+    const expiresISO = new Date(baseMs + meta.days * 86400000).toISOString();
+
+    await Promise.all([
+      setDoc(doc(db, 'users', uid), {
+        plan: 'pro',
+        planTier: meta.tier,
+        monthlyAiLimit: meta.monthlyAiLimit,
+        planExpiresAt: expiresISO,
+        monthlyAiUsageCount: 0,
+        lastAiUsageMonth: thisMonth,
+        updatedAt: serverTimestamp()
+      }, { merge: true }),
+      setDoc(doc(db, 'publicProfiles', uid), {
+        uid,
+        plan: 'pro',
+        planTier: meta.tier,
+        monthlyAiLimit: meta.monthlyAiLimit,
+        planExpiresAt: expiresISO,
+        updatedAt: serverTimestamp()
+      }, { merge: true })
+    ]);
+
+    _pubProfileCache.delete(uid);
+    if (uid === currentUser.uid) {
+      cachedPlan = 'pro';
+      cachedPlanTier = meta.tier;
+      cachedMonthlyAiLimit = meta.monthlyAiLimit;
+      cachedPlanExpiresAt = Date.parse(expiresISO);
+      cachedMonthlyAiUsage = { count: 0, month: thisMonth };
+      if (cachedPublicProfile) {
+        Object.assign(cachedPublicProfile, { plan: 'pro', planTier: meta.tier, monthlyAiLimit: meta.monthlyAiLimit, planExpiresAt: expiresISO });
+      }
+    }
+    return { plan: 'pro', planTier: meta.tier, monthlyAiLimit: meta.monthlyAiLimit, planExpiresAt: expiresISO };
+  }
+
+  const cleanPlan = key === 'premium' ? 'premium' : key === 'pro' ? 'pro' : 'free';
+  const monthlyLim = cleanPlan === 'premium' ? 500 : cleanPlan === 'pro' ? 150 : 0;
+  const expVal = cleanPlan === 'free' ? null : new Date(Date.now() + 30 * 86400000).toISOString();
+  const tierVal = cleanPlan === 'premium' ? 'yearly' : cleanPlan === 'pro' ? 'monthly' : 'free';
+
   await Promise.all([
-    setDoc(doc(db, 'users', uid), { plan: cleanPlan, updatedAt: serverTimestamp() }, { merge: true }),
-    setDoc(doc(db, 'publicProfiles', uid), { uid, plan: cleanPlan, updatedAt: serverTimestamp() }, { merge: true })
+    setDoc(doc(db, 'users', uid), {
+      plan: cleanPlan,
+      planTier: tierVal,
+      monthlyAiLimit: monthlyLim,
+      planExpiresAt: expVal,
+      updatedAt: serverTimestamp()
+    }, { merge: true }),
+    setDoc(doc(db, 'publicProfiles', uid), {
+      uid,
+      plan: cleanPlan,
+      planTier: tierVal,
+      monthlyAiLimit: monthlyLim,
+      planExpiresAt: expVal,
+      updatedAt: serverTimestamp()
+    }, { merge: true })
   ]);
   _pubProfileCache.delete(uid);
   if (uid === currentUser.uid) {
     cachedPlan = cleanPlan;
-    if (cachedPublicProfile) cachedPublicProfile.plan = cleanPlan;
+    cachedPlanTier = tierVal;
+    cachedMonthlyAiLimit = monthlyLim;
+    cachedPlanExpiresAt = expVal ? Date.parse(expVal) : 0;
+    if (cachedPublicProfile) {
+      Object.assign(cachedPublicProfile, { plan: cleanPlan, planTier: tierVal, monthlyAiLimit: monthlyLim, planExpiresAt: expVal });
+    }
   }
-  return cleanPlan;
+  return { plan: cleanPlan, planTier: tierVal, monthlyAiLimit: monthlyLim, planExpiresAt: expVal };
+}
+
+async function adminApproveUpgradeRequest(reqId, uid, planTier) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  const tier = PRO_PLANS[String(planTier || 'monthly').toLowerCase()] || PRO_PLANS.monthly;
+  const res = await adminUpdateUserPlan(uid, tier.tier);
+  await setDoc(doc(db, 'upgradeRequests', reqId), {
+    status: 'approved',
+    reviewedBy: currentUser.email || '',
+    reviewedAt: serverTimestamp(),
+    activatedExpiresAt: res.planExpiresAt
+  }, { merge: true });
+  return res;
+}
+
+async function adminRejectUpgradeRequest(reqId) {
+  if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
+  await setDoc(doc(db, 'upgradeRequests', reqId), {
+    status: 'rejected',
+    reviewedBy: currentUser.email || '',
+    reviewedAt: serverTimestamp()
+  }, { merge: true });
+  return true;
 }
 
 async function adminResetUserAiCredits(uid) {
   if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
   const today = getDailyKey();
+  const thisMonth = getMonthlyKey();
   await setDoc(doc(db, 'users', uid), {
     aiUsageCount: 0,
     lastAiUsageDate: today,
+    monthlyAiUsageCount: 0,
+    lastAiUsageMonth: thisMonth,
     updatedAt: serverTimestamp()
   }, { merge: true });
-  if (uid === currentUser.uid) cachedAiUsage = { count: 0, date: today };
+  if (uid === currentUser.uid) {
+    cachedAiUsage = { count: 0, date: today };
+    cachedMonthlyAiUsage = { count: 0, month: thisMonth };
+  }
   return true;
 }
 
@@ -1374,6 +1745,12 @@ try {
     isAdminUser,
     isBanned: () => cachedBanned,
     AI_PLAN_LIMITS,
+    PRO_PLANS,
+    FREE_DAILY_AI_LIMIT,
+    UPI_ID,
+    buildUpiUri,
+    getEffectivePlanInfo,
+    parsePlanExpiryMs,
     getAiDailyLimit,
     getDailyKey,
     getWeeklyKey,
@@ -1390,6 +1767,12 @@ try {
     getCachedPublicProfile: () => cachedPublicProfile,
     getCachedPrivateProfile: () => cachedPrivateProfile,
     getPlan: () => cachedPlan,
+    getPlanInfo: () => getEffectivePlanInfo({
+      plan: cachedPlan,
+      planTier: cachedPlanTier,
+      monthlyAiLimit: cachedMonthlyAiLimit,
+      planExpiresAt: cachedPlanExpiresAt
+    }, currentUser),
     formatAuthError,
     async signInWithGoogle() {
       await authPersistenceReady;
@@ -1437,8 +1820,12 @@ try {
       cachedPublicProfile = null;
       cachedPrivateProfile = null;
       cachedPlan = 'free';
+      cachedPlanTier = 'free';
+      cachedMonthlyAiLimit = 0;
+      cachedPlanExpiresAt = 0;
       cachedBanned = false;
       cachedAiUsage = { count: 0, date: getDailyKey() };
+      cachedMonthlyAiUsage = { count: 0, month: getMonthlyKey() };
       await signOut(auth);
       setSyncState('guest');
     },
@@ -1456,9 +1843,10 @@ try {
     checkUsernameAvailable,
     saveFullProfile,
     syncPublicProfileSnapshot: (data) => syncPublicProfileSnapshot(currentUser, data),
-    // AI Quota
+    // AI Quota & Upgrades
     getAiQuotaStatus,
     consumeAiCredit,
+    submitUpgradeRequest,
     // Leaderboard & Community
     fetchLeaderboard,
     createPost,
@@ -1476,6 +1864,8 @@ try {
     adminFetchOverview,
     adminFetchPostDetails,
     adminUpdateUserPlan,
+    adminApproveUpgradeRequest,
+    adminRejectUpgradeRequest,
     adminResetUserAiCredits,
     adminSetUserBanned,
     adminDeletePost,
@@ -1490,8 +1880,12 @@ try {
       cachedPublicProfile = null;
       cachedPrivateProfile = null;
       cachedPlan = 'free';
+      cachedPlanTier = 'free';
+      cachedMonthlyAiLimit = 0;
+      cachedPlanExpiresAt = 0;
       cachedBanned = false;
       cachedAiUsage = { count: 0, date: getDailyKey() };
+      cachedMonthlyAiUsage = { count: 0, month: getMonthlyKey() };
 
       currentUser = user || null;
       if (!currentUser) {
@@ -1510,12 +1904,24 @@ try {
         cloudData = await loadCloudDoc(currentUser.uid);
         if (cloudData) {
           const today = getDailyKey();
-          cachedPlan = String(cloudData.plan || 'free').toLowerCase();
+          const thisMonth = getMonthlyKey();
+          const info = getEffectivePlanInfo(cloudData, currentUser);
+          cachedPlan = info.plan;
+          cachedPlanTier = info.planTier;
+          cachedMonthlyAiLimit = info.isPro && !info.unlimited ? info.limit : 0;
+          cachedPlanExpiresAt = info.expiresAtMs || 0;
           cachedBanned = cloudData.banned === true;
           cachedAiUsage = {
             count: cloudData.lastAiUsageDate === today ? Math.max(0, Number(cloudData.aiUsageCount || 0)) : 0,
             date: today
           };
+          cachedMonthlyAiUsage = {
+            count: cloudData.lastAiUsageMonth === thisMonth ? Math.max(0, Number(cloudData.monthlyAiUsageCount || 0)) : 0,
+            month: thisMonth
+          };
+        } else if (isAdminUser(currentUser)) {
+          cachedPlan = 'admin';
+          cachedPlanTier = 'admin';
         }
         // CRITICAL: Seed ONLY from this exact user's own cloud save (never previous UID/guest!)
         pubData = await ensureDefaultPublicProfile(currentUser, cloudData?.dimagrush_v2 || null);
@@ -1545,6 +1951,12 @@ try {
     isAdminUser: () => false,
     isBanned: () => false,
     AI_PLAN_LIMITS,
+    PRO_PLANS,
+    FREE_DAILY_AI_LIMIT,
+    UPI_ID,
+    buildUpiUri,
+    getEffectivePlanInfo,
+    parsePlanExpiryMs,
     getAiDailyLimit,
     getDailyKey,
     getWeeklyKey,
@@ -1563,8 +1975,10 @@ try {
     fetchPublicProfilesMap: async () => ({}),
     resolveUserTier: () => 'free',
     getPlan: () => 'free',
-    getAiQuotaStatus: async () => ({ loggedIn: false, plan: 'free', limit: 10, used: 0, remaining: 0, exhausted: false }),
-    consumeAiCredit: async () => ({ allowed: false, reason: 'auth_required', remaining: 0, limit: 10, plan: 'free' }),
+    getPlanInfo: () => getEffectivePlanInfo({ plan: 'free' }, null),
+    getAiQuotaStatus: async () => ({ loggedIn: false, plan: 'free', planTier: 'free', isPro: false, unlimited: false, period: 'day', limit: FREE_DAILY_AI_LIMIT, used: 0, remaining: 0, exhausted: false }),
+    consumeAiCredit: async () => ({ allowed: false, reason: 'auth_required', remaining: 0, limit: FREE_DAILY_AI_LIMIT, period: 'day', plan: 'free', planTier: 'free' }),
+    submitUpgradeRequest: async () => { throw new Error('Please connect online and sign in to request an upgrade.'); },
     fetchAnnouncement: async () => null,
     formatAuthError
   };
