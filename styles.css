@@ -4294,3 +4294,110 @@ body:has(#proUpgradeModal:not(.hidden)) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ============================================================================
+   PHOTO DOUBT SOLVER MODAL (Camera / Gallery -> Max 1024px JPEG -> Gemini Vision)
+   ============================================================================ */
+body:has(#photoDoubtModal:not(.hidden)) {
+  overflow: hidden;
+}
+.doubt-picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.doubt-pick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 130ms var(--ease), border-color 140ms ease, background 140ms ease;
+}
+.doubt-pick-tile:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: translateY(-2px);
+}
+.doubt-pick-tile:active { transform: translateY(1px); }
+.doubt-pick-tile span.doubt-pick-sub {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.doubt-preview-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  background: #0a1410;
+}
+.doubt-preview-wrap img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+.doubt-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-muted);
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.doubt-solution-card {
+  margin-top: 12px;
+  border-radius: 16px;
+  padding: 14px 15px;
+  background:
+    radial-gradient(280px 100px at 96% 0%, rgba(16, 133, 79, 0.1), transparent 70%),
+    var(--surface-muted);
+  border: 1.5px solid rgba(10, 92, 54, 0.28);
+  border-left: 4px solid var(--brand);
+}
+.doubt-solution-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.doubt-solution-body {
+  font-size: 0.87rem;
+  line-height: 1.62;
+  color: var(--ink);
+  white-space: pre-line;
+  word-break: break-word;
+}
+.doubt-solution-body code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--brand);
+}
+[data-theme="dark"] .doubt-solution-body code {
+  color: #6ee7b7;
+}
+.doubt-solution-body strong {
+  color: var(--ink);
+  font-weight: 800;
+}

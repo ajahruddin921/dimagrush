@@ -1577,6 +1577,87 @@
     </div>
   </div>
 
+  <!-- PHOTO DOUBT SOLVER MODAL (Live Gemini Vision API) -->
+  <div id="photoDoubtModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="doubtModalTitle">
+    <div class="modal-panel">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3 id="doubtModalTitle">📸 Photo Doubt Solver</h3>
+          <p>Snap or upload any question photo for a step-by-step AI solution.</p>
+        </div>
+        <button id="closeDoubtModalBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body stack-md">
+        <div class="row-between">
+          <span style="font-size:0.78rem;font-weight:700;color:var(--muted);">1 credit per solved photo</span>
+          <span id="doubtQuotaChip" class="ai-credit-badge tabular">⚡ ∞ Unlimited</span>
+        </div>
+
+        <input id="doubtCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <input id="doubtGalleryInput" type="file" accept="image/*" class="hidden" />
+
+        <div id="doubtPickerWrap" class="doubt-picker-grid">
+          <button id="doubtCameraBtn" type="button" class="doubt-pick-tile">
+            <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-image"/></svg></span>
+            <span>Take Photo</span>
+            <span class="doubt-pick-sub">Use Camera</span>
+          </button>
+          <button id="doubtGalleryBtn" type="button" class="doubt-pick-tile">
+            <span class="icon-tile is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
+            <span>Upload Photo</span>
+            <span class="doubt-pick-sub">From Gallery</span>
+          </button>
+        </div>
+
+        <div id="doubtPreviewWrap" class="hidden doubt-preview-wrap">
+          <img id="doubtPreviewImg" src="" alt="Uploaded question preview" />
+          <div class="doubt-preview-bar">
+            <span id="doubtMetaBadge" class="tabular">Ready to solve</span>
+            <button id="doubtClearImgBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.72rem;">Change Photo</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="doubtPromptInput" class="field-label">Optional instruction</label>
+          <input id="doubtPromptInput" type="text" maxlength="300" class="input" placeholder="e.g., Solve step-by-step, explain formula, or check option B" />
+        </div>
+
+        <div class="row-between">
+          <span style="font-size:0.8rem;font-weight:700;">Explanation Language</span>
+          <div class="lang-toggle">
+            <button type="button" id="doubtLangHinglish" class="active">Hinglish</button>
+            <button type="button" id="doubtLangEnglish">English</button>
+          </div>
+        </div>
+
+        <div id="doubtErrorBox" class="hidden auth-msg is-err"></div>
+
+        <div id="doubtLoadingBox" class="hidden ai-status-box">
+          <span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span>
+          <span>Reading photo &amp; solving step-by-step…</span>
+        </div>
+
+        <button id="solveDoubtBtn" type="button" class="btn btn-primary btn-block" disabled>
+          <svg class="icon icon-sm"><use href="#i-sparkles"/></svg>
+          <span>Solve Now</span>
+        </button>
+
+        <div id="doubtSolutionWrap" class="hidden doubt-solution-card">
+          <div class="doubt-solution-head">
+            <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-display);font-weight:800;font-size:0.9rem;">
+              <svg class="icon icon-xs"><use href="#i-sparkles"/></svg>
+              <span>Step-by-Step Solution</span>
+              <span id="doubtModelChip" class="ai-mode-chip">Gemini Vision</span>
+            </span>
+            <button id="copyDoubtSolutionBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.72rem;">Copy</button>
+          </div>
+          <div id="doubtSolutionBody" class="doubt-solution-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- OWNER PROFILE EDITOR MODAL (Public + Private Details) -->
   <div id="editProfileModal" class="hidden modal-backdrop">
     <div class="modal-panel">
@@ -3051,7 +3132,9 @@
     // =========================================================================
     const svgIcon = (id, cls = 'icon icon-sm') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
     const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const fmtAiText = (raw) => escHtml(raw).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const fmtAiText = (raw) => escHtml(raw)
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
     function applyTheme(dark) {
@@ -5007,7 +5090,7 @@
     document.getElementById('firebaseSignOutBtn').addEventListener('click', runSignOut);
     document.getElementById('profSignOutBtn').addEventListener('click', runSignOut);
 
-    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'authModal', 'proUpgradeModal'];
+    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'authModal', 'proUpgradeModal', 'photoDoubtModal'];
     MODAL_IDS.forEach(id => {
       document.getElementById(id)?.addEventListener('click', e => { if (e.target.id === id && id !== 'adModal') document.getElementById(id).classList.add('hidden'); });
     });
@@ -5086,9 +5169,231 @@
       }
       openProUpgradeModal('halfyearly');
     };
+
+    // Photo Doubt Solver — Client-side resize (max 1024px, JPEG 0.7) + Live Gemini Vision
+    let doubtPayload = null; // { dataUrl, base64, mimeType, width, height, bytes }
+    let doubtLang = 'hinglish';
+    let lastDoubtText = '';
+
+    function syncDoubtQuotaChip() {
+      const chip = document.getElementById('doubtQuotaChip');
+      if (!chip) return;
+      const info = getMyPlanState();
+      if (info.unlimited) {
+        chip.textContent = '⚡ ∞ Unlimited · Admin';
+      } else if (info.isPro && info.period === 'month') {
+        const left = Math.max(0, info.limit - Number(save.monthlyAiUsageCount || 0));
+        chip.textContent = `⚡ ${left}/${info.limit} left this month`;
+      } else {
+        const left = Math.max(0, info.limit - Number(save.aiUsageCount || 0));
+        chip.textContent = `⚡ ${left}/${info.limit} left today`;
+      }
+    }
+
+    function setDoubtError(msg) {
+      const box = document.getElementById('doubtErrorBox');
+      if (!box) return;
+      if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function compressDoubtPhoto(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error('No photo selected.'));
+        const type = String(file.type || '').toLowerCase();
+        const ext = String(file.name || '').toLowerCase().split('.').pop();
+        if (type.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm'].includes(ext)) {
+          return reject(new Error('Videos are not supported. Please select a question photo (JPG, PNG, or WebP).'));
+        }
+        if (!type.startsWith('image/') && !['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+          return reject(new Error('Please select a valid image file.'));
+        }
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            URL.revokeObjectURL(objUrl);
+            const nw = img.naturalWidth || img.width;
+            const nh = img.naturalHeight || img.height;
+            const maxSide = 1024;
+            const scale = Math.min(1, maxSide / Math.max(nw, nh));
+            const tw = Math.max(1, Math.round(nw * scale));
+            const th = Math.max(1, Math.round(nh * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = tw;
+            canvas.height = th;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, tw, th);
+            ctx.drawImage(img, 0, 0, tw, th);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            const base64 = dataUrl.replace(/^data:image\/jpeg;base64,/, '');
+            resolve({
+              dataUrl,
+              base64,
+              mimeType: 'image/jpeg',
+              width: tw,
+              height: th,
+              bytes: Math.round((base64.length * 3) / 4)
+            });
+          } catch (e) {
+            reject(new Error('Could not process this photo. Please try another image.'));
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          reject(new Error('Could not read the selected photo. Please try another JPG, PNG, or WebP image.'));
+        };
+        img.src = objUrl;
+      });
+    }
+
+    function clearDoubtSelection() {
+      doubtPayload = null;
+      const prevWrap = document.getElementById('doubtPreviewWrap');
+      const pickWrap = document.getElementById('doubtPickerWrap');
+      const solveBtn = document.getElementById('solveDoubtBtn');
+      const cam = document.getElementById('doubtCameraInput');
+      const gal = document.getElementById('doubtGalleryInput');
+      if (prevWrap) prevWrap.classList.add('hidden');
+      if (pickWrap) pickWrap.classList.remove('hidden');
+      if (solveBtn) solveBtn.disabled = true;
+      if (cam) cam.value = '';
+      if (gal) gal.value = '';
+      setDoubtError('');
+    }
+
+    async function handleDoubtFilePick(file) {
+      if (!file) return;
+      setDoubtError('');
+      document.getElementById('doubtSolutionWrap')?.classList.add('hidden');
+      const solveBtn = document.getElementById('solveDoubtBtn');
+      try {
+        const compressed = await compressDoubtPhoto(file);
+        doubtPayload = compressed;
+        const imgEl = document.getElementById('doubtPreviewImg');
+        if (imgEl) imgEl.src = compressed.dataUrl;
+        const kb = Math.max(1, Math.round(compressed.bytes / 1024));
+        const badge = document.getElementById('doubtMetaBadge');
+        if (badge) badge.textContent = `${compressed.width}×${compressed.height} · ${kb} KB JPEG`;
+        document.getElementById('doubtPickerWrap')?.classList.add('hidden');
+        document.getElementById('doubtPreviewWrap')?.classList.remove('hidden');
+        if (solveBtn) solveBtn.disabled = false;
+      } catch (err) {
+        clearDoubtSelection();
+        setDoubtError(err?.message || 'Could not load image.');
+      }
+    }
+
+    function openPhotoDoubtModal() {
+      doubtLang = (save.aiLang === 'english') ? 'english' : 'hinglish';
+      document.getElementById('doubtLangHinglish')?.classList.toggle('active', doubtLang === 'hinglish');
+      document.getElementById('doubtLangEnglish')?.classList.toggle('active', doubtLang === 'english');
+      syncDoubtQuotaChip();
+      setDoubtError('');
+      document.getElementById('doubtLoadingBox')?.classList.add('hidden');
+      document.getElementById('photoDoubtModal')?.classList.remove('hidden');
+    }
+
+    document.getElementById('closeDoubtModalBtn')?.addEventListener('click', () => {
+      document.getElementById('photoDoubtModal')?.classList.add('hidden');
+    });
+    document.getElementById('doubtCameraBtn')?.addEventListener('click', () => {
+      sfx.click(); document.getElementById('doubtCameraInput')?.click();
+    });
+    document.getElementById('doubtGalleryBtn')?.addEventListener('click', () => {
+      sfx.click(); document.getElementById('doubtGalleryInput')?.click();
+    });
+    document.getElementById('doubtCameraInput')?.addEventListener('change', (e) => handleDoubtFilePick(e.target.files?.[0]));
+    document.getElementById('doubtGalleryInput')?.addEventListener('change', (e) => handleDoubtFilePick(e.target.files?.[0]));
+    document.getElementById('doubtClearImgBtn')?.addEventListener('click', () => { sfx.click(); clearDoubtSelection(); });
+    document.getElementById('doubtLangHinglish')?.addEventListener('click', () => {
+      doubtLang = 'hinglish';
+      document.getElementById('doubtLangHinglish').classList.add('active');
+      document.getElementById('doubtLangEnglish').classList.remove('active');
+    });
+    document.getElementById('doubtLangEnglish')?.addEventListener('click', () => {
+      doubtLang = 'english';
+      document.getElementById('doubtLangEnglish').classList.add('active');
+      document.getElementById('doubtLangHinglish').classList.remove('active');
+    });
+    document.getElementById('copyDoubtSolutionBtn')?.addEventListener('click', async () => {
+      if (!lastDoubtText) return;
+      try {
+        await navigator.clipboard.writeText(lastDoubtText);
+        if (window.DimagRushToast) window.DimagRushToast('Solution copied!', 'ok');
+      } catch (_) {}
+    });
+
+    document.getElementById('solveDoubtBtn')?.addEventListener('click', async () => {
+      sfx.click();
+      setDoubtError('');
+      if (!doubtPayload || !doubtPayload.base64) {
+        setDoubtError('Please take or upload a question photo first.');
+        return;
+      }
+      const info = getMyPlanState();
+      if (!info.unlimited && info.isPro && info.period === 'month' && Number(save.monthlyAiUsageCount || 0) >= info.limit) {
+        setDoubtError(AI_MONTHLY_LIMIT_MSG);
+        return;
+      }
+
+      const btn = document.getElementById('solveDoubtBtn');
+      const loader = document.getElementById('doubtLoadingBox');
+      const solWrap = document.getElementById('doubtSolutionWrap');
+      const solBody = document.getElementById('doubtSolutionBody');
+      const modelChip = document.getElementById('doubtModelChip');
+      const userPrompt = (document.getElementById('doubtPromptInput')?.value || '').trim();
+
+      if (btn) btn.disabled = true;
+      if (loader) loader.classList.remove('hidden');
+      if (solWrap) solWrap.classList.add('hidden');
+
+      try {
+        const res = await fetch(GEMINI_CONFIG.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'photo_doubt',
+            prompt: userPrompt,
+            lang: doubtLang,
+            inlineData: {
+              mimeType: doubtPayload.mimeType,
+              data: doubtPayload.base64
+            }
+          })
+        });
+
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+
+        if (!res.ok || !data || !data.text) {
+          throw new Error(data?.error || data?.message || `Could not solve photo (HTTP ${res.status}).`);
+        }
+
+        // Deduct 1 AI credit only AFTER a successful live solution (Admin stays ∞ Unlimited)
+        if (!info.unlimited) {
+          await requireAiCredit();
+        }
+        syncDoubtQuotaChip();
+
+        lastDoubtText = data.text;
+        if (modelChip && data.model) modelChip.textContent = data.model;
+        if (solBody) solBody.innerHTML = fmtAiText(data.text);
+        if (solWrap) solWrap.classList.remove('hidden');
+        sfx.right();
+      } catch (err) {
+        setDoubtError(err?.message || 'Could not reach Gemini Vision API. Please check your connection and try again.');
+      } finally {
+        if (loader) loader.classList.add('hidden');
+        if (btn) btn.disabled = !doubtPayload;
+      }
+    });
+
     document.getElementById('proPhotoDoubtBtn')?.addEventListener('click', () => {
       gateProFeature('Photo Doubt Solver', () => {
-        if (window.DimagRushToast) window.DimagRushToast('Photo Doubt Solver unlocked! Connect Gemini Vision API key to solve live photos.', 'ok');
+        openPhotoDoubtModal();
       });
     });
     document.getElementById('proMistakeRetestBtn')?.addEventListener('click', () => {
