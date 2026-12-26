@@ -271,10 +271,10 @@
             <svg class="icon icon-xs"><use href="#i-gem"/></svg>
             <span id="hdrDiamonds">60</span>
           </button>
-          <div class="stat-pill is-hearts tabular" title="Hearts">
+          <button id="openHeartsBtn" type="button" class="stat-pill is-hearts tabular" title="Hearts &amp; Free Refill">
             <svg class="icon icon-xs icon-fill"><use href="#i-heart"/></svg>
             <span id="hdrHearts">5</span>
-          </div>
+          </button>
           <button id="deskThemeToggleBtn" type="button" class="desk-theme-btn" title="Toggle Dark Mode" aria-label="Toggle dark mode">
             <svg class="icon icon-sm" id="deskThemeIconSvg"><use href="#i-moon"/></svg>
           </button>
@@ -677,17 +677,26 @@
 
       <div class="two-col-desk">
       <div class="card card-pad stack-md">
-        <div class="row-between">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
           <h3 style="font-size: 0.96rem; font-weight: 800;">Custom Chapter Quiz</h3>
-          <span id="aiQuotaBadge" class="ai-credit-badge tabular">⚡ 5/5 Free AI Credits left today</span>
+          <div class="ai-quota-actions">
+            <span id="aiQuotaBadge" class="ai-credit-badge tabular">⚡ 5/5 Free AI Credits left today</span>
+            <button id="watchAdAiBtn" type="button" class="btn-watch-ad" data-watch-ad-ai title="Watch a 15s sponsored ad for +1 AI Credit">
+              <svg class="icon icon-xs"><use href="#i-play"/></svg>
+              <span>+1 Credit (Ad)</span>
+            </button>
+          </div>
         </div>
         <div id="aiLoginNote" class="hidden ai-limit-banner">
           <span>Sign in required to claim your 5 free daily AI credits.</span>
           <button id="aiSignInGateBtn" type="button" class="btn btn-primary btn-sm">Sign in</button>
         </div>
         <div id="aiLimitExhaustedBox" class="hidden ai-limit-banner is-err">
-          <span>You've used all your AI credits! Upgrade to Pro (from ₹49) for up to 500/month.</span>
-          <button type="button" class="btn btn-gold btn-sm" data-open-pro>Upgrade</button>
+          <span>You've used all your AI credits! Watch a quick ad for +1 credit or upgrade to Pro (from ₹49).</span>
+          <div class="ai-limit-btns">
+            <button type="button" class="btn btn-outline btn-sm" data-watch-ad-ai>+1 Credit (15s Ad)</button>
+            <button type="button" class="btn btn-gold btn-sm" data-open-pro>Upgrade</button>
+          </div>
         </div>
         <div>
           <label for="aiTopicInput" class="field-label">Topic or chapter</label>
@@ -779,7 +788,7 @@
         <div class="btn-pair" style="margin-top: 4px;">
           <button id="adRefillHeartsBtn" type="button" class="btn btn-outline btn-sm">
             <svg class="icon icon-xs" style="color: var(--danger);"><use href="#i-heart"/></svg>
-            <span>Refill 5</span>
+            <span>+1 Heart</span>
           </button>
           <button id="adFreeBoostBtn" type="button" class="btn btn-primary btn-sm">
             <svg class="icon icon-xs"><use href="#i-clock"/></svg>
@@ -1043,10 +1052,10 @@
         <div class="bar-track is-quiz" style="flex: 1;">
           <div id="quizBar" class="bar-fill" style="width: 0%"></div>
         </div>
-        <div class="quiz-heart-pill tabular">
+        <button id="quizHeartsBtn" type="button" class="quiz-heart-pill tabular" title="Hearts &amp; Free Refill">
           <svg class="icon icon-sm icon-fill"><use href="#i-heart"/></svg>
           <span id="hudHearts">5</span>
-        </div>
+        </button>
       </div>
 
       <div class="quiz-meta-row">
@@ -1199,7 +1208,9 @@
     <div id="adsterraNativeWrap" class="hidden adsterra-wrap" role="complementary" aria-label="Sponsored content">
       <div class="adsterra-card">
         <span class="adsterra-label">Sponsored</span>
-        <div id="container-06134b9a41668326a09adb2d0d654860" class="adsterra-container"></div>
+        <div id="adsterraCardBody">
+          <div id="container-06134b9a41668326a09adb2d0d654860" class="adsterra-container"></div>
+        </div>
       </div>
     </div>
 
@@ -1237,17 +1248,73 @@
   <!-- ===================================================================== -->
   <!-- NATIVE BOTTOM-SHEET MODALS                                            -->
   <!-- ===================================================================== -->
-  <div id="adModal" class="hidden modal-backdrop">
+  <div id="adModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
+    <div class="modal-panel is-sm reward-ad-panel">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3 id="adModalTitle">Sponsored Reward</h3>
+          <p id="adModalLabel">Watch for 15s to unlock your reward.</p>
+        </div>
+        <button id="closeAdModalBtn" type="button" class="modal-close" aria-label="Close ad"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body stack-sm">
+        <div class="reward-ad-slot">
+          <div class="reward-ad-slot-head">
+            <span class="ad-label">Sponsored</span>
+            <span id="adCountdown" class="ad-countdown-pill tabular">15s</span>
+          </div>
+          <div id="rewardAdContainer" class="reward-ad-container">
+            <div class="reward-ad-fallback">
+              <svg class="icon icon-md" style="color:var(--amber);"><use href="#i-sparkles"/></svg>
+              <div style="font-weight:800;font-size:0.88rem;margin-top:4px;">DimagRush Sponsor Break</div>
+              <div style="font-size:0.73rem;opacity:0.78;margin-top:2px;">Supporting free learning for students across India.</div>
+            </div>
+          </div>
+          <a id="adDirectLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn btn-outline btn-sm btn-block" style="margin-top:10px;">
+            <span>Visit Sponsor</span>
+            <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg>
+          </a>
+        </div>
+        <div class="ad-progress-track" aria-label="Reward timer progress">
+          <div id="adProgressBar" class="ad-progress-fill" style="width:0%"></div>
+        </div>
+        <div id="adStatusTxt" class="ad-status-txt">Keep this screen open — reward unlocks at 0s.</div>
+        <button id="adClaimBtn" type="button" disabled class="btn btn-primary btn-block">Wait 15s to Claim Reward</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="heartsModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="heartsModalTitle">
     <div class="modal-panel is-sm">
       <div class="sheet-handle"></div>
-      <div class="modal-center">
-        <div class="ad-label">Sponsored Preview</div>
-        <div class="ad-preview-box">
-          <div id="adModalLabel" style="font-weight: 700; font-size: 0.96rem;">Rewarded Ad Slot</div>
-          <div style="font-size: 0.76rem; opacity: 0.7; margin-top: 4px;">Ready for Google AdSense H5 / AdMob</div>
-          <div id="adCountdown" class="ad-countdown tabular">3s</div>
+      <div class="modal-head">
+        <div>
+          <h3 id="heartsModalTitle">Practice Hearts</h3>
+          <p>Refill hearts to keep practicing.</p>
         </div>
-        <button id="adClaimBtn" type="button" disabled class="btn btn-primary btn-block">Please wait...</button>
+        <button id="closeHeartsModalBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body stack-md" style="text-align:center;">
+        <div class="hearts-modal-hero">
+          <span class="hearts-modal-icon"><svg class="icon icon-xl icon-fill"><use href="#i-heart"/></svg></span>
+          <div id="heartsModalCount" class="hearts-modal-big tabular">5 / 5</div>
+          <div id="heartsModalSub" style="font-size:0.78rem;color:var(--muted);font-weight:600;">Wrong answers cost 1 heart.</div>
+        </div>
+        <div id="heartsModalAlert" class="hidden ai-limit-banner is-err" style="text-align:left;">
+          <span>You're out of hearts! Watch a quick 15s ad for <strong>+1 Free Heart</strong> or refill all 5 with gems.</span>
+        </div>
+        <div class="stack-sm">
+          <button id="heartsWatchAdBtn" type="button" class="btn btn-primary btn-block">
+            <svg class="icon icon-sm"><use href="#i-play"/></svg>
+            <span>Get +1 Free Heart (Watch 15s Ad)</span>
+          </button>
+          <button id="heartsBuyGemsBtn" type="button" class="btn btn-outline btn-block">
+            <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-gem"/></svg>
+            <span>Refill 5 Hearts (30 Gems)</span>
+          </button>
+          <button id="heartsFinishRunBtn" type="button" class="hidden btn btn-outline btn-sm btn-block">Finish Round Instead</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1777,7 +1844,12 @@
 
     const AD_CONFIG = {
       enabled: true,
-      network: 'demo',
+      network: 'adsterra',
+      ADSTERRA_CONTAINER_ID: 'container-06134b9a41668326a09adb2d0d654860',
+      ADSTERRA_SCRIPT_SRC: 'https://bauval.org/21/06134b9a41668326a09adb2d0d654860',
+      ADSTERRA_DIRECT_LINK: '', // Optional: paste your Adsterra Direct Link URL here later
+      REWARD_DURATION_SEC: 15,
+      MAX_HEARTS: 5,
       adSenseClientId: '',
       bannerSlotId: '',
       rewardedSlotId: ''
@@ -1903,6 +1975,74 @@
       return n;
     }
 
+    const VALID_STREAMS = ['pcm', 'pcb', 'govt', 'languages'];
+    const defTrackProgress = () => ({ stage: 1, sub: 1, completed: {}, scores: {}, history: [] });
+
+    function getActiveTrackId(streamOverride, langOverride) {
+      const st = streamOverride || (typeof activeStream !== 'undefined' ? activeStream : (typeof save !== 'undefined' && save ? save.stream : 'pcm')) || 'pcm';
+      if (st === 'languages') {
+        const lg = langOverride || (typeof activeLang !== 'undefined' ? activeLang : (typeof save !== 'undefined' && save ? save.activeLang : 'german')) || 'german';
+        return String(lg).toLowerCase();
+      }
+      return VALID_STREAMS.includes(st) ? st : 'pcm';
+    }
+
+    function normalizeTrackProgress(rawTp) {
+      const base = defTrackProgress();
+      if (!rawTp || typeof rawTp !== 'object') return base;
+      const stage = Math.max(1, Math.floor(Number(rawTp.stage) || 1));
+      const sub = Math.min(10, Math.max(1, Math.floor(Number(rawTp.sub) || 1)));
+      const completed = (rawTp.completed && typeof rawTp.completed === 'object') ? { ...rawTp.completed } : {};
+      const scores = (rawTp.scores && typeof rawTp.scores === 'object') ? { ...rawTp.scores } : {};
+      const history = Array.isArray(rawTp.history) ? rawTp.history.slice(0, 40) : [];
+      return { stage, sub, completed, scores, history };
+    }
+
+    function getTrackProgress(trackId, targetSave) {
+      const s = targetSave || (typeof save !== 'undefined' ? save : null);
+      const id = String(trackId || getActiveTrackId() || 'pcm').toLowerCase();
+      if (!s) return defTrackProgress();
+      if (!s.progressByTrack || typeof s.progressByTrack !== 'object') s.progressByTrack = {};
+      if (!s.progressByTrack[id] || typeof s.progressByTrack[id] !== 'object') {
+        s.progressByTrack[id] = defTrackProgress();
+      } else {
+        const tp = s.progressByTrack[id];
+        tp.stage = Math.max(1, Math.floor(Number(tp.stage) || 1));
+        tp.sub = Math.min(10, Math.max(1, Math.floor(Number(tp.sub) || 1)));
+        if (!tp.completed || typeof tp.completed !== 'object') tp.completed = {};
+        if (!tp.scores || typeof tp.scores !== 'object') tp.scores = {};
+        if (!Array.isArray(tp.history)) tp.history = [];
+      }
+      return s.progressByTrack[id];
+    }
+
+    function isAdminNow() {
+      const api = window.DimagRushFirebase || {};
+      const u = (typeof authUser !== 'undefined' && authUser) ? authUser : (api.getCurrentUser ? api.getCurrentUser() : null);
+      return !!(u && api.isAdminUser && api.isAdminUser(u));
+    }
+
+    function syncBonusAiPeriod(s) {
+      if (!s) return 0;
+      const t = todayISO();
+      const m = monthKeyLocal();
+      const p = String(s.plan || 'free').toLowerCase();
+      const isProPlan = (p === 'pro' || p === 'premium');
+      if (isProPlan) {
+        if (s.bonusAiMonth !== m) { s.bonusAiMonth = m; s.bonusAiCredits = 0; }
+      } else {
+        if (s.bonusAiDate !== t) { s.bonusAiDate = t; s.bonusAiCredits = 0; }
+      }
+      s.bonusAiCredits = Math.max(0, Math.floor(Number(s.bonusAiCredits) || 0));
+      return s.bonusAiCredits;
+    }
+
+    function getBonusAiCredits(targetSave) {
+      const s = targetSave || (typeof save !== 'undefined' ? save : null);
+      if (!s) return 0;
+      return syncBonusAiPeriod(s);
+    }
+
     function defSave() {
       return {
         xp: 0,
@@ -1913,12 +2053,15 @@
         lastLoginXpDate: '',
         diamonds: 60,
         diamondLog: [{ label: 'Welcome Bonus', delta: 60, date: todayISO() }],
-        hearts: 5, freezes: 0, timeBoosts: 1, doubleXpUntil: 0,
+        hearts: AD_CONFIG.MAX_HEARTS, freezes: 0, timeBoosts: 1, doubleXpUntil: 0,
         onboarded: false,
         medium: 'en',      // 'en' = English Medium, 'hi' = हिंदी माध्यम
         goal: 'c910',
         stream: 'pcm',
+        activeLang: 'german',
         stage: 1, sub: 1, completed: {},
+        progressByTrack: {},
+        trackMigrated: true,
         dailyStreak: 0, bestStreak: 0, lastPlayDate: '', playedDays: [],
         todayDate: todayISO(), gamesToday: 0, secondsToday: 0, dailyDoneDate: '',
         claimedGifts: {}, ownedFrames: ['default'], activeFrame: 'default',
@@ -1929,6 +2072,7 @@
         recentDyn: [],     // Prevents recent dynamic question repeats across levels!
         subjStats: {},     // { maths: { r: 0, t: 0 }, ... }
         aiHelpsUsed: 0, aiUsageCount: 0, lastAiUsageDate: todayISO(), plan: 'free',
+        bonusAiCredits: 0, bonusAiDate: todayISO(), bonusAiMonth: monthKeyLocal(),
         aiLang: 'hinglish',
         demoUser: null,
         timerOn: true, muted: false
@@ -1937,6 +2081,39 @@
     function normalizeLoadedSave(raw) {
       const s = raw ? { ...defSave(), ...raw } : defSave();
       const t = todayISO();
+      s.progressByTrack = {};
+      if (raw && raw.progressByTrack && typeof raw.progressByTrack === 'object') {
+        for (const [tk, tv] of Object.entries(raw.progressByTrack)) {
+          s.progressByTrack[String(tk).toLowerCase()] = normalizeTrackProgress(tv);
+        }
+      }
+      // Safe one-time migration of legacy flat { stage, sub, completed } into the active track only
+      const hasLegacyFlat = raw && !raw.trackMigrated && (
+        Object.keys(raw.completed || {}).length > 0 ||
+        (Number(raw.stage) || 1) > 1 ||
+        (Number(raw.sub) || 1) > 1
+      );
+      if (hasLegacyFlat) {
+        const initTrack = raw.stream === 'languages'
+          ? String(raw.activeLang || 'german').toLowerCase()
+          : (['pcm', 'pcb', 'govt'].includes(raw.stream) ? raw.stream : 'pcm');
+        if (!s.progressByTrack[initTrack]) {
+          s.progressByTrack[initTrack] = normalizeTrackProgress({
+            stage: raw.stage || 1,
+            sub: raw.sub || 1,
+            completed: raw.completed || {},
+            scores: {},
+            history: []
+          });
+        }
+      }
+      // Clear flat fields so tracks never share or bleed into each other
+      s.stage = 1;
+      s.sub = 1;
+      s.completed = {};
+      s.trackMigrated = true;
+
+      if (!s.activeLang || typeof s.activeLang !== 'string') s.activeLang = 'german';
       if (s.todayDate !== t) {
         s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0;
         if (s.claimedGifts) { delete s.claimedGifts.q1; delete s.claimedGifts.q3; delete s.claimedGifts.q10m; }
@@ -1944,6 +2121,7 @@
       if (s.lastAiUsageDate !== t) {
         s.lastAiUsageDate = t; s.aiUsageCount = 0;
       }
+      syncBonusAiPeriod(s);
       syncXpBuckets(s);
       if (s.lastPlayDate) {
         const diff = dayDiff(s.lastPlayDate, t);
@@ -2009,7 +2187,7 @@
 
     let activeStream = save.stream || 'pcm';
     let activeFocus = 'mix';
-    let activeLang = 'german';
+    let activeLang = save.activeLang || 'german';
     let activeLangLvl = 'beginner';
 
     const GOAL_LABELS = {
@@ -3108,7 +3286,7 @@
       const chosen = activeFocus === 'mix' ? streamList[qIndex % streamList.length] : activeFocus;
       const effLvl = clampLvlForGrade(chosen, lvl, stream);
       const effSuper = superHots && effLvl === 5 && save.goal !== 'c68';
-      const bucket = `school_${save.goal || 'c910'}_${chosen}`;
+      const bucket = `school_${stream}_${save.goal || 'c910'}_${chosen}`;
       return pickUniqueHybrid(bucket, (attempt) => {
         let q;
         const mixProc = E && (attempt > 0 || Math.random() < 0.45);
@@ -3254,19 +3432,177 @@
     // =========================================================================
     // REWARDED AD, SHOP, GIFTS, POLICY PAGES
     // =========================================================================
-    let adTimer = null, pendingAdCallback = null;
+    let adTimer = null, pendingAdCallback = null, adSecondsLeft = 0, adTotalSeconds = AD_CONFIG.REWARD_DURATION_SEC, adPaused = false;
+    let heartsOutOnFinish = null;
+
+    function ensureAdsterraScript(targetEl) {
+      if (adsterraScriptLoaded) return;
+      adsterraScriptLoaded = true;
+      try {
+        const s = document.createElement('script');
+        s.async = true;
+        s.setAttribute('fetchpriority', 'high');
+        s.setAttribute('data-cfasync', 'false');
+        s.src = AD_CONFIG.ADSTERRA_SCRIPT_SRC;
+        (targetEl || document.head).appendChild(s);
+      } catch (_) {}
+    }
+
+    function mountAdsterraInRewardModal() {
+      const slot = document.getElementById('rewardAdContainer');
+      const nativeEl = document.getElementById(AD_CONFIG.ADSTERRA_CONTAINER_ID);
+      if (!slot) return;
+      const fallback = slot.querySelector('.reward-ad-fallback');
+      if (nativeEl) {
+        slot.appendChild(nativeEl);
+        nativeEl.classList.add('is-in-modal');
+        if (fallback) fallback.classList.add('is-behind-ad');
+        ensureAdsterraScript(slot);
+      }
+      const directBtn = document.getElementById('adDirectLinkBtn');
+      if (directBtn) {
+        const url = String(AD_CONFIG.ADSTERRA_DIRECT_LINK || '').trim();
+        if (url) { directBtn.href = url; directBtn.classList.remove('hidden'); }
+        else { directBtn.removeAttribute('href'); directBtn.classList.add('hidden'); }
+      }
+    }
+
+    function restoreAdsterraBanner() {
+      const cardBody = document.getElementById('adsterraCardBody');
+      const nativeEl = document.getElementById(AD_CONFIG.ADSTERRA_CONTAINER_ID);
+      const slot = document.getElementById('rewardAdContainer');
+      const fallback = slot ? slot.querySelector('.reward-ad-fallback') : null;
+      if (fallback) fallback.classList.remove('is-behind-ad');
+      if (nativeEl && cardBody && nativeEl.parentNode !== cardBody) {
+        nativeEl.classList.remove('is-in-modal');
+        cardBody.appendChild(nativeEl);
+      }
+      if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
+    }
+
+    function updateAdCountdownUI() {
+      const btn = document.getElementById('adClaimBtn');
+      const cd = document.getElementById('adCountdown');
+      const bar = document.getElementById('adProgressBar');
+      const st = document.getElementById('adStatusTxt');
+      const clamped = Math.max(0, Math.ceil(adSecondsLeft));
+      const pct = Math.min(100, Math.max(0, ((adTotalSeconds - adSecondsLeft) / adTotalSeconds) * 100));
+      if (cd) cd.textContent = clamped > 0 ? `${clamped}s` : 'Ready';
+      if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+      if (clamped <= 0) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Claim Reward'; }
+        if (st) st.textContent = 'Reward unlocked! Tap Claim Reward below.';
+      } else if (adPaused) {
+        if (btn) { btn.disabled = true; btn.textContent = `Paused (${clamped}s left)`; }
+        if (st) st.textContent = 'Paused — return to this tab to finish countdown.';
+      } else {
+        if (btn) { btn.disabled = true; btn.textContent = `Wait ${clamped}s to Claim Reward`; }
+        if (st) st.textContent = 'Keep this screen open — reward unlocks at 0s.';
+      }
+    }
+
+    function stopAdTimer() {
+      if (adTimer) { clearInterval(adTimer); adTimer = null; }
+    }
+
+    function closeAdModal(cancelled = true) {
+      stopAdTimer();
+      const modal = document.getElementById('adModal');
+      if (modal) modal.classList.add('hidden');
+      restoreAdsterraBanner();
+      if (cancelled) {
+        pendingAdCallback = null;
+        if (window.DimagRushToast) window.DimagRushToast('Ad closed early — no reward granted.', 'info');
+      }
+    }
+
     function triggerRewardedAd(label, onComplete) {
+      if (isAdminNow()) {
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+      stopAdTimer();
       pendingAdCallback = onComplete;
-      document.getElementById('adModalLabel').textContent = label;
-      const btn = document.getElementById('adClaimBtn'), cd = document.getElementById('adCountdown');
-      btn.disabled = true; btn.textContent = 'Please wait...';
-      let left = 3; cd.textContent = `${left}s`;
+      adTotalSeconds = AD_CONFIG.REWARD_DURATION_SEC;
+      adSecondsLeft = adTotalSeconds;
+      adPaused = document.hidden;
+      const lbl = document.getElementById('adModalLabel');
+      if (lbl) lbl.textContent = `Watch for ${adTotalSeconds}s to unlock: ${label}`;
+      mountAdsterraInRewardModal();
+      updateAdCountdownUI();
       document.getElementById('adModal').classList.remove('hidden');
-      if (adTimer) clearInterval(adTimer);
       adTimer = setInterval(() => {
-        left -= 1; cd.textContent = left > 0 ? `${left}s` : 'Ready';
-        if (left <= 0) { clearInterval(adTimer); adTimer = null; btn.disabled = false; btn.textContent = 'Claim Reward'; }
+        const modal = document.getElementById('adModal');
+        if (!modal || modal.classList.contains('hidden')) { stopAdTimer(); return; }
+        if (document.hidden) {
+          if (!adPaused) { adPaused = true; updateAdCountdownUI(); }
+          return;
+        }
+        adPaused = false;
+        adSecondsLeft = Math.max(0, adSecondsLeft - 1);
+        updateAdCountdownUI();
+        if (adSecondsLeft <= 0) {
+          stopAdTimer();
+        }
       }, 1000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      const modal = document.getElementById('adModal');
+      if (!modal || modal.classList.contains('hidden') || adSecondsLeft <= 0) return;
+      adPaused = document.hidden;
+      updateAdCountdownUI();
+    });
+
+    function openHeartsModal(isOutOfHearts = false, onFinishInstead = null) {
+      heartsOutOnFinish = typeof onFinishInstead === 'function' ? onFinishInstead : null;
+      const admin = isAdminNow();
+      const cur = Math.max(0, Math.min(AD_CONFIG.MAX_HEARTS, Number(save.hearts || 0)));
+      const cntEl = document.getElementById('heartsModalCount');
+      const subEl = document.getElementById('heartsModalSub');
+      const alertEl = document.getElementById('heartsModalAlert');
+      const watchBtn = document.getElementById('heartsWatchAdBtn');
+      const buyBtn = document.getElementById('heartsBuyGemsBtn');
+      const finBtn = document.getElementById('heartsFinishRunBtn');
+
+      if (cntEl) cntEl.textContent = admin ? '∞ Unlimited' : `${cur} / ${AD_CONFIG.MAX_HEARTS}`;
+      if (subEl) subEl.textContent = admin ? 'Super Admin has unlimited hearts.' : (cur >= AD_CONFIG.MAX_HEARTS ? 'Hearts are full! Ready to learn.' : 'Wrong answers cost 1 heart.');
+      if (alertEl) alertEl.classList.toggle('hidden', admin || !(isOutOfHearts || cur <= 0));
+      if (watchBtn) {
+        watchBtn.classList.toggle('hidden', admin);
+        watchBtn.disabled = cur >= AD_CONFIG.MAX_HEARTS;
+        const span = watchBtn.querySelector('span');
+        if (span) span.textContent = cur >= AD_CONFIG.MAX_HEARTS ? 'Hearts Full (5/5)' : 'Get +1 Free Heart (Watch 15s Ad)';
+      }
+      if (buyBtn) {
+        buyBtn.classList.toggle('hidden', admin);
+        buyBtn.disabled = cur >= AD_CONFIG.MAX_HEARTS || save.diamonds < 30;
+        const span = buyBtn.querySelector('span');
+        if (span) span.textContent = cur >= AD_CONFIG.MAX_HEARTS ? 'Hearts Full (5/5)' : 'Refill 5 Hearts (30 Gems)';
+      }
+      if (finBtn) finBtn.classList.toggle('hidden', !heartsOutOnFinish);
+      document.getElementById('heartsModal')?.classList.remove('hidden');
+    }
+
+    function grantBonusHeartFromAd() {
+      const prev = Math.max(0, Number(save.hearts || 0));
+      save.hearts = Math.min(AD_CONFIG.MAX_HEARTS, prev + 1);
+      writeSave(true);
+      renderHdr();
+      const hudH = document.getElementById('hudHearts');
+      if (hudH) hudH.textContent = isAdminNow() ? '∞' : save.hearts;
+      if (window.DimagRushToast) window.DimagRushToast(`+1 Heart unlocked! (${save.hearts}/${AD_CONFIG.MAX_HEARTS}) ❤️`, 'ok');
+      burst(window.innerWidth / 2, window.innerHeight * 0.45, 22);
+    }
+
+    function grantBonusAiCreditFromAd() {
+      syncBonusAiPeriod(save);
+      save.bonusAiCredits = Math.max(0, Number(save.bonusAiCredits || 0)) + 1;
+      writeSave(true);
+      updateAiQuotaUI();
+      if (typeof syncDoubtQuotaChip === 'function') syncDoubtQuotaChip();
+      if (window.DimagRushToast) window.DimagRushToast(`+1 Bonus AI Credit unlocked! (${save.bonusAiCredits} bonus available) ⚡`, 'ok');
+      burst(window.innerWidth / 2, window.innerHeight * 0.45, 22);
     }
 
     const SHOP = [
@@ -3349,7 +3685,7 @@
           const b = document.createElement('button'); b.type = 'button';
           b.className = `chip-btn ${activeLang === item.k ? 'active' : ''}`;
           b.textContent = item.l;
-          b.addEventListener('click', () => { sfx.click(); activeLang = item.k; renderHome(); });
+          b.addEventListener('click', () => { sfx.click(); activeLang = item.k; save.activeLang = item.k; writeSave(); renderHome(); });
           row.appendChild(b);
         });
       } else if (activeStream === 'govt') {
@@ -3445,10 +3781,11 @@
     };
 
     function renderHdr() {
-      document.getElementById('topLvlBadge').textContent = `Stage ${save.stage}.${save.sub}`;
+      const tpHdr = getTrackProgress();
+      document.getElementById('topLvlBadge').textContent = `Stage ${tpHdr.stage}.${tpHdr.sub}`;
       document.getElementById('hdrStreak').textContent = save.dailyStreak;
       document.getElementById('hdrDiamonds').textContent = save.diamonds;
-      document.getElementById('hdrHearts').textContent = save.hearts;
+      document.getElementById('hdrHearts').textContent = isAdminNow() ? '∞' : save.hearts;
       const frameCls = `frame-${save.activeFrame || 'default'}`;
       const fbApiRef = window.DimagRushFirebase || {};
       const fbUser = (typeof getFbUser === 'function') ? getFbUser() : null;
@@ -3560,6 +3897,8 @@
       document.querySelectorAll('[data-goal]').forEach(b => b.classList.toggle('active', b.dataset.goal === save.goal));
       document.querySelectorAll('[data-medium]').forEach(b => b.classList.toggle('active', b.dataset.medium === (save.medium || 'en')));
 
+      const trackId = getActiveTrackId();
+      const tp = getTrackProgress(trackId);
       const hi = isHiMode();
       const streamName = activeStream === 'pcm'
         ? (hi ? 'PCM ट्रैक' : 'PCM Track')
@@ -3575,18 +3914,18 @@
           ? (hi ? 'SSC · रेलवे · बैंकिंग' : 'SSC · RRB · Banking')
           : gLabel(save.goal);
       document.getElementById('stageTitle').textContent = activeStream === 'languages'
-        ? `Stage ${save.stage} · ${LANG_NAMES[activeLang].split(' ')[0]}`
+        ? `Stage ${tp.stage} · ${LANG_NAMES[activeLang].split(' ')[0]}`
         : activeStream === 'govt'
-          ? (hi ? `स्टेज ${save.stage} · तर्कशक्ति व अभिरुचि` : `Stage ${save.stage} · Reasoning & Aptitude`)
+          ? (hi ? `स्टेज ${tp.stage} · तर्कशक्ति व अभिरुचि` : `Stage ${tp.stage} · Reasoning & Aptitude`)
           : save.goal === 'jee_adv' && activeStream === 'pcm'
-            ? (hi ? `स्टेज ${save.stage} · JEE एडवांस्ड` : `Stage ${save.stage} · JEE Advanced`)
+            ? (hi ? `स्टेज ${tp.stage} · JEE एडवांस्ड` : `Stage ${tp.stage} · JEE Advanced`)
             : save.goal === 'jee_main' && activeStream === 'pcm'
-              ? (hi ? `स्टेज ${save.stage} · JEE मेन` : `Stage ${save.stage} · JEE Main`)
+              ? (hi ? `स्टेज ${tp.stage} · JEE मेन` : `Stage ${tp.stage} · JEE Main`)
               : save.goal === 'neet' && activeStream === 'pcb'
-                ? (hi ? `स्टेज ${save.stage} · NEET अभ्यास` : `Stage ${save.stage} · NEET Track`)
+                ? (hi ? `स्टेज ${tp.stage} · NEET अभ्यास` : `Stage ${tp.stage} · NEET Track`)
                 : hi
-                  ? `स्टेज ${save.stage} · ${activeStream === 'pcb' ? 'PCB ट्रैक' : 'PCM ट्रैक'}`
-                  : `Stage ${save.stage} · ${activeStream === 'pcb' ? 'PCB Track' : 'PCM Track'}`;
+                  ? `स्टेज ${tp.stage} · ${activeStream === 'pcb' ? 'PCB ट्रैक' : 'PCM ट्रैक'}`
+                  : `Stage ${tp.stage} · ${activeStream === 'pcb' ? 'PCB Track' : 'PCM Track'}`;
       document.getElementById('stageSub').textContent = activeStream === 'languages'
         ? `Sequential ${activeLangLvl} words with Listen, Slow & Speak checks.`
         : activeStream === 'govt'
@@ -3601,8 +3940,8 @@
                   ? (hi ? 'NCERT जीव विज्ञान, भौतिकी, रसायन व तर्कशक्ति।' : 'NCERT Biology, PCB Physics, Chemistry & IQ.')
                   : (hi ? 'त्वरित गणित, भौतिकी, रसायन व तर्कशक्ति।' : 'Speed Maths, Physics, Chemistry & Logic IQ.');
 
-      document.getElementById('stageNumTxt').textContent = save.stage;
-      document.getElementById('quickPlayCode').textContent = `${save.stage}.${save.sub}`;
+      document.getElementById('stageNumTxt').textContent = tp.stage;
+      document.getElementById('quickPlayCode').textContent = `${tp.stage}.${tp.sub}`;
       document.getElementById('mistakeCountTxt').textContent = `${save.mistakes.length} saved ${save.mistakes.length === 1 ? 'question' : 'questions'}`;
       document.getElementById('todayMinutesTxt').textContent = `${fmtMMSS(save.secondsToday)} practiced today`;
       document.getElementById('rewStreakNum').textContent = `${save.dailyStreak} ${save.dailyStreak === 1 ? 'day' : 'days'}`;
@@ -3616,17 +3955,17 @@
 
       const board = document.getElementById('questBoard'); board.innerHTML = '';
       let cleared = 0;
-      for (let s = 1; s <= 10; s++) if ((save.completed[`${save.stage}.${s}`] || 0) > 0) cleared++;
+      for (let s = 1; s <= 10; s++) if ((tp.completed[`${tp.stage}.${s}`] || 0) > 0) cleared++;
       document.getElementById('trackProgressText').textContent = `${cleared} / 10`;
-      document.getElementById('bossCodeTxt').textContent = `${save.stage}.10`;
+      document.getElementById('bossCodeTxt').textContent = `${tp.stage}.10`;
       document.getElementById('journeyProgressBar').style.width = `${Math.max(5, Math.round((cleared / 10) * 100))}%`;
 
       const mot = document.getElementById('journeyMotivationPill');
-      mot.textContent = save.sub < 5 ? `${5 - save.sub} to Chest` : save.sub === 5 ? 'Chest ready' : save.sub < 10 ? `${10 - save.sub} to Boss` : 'Boss ready';
+      mot.textContent = tp.sub < 5 ? `${5 - tp.sub} to Chest` : tp.sub === 5 ? 'Chest ready' : tp.sub < 10 ? `${10 - tp.sub} to Boss` : 'Boss ready';
 
       for (let s = 1; s <= 10; s++) {
-        const key = `${save.stage}.${s}`, stars = save.completed[key] || 0;
-        const isCurr = s === save.sub, isBoss = s === 10, isChest = s === 5;
+        const key = `${tp.stage}.${s}`, stars = tp.completed[key] || 0;
+        const isCurr = s === tp.sub, isBoss = s === 10, isChest = s === 5;
         const btn = document.createElement('button'); btn.type = 'button';
         btn.className = `level-tile ${isCurr ? 'is-current' : stars ? 'is-done' : (isBoss || isChest) ? 'is-milestone' : ''}`;
         let iconHtml = s;
@@ -3639,7 +3978,7 @@
           ? Array.from({ length: 3 }, (_, i) => svgIcon('i-star', `icon icon-xs icon-fill ${i < stars ? 'star-on' : 'star-off'}`)).join('')
           : isBoss ? '+40 Gems' : isChest ? '+25 Gems' : isCurr ? 'Tap to play' : '6 questions';
         btn.innerHTML = `<div class="level-tile-top"><span class="level-node-icon">${iconHtml}</span><span class="level-code tabular">${key}</span></div><div><div class="level-label">${label}</div><div class="level-stars">${subHtml}</div></div>`;
-        btn.addEventListener('click', () => startLesson(save.stage, s));
+        btn.addEventListener('click', () => startLesson(tp.stage, s, trackId));
         board.appendChild(btn);
       }
 
@@ -3804,17 +4143,7 @@
       }
 
       wrap.classList.remove('hidden');
-      if (!adsterraScriptLoaded) {
-        adsterraScriptLoaded = true;
-        try {
-          const s = document.createElement('script');
-          s.async = true;
-          s.setAttribute('fetchpriority', 'high');
-          s.setAttribute('data-cfasync', 'false');
-          s.src = 'https://bauval.org/21/06134b9a41668326a09adb2d0d654860';
-          wrap.insertBefore(s, wrap.firstChild);
-        } catch (_) {}
-      }
+      ensureAdsterraScript(wrap);
     }
     window.__dimagRushSyncAds = syncAdsterraBanner;
 
@@ -3841,24 +4170,43 @@
     }
     window.__dimagRushShowView = show;
 
-    function startLesson(stageNum, sub) {
+    function startLesson(stageNum, sub, forcedTrackId = null) {
       sfx.click();
-      if (save.hearts <= 0) save.hearts = 5;
+      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
+        openHeartsModal(true);
+        return;
+      }
+      const trackId = forcedTrackId || getActiveTrackId();
+      const streamForRun = ['pcm', 'pcb', 'govt'].includes(trackId) ? trackId : 'languages';
       const curve = buildCurve(stageNum, sub);
-      run = { mode: 'level', stageNum, sub, questions: curve.map((lvl, i) => makeQuestion(lvl, (sub === 10 || (stageNum >= 3 && save.goal === 'c1112')) && i === curve.length - 1, i)), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+      run = {
+        mode: 'level', trackId, stageNum, sub,
+        questions: curve.map((lvl, i) => makeQuestion(lvl, (sub === 10 || (stageNum >= 3 && save.goal === 'c1112')) && i === curve.length - 1, i, streamForRun)),
+        idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false
+      };
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
     function startDailyChallenge() {
       sfx.click();
-      if (save.hearts <= 0) save.hearts = 5;
+      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
+        openHeartsModal(true);
+        return;
+      }
+      const trackId = getActiveTrackId();
+      const tp = getTrackProgress(trackId);
       const dLvls = save.goal === 'c68' ? [1, 2, 3] : (save.goal === 'c1112' || save.goal === 'jee_main' || save.goal === 'neet') ? [3, 4, 5] : save.goal === 'jee_adv' ? [3, 4, 5] : [2, 3, 4];
-      run = { mode: 'daily', stageNum: save.stage, sub: save.sub, questions: dLvls.map((lvl, i) => makeQuestion(lvl, i === 2 && save.goal === 'c1112', i)), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+      run = { mode: 'daily', trackId, stageNum: tp.stage, sub: tp.sub, questions: dLvls.map((lvl, i) => makeQuestion(lvl, i === 2 && save.goal === 'c1112', i)), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
     function startLangPracticeSet() {
       sfx.click();
-      if (save.hearts <= 0) save.hearts = 5;
-      run = { mode: 'practice', stageNum: save.stage, sub: save.sub, questions: Array.from({ length: 10 }, (_, i) => makeQuestion(2, false, i, 'languages')), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
+        openHeartsModal(true);
+        return;
+      }
+      const trackId = getActiveTrackId('languages', activeLang);
+      const tp = getTrackProgress(trackId);
+      run = { mode: 'practice', trackId, stageNum: tp.stage, sub: tp.sub, questions: Array.from({ length: 10 }, (_, i) => makeQuestion(2, false, i, 'languages')), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
 
@@ -3880,7 +4228,7 @@
     function renderQ() {
       stopSim();
       const q = run.questions[run.idx]; run.answered = false; run.hintUsed = false;
-      document.getElementById('hudHearts').textContent = save.hearts;
+      document.getElementById('hudHearts').textContent = isAdminNow() ? '∞' : save.hearts;
       document.getElementById('quizBar').style.width = `${(run.idx / run.questions.length) * 100}%`;
       document.getElementById('hudSubCode').textContent = run.mode === 'daily' ? 'DAILY' : run.mode === 'practice' ? 'SET 10' : run.mode === 'ai' ? 'AI SET' : `${run.stageNum}.${run.sub}`;
       const ds = DIFF_STYLE[q.lvl], dp = document.getElementById('hudDiffPill');
@@ -3957,8 +4305,9 @@
         rt.className = 'result-title is-ok'; rt.textContent = (isHiMode() && q.cat !== 'languages') ? `सही उत्तर · +${xp} XP · +${gm} जेम्स` : `Correct · +${xp} XP · +${gm} Gems`;
         if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 16); }
       } else {
-        sfx.wrong(); save.hearts = Math.max(0, save.hearts - 1);
-        document.getElementById('hudHearts').textContent = save.hearts;
+        sfx.wrong();
+        if (!isAdminNow()) save.hearts = Math.max(0, save.hearts - 1);
+        document.getElementById('hudHearts').textContent = isAdminNow() ? '∞' : save.hearts;
         rt.className = 'result-title is-bad';
         rt.textContent = (isHiMode() && q.cat !== 'languages') ? (timedOut ? `समय समाप्त — ${q.options[q.answerIdx]}` : `सही उत्तर: ${q.options[q.answerIdx]}`) : (timedOut ? `Time’s up — ${q.options[q.answerIdx]}` : `Answer: ${q.options[q.answerIdx]}`);
         save.mistakes.unshift({ cat: sLabel(q.cat), prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, date: todayISO() });
@@ -3975,6 +4324,8 @@
       const total = run.questions.length, pct = Math.round((run.right / total) * 100);
       const stars = pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0;
       const key = `${run.stageNum}.${run.sub}`;
+      const trackId = run.trackId || getActiveTrackId();
+      const tp = getTrackProgress(trackId);
       const t = todayISO(); save.gamesToday += 1;
       if (save.lastPlayDate !== t) {
         save.dailyStreak = dayDiff(save.lastPlayDate, t) === 1 ? save.dailyStreak + 1 : 1;
@@ -3988,20 +4339,26 @@
       else {
         bonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
         xpBonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
+        tp.scores[key] = Math.max(Number(tp.scores[key]) || 0, pct);
+        tp.history.unshift({ key, mode: run.mode, score: `${run.right}/${total}`, pct, stars, date: t });
+        if (tp.history.length > 40) tp.history.pop();
         if (stars >= 1) {
-          save.completed[key] = Math.max(save.completed[key] || 0, stars);
-          if (run.stageNum === save.stage && run.sub === save.sub) { if (save.sub < 10) save.sub += 1; else { save.stage += 1; save.sub = 1; } }
+          tp.completed[key] = Math.max(tp.completed[key] || 0, stars);
+          if (run.stageNum === tp.stage && run.sub === tp.sub) {
+            if (tp.sub < 10) tp.sub += 1;
+            else { tp.stage += 1; tp.sub = 1; }
+          }
         }
       }
       run.gems += bonus;
       run.xp += xpBonus;
       awardXP(xpBonus);
-      addDiamonds(bonus, run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? 'Language Set' : run.mode === 'ai' ? `AI Set: ${run.topic || 'Custom'}` : `Level ${key} Completed`);
+      addDiamonds(bonus, run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? 'Language Set' : run.mode === 'ai' ? `AI Set: ${run.topic || 'Custom'}` : `Level ${key} Completed (${trackId.toUpperCase()})`);
       writeSave(true); show('summary');
 
       document.getElementById('sumEmoji').innerHTML = svgIcon(stars === 3 ? 'i-trophy' : stars >= 1 ? 'i-sparkles' : 'i-target', 'icon icon-xl');
       document.getElementById('sumHeading').textContent = run.mode === 'daily' ? 'Daily Challenge Done' : run.mode === 'practice' ? '10-Word Set Complete' : run.mode === 'ai' ? 'AI Set Complete' : (stars >= 1 ? `Level ${key} Cleared` : 'Good Practice');
-      document.getElementById('sumSub').textContent = `Stage ${save.stage}.${save.sub} · ${save.dailyStreak}-day streak`;
+      document.getElementById('sumSub').textContent = `${trackId.toUpperCase()} · Stage ${tp.stage}.${tp.sub} · ${save.dailyStreak}-day streak`;
       document.getElementById('sumStars').innerHTML = Array.from({ length: 3 }, (_, i) => svgIcon('i-star', `icon ${i < stars ? 'star-on' : 'star-off'}`)).join('');
       document.getElementById('sumScore').textContent = `${run.right}/${total}`;
       document.getElementById('sumGems').textContent = `+${run.gems}`;
@@ -4009,7 +4366,7 @@
       document.getElementById('adDoubleAmt').textContent = run.gems;
       document.getElementById('adDoubleGemBtn').classList.remove('hidden');
 
-      const trackLabel = activeStream === 'languages' ? LANG_NAMES[activeLang] : activeStream.toUpperCase() + ' + IQ';
+      const trackLabel = LANG_NAMES[trackId] || (trackId === 'govt' ? 'Govt Exams' : trackId.toUpperCase() + ' + IQ');
       lastShareMsg = `DimagRush Score\n${run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? '10-Word Set' : run.mode === 'ai' ? ('AI: ' + (run.topic || 'Custom')) : 'Level ' + key} | ${run.right}/${total} (${pct}%)\n${trackLabel} | Streak: ${save.dailyStreak} days`;
       document.getElementById('sharePreviewTxt').textContent = lastShareMsg.replace(/\n/g, ' · ');
       burst(window.innerWidth / 2, window.innerHeight * 0.3, 30);
@@ -4166,6 +4523,7 @@
       const thisMonth = `${today.slice(0, 7)}`;
       if (save.lastAiUsageDate !== today) { save.lastAiUsageDate = today; save.aiUsageCount = 0; }
       if (save.lastAiUsageMonth !== thisMonth) { save.lastAiUsageMonth = thisMonth; save.monthlyAiUsageCount = 0; }
+      const bonus = getBonusAiCredits(save);
 
       const info = getMyPlanState();
       const badge = document.getElementById('aiQuotaBadge');
@@ -4173,8 +4531,10 @@
       const loginNote = document.getElementById('aiLoginNote');
       const exhBox = document.getElementById('aiLimitExhaustedBox');
       const genBtn = document.getElementById('generateAiQuizBtn');
+      const watchBtn = document.getElementById('watchAdAiBtn');
 
       syncProCtaAndLocks();
+      if (watchBtn) watchBtn.classList.toggle('hidden', !!info.unlimited);
 
       if (!loggedIn) {
         if (badge) badge.textContent = `⚡ Sign in · 5 Free AI Credits/day`;
@@ -4194,23 +4554,24 @@
         return;
       }
 
+      const bonusLabel = bonus > 0 ? ` + ${bonus} Bonus` : '';
       if (info.isPro && info.period === 'month') {
         const usedM = Math.max(0, Number(save.monthlyAiUsageCount || 0));
         const leftM = Math.max(0, info.limit - usedM);
-        if (badge) badge.textContent = `⚡ ${leftM}/${info.limit} Pro AI Credits left this month`;
-        if (drawerBadge) drawerBadge.textContent = `⚡ ${leftM}/${info.limit}`;
+        if (badge) badge.textContent = `⚡ ${leftM}/${info.limit} Pro${bonusLabel} left this month`;
+        if (drawerBadge) drawerBadge.textContent = `⚡ ${leftM + bonus}/${info.limit}`;
         if (loginNote) loginNote.classList.add('hidden');
-        if (exhBox) exhBox.classList.toggle('hidden', leftM > 0);
+        if (exhBox) exhBox.classList.toggle('hidden', (leftM + bonus) > 0);
         if (genBtn) genBtn.disabled = false;
         return;
       }
 
       const usedD = Math.max(0, Number(save.aiUsageCount || 0));
       const leftD = Math.max(0, info.limit - usedD);
-      if (badge) badge.textContent = `⚡ ${leftD}/${info.limit} Free AI Credits left today`;
-      if (drawerBadge) drawerBadge.textContent = `⚡ ${leftD}/${info.limit}`;
+      if (badge) badge.textContent = `⚡ ${leftD}/${info.limit} Free${bonusLabel} left today`;
+      if (drawerBadge) drawerBadge.textContent = `⚡ ${leftD + bonus}/${info.limit}`;
       if (loginNote) loginNote.classList.add('hidden');
-      if (exhBox) exhBox.classList.toggle('hidden', leftD > 0);
+      if (exhBox) exhBox.classList.toggle('hidden', (leftD + bonus) > 0);
       if (genBtn) genBtn.disabled = false;
     }
 
@@ -4230,6 +4591,18 @@
       }
       const today = todayISO();
       const thisMonth = today.slice(0, 7);
+      const trySpendBonus = () => {
+        const b = getBonusAiCredits(save);
+        if (b > 0) {
+          save.bonusAiCredits = b - 1;
+          writeSave(true);
+          updateAiQuotaUI();
+          notify(`Used 1 Bonus AI Credit (${save.bonusAiCredits} bonus left) ⚡`, 'info');
+          return true;
+        }
+        return false;
+      };
+
       if (api.isAvailable && api.consumeAiCredit) {
         const res = await api.consumeAiCredit();
         if (!res.allowed) {
@@ -4237,11 +4610,13 @@
             if (res.period === 'month') {
               save.monthlyAiUsageCount = res.used ?? res.limit;
               save.lastAiUsageMonth = thisMonth;
+              if (trySpendBonus()) return true;
               updateAiQuotaUI();
               notify(AI_MONTHLY_LIMIT_MSG, 'warn');
             } else {
               save.aiUsageCount = res.used ?? GEMINI_CONFIG.dailyLimit;
               save.lastAiUsageDate = today;
+              if (trySpendBonus()) return true;
               updateAiQuotaUI();
               notify(AI_LIMIT_MSG, 'warn');
             }
@@ -4274,6 +4649,7 @@
       if (info.period === 'month') {
         if (save.lastAiUsageMonth !== thisMonth) { save.lastAiUsageMonth = thisMonth; save.monthlyAiUsageCount = 0; }
         if ((save.monthlyAiUsageCount || 0) >= info.limit) {
+          if (trySpendBonus()) return true;
           updateAiQuotaUI();
           notify(AI_MONTHLY_LIMIT_MSG, 'warn');
           return false;
@@ -4282,6 +4658,7 @@
       } else {
         if (save.lastAiUsageDate !== today) { save.lastAiUsageDate = today; save.aiUsageCount = 0; }
         if ((save.aiUsageCount || 0) >= info.limit) {
+          if (trySpendBonus()) return true;
           updateAiQuotaUI();
           notify(AI_LIMIT_MSG, 'warn');
           return false;
@@ -4523,12 +4900,69 @@
     });
     document.querySelectorAll('[data-policy]').forEach(b => b.addEventListener('click', () => { sfx.click(); openPolicy(b.dataset.policy); }));
 
-    document.getElementById('quickPlayBtn').addEventListener('click', () => startLesson(save.stage, save.sub));
+    document.getElementById('quickPlayBtn').addEventListener('click', () => {
+      const tp = getTrackProgress();
+      startLesson(tp.stage, tp.sub, getActiveTrackId());
+    });
     document.getElementById('dailyChallengeBtn').addEventListener('click', startDailyChallenge);
     document.getElementById('pracDailyBtn').addEventListener('click', startDailyChallenge);
     document.getElementById('langPracticeSetBtn').addEventListener('click', startLangPracticeSet);
     document.getElementById('pracLangBtn').addEventListener('click', () => { activeStream = 'languages'; save.stream = 'languages'; writeSave(); startLangPracticeSet(); });
     document.getElementById('pracAiBtn').addEventListener('click', () => { sfx.click(); show('ai'); });
+
+    document.getElementById('openHeartsBtn')?.addEventListener('click', () => { sfx.click(); openHeartsModal(false); });
+    document.getElementById('quizHeartsBtn')?.addEventListener('click', () => { sfx.click(); openHeartsModal(false); });
+    document.getElementById('closeHeartsModalBtn')?.addEventListener('click', () => { document.getElementById('heartsModal')?.classList.add('hidden'); heartsOutOnFinish = null; });
+    document.getElementById('heartsWatchAdBtn')?.addEventListener('click', () => {
+      sfx.click();
+      if (!isAdminNow() && Number(save.hearts || 0) >= AD_CONFIG.MAX_HEARTS) {
+        if (window.DimagRushToast) window.DimagRushToast('Your hearts are already full (5/5)!', 'info');
+        return;
+      }
+      document.getElementById('heartsModal')?.classList.add('hidden');
+      heartsOutOnFinish = null;
+      triggerRewardedAd('+1 Free Heart', grantBonusHeartFromAd);
+    });
+    document.getElementById('heartsBuyGemsBtn')?.addEventListener('click', () => {
+      sfx.click();
+      if (save.diamonds < 30) {
+        if (window.DimagRushToast) window.DimagRushToast('Need 30 Gems to refill hearts.', 'warn');
+        return;
+      }
+      addDiamonds(-30, 'Bought Heart Refill (5)');
+      save.hearts = AD_CONFIG.MAX_HEARTS;
+      writeSave(true); renderHdr();
+      const hudH = document.getElementById('hudHearts');
+      if (hudH) hudH.textContent = isAdminNow() ? '∞' : save.hearts;
+      document.getElementById('heartsModal')?.classList.add('hidden');
+      heartsOutOnFinish = null;
+      sfx.right();
+      if (window.DimagRushToast) window.DimagRushToast('Hearts refilled to 5/5! ❤️', 'ok');
+    });
+    document.getElementById('heartsFinishRunBtn')?.addEventListener('click', () => {
+      const fn = heartsOutOnFinish;
+      heartsOutOnFinish = null;
+      document.getElementById('heartsModal')?.classList.add('hidden');
+      if (typeof fn === 'function') fn();
+    });
+
+    document.querySelectorAll('[data-watch-ad-ai]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        if (isAdminNow()) {
+          if (window.DimagRushToast) window.DimagRushToast('Super Admin already has ∞ Unlimited AI Credits!', 'info');
+          return;
+        }
+        if (!authUser) {
+          if (window.DimagRushToast) window.DimagRushToast('Please sign in first to earn bonus AI credits!', 'warn');
+          setAuthMsg('authMsg', 'Sign in to claim free & bonus AI credits.', 'is-info');
+          renderAuthModal();
+          document.getElementById('authModal').classList.remove('hidden');
+          return;
+        }
+        triggerRewardedAd('+1 Bonus AI Credit', grantBonusAiCreditFromAd);
+      });
+    });
 
     document.getElementById('rewStreakBtn').addEventListener('click', () => { sfx.click(); renderStreakModal(); document.getElementById('streakModal').classList.remove('hidden'); });
     document.getElementById('rewShopBtn').addEventListener('click', () => { sfx.click(); renderDiamondModal('shop'); document.getElementById('diamondModal').classList.remove('hidden'); });
@@ -4547,7 +4981,7 @@
     document.getElementById('gCloseBtn').addEventListener('click', () => document.getElementById('giftModal').classList.add('hidden'));
     document.getElementById('resetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
     document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
-    document.getElementById('confirmResetBtn').addEventListener('click', () => { save = defSave(); activeStream = 'pcm'; activeFocus = 'mix'; writeSave(); document.getElementById('resetModal').classList.add('hidden'); show('home'); openOnboarding(); });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => { save = defSave(); activeStream = 'pcm'; activeLang = 'german'; activeFocus = 'mix'; writeSave(); document.getElementById('resetModal').classList.add('hidden'); show('home'); openOnboarding(); });
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => { sfx.click(); applyTheme(!isDark()); });
     document.getElementById('timerSwitchBtn').addEventListener('click', () => { sfx.click(); save.timerOn = !save.timerOn; writeSave(); updateSwitches(); });
@@ -4569,8 +5003,14 @@
       } catch (_) { fb.textContent = 'Tap Listen and repeat aloud.'; }
     });
 
-    document.getElementById('adRefillHeartsBtn').addEventListener('click', () => triggerRewardedAd('Refill 5 Hearts', () => { save.hearts = 5; writeSave(); renderHdr(); }));
-    document.getElementById('adFreeBoostBtn').addEventListener('click', () => triggerRewardedAd('Get +15s Time Boost', () => { save.timeBoosts += 1; writeSave(); renderHome(); }));
+    document.getElementById('adRefillHeartsBtn').addEventListener('click', () => {
+      if (!isAdminNow() && Number(save.hearts || 0) >= AD_CONFIG.MAX_HEARTS) {
+        if (window.DimagRushToast) window.DimagRushToast('Hearts are already full (5/5)!', 'info');
+        return;
+      }
+      triggerRewardedAd('+1 Free Heart', grantBonusHeartFromAd);
+    });
+    document.getElementById('adFreeBoostBtn').addEventListener('click', () => triggerRewardedAd('+15s Time Boost', () => { save.timeBoosts += 1; writeSave(); renderHome(); if (window.DimagRushToast) window.DimagRushToast('+15s Time Boost unlocked! ⏱️', 'ok'); }));
     document.getElementById('adDoubleGemBtn').addEventListener('click', () => {
       if (adDoubledThisRun || !run) return;
       triggerRewardedAd(`Double Gems (+${run.gems})`, () => {
@@ -4580,9 +5020,14 @@
         writeSave(); renderHdr();
       });
     });
+    document.getElementById('closeAdModalBtn')?.addEventListener('click', () => closeAdModal(true));
     document.getElementById('adClaimBtn').addEventListener('click', () => {
-      document.getElementById('adModal').classList.add('hidden'); sfx.right();
-      if (pendingAdCallback) { pendingAdCallback(); pendingAdCallback = null; }
+      if (adSecondsLeft > 0) return;
+      const cb = pendingAdCallback;
+      pendingAdCallback = null;
+      closeAdModal(false);
+      sfx.right();
+      if (typeof cb === 'function') cb();
     });
 
     document.getElementById('shareWhatsAppBtn').addEventListener('click', () => window.open(`https://wa.me/?text=${encodeURIComponent(lastShareMsg)}`, '_blank', 'noopener'));
@@ -4596,12 +5041,26 @@
       if (run.mode === 'daily') startDailyChallenge();
       else if (run.mode === 'practice') startLangPracticeSet();
       else if (run.mode === 'ai') show('ai');
-      else startLesson(run.stageNum, run.sub);
+      else startLesson(run.stageNum, run.sub, run.trackId || getActiveTrackId());
     });
-    document.getElementById('sumNextBtn').addEventListener('click', () => startLesson(save.stage, save.sub));
+    document.getElementById('sumNextBtn').addEventListener('click', () => {
+      const tid = (run && run.trackId) ? run.trackId : getActiveTrackId();
+      const tp = getTrackProgress(tid);
+      startLesson(tp.stage, tp.sub, tid);
+    });
     document.getElementById('hintBtn').addEventListener('click', () => { if (!run || run.answered || run.hintUsed) return; sfx.click(); run.hintUsed = true; document.getElementById('hintBox').classList.remove('hidden'); document.getElementById('hintBtn').disabled = true; });
     document.getElementById('useBoostBtn').addEventListener('click', () => { if (!run || run.answered || save.timeBoosts <= 0) return; sfx.click(); save.timeBoosts -= 1; tLeft += 15; tMax = Math.max(tMax, tLeft); document.getElementById('quizBoosts').textContent = save.timeBoosts; if (save.timeBoosts <= 0) document.getElementById('useBoostBtn').classList.add('hidden'); document.getElementById('timerTxt').textContent = fmtClock(tLeft); writeSave(); });
-    document.getElementById('nextQBtn').addEventListener('click', () => { if (!run || !run.answered) return; sfx.click(); if (save.hearts <= 0 || run.idx >= run.questions.length - 1) finishRun(); else { run.idx += 1; renderQ(); } });
+    document.getElementById('nextQBtn').addEventListener('click', () => {
+      if (!run || !run.answered) return;
+      sfx.click();
+      if (run.idx >= run.questions.length - 1) { finishRun(); return; }
+      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
+        openHeartsModal(true, () => finishRun());
+        return;
+      }
+      run.idx += 1;
+      renderQ();
+    });
 
     document.getElementById('askAiExplainBtn').addEventListener('click', async () => {
       if (!run) return; sfx.click();
@@ -4619,7 +5078,7 @@
     document.getElementById('aiLangEnglish').addEventListener('click', () => { save.aiLang = 'english'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'english'); });
     document.getElementById('aiSignInGateBtn')?.addEventListener('click', () => {
       sfx.click();
-      setAuthMsg('authMsg', 'Sign in to claim your 10 free daily AI credits.', 'is-info');
+      setAuthMsg('authMsg', 'Sign in to claim your 5 free daily AI credits.', 'is-info');
       renderAuthModal();
       document.getElementById('authModal').classList.remove('hidden');
     });
@@ -4629,6 +5088,10 @@
     document.querySelectorAll('[data-aidiff]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiDiff = Number(b.dataset.aidiff); document.querySelectorAll('[data-aidiff]').forEach(x => x.classList.toggle('active', x === b)); }));
     document.getElementById('generateAiQuizBtn').addEventListener('click', async () => {
       sfx.click();
+      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
+        openHeartsModal(true);
+        return;
+      }
       const ok = await requireAiCredit();
       if (!ok) return;
       awardXP(10);
@@ -4649,21 +5112,26 @@
         const qs = Array.from({ length: 5 }, (_, i) => makeQuestion(selectedAiDiff, selectedAiDiff >= 5 && i === 4, i));
         activeStream = ps; activeFocus = pf;
         document.getElementById('aiGenStatus').classList.add('hidden');
-        if (save.hearts <= 0) save.hearts = 5;
-        run = { mode: 'ai', topic, stageNum: save.stage, sub: save.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+        const tp = getTrackProgress(getActiveTrackId(fs, activeLang));
+        run = { mode: 'ai', topic, trackId: getActiveTrackId(fs, activeLang), stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
         adDoubledThisRun = false; show('game'); renderQ();
       }, 420);
     });
     document.getElementById('coachPracticeWeakBtn').addEventListener('click', () => {
       sfx.click();
+      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
+        openHeartsModal(true);
+        return;
+      }
       const ps = activeStream, pf = activeFocus;
       if (coachWeakCat === 'biology') { activeStream = 'pcb'; activeFocus = 'biology'; }
       else if (coachWeakCat === 'languages') { activeStream = 'languages'; }
       else { activeStream = activeStream === 'pcb' ? 'pcb' : 'pcm'; activeFocus = coachWeakCat; }
+      const targetTid = getActiveTrackId(activeStream, activeLang);
       const qs = Array.from({ length: 5 }, (_, i) => makeQuestion(3, false, i));
       activeStream = ps; activeFocus = pf;
-      if (save.hearts <= 0) save.hearts = 5;
-      run = { mode: 'ai', topic: SUBJ_LABEL[coachWeakCat] || 'Weak Area', stageNum: save.stage, sub: save.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+      const tp = getTrackProgress(targetTid);
+      run = { mode: 'ai', topic: SUBJ_LABEL[coachWeakCat] || 'Weak Area', trackId: targetTid, stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
       adDoubledThisRun = false; show('game'); renderQ();
     });
 
@@ -4703,25 +5171,30 @@
 
     function hasMeaningfulProgress(s) {
       if (!s) return false;
+      const trackPlayed = s.progressByTrack && Object.values(s.progressByTrack).some(tp =>
+        tp && (Object.keys(tp.completed || {}).length > 0 || (Number(tp.stage) || 1) > 1 || (Number(tp.sub) || 1) > 1)
+      );
       return (s.xp || 0) > 0 ||
+        (s.totalXP || 0) > 0 ||
         Object.keys(s.completed || {}).length > 0 ||
+        !!trackPlayed ||
         (s.gamesToday || 0) > 0 ||
         (s.mistakes || []).length > 0 ||
         (s.playedDays || []).length > 0;
     }
 
-    function mergeProgress(local, cloudDoc) {
-      const base = defSave();
+    function mergeProgress(localRaw, cloudDoc) {
+      const local = normalizeLoadedSave(localRaw);
       const cloudRaw = (cloudDoc && cloudDoc.dimagrush_v2) ? cloudDoc.dimagrush_v2 : null;
       const cloudMed = (cloudDoc && (cloudDoc.dimagrush_medium === 'hi' || cloudDoc.dimagrush_medium === 'en'))
         ? cloudDoc.dimagrush_medium
         : (cloudRaw && cloudRaw.medium);
       if (!cloudRaw) {
-        const merged = { ...base, ...local };
+        const merged = { ...local };
         delete merged.demoUser;
         return merged;
       }
-      const cloud = { ...base, ...cloudRaw };
+      const cloud = normalizeLoadedSave(cloudRaw);
       if (cloudMed) cloud.medium = cloudMed;
 
       const localPlayed = hasMeaningfulProgress(local);
@@ -4734,10 +5207,38 @@
         return loaded;
       }
 
-      // Guest has progress + cloud has progress -> smart merge (never lose anything!)
-      const completed = { ...(cloud.completed || {}) };
-      for (const [k, v] of Object.entries(local.completed || {})) {
-        completed[k] = Math.max(completed[k] || 0, v || 0);
+      // Smart per-track merge (never bleed levels/stars/scores between PCM, PCB, Govt, Languages!)
+      const progressByTrack = {};
+      const allTrackIds = new Set([
+        ...Object.keys(cloud.progressByTrack || {}),
+        ...Object.keys(local.progressByTrack || {})
+      ]);
+      for (const tid of allTrackIds) {
+        const cTp = normalizeTrackProgress(cloud.progressByTrack?.[tid]);
+        const lTp = normalizeTrackProgress(local.progressByTrack?.[tid]);
+        const mergedCompleted = { ...cTp.completed };
+        for (const [k, v] of Object.entries(lTp.completed)) {
+          mergedCompleted[k] = Math.max(mergedCompleted[k] || 0, Number(v) || 0);
+        }
+        const mergedScores = { ...cTp.scores };
+        for (const [k, v] of Object.entries(lTp.scores)) {
+          mergedScores[k] = Math.max(Number(mergedScores[k]) || 0, Number(v) || 0);
+        }
+        const seenH = new Set();
+        const mergedHistory = [...lTp.history, ...cTp.history].filter(h => {
+          const hk = `${h.key || ''}|${h.date || ''}|${h.score || ''}`;
+          if (seenH.has(hk)) return false;
+          seenH.add(hk); return true;
+        }).slice(0, 40);
+        const lScore = lTp.stage * 20 + lTp.sub;
+        const cScore = cTp.stage * 20 + cTp.sub;
+        progressByTrack[tid] = {
+          stage: lScore >= cScore ? lTp.stage : cTp.stage,
+          sub: lScore >= cScore ? lTp.sub : cTp.sub,
+          completed: mergedCompleted,
+          scores: mergedScores,
+          history: mergedHistory
+        };
       }
 
       const ownedFrames = Array.from(new Set([...(cloud.ownedFrames || ['default']), ...(local.ownedFrames || ['default'])]));
@@ -4768,11 +5269,6 @@
         subjStats[k] = (v.t >= c.t) ? { ...v } : { ...c };
       }
 
-      const localStageScore = (local.stage || 1) * 20 + (local.sub || 1);
-      const cloudStageScore = (cloud.stage || 1) * 20 + (cloud.sub || 1);
-      const stage = localStageScore >= cloudStageScore ? (local.stage || 1) : (cloud.stage || 1);
-      const sub = localStageScore >= cloudStageScore ? (local.sub || 1) : (cloud.sub || 1);
-
       const totalXP = Math.max(local.totalXP ?? local.xp ?? 0, cloud.totalXP ?? cloud.xp ?? 0);
       const tKey = todayISO(), wKey = weekKeyLocal(), mKey = monthKeyLocal();
       const lDaily = local.lastDailyKey === tKey ? Number(local.dailyXP || 0) : 0;
@@ -4783,6 +5279,10 @@
       const cMonthly = cloud.lastMonthlyKey === mKey ? Number(cloud.monthlyXP || 0) : 0;
       const cAiCount = (cloudDoc && cloudDoc.lastAiUsageDate === tKey) ? Number(cloudDoc.aiUsageCount || 0) : (cloud.lastAiUsageDate === tKey ? Number(cloud.aiUsageCount || 0) : 0);
       const lAiCount = local.lastAiUsageDate === tKey ? Number(local.aiUsageCount || 0) : 0;
+      const effPlan = String((cloudDoc && cloudDoc.plan) || cloud.plan || 'free').toLowerCase();
+      const isProPlan = effPlan === 'pro' || effPlan === 'premium';
+      const lBonus = isProPlan ? (local.bonusAiMonth === mKey ? Number(local.bonusAiCredits || 0) : 0) : (local.bonusAiDate === tKey ? Number(local.bonusAiCredits || 0) : 0);
+      const cBonus = isProPlan ? (cloud.bonusAiMonth === mKey ? Number(cloud.bonusAiCredits || 0) : 0) : (cloud.bonusAiDate === tKey ? Number(cloud.bonusAiCredits || 0) : 0);
 
       const seenFps = {};
       const fpKeys = new Set([...Object.keys(cloud.seenFps || {}), ...Object.keys(local.seenFps || {})]);
@@ -4802,13 +5302,20 @@
         lastLoginXpDate: (local.lastLoginXpDate || '') >= (cloud.lastLoginXpDate || '') ? (local.lastLoginXpDate || '') : (cloud.lastLoginXpDate || ''),
         aiUsageCount: Math.max(lAiCount, cAiCount),
         lastAiUsageDate: tKey,
-        plan: String((cloudDoc && cloudDoc.plan) || cloud.plan || 'free').toLowerCase(),
+        bonusAiCredits: Math.max(lBonus, cBonus),
+        bonusAiDate: tKey,
+        bonusAiMonth: mKey,
+        plan: effPlan,
         diamonds: Math.max(local.diamonds || 0, cloud.diamonds || 0),
         hearts: Math.max(local.hearts || 0, cloud.hearts || 0),
         freezes: Math.max(local.freezes || 0, cloud.freezes || 0),
         timeBoosts: Math.max(local.timeBoosts || 0, cloud.timeBoosts || 0),
         doubleXpUntil: Math.max(local.doubleXpUntil || 0, cloud.doubleXpUntil || 0),
-        stage, sub, completed, ownedFrames,
+        stage: 1, sub: 1, completed: {},
+        progressByTrack,
+        trackMigrated: true,
+        activeLang: local.activeLang || cloud.activeLang || 'german',
+        ownedFrames,
         activeFrame: (local.ownedFrames && local.ownedFrames.includes(local.activeFrame)) ? local.activeFrame : (cloud.activeFrame || 'default'),
         dailyStreak: Math.max(local.dailyStreak || 0, cloud.dailyStreak || 0),
         bestStreak: Math.max(local.bestStreak || 0, cloud.bestStreak || 0),
@@ -4868,7 +5375,8 @@
           lastKnownUid = null;
           currentSaveKey = GUEST_KEY;
           save = loadSave(null);
-          activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
+          activeStream = save.stream || GOAL_TO_STREAM[save.goal] || 'pcm';
+          activeLang = save.activeLang || 'german';
           activeFocus = 'mix';
         }
         renderAuthModal();
@@ -4947,7 +5455,8 @@
         save.lastLoginXpDate = t;
       }
 
-      activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
+      activeStream = save.stream || GOAL_TO_STREAM[save.goal] || 'pcm';
+      activeLang = save.activeLang || 'german';
       save.stream = activeStream;
       activeFocus = 'mix';
       try {
@@ -5009,7 +5518,8 @@
       authUser = null;
       currentSaveKey = GUEST_KEY;
       save = loadSave(null);
-      activeStream = GOAL_TO_STREAM[save.goal] || save.stream || 'pcm';
+      activeStream = save.stream || GOAL_TO_STREAM[save.goal] || 'pcm';
+      activeLang = save.activeLang || 'german';
       activeFocus = 'mix';
       explicitSignOutPending = false;
       renderAuthModal();
@@ -5090,7 +5600,7 @@
     document.getElementById('firebaseSignOutBtn').addEventListener('click', runSignOut);
     document.getElementById('profSignOutBtn').addEventListener('click', runSignOut);
 
-    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'authModal', 'proUpgradeModal', 'photoDoubtModal'];
+    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'heartsModal', 'authModal', 'proUpgradeModal', 'photoDoubtModal'];
     MODAL_IDS.forEach(id => {
       document.getElementById(id)?.addEventListener('click', e => { if (e.target.id === id && id !== 'adModal') document.getElementById(id).classList.add('hidden'); });
     });
@@ -5179,14 +5689,16 @@
       const chip = document.getElementById('doubtQuotaChip');
       if (!chip) return;
       const info = getMyPlanState();
+      const bonus = getBonusAiCredits(save);
+      const bonusTxt = bonus > 0 ? ` (+${bonus} bonus)` : '';
       if (info.unlimited) {
         chip.textContent = '⚡ ∞ Unlimited · Admin';
       } else if (info.isPro && info.period === 'month') {
         const left = Math.max(0, info.limit - Number(save.monthlyAiUsageCount || 0));
-        chip.textContent = `⚡ ${left}/${info.limit} left this month`;
+        chip.textContent = `⚡ ${left}/${info.limit}${bonusTxt} left this month`;
       } else {
         const left = Math.max(0, info.limit - Number(save.aiUsageCount || 0));
-        chip.textContent = `⚡ ${left}/${info.limit} left today`;
+        chip.textContent = `⚡ ${left}/${info.limit}${bonusTxt} left today`;
       }
     }
 
@@ -5334,7 +5846,8 @@
         return;
       }
       const info = getMyPlanState();
-      if (!info.unlimited && info.isPro && info.period === 'month' && Number(save.monthlyAiUsageCount || 0) >= info.limit) {
+      const bonusLeft = getBonusAiCredits(save);
+      if (!info.unlimited && info.isPro && info.period === 'month' && Number(save.monthlyAiUsageCount || 0) >= info.limit && bonusLeft <= 0) {
         setDoubtError(AI_MONTHLY_LIMIT_MSG);
         return;
       }
@@ -5408,7 +5921,8 @@
     });
     document.getElementById('proMockTestBtn')?.addEventListener('click', () => {
       gateProFeature('Timed Exam Mock Tests', () => {
-        startLesson(save.stage || 1, 5);
+        const tp = getTrackProgress();
+        startLesson(tp.stage || 1, 5, getActiveTrackId());
       });
     });
     document.getElementById('proCheatSheetsBtn')?.addEventListener('click', () => {
@@ -5418,7 +5932,12 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { MODAL_IDS.forEach(id => { if (id !== 'adModal') document.getElementById(id).classList.add('hidden'); }); return; }
+      if (e.key === 'Escape') {
+        const adM = document.getElementById('adModal');
+        if (adM && !adM.classList.contains('hidden')) { closeAdModal(true); return; }
+        MODAL_IDS.forEach(id => { if (id !== 'adModal') document.getElementById(id)?.classList.add('hidden'); });
+        return;
+      }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'm' || e.key === 'M') { document.getElementById('soundToggleBtn').click(); return; }
       if (!views.game.classList.contains('hidden') && run) {
