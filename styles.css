@@ -4589,3 +4589,198 @@ body:has(#adModal:not(.hidden)),
 body:has(#heartsModal:not(.hidden)) {
   overflow: hidden;
 }
+
+/* =========================================================================
+   2026 LEGAL / TRUST PAGES, KATEX MATH & AI UX POLISH
+   ========================================================================= */
+.policy-card-lead {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  border: 1px solid rgba(10, 92, 54, 0.22);
+  margin-bottom: 12px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.policy-card-lead p { margin: 0; }
+.policy-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.policy-section {
+  margin-bottom: 12px;
+}
+.policy-section h4 {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.policy-section p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+.policy-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 0.81rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.policy-meta {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.contact-email-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1.5px solid var(--border-strong);
+  margin-bottom: 8px;
+}
+.contact-email-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contact-email-link {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+  word-break: break-all;
+}
+.contact-email-link:hover { text-decoration: underline; }
+[data-theme="dark"] .contact-email-link { color: #6ee7b7; }
+.policy-note-row {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* AI Drawer Controls, Copy Button & Retry Note */
+.ai-drawer-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ai-copy-mini {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.ai-copy-mini:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.ai-retry-note {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* AI Loading Skeleton Shimmer */
+.ai-skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+.ai-skeleton-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ai);
+}
+.ai-skeleton-line {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.22) 25%, rgba(148, 163, 184, 0.38) 50%, rgba(148, 163, 184, 0.22) 75%);
+  background-size: 200% 100%;
+  animation: aiShimmer 1.3s ease-in-out infinite;
+}
+@keyframes aiShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* KaTeX Textbook Math Integration */
+.ai-drawer-body .katex,
+.doubt-solution-body .katex {
+  font-size: 1.03em;
+  color: var(--ink);
+}
+.ai-drawer-body .katex-display,
+.doubt-solution-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 2px;
+  margin: 8px 0;
+}
+[data-theme="dark"] .ai-drawer-body .katex,
+[data-theme="dark"] .doubt-solution-body .katex {
+  color: #f1f5f9;
+}
+
+/* Subtle Human-Grade Typography & Contrast Polish */
+.ai-drawer-head {
+  flex-wrap: wrap;
+}
+.doubt-solution-head {
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .policy-card-lead,
+  .contact-email-card {
+    padding: 11px 12px;
+  }
+  .contact-email-card .btn {
+    width: 100%;
+  }
+}

@@ -2,9 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="DimagRush — Free daily PCM, PCB, IQ, and Language practice app for Indian students (Class 6–12)." />
-  <meta name="theme-color" content="#0a6c5e" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="DimagRush — Gamified 3D daily practice app for Indian Class 6–12, JEE Main/Advanced, NEET, Govt Exams, and 7 Languages with AI Study Coach & Photo Doubt Solver." />
+  <meta name="keywords" content="DimagRush, JEE practice, NEET quiz, Class 6-12, PCM, PCB, Govt exams reasoning, Hindi English medium, Korean German Japanese learning, AI doubt solver" />
+  <meta name="author" content="Ajahruddin" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0A5C36" />
+  <meta property="og:title" content="DimagRush — Smart Daily Practice for JEE, NEET, School & Languages" />
+  <meta property="og:description" content="Sharpen PCM, PCB, JEE/NEET, Govt Exams & 7 Languages with track-isolated progress, gamified 3D quizzes, Mistake Notebook, and Gemini AI Doubt Solver." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DimagRush" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:image" content="./icon.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="DimagRush — Smart Daily Practice & AI Doubt Solver" />
+  <meta name="twitter:description" content="Gamified 3D EdTech app for PCM, PCB, JEE/NEET, Govt Exams & Languages." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -12,10 +24,14 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>DimagRush</title>
+  <title>DimagRush — Smart Practice for JEE, NEET, School &amp; Languages</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX math rendering (lightweight CDN with safe offline fallback) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="./styles.css" />
   <script>
     (function () {
@@ -1122,9 +1138,12 @@
               <span id="aiModeChip" class="ai-mode-chip">Preview</span>
               <span id="aiDrawerQuotaBadge" class="ai-mode-chip tabular">⚡ 5/5</span>
             </div>
-            <div class="lang-toggle">
-              <button type="button" id="aiLangHinglish" class="active">Hinglish</button>
-              <button type="button" id="aiLangEnglish">English</button>
+            <div class="ai-drawer-controls">
+              <button type="button" id="copyAiExplainBtn" class="ai-copy-mini" title="Copy Solution">Copy</button>
+              <div class="lang-toggle">
+                <button type="button" id="aiLangHinglish" class="active">Hinglish</button>
+                <button type="button" id="aiLangEnglish">English</button>
+              </div>
             </div>
           </div>
           <div id="aiExplainBody" class="ai-drawer-body"></div>
@@ -1700,9 +1719,14 @@
 
         <div id="doubtErrorBox" class="hidden auth-msg is-err"></div>
 
-        <div id="doubtLoadingBox" class="hidden ai-status-box">
-          <span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span>
-          <span>Reading photo &amp; solving step-by-step…</span>
+        <div id="doubtLoadingBox" class="hidden ai-skeleton-wrap" role="status" aria-live="polite">
+          <div class="ai-skeleton-head">
+            <span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span>
+            <span>Reading photo &amp; solving step-by-step…</span>
+          </div>
+          <div class="ai-skeleton-line" style="width:94%;"></div>
+          <div class="ai-skeleton-line" style="width:82%;"></div>
+          <div class="ai-skeleton-line" style="width:65%;"></div>
         </div>
 
         <button id="solveDoubtBtn" type="button" class="btn btn-primary btn-block" disabled>
@@ -3644,10 +3668,97 @@
     }
 
     const POLICY_CONTENT = {
-      about: { title: 'About DimagRush', html: `<p><strong>DimagRush</strong> is a free, mobile-first daily practice app built for Indian Class 6–12 students to sharpen Maths, Physics, Chemistry, Biology, IQ, and Languages.</p>` },
-      privacy: { title: 'Privacy Policy', html: `<p><strong>Effective Date:</strong> December 2026</p><p>Progress, streaks, gems, and mistakes stay stored locally on your device via <code>localStorage</code>. We do not sell personal data.</p><p>Google AdSense may use cookies for relevant ads. Manage ad settings at <code>adssettings.google.com</code>.</p>` },
-      terms: { title: 'Terms & Disclaimer', html: `<p>All quizzes and study notes are for self-practice. DimagRush is independent and not affiliated with CBSE, NCERT, JEE, or NEET.</p>` },
-      contact: { title: 'Contact Us', html: `<p>Email: <strong>support@dimagrush.in</strong></p><form id="contactForm" class="policy-form"><input id="cName" type="text" required placeholder="Your Name" class="input" /><input id="cEmail" type="email" required placeholder="Your Email" class="input" /><textarea id="cMsg" rows="3" required placeholder="Your message..." class="input"></textarea><button type="submit" class="btn btn-primary btn-block">Send Message</button><div id="cStatus" class="hidden" style="font-size: 0.78rem; font-weight: 600; color: var(--success);"></div></form>` }
+      about: {
+        title: 'About DimagRush',
+        html: `
+          <div class="policy-card-lead">
+            <span class="policy-badge">Student-Built · Open Source</span>
+            <p><strong>DimagRush</strong> is built by a student for high-school and competitive exam learners across India — covering <strong>PCM, PCB, JEE Main/Advanced, NEET, Govt Exams (SSC/RRB/Banking), and 7 Languages</strong>.</p>
+          </div>
+          <div class="policy-section">
+            <h4>Our Mission</h4>
+            <p>Make daily exam prep focused, motivating, and accessible on both phones and laptops — with track-isolated progress, non-repeating exam-pattern questions, mistake notebooks, and instant AI doubt solving.</p>
+          </div>
+          <div class="policy-section">
+            <h4>What Makes DimagRush Different</h4>
+            <ul class="policy-list">
+              <li><strong>Zero clutter, zero forced login:</strong> Start as a Guest offline or sign in anytime to sync across devices.</li>
+              <li><strong>Bilingual learning:</strong> Switch between English Medium and हिंदी माध्यम seamlessly.</li>
+              <li><strong>AI Study Coach &amp; Photo Doubt Solver:</strong> Step-by-step textbook math explanations powered by Google Gemini.</li>
+            </ul>
+          </div>
+          <p class="policy-meta">Version 2026 · Independent open-source project released under the MIT License.</p>`
+      },
+      privacy: {
+        title: 'Privacy Policy',
+        html: `
+          <p class="policy-meta"><strong>Effective Date:</strong> December 2026</p>
+          <div class="policy-section">
+            <h4>1. Local Storage &amp; Guest Mode</h4>
+            <p>When you study as a Guest, your quiz progress, streaks, gems, and mistake notebook remain strictly on your device in <code>localStorage</code> and are never uploaded.</p>
+          </div>
+          <div class="policy-section">
+            <h4>2. Firebase Authentication &amp; Cloud Firestore</h4>
+            <p>If you choose to sign in with Google or Email/Password, we store your account ID, display name, username, XP, track progress, and study preferences in <strong>Google Firebase (Auth &amp; Firestore)</strong> solely to sync progress across devices and power the Leaderboard/Community Hub. Private details (mobile number, email, DOB, school/coaching) are strictly protected by database security rules and hidden from other users.</p>
+          </div>
+          <div class="policy-section">
+            <h4>3. Google Gemini API (AI Coach &amp; Photo Doubt Solver)</h4>
+            <p>When you submit a quiz doubt or upload a question photo to the Photo Doubt Solver, the prompt and compressed image are sent through our secured Cloudflare Worker proxy to the <strong>Google Gemini API</strong> solely to generate your step-by-step solution. We do not permanently store your doubt photos on our servers.</p>
+          </div>
+          <div class="policy-section">
+            <h4>4. Advertising (Free Users Only)</h4>
+            <p>To keep DimagRush free for students, non-Pro/Guest users see passive sponsored banners served by <strong>Adsterra</strong> (<code>bauval.org</code>), which may use standard cookies or device signals according to their own privacy policy. Pro and Admin accounts are 100% ad-free.</p>
+          </div>
+          <div class="policy-section">
+            <h4>5. Your Control &amp; Data Deletion</h4>
+            <p>You can reset local progress anytime from Profile → Settings, or email <strong>ajjubhaibhonu@gmail.com</strong> to request account or data deletion. We never sell student data to third parties.</p>
+          </div>`
+      },
+      terms: {
+        title: 'Terms of Service',
+        html: `
+          <p class="policy-meta"><strong>Last Updated:</strong> December 2026</p>
+          <div class="policy-section">
+            <h4>1. Educational Use Disclaimer</h4>
+            <p>All quizzes, explanations, mock tests, and cheat sheets on DimagRush are created for self-practice and educational support. DimagRush is an independent platform and is <strong>not affiliated with CBSE, NCERT, NTA, JEE, NEET, SSC, or any government body</strong>.</p>
+          </div>
+          <div class="policy-section">
+            <h4>2. AI-Generated Explanations</h4>
+            <p>AI Study Coach and Photo Doubt Solver answers are generated by Google Gemini to assist learning. Always verify critical exam formulas and official answer keys against your standard textbooks or teachers.</p>
+          </div>
+          <div class="policy-section">
+            <h4>3. Community &amp; Fair Usage</h4>
+            <p>Users must keep posts and comments respectful, academic, and free of spam, abuse, or explicit content. Attempting to bypass AI credit limits, spoof badges/plans, or abuse the API may result in account suspension.</p>
+          </div>
+          <div class="policy-section">
+            <h4>4. Free Tier, Ads &amp; Pro Plans</h4>
+            <p>Free users receive daily AI credits supported by passive Adsterra banners and optional rewarded ads. Optional Pro plans unlock higher monthly AI limits, Photo Doubt Solver, and an ad-free experience for the selected duration (30 / 90 / 180 / 365 days).</p>
+          </div>`
+      },
+      contact: {
+        title: 'Contact Us',
+        html: `
+          <div class="policy-card-lead">
+            <p>Have a bug report, question-bank suggestion, Pro activation help request, or deletion query? Reach out directly to the DimagRush team.</p>
+          </div>
+          <div class="contact-email-card">
+            <div>
+              <div class="contact-email-label">Official Support Email</div>
+              <a href="mailto:ajjubhaibhonu@gmail.com" class="contact-email-link">ajjubhaibhonu@gmail.com</a>
+            </div>
+            <button id="copySupportEmailBtn" type="button" class="btn btn-primary btn-sm">Copy Email</button>
+          </div>
+          <div class="policy-note-row">
+            <span>⏱️ Typical response time: <strong>24–48 hours</strong> (IST)</span>
+          </div>
+          <form id="contactForm" class="policy-form">
+            <input id="cName" type="text" required placeholder="Your Name" class="input" />
+            <input id="cEmail" type="email" required placeholder="Your Email" class="input" />
+            <textarea id="cMsg" rows="3" required placeholder="Describe your question or feedback..." class="input"></textarea>
+            <button type="submit" class="btn btn-outline btn-block">Prepare Email Draft</button>
+            <div id="cStatus" class="hidden" style="font-size: 0.78rem; font-weight: 600; color: var(--success);"></div>
+          </form>`
+      }
     };
 
     function openPolicy(key) {
@@ -3655,13 +3766,34 @@
       document.getElementById('policyTitle').textContent = data.title;
       document.getElementById('policyBody').innerHTML = data.html;
       document.getElementById('policyModal').classList.remove('hidden');
+      const copyBtn = document.getElementById('copySupportEmailBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          sfx.click();
+          try {
+            await navigator.clipboard.writeText('ajjubhaibhonu@gmail.com');
+            copyBtn.textContent = 'Copied!';
+            if (window.DimagRushToast) window.DimagRushToast('Support email copied: ajjubhaibhonu@gmail.com', 'ok');
+          } catch (_) {
+            if (window.DimagRushToast) window.DimagRushToast('Email: ajjubhaibhonu@gmail.com', 'info');
+          }
+          setTimeout(() => { copyBtn.textContent = 'Copy Email'; }, 1600);
+        });
+      }
       const form = document.getElementById('contactForm');
       if (form) {
         form.addEventListener('submit', (e) => {
           e.preventDefault();
+          const name = (document.getElementById('cName')?.value || '').trim();
+          const email = (document.getElementById('cEmail')?.value || '').trim();
+          const msg = (document.getElementById('cMsg')?.value || '').trim();
+          const subject = encodeURIComponent(`DimagRush Support — ${name || 'Student'}`);
+          const bodyTxt = encodeURIComponent(`Name: ${name}\nReply Email: ${email}\n\n${msg}`);
+          window.open(`mailto:ajjubhaibhonu@gmail.com?subject=${subject}&body=${bodyTxt}`, '_blank', 'noopener');
           const st = document.getElementById('cStatus');
-          st.textContent = 'Message saved! Connect Formspree or EmailJS when live.';
-          st.classList.remove('hidden'); form.reset();
+          st.textContent = 'Opened your email app draft to ajjubhaibhonu@gmail.com!';
+          st.classList.remove('hidden');
+          form.reset();
         });
       }
     }
@@ -4400,25 +4532,92 @@
       return `<div style="font-weight:700;color:var(--ink);">Hinglish Step-by-Step (${cat})</div><ol><li><strong>Concept:</strong> ${hint || exp}</li><li><strong>Solution:</strong> ${exp}</li><li><strong>Sahi Jawab:</strong> <strong style="color:var(--success);">${ans}</strong></li></ol><div class="ai-tip"><strong>Exam Shortcut:</strong> ${tipObj.hi}</div>`;
     }
 
+    let lastAiExplainText = '';
+    function getAiSessionId() {
+      try {
+        let sid = sessionStorage.getItem('dimagrush_ai_sid');
+        if (!sid) {
+          sid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : `dr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+          sessionStorage.setItem('dimagrush_ai_sid', sid);
+        }
+        return sid;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function renderMathSafe(containerEl) {
+      if (!containerEl) return;
+      try {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(containerEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false,
+            strict: 'ignore',
+            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+          });
+        }
+      } catch (_) {}
+    }
+
     async function runGeminiExplain(q, lang) {
       const drawer = document.getElementById('aiExplainDrawer'), body = document.getElementById('aiExplainBody');
       drawer.classList.remove('hidden');
-      body.innerHTML = `<div class="ai-loading"><span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span><span>${lang === 'hinglish' ? 'आसान भाषा में समझा रहा हूँ...' : 'Preparing step-by-step...'}</span></div>`;
+      body.innerHTML = `<div class="ai-skeleton-wrap" role="status" aria-live="polite"><div class="ai-skeleton-head"><span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span><span>${lang === 'hinglish' ? 'आसान भाषा में समझा रहा हूँ...' : 'Preparing step-by-step...'}</span></div><div class="ai-skeleton-line" style="width:92%;"></div><div class="ai-skeleton-line" style="width:76%;"></div><div class="ai-skeleton-line" style="width:60%;"></div></div>`;
       const payload = { prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, hint: q.hint, cat: sLabel(q.cat), lang };
+      let liveErrorMsg = '';
       if (GEMINI_CONFIG.liveEnabled) {
         try {
-          const res = await fetch(GEMINI_CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.text) {
-              document.getElementById('aiModeChip').textContent = 'Live Gemini';
-              body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(data.text)}</div>`;
-              return;
-            }
+          const res = await fetch(GEMINI_CONFIG.endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-DimagRush-Session': getAiSessionId()
+            },
+            body: JSON.stringify(payload)
+          });
+          let data = {};
+          try { data = await res.json(); } catch (_) {}
+          if (res.ok && data && data.text) {
+            lastAiExplainText = data.text;
+            document.getElementById('aiModeChip').textContent = 'Live Gemini';
+            body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(data.text)}</div>`;
+            renderMathSafe(body);
+            return;
           }
-        } catch (_) {}
+          liveErrorMsg = data?.error || `Live AI unavailable (HTTP ${res.status}).`;
+        } catch (_) {
+          liveErrorMsg = 'Could not reach live AI right now.';
+        }
       }
-      setTimeout(() => { body.innerHTML = buildAiTutorHtml(payload, lang); }, 340);
+      setTimeout(() => {
+        lastAiExplainText = `${q.hint ? 'Concept: ' + q.hint + '\n' : ''}Solution: ${q.explain}\nAnswer: ${q.options[q.answerIdx]}`;
+        body.innerHTML = buildAiTutorHtml(payload, lang);
+        if (liveErrorMsg) {
+          const note = document.createElement('div');
+          note.className = 'ai-retry-note';
+          const txt = document.createElement('span');
+          txt.textContent = `${liveErrorMsg} Showing offline guide.`;
+          const rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.className = 'btn btn-outline btn-sm';
+          rBtn.style.padding = '3px 9px';
+          rBtn.style.fontSize = '0.7rem';
+          rBtn.textContent = 'Retry';
+          rBtn.addEventListener('click', () => runGeminiExplain(q, lang));
+          note.appendChild(txt);
+          note.appendChild(rBtn);
+          body.appendChild(note);
+        }
+        renderMathSafe(body);
+      }, 280);
     }
 
     const AI_LIMIT_MSG = "You've used all 5 free AI credits for today! Upgrade to DimagRush Pro (from ₹49) for up to 500 AI credits/month.";
@@ -5076,6 +5275,16 @@
     });
     document.getElementById('aiLangHinglish').addEventListener('click', () => { save.aiLang = 'hinglish'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'hinglish'); });
     document.getElementById('aiLangEnglish').addEventListener('click', () => { save.aiLang = 'english'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'english'); });
+    document.getElementById('copyAiExplainBtn')?.addEventListener('click', async () => {
+      const txt = (lastAiExplainText || document.getElementById('aiExplainBody')?.innerText || '').trim();
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const btn = document.getElementById('copyAiExplainBtn');
+        if (btn) { const prev = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = prev; }, 1400); }
+        if (window.DimagRushToast) window.DimagRushToast('Solution copied!', 'ok');
+      } catch (_) {}
+    });
     document.getElementById('aiSignInGateBtn')?.addEventListener('click', () => {
       sfx.click();
       setAuthMsg('authMsg', 'Sign in to claim your 5 free daily AI credits.', 'is-info');
@@ -5866,7 +6075,10 @@
       try {
         const res = await fetch(GEMINI_CONFIG.endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-DimagRush-Session': getAiSessionId()
+          },
           body: JSON.stringify({
             mode: 'photo_doubt',
             prompt: userPrompt,
@@ -5893,11 +6105,33 @@
 
         lastDoubtText = data.text;
         if (modelChip && data.model) modelChip.textContent = data.model;
-        if (solBody) solBody.innerHTML = fmtAiText(data.text);
+        if (solBody) {
+          solBody.innerHTML = fmtAiText(data.text);
+          renderMathSafe(solBody);
+        }
         if (solWrap) solWrap.classList.remove('hidden');
         sfx.right();
       } catch (err) {
-        setDoubtError(err?.message || 'Could not reach Gemini Vision API. Please check your connection and try again.');
+        const errBox = document.getElementById('doubtErrorBox');
+        const msg = err?.message || 'Could not reach Gemini Vision API. Please check your connection and try again.';
+        if (errBox) {
+          errBox.innerHTML = '';
+          const span = document.createElement('span');
+          span.textContent = msg;
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn btn-outline btn-sm';
+          retryBtn.style.marginLeft = '8px';
+          retryBtn.style.padding = '3px 10px';
+          retryBtn.style.fontSize = '0.72rem';
+          retryBtn.textContent = 'Retry';
+          retryBtn.addEventListener('click', () => document.getElementById('solveDoubtBtn')?.click());
+          errBox.appendChild(span);
+          errBox.appendChild(retryBtn);
+          errBox.classList.remove('hidden');
+        } else {
+          setDoubtError(msg);
+        }
       } finally {
         if (loader) loader.classList.add('hidden');
         if (btn) btn.disabled = !doubtPayload;

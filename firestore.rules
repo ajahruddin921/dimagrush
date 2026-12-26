@@ -52,6 +52,12 @@ service cloud.firestore {
         isOwner(uid)
         && request.resource.data.get('plan', 'free') == 'free'
         && request.resource.data.get('planTier', 'free') == 'free'
+        && request.resource.data.get('role', 'user') == 'user'
+        && request.resource.data.get('isAdmin', false) == false
+        && request.resource.data.get('isPro', false) == false
+        && request.resource.data.get('unlimited', false) == false
+        && request.resource.data.get('unlimitedCredits', false) == false
+        && request.resource.data.get('monthlyAiLimit', 0) == 0
         && request.resource.data.get('banned', false) == false
         && request.resource.data.get('aiUsageCount', 0) is int
         && request.resource.data.get('aiUsageCount', 0) >= 0
@@ -64,6 +70,16 @@ service cloud.firestore {
            == resource.data.get('plan', 'free')
         && request.resource.data.get('planTier', resource.data.get('planTier', 'free'))
            == resource.data.get('planTier', 'free')
+        && request.resource.data.get('role', resource.data.get('role', 'user'))
+           == resource.data.get('role', 'user')
+        && request.resource.data.get('isAdmin', resource.data.get('isAdmin', false))
+           == resource.data.get('isAdmin', false)
+        && request.resource.data.get('isPro', resource.data.get('isPro', false))
+           == resource.data.get('isPro', false)
+        && request.resource.data.get('unlimited', resource.data.get('unlimited', false))
+           == resource.data.get('unlimited', false)
+        && request.resource.data.get('unlimitedCredits', resource.data.get('unlimitedCredits', false))
+           == resource.data.get('unlimitedCredits', false)
         && request.resource.data.get('monthlyAiLimit', resource.data.get('monthlyAiLimit', 0))
            == resource.data.get('monthlyAiLimit', 0)
         && request.resource.data.get('planExpiresAt', resource.data.get('planExpiresAt', null))
