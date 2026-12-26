@@ -4279,3 +4279,18 @@ body:has(#authBootLoader:not(.hidden)) {
 body:has(#proUpgradeModal:not(.hidden)) {
   overflow: hidden;
 }
+
+/* 4-tab Admin Panel bar (2x2 on narrow phones, clean 4-col row on tablets/desktop) */
+.lb-subtabs.is-admin-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lb-subtabs.is-admin-4 .lb-subtab {
+  white-space: nowrap;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+@media (min-width: 600px) {
+  .lb-subtabs.is-admin-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
