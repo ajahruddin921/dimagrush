@@ -63,14 +63,28 @@
     catch (_) { return false; }
   }
 
+  function syncSlot() {
+    if (typeof window.__dimagRushSyncSlot === 'function') {
+      window.__dimagRushSyncSlot();
+      return;
+    }
+    const slot = document.getElementById('announcementSlot');
+    if (!slot) return;
+    const anyVisible = ['inAppBrowserBanner', 'globalAnnouncementBar', 'guestTriesBar', 'reminderPromptCard']
+      .some((id) => {
+        const node = document.getElementById(id);
+        return node && !node.classList.contains('hidden');
+      });
+    slot.classList.toggle('is-empty', !anyVisible);
+  }
+
   function renderAnnouncementBanner(ann, opts = {}) {
     const el = document.getElementById('globalAnnouncementBar');
-    const slot = document.getElementById('announcementSlot');
     if (!el) return;
     if (!ann || !ann.active || !String(ann.text || '').trim()) {
       el.classList.add('hidden');
       el.innerHTML = '';
-      if (slot) slot.classList.add('is-empty');
+      syncSlot();
       return;
     }
 
@@ -78,7 +92,7 @@
     if (!opts.forceShow && isNoticeDismissed(key)) {
       el.classList.add('hidden');
       el.innerHTML = '';
-      if (slot) slot.classList.add('is-empty');
+      syncSlot();
       return;
     }
 
@@ -97,12 +111,12 @@
       </div>
       <div class="notice-body">${esc(ann.text)}</div>
     `;
-    if (slot) slot.classList.remove('is-empty');
+    syncSlot();
 
     el.querySelector('#dismissAnnBtn')?.addEventListener('click', () => {
       try { localStorage.setItem(DISMISSED_NOTICE_KEY, key); } catch (_) {}
       el.classList.add('hidden');
-      if (slot) slot.classList.add('is-empty');
+      syncSlot();
     });
   }
 

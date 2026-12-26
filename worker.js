@@ -1,4 +1,8 @@
 import { onRequestPost, onRequestOptions } from "./functions/api/gemini.js";
+import {
+  onRequestPost as sendWelcomePost,
+  onRequestOptions as sendWelcomeOptions
+} from "./functions/api/send-welcome-email.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -29,6 +33,24 @@ export default {
       }
       if (request.method === "OPTIONS") {
         return withSecurityHeaders(await onRequestOptions({ request, env, ctx }));
+      }
+      return withSecurityHeaders(
+        new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+          status: 405,
+          headers: {
+            "Content-Type": "application/json",
+            Allow: "POST, OPTIONS"
+          }
+        })
+      );
+    }
+
+    if (url.pathname === "/api/send-welcome-email") {
+      if (request.method === "POST") {
+        return withSecurityHeaders(await sendWelcomePost({ request, env, ctx }));
+      }
+      if (request.method === "OPTIONS") {
+        return withSecurityHeaders(await sendWelcomeOptions({ request, env, ctx }));
       }
       return withSecurityHeaders(
         new Response(JSON.stringify({ error: "Method Not Allowed" }), {

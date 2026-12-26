@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "DimagRush — Smart Exam & Language Practice",
+  "name": "DimagRush",
   "short_name": "DimagRush",
   "description": "Gamified daily PCM, PCB, JEE/NEET, Govt Exams & Languages practice app with AI Study Coach and Photo Doubt Solver.",
   "lang": "en-IN",
@@ -9,15 +9,33 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f5f1",
-  "theme_color": "#0A5C36",
+  "background_color": "#0a0f0d",
+  "theme_color": "#0a0f0d",
   "categories": ["education", "productivity"],
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

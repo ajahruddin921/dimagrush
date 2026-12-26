@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dimagrush-shell-v14';
+const CACHE_NAME = 'dimagrush-shell-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -9,10 +9,13 @@ const ASSETS = [
   './community.js',
   './admin.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
 ];
 
-// Never intercept or cache Firebase Auth, Google OAuth, Firestore, Ad scripts, or API traffic
+// Never intercept or cache Firebase Auth, Google OAuth, Firestore, Ad scripts, Resend, or API traffic
 const AUTH_BYPASS_HOSTS = [
   'identitytoolkit.googleapis.com',
   'securetoken.googleapis.com',
@@ -25,7 +28,8 @@ const AUTH_BYPASS_HOSTS = [
   'gstatic.com',
   'firebaseapp.com',
   'web.app',
-  'bauval.org'
+  'bauval.org',
+  'api.resend.com'
 ];
 
 function shouldBypassSW(req) {
@@ -76,5 +80,39 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(req))
+  );
+});
+
+// Web Push & Study Reminder Notification Handler
+self.addEventListener('push', (event) => {
+  let payload = {};
+  if (event.data) {
+    try { payload = event.data.json(); }
+    catch (_) { payload = { body: event.data.text() }; }
+  }
+  const title = payload.title || 'DimagRush Study Reminder';
+  const options = {
+    body: payload.body || 'Time for a quick 5-minute quiz to keep your streak alive!',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: payload.tag || 'dimagrush-study-reminder',
+    renotify: false,
+    data: { url: payload.url || './' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (client.url && client.url.startsWith(self.location.origin) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
   );
 });

@@ -1920,7 +1920,30 @@ try {
     adminResetUserAiCredits,
     adminSetUserBanned,
     adminDeletePost,
-    adminDeleteComment
+    adminDeleteComment,
+    async saveUserMeta(fields = {}) {
+      if (!db || !currentUser) return false;
+      const safe = {};
+      if ('pushSubscription' in fields) {
+        safe.pushSubscription = fields.pushSubscription ? JSON.stringify(fields.pushSubscription).slice(0, 4000) : null;
+      }
+      if (typeof fields.studyRemindersEnabled === 'boolean') {
+        safe.studyRemindersEnabled = fields.studyRemindersEnabled;
+      }
+      if (fields.welcomeEmailSent === true) {
+        safe.welcomeEmailSent = true;
+        safe.welcomeEmailSentAt = serverTimestamp();
+      }
+      if (!Object.keys(safe).length) return false;
+      safe.updatedAt = serverTimestamp();
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid), safe, { merge: true });
+        return true;
+      } catch (err) {
+        console.warn('saveUserMeta note:', err?.code || err?.message);
+        return false;
+      }
+    }
   };
 
   authPersistenceReady.finally(() => {
@@ -2033,6 +2056,7 @@ try {
     fetchAnnouncement: async () => null,
     getCachedAiExplanation: async () => null,
     setCachedAiExplanation: async () => false,
+    saveUserMeta: async () => false,
     formatAuthError
   };
   if (typeof window.__onDimagRushAuth === 'function') {
