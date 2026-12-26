@@ -314,48 +314,88 @@ Keep it under 130 words and easy to read on a phone.`;
       generationConfig = { temperature: 0.4, maxOutputTokens: 380 };
     }
 
-    const model = (context.env && context.env.GEMINI_MODEL) || "gemini-2.5-flash";
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const DEFAULT_GEMINI_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-2.0-flash-lite"
+    ];
+    const RETRYABLE_STATUSES = new Set([429, 503, 404]);
+    const envModel = context.env && typeof context.env.GEMINI_MODEL === "string"
+      ? context.env.GEMINI_MODEL.trim()
+      : "";
+    const modelChain = Array.from(
+      new Set((envModel ? [envModel, ...DEFAULT_GEMINI_MODELS] : DEFAULT_GEMINI_MODELS).filter(Boolean))
+    );
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig
-      })
+    const requestBody = JSON.stringify({
+      contents: [{ parts }],
+      generationConfig
     });
 
-    let data = {};
-    try {
-      data = await res.json();
-    } catch (_) {
-      return jsonResponse({ error: `Gemini API returned an unexpected response (HTTP ${res.status}).` }, 502, corsHeaders);
+    let lastStatus = 502;
+    let lastError = "No response received from Gemini API. Please try again.";
+    const triedModels = [];
+
+    for (let i = 0; i < modelChain.length; i++) {
+      const model = modelChain[i];
+      triedModels.push(model);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      let res;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestBody
+        });
+      } catch (fetchErr) {
+        lastStatus = 502;
+        lastError = `Network error contacting Gemini model ${model}.`;
+        if (i < modelChain.length - 1) continue;
+        return jsonResponse({ error: lastError, triedModels, detail: String(fetchErr) }, 502, corsHeaders);
+      }
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (_) {
+        lastStatus = 502;
+        lastError = `Gemini API returned an unexpected response (HTTP ${res.status}).`;
+        if (RETRYABLE_STATUSES.has(res.status) && i < modelChain.length - 1) continue;
+        return jsonResponse({ error: lastError, model, triedModels }, 502, corsHeaders);
+      }
+
+      if (!res.ok) {
+        lastStatus = res.status >= 400 && res.status < 600 ? res.status : 502;
+        lastError = data?.error?.message || `Gemini API request failed (HTTP ${res.status}).`;
+        if (RETRYABLE_STATUSES.has(res.status) && i < modelChain.length - 1) {
+          continue;
+        }
+        return jsonResponse({ error: lastError, status: res.status, model, triedModels }, lastStatus, corsHeaders);
+      }
+
+      const outParts = data?.candidates?.[0]?.content?.parts || [];
+      const text = outParts.map((p) => p?.text || "").join("").trim();
+
+      if (!text) {
+        const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
+        return jsonResponse(
+          {
+            error: reason
+              ? `Gemini could not solve this image (${reason}). Please try a clearer, cropped question photo.`
+              : "No response text received from Gemini API. Please try again.",
+            detail: data?.error?.message || reason,
+            model
+          },
+          502,
+          corsHeaders
+        );
+      }
+
+      return jsonResponse({ text, model, fallbackUsed: i > 0 }, 200, corsHeaders);
     }
 
-    if (!res.ok) {
-      const apiMsg = data?.error?.message || `Gemini API request failed (HTTP ${res.status}).`;
-      return jsonResponse({ error: apiMsg, status: res.status }, res.status >= 400 && res.status < 600 ? res.status : 502, corsHeaders);
-    }
-
-    const outParts = data?.candidates?.[0]?.content?.parts || [];
-    const text = outParts.map((p) => p?.text || "").join("").trim();
-
-    if (!text) {
-      const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
-      return jsonResponse(
-        {
-          error: reason
-            ? `Gemini could not solve this image (${reason}). Please try a clearer, cropped question photo.`
-            : "No response text received from Gemini API. Please try again.",
-          detail: data?.error?.message || reason
-        },
-        502,
-        corsHeaders
-      );
-    }
-
-    return jsonResponse({ text, model }, 200, corsHeaders);
+    return jsonResponse({ error: lastError, status: lastStatus, triedModels }, lastStatus, corsHeaders);
   } catch (err) {
     return jsonResponse({ error: "Server error while contacting Gemini API.", message: String(err) }, 500, corsHeaders);
   }

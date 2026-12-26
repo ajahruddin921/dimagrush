@@ -1329,6 +1329,55 @@ async function reportPost(postId, reason = 'Inappropriate content') {
 }
 
 /* ============================================================================
+   Shared Quiz AI Explanation Cache (aiExplanationCache/{cacheKey})
+   - Text-based quiz doubts ONLY (never personal photo uploads)
+   - Immutable create-only docs matching firestore.rules strictly
+   ============================================================================ */
+async function getCachedAiExplanation(cacheKey) {
+  if (!db) return null;
+  const cleanKey = String(cacheKey || '').trim().toLowerCase();
+  if (!/^[a-z0-9_-]{8,140}$/.test(cleanKey)) return null;
+  try {
+    const snap = await getDoc(doc(db, 'aiExplanationCache', cleanKey));
+    if (!snap.exists()) return null;
+    const d = snap.data() || {};
+    const explanation = typeof d.explanation === 'string' ? d.explanation.trim() : '';
+    if (!explanation || explanation.length > 8000) return null;
+    return {
+      explanation,
+      language: typeof d.language === 'string' ? d.language : 'hinglish',
+      createdAt: d.createdAt?.toDate ? d.createdAt.toDate() : null
+    };
+  } catch (err) {
+    console.warn('AI explanation cache read skipped:', err?.code || err?.message);
+    return null;
+  }
+}
+
+async function setCachedAiExplanation(cacheKey, explanation, language = 'hinglish') {
+  if (!db || !currentUser) return false;
+  const cleanKey = String(cacheKey || '').trim().toLowerCase();
+  const cleanExp = String(explanation || '').trim();
+  const cleanLang = String(language === 'english' ? 'english' : 'hinglish').slice(0, 32);
+  if (!/^[a-z0-9_-]{8,140}$/.test(cleanKey)) return false;
+  if (!cleanExp || cleanExp.length > 8000) return false;
+  try {
+    await setDoc(doc(db, 'aiExplanationCache', cleanKey), {
+      explanation: cleanExp,
+      language: cleanLang,
+      createdAt: serverTimestamp()
+    });
+    return true;
+  } catch (err) {
+    // Non-blocking: already-exists, offline, or rule rejection must never break quiz UI
+    if (err?.code !== 'already-exists' && err?.code !== 'permission-denied') {
+      console.warn('AI explanation cache write skipped:', err?.code || err?.message);
+    }
+    return false;
+  }
+}
+
+/* ============================================================================
    Global Announcement Banner (appConfig/announcement)
    ============================================================================ */
 async function fetchAnnouncement() {
@@ -1846,6 +1895,8 @@ try {
     // AI Quota & Upgrades
     getAiQuotaStatus,
     consumeAiCredit,
+    getCachedAiExplanation,
+    setCachedAiExplanation,
     submitUpgradeRequest,
     // Leaderboard & Community
     fetchLeaderboard,
@@ -1980,6 +2031,8 @@ try {
     consumeAiCredit: async () => ({ allowed: false, reason: 'auth_required', remaining: 0, limit: FREE_DAILY_AI_LIMIT, period: 'day', plan: 'free', planTier: 'free' }),
     submitUpgradeRequest: async () => { throw new Error('Please connect online and sign in to request an upgrade.'); },
     fetchAnnouncement: async () => null,
+    getCachedAiExplanation: async () => null,
+    setCachedAiExplanation: async () => false,
     formatAuthError
   };
   if (typeof window.__onDimagRushAuth === 'function') {

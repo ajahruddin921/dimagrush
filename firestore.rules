@@ -272,6 +272,24 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // ------------------------------------------------------------------------
+    // 6. Shared Quiz AI Explanation Cache (Text Quiz Doubts ONLY — No Photos!)
+    //    - Readable by everyone so cached explanations load with zero API cost
+    //    - Create-only for signed-in users with strict key allow-list & 8KB cap
+    //    - Immutable (no update/delete) to prevent tampering or vandalism
+    // ------------------------------------------------------------------------
+    match /aiExplanationCache/{docId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['explanation', 'language', 'createdAt'])
+        && request.resource.data.explanation is string
+        && request.resource.data.explanation.size() >= 1
+        && request.resource.data.explanation.size() <= 8000
+        && request.resource.data.language is string
+        && request.resource.data.language.size() <= 32;
+      allow update, delete: if false;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;

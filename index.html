@@ -4568,11 +4568,96 @@
       } catch (_) {}
     }
 
+    const AI_LOCAL_CACHE_KEY = 'dimagrush_ai_cache_v1';
+    const AI_LOCAL_CACHE_MAX = 80;
+    const aiMemoryCache = new Map();
+
+    function buildAiCacheKey(questionText, correctAnswer, language) {
+      const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const langNorm = norm(language === 'english' ? 'english' : 'hinglish');
+      const raw = `${norm(questionText)}||${norm(correctAnswer)}||${langNorm}`;
+      // Dual 32-bit FNV-1a hashes for collision-resistant Firestore-safe doc ID
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 ^= (c + i) & 0xff;
+        h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+      }
+      const slug = norm(questionText).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 28) || 'q';
+      return `${langNorm}_${slug}_${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+    }
+
+    function readLocalAiCache(cacheKey) {
+      if (aiMemoryCache.has(cacheKey)) return aiMemoryCache.get(cacheKey);
+      try {
+        const map = JSON.parse(localStorage.getItem(AI_LOCAL_CACHE_KEY) || '{}');
+        const entry = map && typeof map === 'object' ? map[cacheKey] : null;
+        if (entry && typeof entry.explanation === 'string' && entry.explanation.trim()) {
+          aiMemoryCache.set(cacheKey, entry.explanation);
+          return entry.explanation;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function writeLocalAiCache(cacheKey, explanation, language) {
+      const clean = String(explanation || '').trim();
+      if (!clean || clean.length > 8000) return;
+      aiMemoryCache.set(cacheKey, clean);
+      try {
+        const map = JSON.parse(localStorage.getItem(AI_LOCAL_CACHE_KEY) || '{}') || {};
+        map[cacheKey] = { explanation: clean, language, ts: Date.now() };
+        const keys = Object.keys(map);
+        if (keys.length > AI_LOCAL_CACHE_MAX) {
+          keys
+            .sort((a, b) => (map[a]?.ts || 0) - (map[b]?.ts || 0))
+            .slice(0, keys.length - AI_LOCAL_CACHE_MAX)
+            .forEach(k => { delete map[k]; });
+        }
+        localStorage.setItem(AI_LOCAL_CACHE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
     async function runGeminiExplain(q, lang) {
       const drawer = document.getElementById('aiExplainDrawer'), body = document.getElementById('aiExplainBody');
+      const modeChip = document.getElementById('aiModeChip');
       drawer.classList.remove('hidden');
       body.innerHTML = `<div class="ai-skeleton-wrap" role="status" aria-live="polite"><div class="ai-skeleton-head"><span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span><span>${lang === 'hinglish' ? 'आसान भाषा में समझा रहा हूँ...' : 'Preparing step-by-step...'}</span></div><div class="ai-skeleton-line" style="width:92%;"></div><div class="ai-skeleton-line" style="width:76%;"></div><div class="ai-skeleton-line" style="width:60%;"></div></div>`;
-      const payload = { prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, hint: q.hint, cat: sLabel(q.cat), lang };
+      const ansText = q.options[q.answerIdx];
+      const normLang = lang === 'english' ? 'english' : 'hinglish';
+      const cacheKey = buildAiCacheKey(q.prompt, ansText, normLang);
+      const payload = { prompt: q.prompt, answer: ansText, explain: q.explain, hint: q.hint, cat: sLabel(q.cat), lang: normLang };
+
+      // 1. Fast in-memory / localStorage cache hit (zero network / API cost!)
+      const localHit = readLocalAiCache(cacheKey);
+      if (localHit) {
+        lastAiExplainText = localHit;
+        if (modeChip) modeChip.textContent = 'Cached';
+        body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(localHit)}</div>`;
+        renderMathSafe(body);
+        return;
+      }
+
+      // 2. Shared Firestore cache hit (aiExplanationCache/{cacheKey})
+      const api = fbApi();
+      if (api.isAvailable && typeof api.getCachedAiExplanation === 'function') {
+        try {
+          const cachedDoc = await api.getCachedAiExplanation(cacheKey);
+          if (cachedDoc && cachedDoc.explanation) {
+            writeLocalAiCache(cacheKey, cachedDoc.explanation, cachedDoc.language || normLang);
+            lastAiExplainText = cachedDoc.explanation;
+            if (modeChip) modeChip.textContent = 'Cached';
+            body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(cachedDoc.explanation)}</div>`;
+            renderMathSafe(body);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // 3. Cache miss -> call Gemini Worker proxy when liveEnabled
       let liveErrorMsg = '';
       if (GEMINI_CONFIG.liveEnabled) {
         try {
@@ -4588,9 +4673,14 @@
           try { data = await res.json(); } catch (_) {}
           if (res.ok && data && data.text) {
             lastAiExplainText = data.text;
-            document.getElementById('aiModeChip').textContent = 'Live Gemini';
+            if (modeChip) modeChip.textContent = data.fallbackUsed ? 'Live AI (Fallback)' : 'Live Gemini';
             body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(data.text)}</div>`;
             renderMathSafe(body);
+            // Save to fast local cache + shared Firestore cache (non-blocking, fail-safe)
+            writeLocalAiCache(cacheKey, data.text, normLang);
+            if (api.isAvailable && typeof api.setCachedAiExplanation === 'function') {
+              Promise.resolve(api.setCachedAiExplanation(cacheKey, data.text, normLang)).catch(() => {});
+            }
             return;
           }
           liveErrorMsg = data?.error || `Live AI unavailable (HTTP ${res.status}).`;
@@ -4598,9 +4688,12 @@
           liveErrorMsg = 'Could not reach live AI right now.';
         }
       }
+
+      // 4. Offline preview fallback (never pollute shared Firestore cache with local template!)
       setTimeout(() => {
-        lastAiExplainText = `${q.hint ? 'Concept: ' + q.hint + '\n' : ''}Solution: ${q.explain}\nAnswer: ${q.options[q.answerIdx]}`;
-        body.innerHTML = buildAiTutorHtml(payload, lang);
+        if (modeChip) modeChip.textContent = 'Preview';
+        lastAiExplainText = `${q.hint ? 'Concept: ' + q.hint + '\n' : ''}Solution: ${q.explain}\nAnswer: ${ansText}`;
+        body.innerHTML = buildAiTutorHtml(payload, normLang);
         if (liveErrorMsg) {
           const note = document.createElement('div');
           note.className = 'ai-retry-note';
@@ -4612,7 +4705,7 @@
           rBtn.style.padding = '3px 9px';
           rBtn.style.fontSize = '0.7rem';
           rBtn.textContent = 'Retry';
-          rBtn.addEventListener('click', () => runGeminiExplain(q, lang));
+          rBtn.addEventListener('click', () => runGeminiExplain(q, normLang));
           note.appendChild(txt);
           note.appendChild(rBtn);
           body.appendChild(note);
