@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dimagrush-shell-v12';
+const CACHE_NAME = 'dimagrush-shell-v13';
 const ASSETS = [
   './',
   './index.html',

@@ -31,3 +31,10 @@ These rules apply to every human or AI contributor editing the DimagRush reposit
    - Run CSS brace balance check on `styles.css`.
    - Scan `git diff` to ensure zero leaked secrets or accidental deletions.
 4. Keep commits clean, descriptive, and scoped to the task.
+
+## 5. UI/UX Design System (Brilliant.org × Linear × Notion)
+- **Anti-AI-Slop Rules:** Never add generic neon/purple-blue gradients, heavy glowing box-shadows, cluttered `backdrop-filter` glassmorphism blur, inconsistent border radii, or decorative emojis in UI headings/buttons (use inline SVG icons or crisp typography).
+- **Light Theme Tokens:** Canvas `#F8FAFC`, elevated cards `#FFFFFF`, hairline borders `1px solid #E2E8F0`, primary ink `#0F172A`, secondary ink `#475569`, primary accent Deep Emerald `#0A5C36`.
+- **Dark Theme Tokens:** Canvas `#09090B`, elevated cards `#121215`, hairline borders `1px solid #27272A`, primary ink `#FAFAFA`, secondary ink `#A1A1AA`, primary accent Emerald `#10B981`. Never use harsh pure black with neon text.
+- **Typography:** `Plus Jakarta Sans` / `Inter` for UI (`letter-spacing: -0.02em` headings, `line-height: 1.6` body) and `JetBrains Mono` with `font-variant-numeric: tabular-nums` for all timers, XP, streaks, scores, and level codes.
+- **Elevation, Radii & Tactile Controls:** Subtle `0 1px 2px rgba(0,0,0,0.04)` elevation, disciplined radius scale (`8px` chips/badges, `10px` buttons/inputs, `12px` cards/tiles, `16px` hero/modals), solid tactile buttons with bottom-border press (`translateY(1px)` on `:active`, `150ms` transition), generous `16px–24px` card padding, and `min-height: 44px` mobile tap targets with zero horizontal overflow.
