@@ -3471,7 +3471,7 @@
     // HELPERS (SVG, Escaping, Theme, PWA)
     // =========================================================================
     const svgIcon = (id, cls = 'icon icon-sm') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
-    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const fmtAiText = (raw) => escHtml(raw)
       .replace(/`([^`\n]+)`/g, '<code>$1</code>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -4079,7 +4079,7 @@
       const pa = document.getElementById('profAvatar');
       if (pa) {
         pa.className = `profile-avatar ${frameCls} ${tierRing}`.trim();
-        if (fbUser && uPhoto && (/^https:\/\//i.test(uPhoto) || /^data:image\//i.test(uPhoto))) {
+        if (fbUser && uPhoto && (/^https:\/\//i.test(uPhoto) || /^data:image\/(jpeg|png|webp);base64,/i.test(uPhoto))) {
           pa.innerHTML = `<img src="${escHtml(uPhoto)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
         } else if (fbUser) {
           pa.textContent = (uName.charAt(0) || 'S').toUpperCase();
@@ -4141,20 +4141,22 @@
       const strongPct = strong ? Math.round((strong[1].r / strong[1].t) * 100) : 0;
       const mCount = save.mistakes.length;
       const showStrong = entries.length > 1 && strong;
+      const weakLabel = escHtml(SUBJ_LABEL[coachWeakCat] || coachWeakCat);
+      const strongLabel = showStrong ? escHtml(SUBJ_LABEL[strong[0]] || strong[0]) : '—';
       box.innerHTML = `
         <div class="coach-grid">
           <div class="coach-stat is-weak">
             <div class="coach-stat-label">Focus Needed</div>
-            <div class="coach-stat-val">${SUBJ_LABEL[coachWeakCat] || coachWeakCat}</div>
+            <div class="coach-stat-val">${weakLabel}</div>
             <div class="coach-stat-pct tabular">${weakPct}%</div>
           </div>
           <div class="coach-stat is-strong">
             <div class="coach-stat-label">Strongest</div>
-            <div class="coach-stat-val">${showStrong ? (SUBJ_LABEL[strong[0]] || strong[0]) : '—'}</div>
+            <div class="coach-stat-val">${strongLabel}</div>
             <div class="coach-stat-pct tabular">${showStrong ? `${strongPct}%` : 'Play 2+ subjects'}</div>
           </div>
         </div>
-        <div class="coach-note">Focus on <strong>${SUBJ_LABEL[coachWeakCat] || coachWeakCat}</strong> (${mCount} saved ${mCount === 1 ? 'mistake' : 'mistakes'}). Double-check units before tapping!</div>`;
+        <div class="coach-note">Focus on <strong>${weakLabel}</strong> (${mCount} saved ${mCount === 1 ? 'mistake' : 'mistakes'}). Double-check units before tapping!</div>`;
     }
 
     function renderHome() {
@@ -5820,7 +5822,10 @@
         document.getElementById('authUserName').textContent = uName;
         document.getElementById('authUserEmail').textContent = authUser.email || '';
         const av = document.getElementById('authUserAvatar');
-        if (authUser.photoURL) av.innerHTML = `<img src="${escHtml(authUser.photoURL)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
+        const safePhoto = authUser.photoURL && (/^https:\/\//i.test(authUser.photoURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(authUser.photoURL))
+          ? authUser.photoURL
+          : '';
+        if (safePhoto) av.innerHTML = `<img src="${escHtml(safePhoto)}" alt="${escHtml(uName)}" referrerpolicy="no-referrer" />`;
         else av.textContent = (uName.charAt(0) || 'S').toUpperCase();
       }
       updateSyncBadges();
@@ -6178,15 +6183,40 @@
     }
 
     function compressDoubtPhoto(file) {
-      return new Promise((resolve, reject) => {
+      return new Promise(async (resolve, reject) => {
         if (!file) return reject(new Error('No photo selected.'));
-        const type = String(file.type || '').toLowerCase();
-        const ext = String(file.name || '').toLowerCase().split('.').pop();
+        const name = String(file.name || '').trim().toLowerCase();
+        const type = String(file.type || '').trim().toLowerCase();
+        const parts = name.split('.').filter(Boolean);
+        const ext = parts.length > 1 ? parts[parts.length - 1] : '';
+        const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+        const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+        const dangerousExts = ['php', 'phtml', 'phar', 'js', 'mjs', 'html', 'htm', 'svg', 'svgz', 'xml', 'exe', 'sh', 'py', 'jsp', 'asp', 'aspx', 'cgi'];
+
         if (type.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm'].includes(ext)) {
           return reject(new Error('Videos are not supported. Please select a question photo (JPG, PNG, or WebP).'));
         }
-        if (!type.startsWith('image/') && !['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
-          return reject(new Error('Please select a valid image file.'));
+        if (parts.slice(1).some((seg) => dangerousExts.includes(seg)) || type === 'image/svg+xml') {
+          return reject(new Error('Unsafe file type rejected. Please select a JPG, PNG, or WebP photo.'));
+        }
+        if (!allowedExts.includes(ext) || (!allowedMimes.includes(type) && type !== '')) {
+          return reject(new Error('Please select a valid JPG, PNG, or WebP image file.'));
+        }
+        if (!Number.isFinite(file.size) || file.size <= 0 || file.size > 5 * 1024 * 1024) {
+          return reject(new Error('Photo must be a non-empty image under 5 MB.'));
+        }
+        // Verify binary magic bytes match JPEG / PNG / WebP
+        try {
+          const buf = await file.slice(0, 16).arrayBuffer();
+          const b = new Uint8Array(buf);
+          const isJpeg = b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+          const isPng = b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a;
+          const isWebp = b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+          if (!isJpeg && !isPng && !isWebp) {
+            return reject(new Error('File content is not a valid JPG, PNG, or WebP image.'));
+          }
+        } catch (_) {
+          return reject(new Error('Could not verify photo format. Please try another image.'));
         }
         const objUrl = URL.createObjectURL(file);
         const img = new Image();

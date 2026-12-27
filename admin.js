@@ -178,7 +178,7 @@
 
     box.innerHTML = filtered.map(u => {
       const init = (String(u.displayName || 'L').charAt(0) || 'L').toUpperCase();
-      const av = (u.photoURL && (/^https:\/\//i.test(u.photoURL) || /^data:image\//i.test(u.photoURL)))
+      const av = (u.photoURL && (/^https:\/\//i.test(u.photoURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(u.photoURL)))
         ? `<img src="${esc(u.photoURL)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer" />`
         : esc(init);
       const aiTxt = u.unlimited
@@ -298,7 +298,7 @@
           <span class="pill-soft is-danger tabular">🚩 ${p.reportCount}</span>
         </div>
         <p class="post-text">${esc(p.text)}</p>
-        ${p.imageURL && (/^https:\/\//i.test(p.imageURL) || /^data:image\//i.test(p.imageURL))
+        ${p.imageURL && (/^https:\/\//i.test(p.imageURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(p.imageURL))
           ? `<div class="post-media"><img src="${esc(p.imageURL)}" alt="Reported attachment" loading="lazy" /></div>` : ''}
         <div class="admin-mod-actions">
           <button type="button" class="btn btn-outline btn-sm" data-mod-inspect="${esc(p.id)}">${open ? 'Hide Details' : 'View Reports & Comments'}</button>
@@ -418,7 +418,8 @@
     const plans = fb().PRO_PLANS || {};
     box.innerHTML = adminUpgradeReqs.map(r => {
       const meta = plans[r.planTier] || { label: r.planLabel || r.planTier, price: r.amount || 0, days: r.durationDays || 30, monthlyAiLimit: r.monthlyAiLimit || 150 };
-      const st = String(r.status || 'pending').toLowerCase();
+      const rawSt = String(r.status || 'pending').toLowerCase();
+      const st = ['pending', 'approved', 'rejected'].includes(rawSt) ? rawSt : 'pending';
       const statusPill = st === 'approved'
         ? `<span class="pill-soft" style="color:var(--success);background:var(--success-soft);">Approved</span>`
         : st === 'rejected'

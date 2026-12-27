@@ -10,23 +10,65 @@ service cloud.firestore {
     function isOwner(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
-    // Sole Super Admin — case-insensitive email match works for both
-    // Google Sign-In and Email/Password accounts.
-    // (Ensure ajjubhaibhonu@gmail.com is already registered in Firebase Auth.)
+    // Sole Super Admin — requires verified email token and case-insensitive match
+    // for both Google Sign-In and Email/Password accounts.
+    // (Ensure ajjubhaibhonu@gmail.com is already registered & verified in Firebase Auth.)
     function isAdmin() {
       return isSignedIn()
+        && ('email' in request.auth.token)
         && request.auth.token.email is string
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true
         && request.auth.token.email.lower() == 'ajjubhaibhonu@gmail.com';
+    }
+    // Blocks banned accounts from all non-admin community/profile/AI-cache writes.
+    function isNotBanned() {
+      return isSignedIn() && (
+        !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banned', false) != true
+      );
     }
     function isValidUsername(u) {
       return u is string && u.matches('^[a-z0-9_]{3,20}$');
     }
+    // Size checks run before regexes to short-circuit oversized payloads.
     function isSafeImage(val) {
       return val is string && (
         val == '' ||
-        val.matches('^https://.*') ||
-        (val.matches('^data:image/(jpeg|png|webp);base64,.*') && val.size() <= 380000)
+        (val.size() <= 2048 && val.matches("^https://[^\\s<>\"']+$")) ||
+        (val.size() <= 380000 && val.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=\\s]+$'))
       );
+    }
+    // Date/month helpers (UTC ±1 day / ±1 month covers UTC-12..UTC+14 incl. IST +5:30).
+    function isValidDateStr(s) {
+      return s is string && s.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+    function isRecentTimestamp(ts) {
+      return ts >= timestamp.date(request.time.year(), request.time.month(), request.time.day()) - duration.value(1, 'd')
+        && ts <= timestamp.date(request.time.year(), request.time.month(), request.time.day()) + duration.value(1, 'd');
+    }
+    function isRecentDateStr(s) {
+      return isValidDateStr(s)
+        && isRecentTimestamp(
+          timestamp.date(
+            int(s.split('-')[0]),
+            int(s.split('-')[1]),
+            int(s.split('-')[2])
+          )
+        );
+    }
+    function isValidMonthStr(s) {
+      return s is string && s.matches('^\\d{4}-\\d{2}$');
+    }
+    function isRecentMonthDelta(ym) {
+      return ym >= (request.time.year() * 12 + request.time.month()) - 1
+        && ym <= (request.time.year() * 12 + request.time.month()) + 1;
+    }
+    function isRecentMonthStr(s) {
+      return isValidMonthStr(s)
+        && int(s.split('-')[1]) >= 1
+        && int(s.split('-')[1]) <= 12
+        && isRecentMonthDelta(int(s.split('-')[0]) * 12 + int(s.split('-')[1]));
     }
 
     // ------------------------------------------------------------------------
@@ -41,15 +83,31 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------------
     // 1. Private User Progress, AI Usage Quota, Subscription Plan & Ban Status
-    //    - Owner can read/write own doc; Super Admin can list/read/write any user
+    //    - Owner can read/create/update own doc; ONLY Super Admin can delete
+    //      (prevents banned-user & quota-reset delete+recreate bypass)
     //    - Normal users CANNOT self-upgrade `plan`/`planTier`/`monthlyAiLimit`/`planExpiresAt` or clear `banned`
-    //    - Enforces daily free-tier AI limit ceiling (5/day) in DB rules
+    //    - Enforces daily free-tier AI limit ceiling (5/day), monthly Pro ceiling,
+    //      monotonic counters, recent UTC-windowed rollover dates, and field bounds
     // ------------------------------------------------------------------------
+    function isWithinMonthlyAiLimit(d, count) {
+      return (d.get('plan', 'free') != 'free' && d.get('monthlyAiLimit', 0) > 0 && count <= d.get('monthlyAiLimit', 0))
+        || (d.get('monthlyAiLimit', 0) == 0 && d.get('plan', 'free') == 'pro' && count <= 150)
+        || (d.get('monthlyAiLimit', 0) == 0 && d.get('plan', 'free') == 'premium' && count <= 500)
+        || (d.get('plan', 'free') == 'free' && count == 0);
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
 
       allow create: if isAdmin() || (
         isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'dimagrush_v2', 'dimagrush_medium', 'email', 'displayName', 'photoURL',
+          'plan', 'planTier', 'role', 'isAdmin', 'isPro', 'unlimited', 'unlimitedCredits',
+          'monthlyAiLimit', 'planExpiresAt', 'banned',
+          'aiUsageCount', 'lastAiUsageDate', 'monthlyAiUsageCount', 'lastAiUsageMonth',
+          'updatedAt'
+        ])
         && request.resource.data.get('plan', 'free') == 'free'
         && request.resource.data.get('planTier', 'free') == 'free'
         && request.resource.data.get('role', 'user') == 'user'
@@ -58,14 +116,31 @@ service cloud.firestore {
         && request.resource.data.get('unlimited', false) == false
         && request.resource.data.get('unlimitedCredits', false) == false
         && request.resource.data.get('monthlyAiLimit', 0) == 0
+        && request.resource.data.get('planExpiresAt', null) == null
         && request.resource.data.get('banned', false) == false
+        && request.resource.data.get('email', '') is string
+        && request.resource.data.get('email', '').size() <= 120
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 60
+        && isSafeImage(request.resource.data.get('photoURL', ''))
+        && request.resource.data.get('dimagrush_medium', 'en') in ['en', 'hi']
+        && (!('dimagrush_v2' in request.resource.data) || request.resource.data.dimagrush_v2 is map)
+        && (!('lastAiUsageDate' in request.resource.data) || isRecentDateStr(request.resource.data.lastAiUsageDate))
+        && (!('lastAiUsageMonth' in request.resource.data) || isRecentMonthStr(request.resource.data.lastAiUsageMonth))
         && request.resource.data.get('aiUsageCount', 0) is int
         && request.resource.data.get('aiUsageCount', 0) >= 0
         && request.resource.data.get('aiUsageCount', 0) <= 5
+        && request.resource.data.get('monthlyAiUsageCount', 0) == 0
+        && request.resource.data.updatedAt == request.time
       );
 
       allow update: if isAdmin() || (
         isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'dimagrush_v2', 'dimagrush_medium', 'email', 'displayName', 'photoURL',
+          'aiUsageCount', 'lastAiUsageDate', 'monthlyAiUsageCount', 'lastAiUsageMonth',
+          'updatedAt'
+        ])
         && request.resource.data.get('plan', resource.data.get('plan', 'free'))
            == resource.data.get('plan', 'free')
         && request.resource.data.get('planTier', resource.data.get('planTier', 'free'))
@@ -87,24 +162,74 @@ service cloud.firestore {
         && request.resource.data.get('banned', resource.data.get('banned', false))
            == resource.data.get('banned', false)
         && resource.data.get('banned', false) != true
+        && request.resource.data.get('email', '') is string
+        && request.resource.data.get('email', '').size() <= 120
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 60
+        && isSafeImage(request.resource.data.get('photoURL', ''))
+        && request.resource.data.get('dimagrush_medium', 'en') in ['en', 'hi']
+        && (!('dimagrush_v2' in request.resource.data) || request.resource.data.dimagrush_v2 is map)
+        && (
+          request.resource.data.get('lastAiUsageDate', '') == resource.data.get('lastAiUsageDate', '')
+          || (
+            isRecentDateStr(request.resource.data.get('lastAiUsageDate', ''))
+            && request.resource.data.get('lastAiUsageDate', '') >= resource.data.get('lastAiUsageDate', '')
+          )
+        )
+        && (
+          request.resource.data.get('lastAiUsageMonth', '') == resource.data.get('lastAiUsageMonth', '')
+          || (
+            isRecentMonthStr(request.resource.data.get('lastAiUsageMonth', ''))
+            && request.resource.data.get('lastAiUsageMonth', '') >= resource.data.get('lastAiUsageMonth', '')
+          )
+        )
         && request.resource.data.get('aiUsageCount', 0) is int
         && request.resource.data.get('aiUsageCount', 0) >= 0
         && (
           resource.data.get('plan', 'free') != 'free'
           || request.resource.data.get('aiUsageCount', 0) <= 5
         )
+        && (
+          request.resource.data.get('lastAiUsageDate', '') != resource.data.get('lastAiUsageDate', '')
+          || request.resource.data.get('aiUsageCount', 0) >= resource.data.get('aiUsageCount', 0)
+        )
+        && request.resource.data.get('monthlyAiUsageCount', 0) is int
+        && request.resource.data.get('monthlyAiUsageCount', 0) >= 0
+        && isWithinMonthlyAiLimit(resource.data, request.resource.data.get('monthlyAiUsageCount', 0))
+        && (
+          request.resource.data.get('lastAiUsageMonth', '') != resource.data.get('lastAiUsageMonth', '')
+          || request.resource.data.get('monthlyAiUsageCount', 0) >= resource.data.get('monthlyAiUsageCount', 0)
+        )
+        && request.resource.data.updatedAt == request.time
       );
 
-      allow delete: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
     }
 
     // ------------------------------------------------------------------------
-    // 2. Private Profile Details (Mobile, Email, DOB, Class, Exam, School)
+    // 2. Private Profile Details (Mobile, Email, DOB, Class, Exam, School, Bio)
     //    - STRICT OWNER ONLY — admin.js does not read privateProfiles,
     //      keeping student PII strictly hidden from everyone except the owner.
+    //    - Allowlisted fields with strict string length bounds & server timestamp
     // ------------------------------------------------------------------------
+    function isValidPrivateProfile(data) {
+      return data.keys().hasOnly([
+          'mobile', 'email', 'dob', 'classGrade',
+          'targetExam', 'schoolCoaching', 'bio', 'updatedAt'
+        ])
+        && data.get('mobile', '') is string && data.get('mobile', '').size() <= 20
+        && data.get('email', '') is string && data.get('email', '').size() <= 120
+        && data.get('dob', '') is string && data.get('dob', '').size() <= 16
+        && data.get('classGrade', '') is string && data.get('classGrade', '').size() <= 40
+        && data.get('targetExam', '') is string && data.get('targetExam', '').size() <= 50
+        && data.get('schoolCoaching', '') is string && data.get('schoolCoaching', '').size() <= 100
+        && data.get('bio', '') is string && data.get('bio', '').size() <= 200
+        && data.updatedAt == request.time;
+    }
+
     match /privateProfiles/{uid} {
-      allow read, write: if isOwner(uid);
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidPrivateProfile(request.resource.data);
     }
 
     // ------------------------------------------------------------------------
@@ -113,7 +238,7 @@ service cloud.firestore {
     //    - Anti-spoofing: non-admins CANNOT set or modify `plan`, `planTier`,
     //      `monthlyAiLimit`, `planExpiresAt`, or `role`.
     //      ONLY isAdmin() can assign role=='admin' or activate/upgrade Pro plans.
-    //    - 4-bucket XP fields validated as non-negative numbers
+    //    - 4-bucket XP fields validated as non-negative bounded numbers
     // ------------------------------------------------------------------------
     function isValidPublicProfileFields(data, uid) {
       return data.uid == uid
@@ -131,11 +256,16 @@ service cloud.firestore {
         && data.displayName.size() <= 60
         && isSafeImage(data.get('photoURL', ''))
         && (data.get('username', '') == '' || isValidUsername(data.username))
-        && data.get('dailyXP', 0) >= 0
-        && data.get('weeklyXP', 0) >= 0
-        && data.get('monthlyXP', 0) >= 0
-        && data.get('totalXP', 0) >= 0
-        && data.get('streak', 0) >= 0;
+        && data.get('lastDailyKey', '') is string && data.get('lastDailyKey', '').size() <= 16
+        && data.get('lastWeeklyKey', '') is string && data.get('lastWeeklyKey', '').size() <= 16
+        && data.get('lastMonthlyKey', '') is string && data.get('lastMonthlyKey', '').size() <= 16
+        && data.get('lastActiveDate', '') is string && data.get('lastActiveDate', '').size() <= 16
+        && data.get('dailyXP', 0) is number && data.get('dailyXP', 0) >= 0 && data.get('dailyXP', 0) <= 10000000
+        && data.get('weeklyXP', 0) is number && data.get('weeklyXP', 0) >= 0 && data.get('weeklyXP', 0) <= 10000000
+        && data.get('monthlyXP', 0) is number && data.get('monthlyXP', 0) >= 0 && data.get('monthlyXP', 0) <= 10000000
+        && data.get('totalXP', 0) is number && data.get('totalXP', 0) >= 0 && data.get('totalXP', 0) <= 10000000
+        && data.get('streak', 0) is number && data.get('streak', 0) >= 0 && data.get('streak', 0) <= 10000
+        && data.updatedAt == request.time;
     }
 
     match /publicProfiles/{uid} {
@@ -143,14 +273,18 @@ service cloud.firestore {
 
       allow create: if isAdmin() || (
         isOwner(uid)
+        && isNotBanned()
         && isValidPublicProfileFields(request.resource.data, uid)
         && request.resource.data.get('plan', 'free') == 'free'
         && request.resource.data.get('planTier', 'free') == 'free'
+        && request.resource.data.get('monthlyAiLimit', 0) == 0
+        && request.resource.data.get('planExpiresAt', null) == null
         && request.resource.data.get('role', 'user') == 'user'
       );
 
       allow update: if isAdmin() || (
         isOwner(uid)
+        && isNotBanned()
         && isValidPublicProfileFields(request.resource.data, uid)
         && request.resource.data.get('plan', resource.data.get('plan', 'free'))
            == resource.data.get('plan', 'free')
@@ -164,102 +298,314 @@ service cloud.firestore {
            == resource.data.get('role', 'user')
       );
 
-      allow delete: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
     }
 
     // ------------------------------------------------------------------------
     // 3b. Pro Plan Upgrade Requests (UPI Payment Verification Queue)
-    //     - Signed-in users can create their own pending request ONLY
+    //     - Non-banned signed-in users can create their own pending request ONLY
+    //     - Exact server-side tuple binding for planTier/amount/durationDays/monthlyAiLimit
     //     - Users can read their own requests; ONLY Super Admin can read all,
     //       approve, reject, or delete requests.
     // ------------------------------------------------------------------------
+    function isValidUpgradePlanTuple(data) {
+      return data.amount is int
+        && data.durationDays is int
+        && data.monthlyAiLimit is int
+        && (
+          (data.planTier == 'monthly' && data.amount == 49 && data.durationDays == 30 && data.monthlyAiLimit == 150) ||
+          (data.planTier == 'quarterly' && data.amount == 99 && data.durationDays == 90 && data.monthlyAiLimit == 150) ||
+          (data.planTier == 'halfyearly' && data.amount == 149 && data.durationDays == 180 && data.monthlyAiLimit == 250) ||
+          (data.planTier == 'yearly' && data.amount == 249 && data.durationDays == 365 && data.monthlyAiLimit == 500)
+        );
+    }
+
     match /upgradeRequests/{reqId} {
       allow create: if isSignedIn()
+        && isNotBanned()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'username', 'email',
+          'planTier', 'planLabel', 'amount', 'durationDays', 'monthlyAiLimit',
+          'utr', 'upiId', 'status', 'createdAt'
+        ])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.planTier in ['monthly', 'quarterly', 'halfyearly', 'yearly']
-        && request.resource.data.amount in [49, 99, 149, 249]
+        && isValidUpgradePlanTuple(request.resource.data)
+        && request.resource.data.upiId == '7307475143-2@ibl'
         && request.resource.data.utr is string
-        && request.resource.data.utr.size() >= 6
-        && request.resource.data.utr.size() <= 40;
+        && request.resource.data.utr.matches('^[A-Za-z0-9_-]{8,40}$')
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 60
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && (
+          (('email' in request.auth.token) && request.auth.token.email is string && request.resource.data.email == request.auth.token.email)
+          || ((!('email' in request.auth.token) || !(request.auth.token.email is string)) && request.resource.data.email == '')
+        )
+        && request.resource.data.planLabel is string
+        && request.resource.data.planLabel.size() <= 40
+        && request.resource.data.createdAt == request.time;
       allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
 
     // ------------------------------------------------------------------------
     // 4. Unique Username Registry
-    //    - Prevents duplicate usernames across accounts
+    //    - Prevents duplicate usernames across accounts and uid/field tampering
     // ------------------------------------------------------------------------
     match /usernames/{username} {
       allow read: if true;
 
-      allow create: if isSignedIn()
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && isNotBanned()
         && isValidUsername(username)
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.username == username
-        && !exists(/databases/$(database)/documents/usernames/$(username));
+        && request.resource.data.updatedAt == request.time
+        && !exists(/databases/$(database)/documents/usernames/$(username))
+      );
 
-      allow update, delete: if isAdmin() || (
-        isSignedIn() && resource.data.uid == request.auth.uid
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && isNotBanned()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username == username
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow delete: if isAdmin() || (
+        isSignedIn() && isNotBanned() && resource.data.uid == request.auth.uid
       );
     }
 
     // ------------------------------------------------------------------------
     // 5. Community Study Feed Posts (Max 300 chars, Image Only, No Videos)
     // ------------------------------------------------------------------------
+    function isInitialReactionMap(rc) {
+      return rc is map
+        && rc.keys().hasOnly(['like', 'love', 'fire', 'bulb', 'clap'])
+        && rc.get('like', 0) is int && rc.get('like', 0) == 0
+        && rc.get('love', 0) is int && rc.get('love', 0) == 0
+        && rc.get('fire', 0) is int && rc.get('fire', 0) == 0
+        && rc.get('bulb', 0) is int && rc.get('bulb', 0) == 0
+        && rc.get('clap', 0) is int && rc.get('clap', 0) == 0;
+    }
+
+    function rDelta(newMap, oldMap, k) {
+      return newMap.get(k, 0) - oldMap.get(k, 0);
+    }
+
+    function expectedKeyMatches(newMap, oldMap, k, oldType, newType) {
+      return (newMap.get(k, 0) is int && newMap.get(k, 0) >= 0)
+        && (
+          (oldType == newType && rDelta(newMap, oldMap, k) == 0)
+          || (oldType != newType && k == oldType && rDelta(newMap, oldMap, k) == -1)
+          || (oldType != newType && k == newType && rDelta(newMap, oldMap, k) == 1)
+          || (oldType != newType && k != oldType && k != newType && rDelta(newMap, oldMap, k) == 0)
+        );
+    }
+
+    function isValidReactionTransition(newMap, oldMap, oldType, newType) {
+      return newMap is map
+        && newMap.keys().hasOnly(['like', 'love', 'fire', 'bulb', 'clap'])
+        && expectedKeyMatches(newMap, oldMap, 'like', oldType, newType)
+        && expectedKeyMatches(newMap, oldMap, 'love', oldType, newType)
+        && expectedKeyMatches(newMap, oldMap, 'fire', oldType, newType)
+        && expectedKeyMatches(newMap, oldMap, 'bulb', oldType, newType)
+        && expectedKeyMatches(newMap, oldMap, 'clap', oldType, newType);
+    }
+
+    function isValidReactionUpdate(postId, newMap, oldMap) {
+      return (
+        !exists(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
+        && isValidReactionTransition(
+          newMap, oldMap, '',
+          getAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type
+        )
+      ) || (
+        exists(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
+        && !existsAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
+        && isValidReactionTransition(
+          newMap, oldMap,
+          get(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type, ''
+        )
+      ) || (
+        exists(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
+        && isValidReactionTransition(
+          newMap, oldMap,
+          get(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type,
+          getAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type
+        )
+      );
+    }
+
+    function isValidReportIncrement(postId) {
+      return request.auth.uid != resource.data.authorUid
+        && request.resource.data.reportCount is int
+        && request.resource.data.reportCount == resource.data.get('reportCount', 0) + 1
+        && !exists(/databases/$(database)/documents/posts/$(postId)/reports/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/posts/$(postId)/reports/$(request.auth.uid));
+    }
+
     match /posts/{postId} {
       allow read: if true;
 
       allow create: if isSignedIn()
+        && isNotBanned()
+        && request.resource.data.keys().hasOnly([
+          'authorUid', 'authorName', 'authorUsername', 'authorPhoto',
+          'text', 'imageURL', 'reactionCounts', 'commentCount', 'reportCount', 'createdAt'
+        ])
         && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.get('authorName', '') is string
+        && request.resource.data.get('authorName', '').size() <= 60
+        && request.resource.data.get('authorUsername', '') is string
+        && request.resource.data.get('authorUsername', '').size() <= 20
+        && isSafeImage(request.resource.data.get('authorPhoto', ''))
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1
         && request.resource.data.text.size() <= 300
         && isSafeImage(request.resource.data.get('imageURL', ''))
+        && isInitialReactionMap(request.resource.data.get('reactionCounts', {}))
         && request.resource.data.get('commentCount', 0) == 0
-        && request.resource.data.get('reportCount', 0) == 0;
+        && request.resource.data.get('reportCount', 0) == 0
+        && request.resource.data.createdAt == request.time;
 
-      // Signed-in users may only update engagement counters (reactions/comments/reports)
+      // Non-banned signed-in users may only update engagement counters with
+      // atomic subcollection consistency via existsAfter()/getAfter().
       allow update: if isAdmin() || (
         isSignedIn()
+        && isNotBanned()
         && request.resource.data.diff(resource.data).affectedKeys()
            .hasOnly(['reactionCounts', 'commentCount', 'reportCount'])
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['commentCount'])
+          || (
+            request.resource.data.commentCount is int
+            && request.resource.data.commentCount >= 0
+            && request.resource.data.commentCount >= resource.data.get('commentCount', 0) - 1
+            && request.resource.data.commentCount <= resource.data.get('commentCount', 0) + 1
+          )
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reportCount'])
+          || isValidReportIncrement(postId)
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reactionCounts'])
+          || isValidReactionUpdate(
+            postId,
+            request.resource.data.reactionCounts,
+            resource.data.get('reactionCounts', {})
+          )
+        )
       );
 
       allow delete: if isAdmin() || (
-        isSignedIn() && resource.data.authorUid == request.auth.uid
+        isSignedIn() && isNotBanned() && resource.data.authorUid == request.auth.uid
       );
 
-      // Per-user reactions (1 reaction per user per post)
+      // Per-user reactions (1 reaction per user per post; owner/admin readable;
+      // atomically bound to parent post reactionCounts via get()/getAfter())
       match /reactions/{uid} {
-        allow read: if true;
-        allow create, update: if isOwner(uid)
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid)
+          && isNotBanned()
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && existsAfter(/databases/$(database)/documents/posts/$(postId))
+          && request.resource.data.keys().hasOnly(['uid', 'type', 'updatedAt'])
           && request.resource.data.uid == uid
-          && request.resource.data.type in ['like', 'love', 'fire', 'bulb', 'clap'];
-        allow delete: if isOwner(uid) || isAdmin();
+          && request.resource.data.type in ['like', 'love', 'fire', 'bulb', 'clap']
+          && request.resource.data.updatedAt == request.time
+          && isValidReactionTransition(
+            getAfter(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
+            get(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
+            '',
+            request.resource.data.type
+          );
+        allow update: if isOwner(uid)
+          && isNotBanned()
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && existsAfter(/databases/$(database)/documents/posts/$(postId))
+          && request.resource.data.keys().hasOnly(['uid', 'type', 'updatedAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.type in ['like', 'love', 'fire', 'bulb', 'clap']
+          && request.resource.data.updatedAt == request.time
+          && isValidReactionTransition(
+            getAfter(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
+            get(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
+            resource.data.type,
+            request.resource.data.type
+          );
+        allow delete: if isAdmin() || (
+          isOwner(uid)
+          && isNotBanned()
+          && (
+            !existsAfter(/databases/$(database)/documents/posts/$(postId))
+            || (
+              exists(/databases/$(database)/documents/posts/$(postId))
+              && isValidReactionTransition(
+                getAfter(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
+                get(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
+                resource.data.type,
+                ''
+              )
+            )
+          )
+        );
       }
 
       // Comments (max 200 chars, delete by comment author, post author, or Admin)
       match /comments/{commentId} {
         allow read: if true;
         allow create: if isSignedIn()
+          && isNotBanned()
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && request.resource.data.keys().hasOnly([
+            'authorUid', 'authorName', 'authorUsername', 'authorPhoto', 'text', 'createdAt'
+          ])
           && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.get('authorName', '') is string
+          && request.resource.data.get('authorName', '').size() <= 60
+          && request.resource.data.get('authorUsername', '') is string
+          && request.resource.data.get('authorUsername', '').size() <= 20
+          && isSafeImage(request.resource.data.get('authorPhoto', ''))
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
-          && request.resource.data.text.size() <= 200;
-        allow delete: if isAdmin() || (isSignedIn() && (
+          && request.resource.data.text.size() <= 200
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isAdmin() || (isSignedIn() && isNotBanned() && (
           resource.data.authorUid == request.auth.uid ||
-          get(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid
+          (
+            exists(/databases/$(database)/documents/posts/$(postId))
+            && get(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid
+          )
         ));
       }
 
-      // Post Reports (1 report per user per post; ONLY Super Admin can read/delete!)
+      // Post Reports (1 report per user per post; owner can get own, ONLY Admin can list/delete!)
       match /reports/{reporterUid} {
         allow create: if isOwner(reporterUid)
+          && isNotBanned()
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && get(/databases/$(database)/documents/posts/$(postId)).data.authorUid != request.auth.uid
+          && request.resource.data.keys().hasOnly(['reporterUid', 'reason', 'createdAt'])
           && request.resource.data.reporterUid == reporterUid
           && request.resource.data.reason is string
-          && request.resource.data.reason.size() <= 120;
-        allow read, delete: if isAdmin();
+          && request.resource.data.reason.size() >= 1
+          && request.resource.data.reason.size() <= 120
+          && request.resource.data.createdAt == request.time;
+        allow get: if isAdmin() || isOwner(reporterUid);
+        allow list: if isAdmin();
+        allow delete: if isAdmin();
         allow update: if false;
       }
     }
@@ -275,19 +621,23 @@ service cloud.firestore {
     // ------------------------------------------------------------------------
     // 6. Shared Quiz AI Explanation Cache (Text Quiz Doubts ONLY — No Photos!)
     //    - Readable by everyone so cached explanations load with zero API cost
-    //    - Create-only for signed-in users with strict key allow-list & 8KB cap
-    //    - Immutable (no update/delete) to prevent tampering or vandalism
+    //    - Create-only for non-banned signed-in users with strict allow-list,
+    //      docId regex, language enum, server timestamp & 8KB cap
+    //    - No updates; ONLY Super Admin can delete bad cache entries
     // ------------------------------------------------------------------------
     match /aiExplanationCache/{docId} {
       allow read: if true;
-      allow create: if request.auth != null
+      allow create: if isSignedIn()
+        && isNotBanned()
+        && docId.matches('^[a-z0-9_-]{8,140}$')
         && request.resource.data.keys().hasOnly(['explanation', 'language', 'createdAt'])
         && request.resource.data.explanation is string
         && request.resource.data.explanation.size() >= 1
         && request.resource.data.explanation.size() <= 8000
-        && request.resource.data.language is string
-        && request.resource.data.language.size() <= 32;
-      allow update, delete: if false;
+        && request.resource.data.language in ['hinglish', 'english']
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // Default deny everything else

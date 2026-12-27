@@ -63,7 +63,7 @@ const firebaseConfig = {
    ============================================================================ */
 const ADMIN_EMAIL = 'ajjubhaibhonu@gmail.com';
 function isAdminUser(user) {
-  return !!(user && user.email && String(user.email).trim().toLowerCase() === ADMIN_EMAIL);
+  return !!(user && user.emailVerified === true && user.email && String(user.email).trim().toLowerCase() === ADMIN_EMAIL);
 }
 
 /* ============================================================================
@@ -297,25 +297,63 @@ function defaultUsernameFromUser(user) {
    (safely below the 380,000 char ceiling in firestore.rules).
    ============================================================================ */
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+const DANGEROUS_EXTS = ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'php7', 'js', 'mjs', 'cjs', 'html', 'htm', 'xhtml', 'svg', 'svgz', 'xml', 'exe', 'bat', 'cmd', 'sh', 'py', 'rb', 'pl', 'jsp', 'asp', 'aspx', 'cgi', 'htaccess'];
 const MAX_RAW_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB raw phone-photo limit
 const MAX_DATA_URL_CHARS = 295000;           // Safely under firestore.rules 380,000 limit
 
 function validateImageFile(file) {
   if (!file) return { ok: false, error: 'No file selected.' };
-  const type = String(file.type || '').toLowerCase();
-  const ext = (file.name || '').toLowerCase().split('.').pop();
+  const name = String(file.name || '').trim().toLowerCase();
+  const type = String(file.type || '').trim().toLowerCase();
+  const parts = name.split('.').filter(Boolean);
+  const ext = parts.length > 1 ? parts[parts.length - 1] : '';
+  const hasDangerousSegment = parts.slice(1).some((seg) => DANGEROUS_EXTS.includes(seg));
+
   if (type.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v', '3gp'].includes(ext)) {
     return { ok: false, error: 'Video uploads are disabled. Please upload a JPG, PNG, or WebP image (max 5 MB).' };
   }
-  const extOk = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
-  if (!ALLOWED_IMAGE_TYPES.includes(type) && !(type === '' && extOk)) {
+  if (hasDangerousSegment || type === 'image/svg+xml') {
+    return { ok: false, error: 'Unsafe file type rejected. Only JPG, PNG, and WebP photos are allowed.' };
+  }
+  const extOk = ALLOWED_IMAGE_EXTS.includes(ext);
+  const mimeOk = ALLOWED_IMAGE_TYPES.includes(type);
+  // Require valid image extension AND valid MIME (or empty MIME from certain mobile pickers with safe ext)
+  if (!extOk || (!mimeOk && type !== '')) {
     return { ok: false, error: 'Only JPG, PNG, and WebP images are allowed.' };
+  }
+  if (!Number.isFinite(file.size) || file.size <= 0) {
+    return { ok: false, error: 'Selected image file is empty.' };
   }
   if (file.size > MAX_RAW_IMAGE_BYTES) {
     const mb = (file.size / (1024 * 1024)).toFixed(2);
     return { ok: false, error: `Image is too large (${mb} MB). Maximum allowed size is 5 MB.` };
   }
   return { ok: true };
+}
+
+async function verifyImageMagicBytes(file) {
+  if (!file || typeof file.slice !== 'function') return true;
+  try {
+    const buf = await file.slice(0, 16).arrayBuffer();
+    const b = new Uint8Array(buf);
+    if (b.length < 12) return false;
+    // JPEG: FF D8 FF
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return true;
+    // PNG: 89 50 4E 47 0D 0A 1A 0A
+    if (
+      b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 &&
+      b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a
+    ) return true;
+    // WebP: RIFF....WEBP
+    if (
+      b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+      b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
+    ) return true;
+    return false;
+  } catch (_) {
+    return false;
+  }
 }
 
 function drawToCanvas(img, sx, sy, sw, sh, tw, th) {
@@ -332,6 +370,8 @@ function drawToCanvas(img, sx, sy, sw, sh, tw, th) {
 async function compressImageFile(file, opts = {}) {
   const check = validateImageFile(file);
   if (!check.ok) throw new Error(check.error);
+  const magicOk = await verifyImageMagicBytes(file);
+  if (!magicOk) throw new Error('File content is not a valid JPG, PNG, or WebP image.');
 
   const initialMaxSide = opts.maxSide || 1080;
   const targetMaxChars = Math.min(opts.maxChars || MAX_DATA_URL_CHARS, MAX_DATA_URL_CHARS);
@@ -563,14 +603,16 @@ async function flushSaveNow(user, data) {
     const medium = clean.medium === 'hi' ? 'hi' : 'en';
     const today = getDailyKey();
     const aiDate = clean.lastAiUsageDate || today;
-    const aiCount = aiDate === today ? Math.max(0, Number(clean.aiUsageCount || 0)) : 0;
+    const localAiCount = aiDate === today ? Math.max(0, Number(clean.aiUsageCount || 0)) : 0;
+    const cachedTodayCount = cachedAiUsage.date === today ? Math.max(0, Number(cachedAiUsage.count || 0)) : 0;
+    const aiCount = Math.max(localAiCount, cachedTodayCount);
 
     // Note: Do NOT overwrite server-managed `plan` from client! Only set on initial creation via merge-safe omission when already loaded.
     const userPayload = {
       dimagrush_v2: clean,
       dimagrush_medium: medium,
-      email: user.email || '',
-      displayName: cachedPublicProfile?.displayName || user.displayName || '',
+      email: String(user.email || '').slice(0, 120),
+      displayName: String(cachedPublicProfile?.displayName || user.displayName || '').slice(0, 60),
       photoURL: cachedPublicProfile?.photoURL || user.photoURL || '',
       aiUsageCount: aiCount,
       lastAiUsageDate: today,
@@ -756,8 +798,6 @@ async function ensureDefaultPublicProfile(user, localSave) {
         lastAiUsageDate: getDailyKey(),
         updatedAt: serverTimestamp()
       }, { merge: true });
-    } else if (!uDoc.data().plan) {
-      await setDoc(userRef, { plan: 'free' }, { merge: true });
     }
 
     cachedPublicProfile = (await getDoc(pubRef)).data() || null;
@@ -1005,8 +1045,8 @@ async function submitUpgradeRequest({ planTier, utr }) {
   const tier = PRO_PLANS[planTier];
   if (!tier) throw new Error('Please select a valid Pro plan.');
   const cleanUtr = String(utr || '').trim().replace(/\s+/g, '');
-  if (cleanUtr.length < 6 || cleanUtr.length > 40) {
-    throw new Error('Please enter a valid UPI Transaction ID / UTR (6–40 characters).');
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(cleanUtr)) {
+    throw new Error('Please enter a valid UPI Transaction ID / UTR (8–40 alphanumeric characters).');
   }
   const displayName = (cachedPublicProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Learner')).slice(0, 60);
   const username = cachedPublicProfile?.username || '';
@@ -1133,8 +1173,11 @@ async function createPost({ text, imageFile }) {
   let imageURL = '';
   if (imageFile) {
     const compressed = await compressImageFile(imageFile, { maxSide: 1080, maxChars: 295000, squareCrop: false });
-    const ts = Date.now();
-    imageURL = await uploadCompressedImage(`posts/${currentUser.uid}/${ts}.${compressed.ext}`, compressed, 295000);
+    const randId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    const safeExt = ['jpg', 'jpeg', 'png', 'webp'].includes(compressed.ext) ? compressed.ext : 'jpg';
+    imageURL = await uploadCompressedImage(`posts/${currentUser.uid}/${randId}.${safeExt}`, compressed, 295000);
   }
 
   const authorName = (cachedPublicProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Learner')).slice(0, 60);
@@ -1270,19 +1313,23 @@ async function addComment(postId, text) {
   const authorName = (cachedPublicProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Learner')).slice(0, 60);
   const authorUsername = cachedPublicProfile?.username || '';
   const authorPhoto = cachedPublicProfile?.photoURL || currentUser.photoURL || '';
+  const pRef = doc(db, 'posts', postId);
+  const cRef = doc(collection(db, 'posts', postId, 'comments'));
 
-  const cRef = await addDoc(collection(db, 'posts', postId, 'comments'), {
-    authorUid: currentUser.uid,
-    authorName,
-    authorUsername,
-    authorPhoto,
-    text: cleanText,
-    createdAt: serverTimestamp()
+  await runTransaction(db, async (tx) => {
+    const pSnap = await tx.get(pRef);
+    if (!pSnap.exists()) throw new Error('Post no longer exists.');
+    const curCount = Math.max(0, Number(pSnap.data().commentCount || 0));
+    tx.set(cRef, {
+      authorUid: currentUser.uid,
+      authorName,
+      authorUsername,
+      authorPhoto,
+      text: cleanText,
+      createdAt: serverTimestamp()
+    });
+    tx.update(pRef, { commentCount: curCount + 1 });
   });
-
-  try {
-    await setDoc(doc(db, 'posts', postId), { commentCount: increment(1) }, { merge: true });
-  } catch (_) {}
 
   return {
     id: cRef.id,
@@ -1297,34 +1344,43 @@ async function addComment(postId, text) {
 
 async function deleteComment(postId, commentId) {
   if (!db || !currentUser) throw new Error('Please sign in.');
-  await deleteDoc(doc(db, 'posts', postId, 'comments', commentId));
-  try {
-    const pRef = doc(db, 'posts', postId);
-    await runTransaction(db, async (tx) => {
-      const pSnap = await tx.get(pRef);
-      if (!pSnap.exists()) return;
+  const pRef = doc(db, 'posts', postId);
+  const cRef = doc(db, 'posts', postId, 'comments', commentId);
+  await runTransaction(db, async (tx) => {
+    const [pSnap, cSnap] = await Promise.all([tx.get(pRef), tx.get(cRef)]);
+    if (!cSnap.exists()) return;
+    tx.delete(cRef);
+    if (pSnap.exists()) {
       const cur = Math.max(0, Number(pSnap.data().commentCount || 0) - 1);
       tx.update(pRef, { commentCount: cur });
-    });
-  } catch (_) {}
+    }
+  });
   return true;
 }
 
 async function reportPost(postId, reason = 'Inappropriate content') {
   if (!db || !currentUser) throw new Error('Please sign in to report posts.');
+  const cleanReason = String(reason || 'Inappropriate content').trim().slice(0, 120) || 'Inappropriate content';
+  const pRef = doc(db, 'posts', postId);
   const rRef = doc(db, 'posts', postId, 'reports', currentUser.uid);
-  const existing = await getDoc(rRef);
-  if (existing.exists()) {
-    throw new Error('You have already reported this post.');
-  }
-  await setDoc(rRef, {
-    reporterUid: currentUser.uid,
-    reason: String(reason || 'Inappropriate content').slice(0, 120),
-    createdAt: serverTimestamp()
+
+  await runTransaction(db, async (tx) => {
+    const [pSnap, rSnap] = await Promise.all([tx.get(pRef), tx.get(rRef)]);
+    if (!pSnap.exists()) throw new Error('Post no longer exists.');
+    if (pSnap.data().authorUid === currentUser.uid) {
+      throw new Error('You cannot report your own post.');
+    }
+    if (rSnap.exists()) {
+      throw new Error('You have already reported this post.');
+    }
+    const curReports = Math.max(0, Number(pSnap.data().reportCount || 0));
+    tx.set(rRef, {
+      reporterUid: currentUser.uid,
+      reason: cleanReason,
+      createdAt: serverTimestamp()
+    });
+    tx.update(pRef, { reportCount: curReports + 1 });
   });
-  try {
-    await setDoc(doc(db, 'posts', postId), { reportCount: increment(1) }, { merge: true });
-  } catch (_) {}
   return true;
 }
 
@@ -1683,9 +1739,20 @@ async function adminUpdateUserPlan(uid, planOrTier) {
 
 async function adminApproveUpgradeRequest(reqId, uid, planTier) {
   if (!db || !isAdminUser(currentUser)) throw new Error('Admin access required.');
-  const tier = PRO_PLANS[String(planTier || 'monthly').toLowerCase()] || PRO_PLANS.monthly;
+  const tierKey = String(planTier || '').toLowerCase();
+  const tier = PRO_PLANS[tierKey];
+  if (!tier) throw new Error('Invalid Pro plan tier.');
+  const reqRef = doc(db, 'upgradeRequests', reqId);
+  const reqSnap = await getDoc(reqRef);
+  if (!reqSnap.exists()) throw new Error('Upgrade request not found.');
+  const reqData = reqSnap.data() || {};
+  if (reqData.status !== 'pending') throw new Error(`Request is already ${reqData.status || 'processed'}.`);
+  if (reqData.uid !== uid) throw new Error('Request UID mismatch.');
+  if (reqData.planTier !== tier.tier || Number(reqData.amount) !== tier.price) {
+    throw new Error('Request plan/amount mismatch against server pricing.');
+  }
   const res = await adminUpdateUserPlan(uid, tier.tier);
-  await setDoc(doc(db, 'upgradeRequests', reqId), {
+  await setDoc(reqRef, {
     status: 'approved',
     reviewedBy: currentUser.email || '',
     reviewedAt: serverTimestamp(),

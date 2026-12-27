@@ -50,7 +50,7 @@
 
   function avatarHtml(photoURL, name, cls = 'lb-avatar') {
     const init = (String(name || 'L').trim().charAt(0) || 'L').toUpperCase();
-    if (photoURL && (/^https:\/\//i.test(photoURL) || /^data:image\//i.test(photoURL))) {
+    if (photoURL && (/^https:\/\//i.test(photoURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(photoURL))) {
       return `<div class="${cls}"><img src="${esc(photoURL)}" alt="${esc(name || 'User')}" referrerpolicy="no-referrer" loading="lazy" /></div>`;
     }
     return `<div class="${cls}">${esc(init)}</div>`;
@@ -446,7 +446,7 @@
 
         <p class="post-text">${esc(p.text)}</p>
 
-        ${p.imageURL && (/^https:\/\//i.test(p.imageURL) || /^data:image\//i.test(p.imageURL))
+        ${p.imageURL && (/^https:\/\//i.test(p.imageURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(p.imageURL))
           ? `<div class="post-media"><img src="${esc(p.imageURL)}" alt="Study post attachment" loading="lazy" /></div>`
           : ''}
 
