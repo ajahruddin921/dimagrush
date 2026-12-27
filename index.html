@@ -8,7 +8,7 @@
   <meta name="author" content="Ajahruddin" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="VPsrpffD8DT57cV2R3LDsb7j2wggoPp1ZIKGRn5YNYc" />
-  <meta name="theme-color" content="#0a0f0d" />
+  <meta name="theme-color" content="#06070A" />
   <meta property="og:title" content="DimagRush — Smart Daily Practice for JEE, NEET, School & Languages" />
   <meta property="og:description" content="Sharpen PCM, PCB, JEE/NEET, Govt Exams & 7 Languages with track-isolated progress, gamified 3D quizzes, Mistake Notebook, and Gemini AI Doubt Solver." />
   <meta property="og:type" content="website" />
@@ -38,10 +38,13 @@
   <script>
     (function () {
       try {
-        if (localStorage.getItem('dimagrush_theme') === 'dark') {
+        var savedTheme = localStorage.getItem('dimagrush_theme');
+        if (savedTheme !== 'light') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
     })();
   </script>
 </head>
@@ -259,6 +262,7 @@
       <symbol id="i-ios-share" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/></symbol>
       <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
       <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.29 3.86-8.4 14.55A2 2 0 0 0 3.62 21h16.76a2 2 0 0 0 1.73-2.59l-8.4-14.55a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-snapchat" viewBox="0 0 24 24"><path d="M12 3.2c-2.9 0-4.7 2.1-4.7 5.2v2c-.5.1-1.1-.1-1.5-.3-.3-.1-.7 0-.8.3-.1.4.1.8.5 1 .5.2.9.4 1 .7.1.3-.1.8-.8 1.5-.7.7-1.5 1.1-2.2 1.3-.3.1-.5.4-.4.7.1.4.6.6 1.5.8.2.1.4.3.5.7.1.3.4.5.8.4.4-.1 1-.1 1.6.1.6.2 1.1.7 1.8 1.1.7.4 1.5.8 2.7.8s2-.4 2.7-.8c.7-.4 1.2-.9 1.8-1.1.6-.2 1.2-.2 1.6-.1.4.1.7-.1.8-.4.1-.4.3-.6.5-.7.9-.2 1.4-.4 1.5-.8.1-.3-.1-.6-.4-.7-.7-.2-1.5-.6-2.2-1.3-.7-.7-.9-1.2-.8-1.5.1-.3.5-.5 1-.7.4-.2.6-.6.5-1-.1-.3-.5-.4-.8-.3-.4.2-1 .4-1.5.3v-2c0-3.1-1.8-5.2-4.7-5.2Z"/></symbol>
     </defs>
   </svg>
 
@@ -358,6 +362,94 @@
     <!-- TAB 1: LEARN (HOME)                                                 -->
     <!-- =================================================================== -->
     <main id="homeView" class="app-screen">
+      <!-- FULL-BLEED ATMOSPHERIC STUDY HERO (Visual Hierarchy #1 & Full-Bleed #4) -->
+      <section class="hero-card hero-atmospheric" aria-label="Daily study overview">
+        <div class="hero-horizon-glow" aria-hidden="true"></div>
+        <div class="hero-atmo-inner">
+          <div class="hero-atmo-top">
+            <div class="hero-badges">
+              <span id="heroStreamBadge" class="hero-tag is-accent">PCM + IQ</span>
+              <span id="heroGoalBadge" class="hero-tag">Class 9–10</span>
+            </div>
+            <span id="heroGoalStatus" class="hero-status-chip tabular">Goal 0%</span>
+          </div>
+
+          <div class="hero-metric-band">
+            <div class="hero-metric-primary">
+              <div class="hero-micro-label">DAILY STREAK</div>
+              <div class="hero-display-line">
+                <span id="heroStreakVal" class="hero-display-num mono tabular">0</span>
+                <span id="heroStreakUnit" class="hero-display-unit">days</span>
+              </div>
+              <h1 id="stageTitle" class="hero-title">Stage 1 · PCM Track</h1>
+              <p id="stageSub" class="hero-sub">Zero-repeat Maths, Physics, Chemistry &amp; IQ.</p>
+            </div>
+
+            <div class="hero-arc-wrap" aria-hidden="true">
+              <svg class="hero-arc-svg" viewBox="0 0 120 120" width="112" height="112">
+                <defs>
+                  <linearGradient id="heroArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#059669" />
+                    <stop offset="60%" stop-color="#10B981" />
+                    <stop offset="100%" stop-color="#6EE7B7" />
+                  </linearGradient>
+                </defs>
+                <circle class="hero-arc-track" cx="60" cy="60" r="48" />
+                <circle id="heroGoalArc" class="hero-arc-fill" cx="60" cy="60" r="48" stroke="url(#heroArcGrad)" stroke-dasharray="301.59" stroke-dashoffset="286" />
+              </svg>
+              <div class="hero-arc-center">
+                <span id="heroGoalPct" class="hero-arc-val mono tabular">0%</span>
+                <span class="hero-arc-cap">Goal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stats-strip">
+            <div class="hero-stat-cell">
+              <span class="hero-stat-label">Today XP</span>
+              <span id="heroTodayXp" class="hero-stat-val mono tabular">0</span>
+            </div>
+            <div class="hero-stat-cell">
+              <span class="hero-stat-label">Study Time</span>
+              <span id="heroStudyTime" class="hero-stat-val mono tabular">0:00</span>
+            </div>
+            <div class="hero-stat-cell">
+              <span class="hero-stat-label">Stage Done</span>
+              <span id="heroStageDone" class="hero-stat-val mono tabular">0/10</span>
+            </div>
+          </div>
+
+          <div class="hero-cta">
+            <button id="quickPlayBtn" type="button" class="btn btn-hero btn-block btn-lg">
+              <span>Start Level <span id="quickPlayCode" class="mono tabular">1.1</span></span>
+              <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DISMISSIBLE FROSTED-GLASS SNAPCHAT FOLLOW BANNER -->
+      <aside id="snapPromoBanner" class="snap-banner hidden" role="region" aria-label="Follow DimagRush on Snapchat">
+        <div class="snap-banner-left">
+          <div class="snap-icon-badge" aria-hidden="true">
+            <svg class="icon icon-fill" viewBox="0 0 24 24"><use href="#i-snapchat"/></svg>
+          </div>
+          <div class="snap-banner-copy">
+            <div class="snap-banner-title-row">
+              <span id="snapBannerTitle" class="snap-banner-title">Daily Tricks on Snapchat</span>
+              <span id="snapBannerHandle" class="snap-handle mono">@dimagrush</span>
+            </div>
+            <div id="snapBannerSub" class="snap-banner-sub">Quick 10-second JEE, NEET &amp; IQ shortcuts every morning.</div>
+          </div>
+        </div>
+        <div class="snap-banner-actions">
+          <a id="snapFollowLink" href="https://www.snapchat.com/add/your_snapchat_username" target="_blank" rel="noopener noreferrer" class="snap-follow-btn">Follow</a>
+          <button id="snapDismissBtn" type="button" class="snap-dismiss-btn" aria-label="Dismiss Snapchat banner">
+            <svg class="icon icon-xs"><use href="#i-x"/></svg>
+          </button>
+        </div>
+      </aside>
+
       <div class="home-toolbar">
         <div class="home-toolbar-top">
           <div class="seg-control" role="tablist" aria-label="Study stream">
@@ -387,23 +479,6 @@
 
       <div class="home-layout">
         <div class="home-main-col">
-          <section class="hero-card">
-            <div>
-              <div class="hero-badges">
-                <span id="heroStreamBadge" class="hero-tag is-accent">PCM + IQ</span>
-                <span id="heroGoalBadge" class="hero-tag">Class 9–10</span>
-              </div>
-              <h1 id="stageTitle" class="hero-title">Stage 1 · PCM Track</h1>
-              <p id="stageSub" class="hero-sub">Zero-repeat Maths, Physics, Chemistry &amp; IQ.</p>
-            </div>
-            <div class="hero-cta">
-              <button id="quickPlayBtn" type="button" class="btn btn-hero btn-block btn-lg">
-                <span>Start Level <span id="quickPlayCode" class="mono tabular">1.1</span></span>
-                <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
-              </button>
-            </div>
-          </section>
-
           <section class="card card-pad">
             <div class="journey-head">
               <h2 class="journey-title">Stage <span id="stageNumTxt" class="tabular">1</span> Journey</h2>
@@ -2023,6 +2098,16 @@
       dailyLimit: 5
     };
 
+    // Configurable Snapchat Promo / Follow Banner — replace `url` and `handle` with your Snapchat link
+    const SNAPCHAT_PROMO_CONFIG = {
+      enabled: true,
+      handle: '@dimagrush',
+      url: 'https://www.snapchat.com/add/your_snapchat_username',
+      title: 'Daily Tricks on Snapchat',
+      subtitle: 'Quick 10-second JEE, NEET & IQ shortcuts every morning.',
+      dailyGoalSeconds: 600 // 10 minutes daily study goal for hero progress arc
+    };
+
     const LANG_VOICE = {
       german: 'de-DE', hindi: 'hi-IN', english: 'en-US',
       french: 'fr-FR', spanish: 'es-ES', japanese: 'ja-JP',
@@ -3482,7 +3567,7 @@
       else document.documentElement.removeAttribute('data-theme');
       try { localStorage.setItem('dimagrush_theme', dark ? 'dark' : 'light'); } catch (_) {}
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#0c0f13' : '#0a6c5e');
+      if (meta) meta.setAttribute('content', dark ? '#06070A' : '#F2F5F7');
       const dt = document.querySelector('#deskThemeIconSvg use');
       if (dt) dt.setAttribute('href', dark ? '#i-sun' : '#i-moon');
       updateSwitches();
@@ -4231,6 +4316,38 @@
       document.getElementById('trackProgressText').textContent = `${cleared} / 10`;
       document.getElementById('bossCodeTxt').textContent = `${tp.stage}.10`;
       document.getElementById('journeyProgressBar').style.width = `${Math.max(5, Math.round((cleared / 10) * 100))}%`;
+
+      // Update Hero Display Metric & Daily Goal Horizon Arc
+      syncXpBuckets(save);
+      const heroStreakVal = document.getElementById('heroStreakVal');
+      const heroStreakUnit = document.getElementById('heroStreakUnit');
+      if (heroStreakVal) heroStreakVal.textContent = String(save.dailyStreak || 0);
+      if (heroStreakUnit) heroStreakUnit.textContent = (save.dailyStreak === 1) ? 'day' : 'days';
+
+      const goalTargetSec = Math.max(60, Number(SNAPCHAT_PROMO_CONFIG.dailyGoalSeconds) || 600);
+      const secToday = Math.max(0, Math.floor(save.secondsToday || 0));
+      const goalPct = dailyDone && secToday < goalTargetSec
+        ? Math.max(50, Math.min(100, Math.round((secToday / goalTargetSec) * 100)))
+        : Math.min(100, Math.round((secToday / goalTargetSec) * 100));
+      const arcCircumference = 301.59;
+      const heroGoalArc = document.getElementById('heroGoalArc');
+      if (heroGoalArc) {
+        const dashOffset = arcCircumference * (1 - (Math.max(goalPct, 4) / 100));
+        heroGoalArc.setAttribute('stroke-dashoffset', dashOffset.toFixed(2));
+      }
+      const heroGoalPct = document.getElementById('heroGoalPct');
+      if (heroGoalPct) heroGoalPct.textContent = `${goalPct}%`;
+      const heroGoalStatus = document.getElementById('heroGoalStatus');
+      if (heroGoalStatus) {
+        heroGoalStatus.textContent = goalPct >= 100 ? 'Goal Done' : `Goal ${goalPct}%`;
+        heroGoalStatus.classList.toggle('is-complete', goalPct >= 100);
+      }
+      const heroTodayXp = document.getElementById('heroTodayXp');
+      if (heroTodayXp) heroTodayXp.textContent = String(save.dailyXP || 0);
+      const heroStudyTime = document.getElementById('heroStudyTime');
+      if (heroStudyTime) heroStudyTime.textContent = fmtMMSS(secToday);
+      const heroStageDone = document.getElementById('heroStageDone');
+      if (heroStageDone) heroStageDone.textContent = `${cleared}/10`;
 
       const mot = document.getElementById('journeyMotivationPill');
       mot.textContent = tp.sub < 5 ? `${5 - tp.sub} to Chest` : tp.sub === 5 ? 'Chest ready' : tp.sub < 10 ? `${10 - tp.sub} to Boss` : 'Boss ready';
@@ -6875,8 +6992,41 @@
     }
     window.__dimagRushMaybeSendWelcome = maybeSendWelcomeEmail;
 
+    const SNAP_DISMISS_KEY = 'dimagrush_snap_dismissed_v1';
+    function initSnapchatBanner() {
+      const banner = document.getElementById('snapPromoBanner');
+      if (!banner || !SNAPCHAT_PROMO_CONFIG || !SNAPCHAT_PROMO_CONFIG.enabled) return;
+      try {
+        if (localStorage.getItem(SNAP_DISMISS_KEY) === '1') return;
+      } catch (_) {}
+
+      const rawUrl = String(SNAPCHAT_PROMO_CONFIG.url || '').trim();
+      const safeUrl = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s"'<>]*)?$/i.test(rawUrl) ? rawUrl : '';
+      if (!safeUrl) return;
+
+      const titleEl = document.getElementById('snapBannerTitle');
+      const handleEl = document.getElementById('snapBannerHandle');
+      const subEl = document.getElementById('snapBannerSub');
+      const linkEl = document.getElementById('snapFollowLink');
+      const dismissBtn = document.getElementById('snapDismissBtn');
+
+      if (titleEl && SNAPCHAT_PROMO_CONFIG.title) titleEl.textContent = SNAPCHAT_PROMO_CONFIG.title;
+      if (handleEl && SNAPCHAT_PROMO_CONFIG.handle) handleEl.textContent = SNAPCHAT_PROMO_CONFIG.handle;
+      if (subEl && SNAPCHAT_PROMO_CONFIG.subtitle) subEl.textContent = SNAPCHAT_PROMO_CONFIG.subtitle;
+      if (linkEl) linkEl.setAttribute('href', safeUrl);
+
+      banner.classList.remove('hidden');
+
+      dismissBtn?.addEventListener('click', () => {
+        sfx.click();
+        banner.classList.add('hidden');
+        try { localStorage.setItem(SNAP_DISMISS_KEY, '1'); } catch (_) {}
+      });
+    }
+
     function initRetentionFeatures() {
       initInAppBrowserBanner();
+      initSnapchatBanner();
       updateGuestTriesUI();
       updateReminderUI();
       syncInstallUI();
