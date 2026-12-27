@@ -1,648 +1,153 @@
 rules_version = '2';
-
 service cloud.firestore {
-  match /databases/{database}/documents {
-
-    // Helpers
-    function isSignedIn() {
-      return request.auth != null;
-    }
-    function isOwner(uid) {
-      return isSignedIn() && request.auth.uid == uid;
-    }
-    // Sole Super Admin — requires verified email token and case-insensitive match
-    // for both Google Sign-In and Email/Password accounts.
-    // (Ensure ajjubhaibhonu@gmail.com is already registered & verified in Firebase Auth.)
-    function isAdmin() {
-      return isSignedIn()
-        && ('email' in request.auth.token)
-        && request.auth.token.email is string
-        && ('email_verified' in request.auth.token)
-        && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() == 'ajjubhaibhonu@gmail.com';
-    }
-    // Blocks banned accounts from all non-admin community/profile/AI-cache writes.
-    function isNotBanned() {
-      return isSignedIn() && (
-        !exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banned', false) != true
-      );
-    }
-    function isValidUsername(u) {
-      return u is string && u.matches('^[a-z0-9_]{3,20}$');
-    }
-    // Size checks run before regexes to short-circuit oversized payloads.
-    function isSafeImage(val) {
-      return val is string && (
-        val == '' ||
-        (val.size() <= 2048 && val.matches("^https://[^\\s<>\"']+$")) ||
-        (val.size() <= 380000 && val.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=\\s]+$'))
-      );
-    }
-    // Date/month helpers (UTC ±1 day / ±1 month covers UTC-12..UTC+14 incl. IST +5:30).
-    function isValidDateStr(s) {
-      return s is string && s.matches('^\\d{4}-\\d{2}-\\d{2}$');
-    }
-    function isRecentTimestamp(ts) {
-      return ts >= timestamp.date(request.time.year(), request.time.month(), request.time.day()) - duration.value(1, 'd')
-        && ts <= timestamp.date(request.time.year(), request.time.month(), request.time.day()) + duration.value(1, 'd');
-    }
-    function isRecentDateStr(s) {
-      return isValidDateStr(s)
-        && isRecentTimestamp(
-          timestamp.date(
-            int(s.split('-')[0]),
-            int(s.split('-')[1]),
-            int(s.split('-')[2])
-          )
-        );
-    }
-    function isValidMonthStr(s) {
-      return s is string && s.matches('^\\d{4}-\\d{2}$');
-    }
-    function isRecentMonthDelta(ym) {
-      return ym >= (request.time.year() * 12 + request.time.month()) - 1
-        && ym <= (request.time.year() * 12 + request.time.month()) + 1;
-    }
-    function isRecentMonthStr(s) {
-      return isValidMonthStr(s)
-        && int(s.split('-')[1]) >= 1
-        && int(s.split('-')[1]) <= 12
-        && isRecentMonthDelta(int(s.split('-')[0]) * 12 + int(s.split('-')[1]));
-    }
-
-    // ------------------------------------------------------------------------
-    // 0. Global App Config & Announcement Banner
-    //    - Publicly readable by everyone
-    //    - Writable ONLY by Super Admin (ajjubhaibhonu@gmail.com)
-    // ------------------------------------------------------------------------
-    match /appConfig/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // ------------------------------------------------------------------------
-    // 1. Private User Progress, AI Usage Quota, Subscription Plan & Ban Status
-    //    - Owner can read/create/update own doc; ONLY Super Admin can delete
-    //      (prevents banned-user & quota-reset delete+recreate bypass)
-    //    - Normal users CANNOT self-upgrade `plan`/`planTier`/`monthlyAiLimit`/`planExpiresAt` or clear `banned`
-    //    - Enforces daily free-tier AI limit ceiling (5/day), monthly Pro ceiling,
-    //      monotonic counters, recent UTC-windowed rollover dates, and field bounds
-    // ------------------------------------------------------------------------
-    function isWithinMonthlyAiLimit(d, count) {
-      return (d.get('plan', 'free') != 'free' && d.get('monthlyAiLimit', 0) > 0 && count <= d.get('monthlyAiLimit', 0))
-        || (d.get('monthlyAiLimit', 0) == 0 && d.get('plan', 'free') == 'pro' && count <= 150)
-        || (d.get('monthlyAiLimit', 0) == 0 && d.get('plan', 'free') == 'premium' && count <= 500)
-        || (d.get('plan', 'free') == 'free' && count == 0);
-    }
-
-    match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-
-      allow create: if isAdmin() || (
-        isOwner(uid)
-        && request.resource.data.keys().hasOnly([
-          'dimagrush_v2', 'dimagrush_medium', 'email', 'displayName', 'photoURL',
-          'plan', 'planTier', 'role', 'isAdmin', 'isPro', 'unlimited', 'unlimitedCredits',
-          'monthlyAiLimit', 'planExpiresAt', 'banned',
-          'aiUsageCount', 'lastAiUsageDate', 'monthlyAiUsageCount', 'lastAiUsageMonth',
-          'updatedAt'
-        ])
-        && request.resource.data.get('plan', 'free') == 'free'
-        && request.resource.data.get('planTier', 'free') == 'free'
-        && request.resource.data.get('role', 'user') == 'user'
-        && request.resource.data.get('isAdmin', false) == false
-        && request.resource.data.get('isPro', false) == false
-        && request.resource.data.get('unlimited', false) == false
-        && request.resource.data.get('unlimitedCredits', false) == false
-        && request.resource.data.get('monthlyAiLimit', 0) == 0
-        && request.resource.data.get('planExpiresAt', null) == null
-        && request.resource.data.get('banned', false) == false
-        && request.resource.data.get('email', '') is string
-        && request.resource.data.get('email', '').size() <= 120
-        && request.resource.data.get('displayName', '') is string
-        && request.resource.data.get('displayName', '').size() <= 60
-        && isSafeImage(request.resource.data.get('photoURL', ''))
-        && request.resource.data.get('dimagrush_medium', 'en') in ['en', 'hi']
-        && (!('dimagrush_v2' in request.resource.data) || request.resource.data.dimagrush_v2 is map)
-        && (!('lastAiUsageDate' in request.resource.data) || isRecentDateStr(request.resource.data.lastAiUsageDate))
-        && (!('lastAiUsageMonth' in request.resource.data) || isRecentMonthStr(request.resource.data.lastAiUsageMonth))
-        && request.resource.data.get('aiUsageCount', 0) is int
-        && request.resource.data.get('aiUsageCount', 0) >= 0
-        && request.resource.data.get('aiUsageCount', 0) <= 5
-        && request.resource.data.get('monthlyAiUsageCount', 0) == 0
-        && request.resource.data.updatedAt == request.time
-      );
-
-      allow update: if isAdmin() || (
-        isOwner(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'dimagrush_v2', 'dimagrush_medium', 'email', 'displayName', 'photoURL',
-          'aiUsageCount', 'lastAiUsageDate', 'monthlyAiUsageCount', 'lastAiUsageMonth',
-          'updatedAt'
-        ])
-        && request.resource.data.get('plan', resource.data.get('plan', 'free'))
-           == resource.data.get('plan', 'free')
-        && request.resource.data.get('planTier', resource.data.get('planTier', 'free'))
-           == resource.data.get('planTier', 'free')
-        && request.resource.data.get('role', resource.data.get('role', 'user'))
-           == resource.data.get('role', 'user')
-        && request.resource.data.get('isAdmin', resource.data.get('isAdmin', false))
-           == resource.data.get('isAdmin', false)
-        && request.resource.data.get('isPro', resource.data.get('isPro', false))
-           == resource.data.get('isPro', false)
-        && request.resource.data.get('unlimited', resource.data.get('unlimited', false))
-           == resource.data.get('unlimited', false)
-        && request.resource.data.get('unlimitedCredits', resource.data.get('unlimitedCredits', false))
-           == resource.data.get('unlimitedCredits', false)
-        && request.resource.data.get('monthlyAiLimit', resource.data.get('monthlyAiLimit', 0))
-           == resource.data.get('monthlyAiLimit', 0)
-        && request.resource.data.get('planExpiresAt', resource.data.get('planExpiresAt', null))
-           == resource.data.get('planExpiresAt', null)
-        && request.resource.data.get('banned', resource.data.get('banned', false))
-           == resource.data.get('banned', false)
-        && resource.data.get('banned', false) != true
-        && request.resource.data.get('email', '') is string
-        && request.resource.data.get('email', '').size() <= 120
-        && request.resource.data.get('displayName', '') is string
-        && request.resource.data.get('displayName', '').size() <= 60
-        && isSafeImage(request.resource.data.get('photoURL', ''))
-        && request.resource.data.get('dimagrush_medium', 'en') in ['en', 'hi']
-        && (!('dimagrush_v2' in request.resource.data) || request.resource.data.dimagrush_v2 is map)
-        && (
-          request.resource.data.get('lastAiUsageDate', '') == resource.data.get('lastAiUsageDate', '')
-          || (
-            isRecentDateStr(request.resource.data.get('lastAiUsageDate', ''))
-            && request.resource.data.get('lastAiUsageDate', '') >= resource.data.get('lastAiUsageDate', '')
-          )
-        )
-        && (
-          request.resource.data.get('lastAiUsageMonth', '') == resource.data.get('lastAiUsageMonth', '')
-          || (
-            isRecentMonthStr(request.resource.data.get('lastAiUsageMonth', ''))
-            && request.resource.data.get('lastAiUsageMonth', '') >= resource.data.get('lastAiUsageMonth', '')
-          )
-        )
-        && request.resource.data.get('aiUsageCount', 0) is int
-        && request.resource.data.get('aiUsageCount', 0) >= 0
-        && (
-          resource.data.get('plan', 'free') != 'free'
-          || request.resource.data.get('aiUsageCount', 0) <= 5
-        )
-        && (
-          request.resource.data.get('lastAiUsageDate', '') != resource.data.get('lastAiUsageDate', '')
-          || request.resource.data.get('aiUsageCount', 0) >= resource.data.get('aiUsageCount', 0)
-        )
-        && request.resource.data.get('monthlyAiUsageCount', 0) is int
-        && request.resource.data.get('monthlyAiUsageCount', 0) >= 0
-        && isWithinMonthlyAiLimit(resource.data, request.resource.data.get('monthlyAiUsageCount', 0))
-        && (
-          request.resource.data.get('lastAiUsageMonth', '') != resource.data.get('lastAiUsageMonth', '')
-          || request.resource.data.get('monthlyAiUsageCount', 0) >= resource.data.get('monthlyAiUsageCount', 0)
-        )
-        && request.resource.data.updatedAt == request.time
-      );
-
-      allow delete: if isAdmin();
-    }
-
-    // ------------------------------------------------------------------------
-    // 2. Private Profile Details (Mobile, Email, DOB, Class, Exam, School, Bio)
-    //    - STRICT OWNER ONLY — admin.js does not read privateProfiles,
-    //      keeping student PII strictly hidden from everyone except the owner.
-    //    - Allowlisted fields with strict string length bounds & server timestamp
-    // ------------------------------------------------------------------------
-    function isValidPrivateProfile(data) {
-      return data.keys().hasOnly([
-          'mobile', 'email', 'dob', 'classGrade',
-          'targetExam', 'schoolCoaching', 'bio', 'updatedAt'
-        ])
-        && data.get('mobile', '') is string && data.get('mobile', '').size() <= 20
-        && data.get('email', '') is string && data.get('email', '').size() <= 120
-        && data.get('dob', '') is string && data.get('dob', '').size() <= 16
-        && data.get('classGrade', '') is string && data.get('classGrade', '').size() <= 40
-        && data.get('targetExam', '') is string && data.get('targetExam', '').size() <= 50
-        && data.get('schoolCoaching', '') is string && data.get('schoolCoaching', '').size() <= 100
-        && data.get('bio', '') is string && data.get('bio', '').size() <= 200
-        && data.updatedAt == request.time;
-    }
-
-    match /privateProfiles/{uid} {
-      allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid) && isValidPrivateProfile(request.resource.data);
-    }
-
-    // ------------------------------------------------------------------------
-    // 3. Public Profile (Leaderboard, Community Badges & Public Profile Modal)
-    //    - Strictly allow-listed public fields ONLY (no PII permitted!)
-    //    - Anti-spoofing: non-admins CANNOT set or modify `plan`, `planTier`,
-    //      `monthlyAiLimit`, `planExpiresAt`, or `role`.
-    //      ONLY isAdmin() can assign role=='admin' or activate/upgrade Pro plans.
-    //    - 4-bucket XP fields validated as non-negative bounded numbers
-    // ------------------------------------------------------------------------
-    function isValidPublicProfileFields(data, uid) {
-      return data.uid == uid
-        && data.keys().hasOnly([
-          'uid', 'displayName', 'username', 'photoURL',
-          'dailyXP', 'lastDailyKey',
-          'weeklyXP', 'lastWeeklyKey',
-          'monthlyXP', 'lastMonthlyKey',
-          'totalXP', 'streak', 'lastActiveDate',
-          'plan', 'planTier', 'monthlyAiLimit', 'planExpiresAt', 'role',
-          'updatedAt'
-        ])
-        && data.displayName is string
-        && data.displayName.size() >= 1
-        && data.displayName.size() <= 60
-        && isSafeImage(data.get('photoURL', ''))
-        && (data.get('username', '') == '' || isValidUsername(data.username))
-        && data.get('lastDailyKey', '') is string && data.get('lastDailyKey', '').size() <= 16
-        && data.get('lastWeeklyKey', '') is string && data.get('lastWeeklyKey', '').size() <= 16
-        && data.get('lastMonthlyKey', '') is string && data.get('lastMonthlyKey', '').size() <= 16
-        && data.get('lastActiveDate', '') is string && data.get('lastActiveDate', '').size() <= 16
-        && data.get('dailyXP', 0) is number && data.get('dailyXP', 0) >= 0 && data.get('dailyXP', 0) <= 10000000
-        && data.get('weeklyXP', 0) is number && data.get('weeklyXP', 0) >= 0 && data.get('weeklyXP', 0) <= 10000000
-        && data.get('monthlyXP', 0) is number && data.get('monthlyXP', 0) >= 0 && data.get('monthlyXP', 0) <= 10000000
-        && data.get('totalXP', 0) is number && data.get('totalXP', 0) >= 0 && data.get('totalXP', 0) <= 10000000
-        && data.get('streak', 0) is number && data.get('streak', 0) >= 0 && data.get('streak', 0) <= 10000
-        && data.updatedAt == request.time;
-    }
-
-    match /publicProfiles/{uid} {
-      allow read: if true;
-
-      allow create: if isAdmin() || (
-        isOwner(uid)
-        && isNotBanned()
-        && isValidPublicProfileFields(request.resource.data, uid)
-        && request.resource.data.get('plan', 'free') == 'free'
-        && request.resource.data.get('planTier', 'free') == 'free'
-        && request.resource.data.get('monthlyAiLimit', 0) == 0
-        && request.resource.data.get('planExpiresAt', null) == null
-        && request.resource.data.get('role', 'user') == 'user'
-      );
-
-      allow update: if isAdmin() || (
-        isOwner(uid)
-        && isNotBanned()
-        && isValidPublicProfileFields(request.resource.data, uid)
-        && request.resource.data.get('plan', resource.data.get('plan', 'free'))
-           == resource.data.get('plan', 'free')
-        && request.resource.data.get('planTier', resource.data.get('planTier', 'free'))
-           == resource.data.get('planTier', 'free')
-        && request.resource.data.get('monthlyAiLimit', resource.data.get('monthlyAiLimit', 0))
-           == resource.data.get('monthlyAiLimit', 0)
-        && request.resource.data.get('planExpiresAt', resource.data.get('planExpiresAt', null))
-           == resource.data.get('planExpiresAt', null)
-        && request.resource.data.get('role', resource.data.get('role', 'user'))
-           == resource.data.get('role', 'user')
-      );
-
-      allow delete: if isAdmin();
-    }
-
-    // ------------------------------------------------------------------------
-    // 3b. Pro Plan Upgrade Requests (UPI Payment Verification Queue)
-    //     - Non-banned signed-in users can create their own pending request ONLY
-    //     - Exact server-side tuple binding for planTier/amount/durationDays/monthlyAiLimit
-    //     - Users can read their own requests; ONLY Super Admin can read all,
-    //       approve, reject, or delete requests.
-    // ------------------------------------------------------------------------
-    function isValidUpgradePlanTuple(data) {
-      return data.amount is int
-        && data.durationDays is int
-        && data.monthlyAiLimit is int
-        && (
-          (data.planTier == 'monthly' && data.amount == 49 && data.durationDays == 30 && data.monthlyAiLimit == 150) ||
-          (data.planTier == 'quarterly' && data.amount == 99 && data.durationDays == 90 && data.monthlyAiLimit == 150) ||
-          (data.planTier == 'halfyearly' && data.amount == 149 && data.durationDays == 180 && data.monthlyAiLimit == 250) ||
-          (data.planTier == 'yearly' && data.amount == 249 && data.durationDays == 365 && data.monthlyAiLimit == 500)
-        );
-    }
-
-    match /upgradeRequests/{reqId} {
-      allow create: if isSignedIn()
-        && isNotBanned()
-        && request.resource.data.keys().hasOnly([
-          'uid', 'displayName', 'username', 'email',
-          'planTier', 'planLabel', 'amount', 'durationDays', 'monthlyAiLimit',
-          'utr', 'upiId', 'status', 'createdAt'
-        ])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'pending'
-        && isValidUpgradePlanTuple(request.resource.data)
-        && request.resource.data.upiId == '7307475143-2@ibl'
-        && request.resource.data.utr is string
-        && request.resource.data.utr.matches('^[A-Za-z0-9_-]{8,40}$')
-        && request.resource.data.displayName is string
-        && request.resource.data.displayName.size() <= 60
-        && request.resource.data.username is string
-        && request.resource.data.username.size() <= 20
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 120
-        && (
-          (('email' in request.auth.token) && request.auth.token.email is string && request.resource.data.email == request.auth.token.email)
-          || ((!('email' in request.auth.token) || !(request.auth.token.email is string)) && request.resource.data.email == '')
-        )
-        && request.resource.data.planLabel is string
-        && request.resource.data.planLabel.size() <= 40
-        && request.resource.data.createdAt == request.time;
-      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
-    }
-
-    // ------------------------------------------------------------------------
-    // 4. Unique Username Registry
-    //    - Prevents duplicate usernames across accounts and uid/field tampering
-    // ------------------------------------------------------------------------
-    match /usernames/{username} {
-      allow read: if true;
-
-      allow create: if isAdmin() || (
-        isSignedIn()
-        && isNotBanned()
-        && isValidUsername(username)
-        && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.username == username
-        && request.resource.data.updatedAt == request.time
-        && !exists(/databases/$(database)/documents/usernames/$(username))
-      );
-
-      allow update: if isAdmin() || (
-        isSignedIn()
-        && isNotBanned()
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.username == username
-        && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
-        && request.resource.data.updatedAt == request.time
-      );
-
-      allow delete: if isAdmin() || (
-        isSignedIn() && isNotBanned() && resource.data.uid == request.auth.uid
-      );
-    }
-
-    // ------------------------------------------------------------------------
-    // 5. Community Study Feed Posts (Max 300 chars, Image Only, No Videos)
-    // ------------------------------------------------------------------------
-    function isInitialReactionMap(rc) {
-      return rc is map
-        && rc.keys().hasOnly(['like', 'love', 'fire', 'bulb', 'clap'])
-        && rc.get('like', 0) is int && rc.get('like', 0) == 0
-        && rc.get('love', 0) is int && rc.get('love', 0) == 0
-        && rc.get('fire', 0) is int && rc.get('fire', 0) == 0
-        && rc.get('bulb', 0) is int && rc.get('bulb', 0) == 0
-        && rc.get('clap', 0) is int && rc.get('clap', 0) == 0;
-    }
-
-    function rDelta(newMap, oldMap, k) {
-      return newMap.get(k, 0) - oldMap.get(k, 0);
-    }
-
-    function expectedKeyMatches(newMap, oldMap, k, oldType, newType) {
-      return (newMap.get(k, 0) is int && newMap.get(k, 0) >= 0)
-        && (
-          (oldType == newType && rDelta(newMap, oldMap, k) == 0)
-          || (oldType != newType && k == oldType && rDelta(newMap, oldMap, k) == -1)
-          || (oldType != newType && k == newType && rDelta(newMap, oldMap, k) == 1)
-          || (oldType != newType && k != oldType && k != newType && rDelta(newMap, oldMap, k) == 0)
-        );
-    }
-
-    function isValidReactionTransition(newMap, oldMap, oldType, newType) {
-      return newMap is map
-        && newMap.keys().hasOnly(['like', 'love', 'fire', 'bulb', 'clap'])
-        && expectedKeyMatches(newMap, oldMap, 'like', oldType, newType)
-        && expectedKeyMatches(newMap, oldMap, 'love', oldType, newType)
-        && expectedKeyMatches(newMap, oldMap, 'fire', oldType, newType)
-        && expectedKeyMatches(newMap, oldMap, 'bulb', oldType, newType)
-        && expectedKeyMatches(newMap, oldMap, 'clap', oldType, newType);
-    }
-
-    function isValidReactionUpdate(postId, newMap, oldMap) {
-      return (
-        !exists(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
-        && existsAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
-        && isValidReactionTransition(
-          newMap, oldMap, '',
-          getAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type
-        )
-      ) || (
-        exists(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
-        && !existsAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
-        && isValidReactionTransition(
-          newMap, oldMap,
-          get(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type, ''
-        )
-      ) || (
-        exists(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
-        && existsAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid))
-        && isValidReactionTransition(
-          newMap, oldMap,
-          get(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type,
-          getAfter(/databases/$(database)/documents/posts/$(postId)/reactions/$(request.auth.uid)).data.type
-        )
-      );
-    }
-
-    function isValidReportIncrement(postId) {
-      return request.auth.uid != resource.data.authorUid
-        && request.resource.data.reportCount is int
-        && request.resource.data.reportCount == resource.data.get('reportCount', 0) + 1
-        && !exists(/databases/$(database)/documents/posts/$(postId)/reports/$(request.auth.uid))
-        && existsAfter(/databases/$(database)/documents/posts/$(postId)/reports/$(request.auth.uid));
-    }
-
-    match /posts/{postId} {
-      allow read: if true;
-
-      allow create: if isSignedIn()
-        && isNotBanned()
-        && request.resource.data.keys().hasOnly([
-          'authorUid', 'authorName', 'authorUsername', 'authorPhoto',
-          'text', 'imageURL', 'reactionCounts', 'commentCount', 'reportCount', 'createdAt'
-        ])
-        && request.resource.data.authorUid == request.auth.uid
-        && request.resource.data.get('authorName', '') is string
-        && request.resource.data.get('authorName', '').size() <= 60
-        && request.resource.data.get('authorUsername', '') is string
-        && request.resource.data.get('authorUsername', '').size() <= 20
-        && isSafeImage(request.resource.data.get('authorPhoto', ''))
-        && request.resource.data.text is string
-        && request.resource.data.text.size() >= 1
-        && request.resource.data.text.size() <= 300
-        && isSafeImage(request.resource.data.get('imageURL', ''))
-        && isInitialReactionMap(request.resource.data.get('reactionCounts', {}))
-        && request.resource.data.get('commentCount', 0) == 0
-        && request.resource.data.get('reportCount', 0) == 0
-        && request.resource.data.createdAt == request.time;
-
-      // Non-banned signed-in users may only update engagement counters with
-      // atomic subcollection consistency via existsAfter()/getAfter().
-      allow update: if isAdmin() || (
-        isSignedIn()
-        && isNotBanned()
-        && request.resource.data.diff(resource.data).affectedKeys()
-           .hasOnly(['reactionCounts', 'commentCount', 'reportCount'])
-        && (
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['commentCount'])
-          || (
-            request.resource.data.commentCount is int
-            && request.resource.data.commentCount >= 0
-            && request.resource.data.commentCount >= resource.data.get('commentCount', 0) - 1
-            && request.resource.data.commentCount <= resource.data.get('commentCount', 0) + 1
-          )
-        )
-        && (
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reportCount'])
-          || isValidReportIncrement(postId)
-        )
-        && (
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reactionCounts'])
-          || isValidReactionUpdate(
-            postId,
-            request.resource.data.reactionCounts,
-            resource.data.get('reactionCounts', {})
-          )
-        )
-      );
-
-      allow delete: if isAdmin() || (
-        isSignedIn() && isNotBanned() && resource.data.authorUid == request.auth.uid
-      );
-
-      // Per-user reactions (1 reaction per user per post; owner/admin readable;
-      // atomically bound to parent post reactionCounts via get()/getAfter())
-      match /reactions/{uid} {
-        allow read: if isOwner(uid) || isAdmin();
-        allow create: if isOwner(uid)
-          && isNotBanned()
-          && exists(/databases/$(database)/documents/posts/$(postId))
-          && existsAfter(/databases/$(database)/documents/posts/$(postId))
-          && request.resource.data.keys().hasOnly(['uid', 'type', 'updatedAt'])
-          && request.resource.data.uid == uid
-          && request.resource.data.type in ['like', 'love', 'fire', 'bulb', 'clap']
-          && request.resource.data.updatedAt == request.time
-          && isValidReactionTransition(
-            getAfter(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
-            get(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
-            '',
-            request.resource.data.type
-          );
-        allow update: if isOwner(uid)
-          && isNotBanned()
-          && exists(/databases/$(database)/documents/posts/$(postId))
-          && existsAfter(/databases/$(database)/documents/posts/$(postId))
-          && request.resource.data.keys().hasOnly(['uid', 'type', 'updatedAt'])
-          && request.resource.data.uid == uid
-          && request.resource.data.type in ['like', 'love', 'fire', 'bulb', 'clap']
-          && request.resource.data.updatedAt == request.time
-          && isValidReactionTransition(
-            getAfter(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
-            get(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
-            resource.data.type,
-            request.resource.data.type
-          );
-        allow delete: if isAdmin() || (
-          isOwner(uid)
-          && isNotBanned()
-          && (
-            !existsAfter(/databases/$(database)/documents/posts/$(postId))
-            || (
-              exists(/databases/$(database)/documents/posts/$(postId))
-              && isValidReactionTransition(
-                getAfter(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
-                get(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts', {}),
-                resource.data.type,
-                ''
-              )
-            )
-          )
-        );
-      }
-
-      // Comments (max 200 chars, delete by comment author, post author, or Admin)
-      match /comments/{commentId} {
-        allow read: if true;
-        allow create: if isSignedIn()
-          && isNotBanned()
-          && exists(/databases/$(database)/documents/posts/$(postId))
-          && request.resource.data.keys().hasOnly([
-            'authorUid', 'authorName', 'authorUsername', 'authorPhoto', 'text', 'createdAt'
-          ])
-          && request.resource.data.authorUid == request.auth.uid
-          && request.resource.data.get('authorName', '') is string
-          && request.resource.data.get('authorName', '').size() <= 60
-          && request.resource.data.get('authorUsername', '') is string
-          && request.resource.data.get('authorUsername', '').size() <= 20
-          && isSafeImage(request.resource.data.get('authorPhoto', ''))
-          && request.resource.data.text is string
-          && request.resource.data.text.size() >= 1
-          && request.resource.data.text.size() <= 200
-          && request.resource.data.createdAt == request.time;
-        allow delete: if isAdmin() || (isSignedIn() && isNotBanned() && (
-          resource.data.authorUid == request.auth.uid ||
-          (
-            exists(/databases/$(database)/documents/posts/$(postId))
-            && get(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid
-          )
-        ));
-      }
-
-      // Post Reports (1 report per user per post; owner can get own, ONLY Admin can list/delete!)
-      match /reports/{reporterUid} {
-        allow create: if isOwner(reporterUid)
-          && isNotBanned()
-          && exists(/databases/$(database)/documents/posts/$(postId))
-          && get(/databases/$(database)/documents/posts/$(postId)).data.authorUid != request.auth.uid
-          && request.resource.data.keys().hasOnly(['reporterUid', 'reason', 'createdAt'])
-          && request.resource.data.reporterUid == reporterUid
-          && request.resource.data.reason is string
-          && request.resource.data.reason.size() >= 1
-          && request.resource.data.reason.size() <= 120
-          && request.resource.data.createdAt == request.time;
-        allow get: if isAdmin() || isOwner(reporterUid);
-        allow list: if isAdmin();
-        allow delete: if isAdmin();
-        allow update: if false;
-      }
-    }
-
-    // Recursive wildcard rules for collectionGroup queries (Admin moderation)
-    match /{path=**}/reports/{docId} {
-      allow read, delete: if isAdmin();
-    }
-    match /{path=**}/comments/{docId} {
-      allow read, delete: if isAdmin();
-    }
-
-    // ------------------------------------------------------------------------
-    // 6. Shared Quiz AI Explanation Cache (Text Quiz Doubts ONLY — No Photos!)
-    //    - Readable by everyone so cached explanations load with zero API cost
-    //    - Create-only for non-banned signed-in users with strict allow-list,
-    //      docId regex, language enum, server timestamp & 8KB cap
-    //    - No updates; ONLY Super Admin can delete bad cache entries
-    // ------------------------------------------------------------------------
-    match /aiExplanationCache/{docId} {
-      allow read: if true;
-      allow create: if isSignedIn()
-        && isNotBanned()
-        && docId.matches('^[a-z0-9_-]{8,140}$')
-        && request.resource.data.keys().hasOnly(['explanation', 'language', 'createdAt'])
-        && request.resource.data.explanation is string
-        && request.resource.data.explanation.size() >= 1
-        && request.resource.data.explanation.size() <= 8000
-        && request.resource.data.language in ['hinglish', 'english']
-        && request.resource.data.createdAt == request.time;
-      allow update: if false;
-      allow delete: if isAdmin();
-    }
-
-    // Default deny everything else
-    match /{document=**} {
-      allow read, write: if false;
-    }
+ match /databases/{database}/documents {
+  // Core helpers (no ternary, no let, no path-returning fns)
+  function si(){return request.auth!=null;}
+  function own(u){return si()&&request.auth.uid==u;}
+  function tokEm(){return ('email' in request.auth.token)&&request.auth.token.email is string;}
+  function adm(){return si()&&tokEm()&&('email_verified' in request.auth.token)&&request.auth.token.email_verified==true&&request.auth.token.email.lower()=='ajjubhaibhonu@gmail.com';}
+  function nb(){return si()&&(!exists(/databases/$(database)/documents/users/$(request.auth.uid))||get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banned',false)!=true);}
+  function sOk(v,m){return v is string&&v.size()<=m;}
+  function sNe(v,m){return v is string&&v.size()>=1&&v.size()<=m;}
+  function sM(d,k,m){return sOk(d.get(k,''),m);}
+  function nnI(v){return v is int&&v>=0;}
+  function xp(v){return v is number&&v>=0&&v<=10000000;}
+  function f0(d,k){return d.get(k,false)==false;}
+  function eqF(n,o,k,v){return n.get(k,o.get(k,v))==o.get(k,v);}
+  function unV(u){return u is string&&u.matches('^[a-z0-9_]{3,20}$');}
+  function img(v){return v is string&&(v==''||(v.size()<=2048&&v.matches("^https://[^\\s<>\"']+$"))||(v.size()<=380000&&v.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=\\s]+$')));}
+  // UTC +-1 day / +-1 month (covers UTC-12..UTC+14 incl. IST)
+  function t0(){return timestamp.date(request.time.year(),request.time.month(),request.time.day());}
+  function dts(p){return timestamp.date(int(p[0]),int(p[1]),int(p[2]));}
+  function tsOk(t){return t>=t0()-duration.value(1,'d')&&t<=t0()+duration.value(1,'d');}
+  function dtOk(s){return s is string&&s.matches('^\\d{4}-\\d{2}-\\d{2}$')&&tsOk(dts(s.split('-')));}
+  function ymIn(y){return y>=request.time.year()*12+request.time.month()-1&&y<=request.time.year()*12+request.time.month()+1;}
+  function ymOk(p){return int(p[1])>=1&&int(p[1])<=12&&ymIn(int(p[0])*12+int(p[1]));}
+  function moOk(s){return s is string&&s.matches('^\\d{4}-\\d{2}$')&&ymOk(s.split('-'));}
+  function dtSt(nd,od){return nd==od||(dtOk(nd)&&nd>=od);}
+  function moSt(nm,om){return nm==om||(moOk(nm)&&nm>=om);}
+  // Users
+  function mLim(d,c){return (d.get('plan','free')!='free'&&d.get('monthlyAiLimit',0)>0&&c<=d.get('monthlyAiLimit',0))||(d.get('monthlyAiLimit',0)==0&&d.get('plan','free')=='pro'&&c<=150)||(d.get('monthlyAiLimit',0)==0&&d.get('plan','free')=='premium'&&c<=500)||(d.get('plan','free')=='free'&&c==0);}
+  function uCmn(d){return sM(d,'email',120)&&sM(d,'displayName',60)&&img(d.get('photoURL',''))&&d.get('dimagrush_medium','en') in ['en','hi']&&(!('dimagrush_v2' in d)||d.dimagrush_v2 is map)&&d.updatedAt==request.time;}
+  function uCr(d){
+   return d.keys().hasOnly(['dimagrush_v2','dimagrush_medium','email','displayName','photoURL','plan','planTier','role','isAdmin','isPro','unlimited','unlimitedCredits','monthlyAiLimit','planExpiresAt','banned','aiUsageCount','lastAiUsageDate','monthlyAiUsageCount','lastAiUsageMonth','updatedAt'])
+    &&d.get('plan','free')=='free'&&d.get('planTier','free')=='free'&&d.get('role','user')=='user'
+    &&f0(d,'isAdmin')&&f0(d,'isPro')&&f0(d,'unlimited')&&f0(d,'unlimitedCredits')&&f0(d,'banned')
+    &&d.get('monthlyAiLimit',0)==0&&d.get('planExpiresAt',null)==null
+    &&(!('lastAiUsageDate' in d)||dtOk(d.lastAiUsageDate))&&(!('lastAiUsageMonth' in d)||moOk(d.lastAiUsageMonth))
+    &&nnI(d.get('aiUsageCount',0))&&d.get('aiUsageCount',0)<=5&&d.get('monthlyAiUsageCount',0)==0&&uCmn(d);
   }
+  function uUpQ(o,nd,od,nm,om,ac,oa,mc,omc){
+   return dtSt(nd,od)&&moSt(nm,om)&&nnI(ac)&&(o.get('plan','free')!='free'||ac<=5)&&(nd!=od||ac>=oa)
+    &&nnI(mc)&&mLim(o,mc)&&(nm!=om||mc>=omc);
+  }
+  function uUp(n,o){
+   return n.diff(o).affectedKeys().hasOnly(['dimagrush_v2','dimagrush_medium','email','displayName','photoURL','aiUsageCount','lastAiUsageDate','monthlyAiUsageCount','lastAiUsageMonth','updatedAt'])
+    &&eqF(n,o,'plan','free')&&eqF(n,o,'planTier','free')&&eqF(n,o,'role','user')
+    &&eqF(n,o,'isAdmin',false)&&eqF(n,o,'isPro',false)&&eqF(n,o,'unlimited',false)&&eqF(n,o,'unlimitedCredits',false)
+    &&eqF(n,o,'monthlyAiLimit',0)&&eqF(n,o,'planExpiresAt',null)&&eqF(n,o,'banned',false)&&o.get('banned',false)!=true
+    &&uUpQ(o,n.get('lastAiUsageDate',''),o.get('lastAiUsageDate',''),n.get('lastAiUsageMonth',''),o.get('lastAiUsageMonth',''),n.get('aiUsageCount',0),o.get('aiUsageCount',0),n.get('monthlyAiUsageCount',0),o.get('monthlyAiUsageCount',0))
+    &&uCmn(n);
+  }
+  // Profiles & Upgrades
+  function pvOk(d){return d.keys().hasOnly(['mobile','email','dob','classGrade','targetExam','schoolCoaching','bio','updatedAt'])&&sM(d,'mobile',20)&&sM(d,'email',120)&&sM(d,'dob',16)&&sM(d,'classGrade',40)&&sM(d,'targetExam',50)&&sM(d,'schoolCoaching',100)&&sM(d,'bio',200)&&d.updatedAt==request.time;}
+  function pbOk(d,u){return d.uid==u&&d.keys().hasOnly(['uid','displayName','username','photoURL','dailyXP','lastDailyKey','weeklyXP','lastWeeklyKey','monthlyXP','lastMonthlyKey','totalXP','streak','lastActiveDate','plan','planTier','monthlyAiLimit','planExpiresAt','role','updatedAt'])&&sNe(d.displayName,60)&&img(d.get('photoURL',''))&&(d.get('username','')==''||unV(d.username))&&sM(d,'lastDailyKey',16)&&sM(d,'lastWeeklyKey',16)&&sM(d,'lastMonthlyKey',16)&&sM(d,'lastActiveDate',16)&&xp(d.get('dailyXP',0))&&xp(d.get('weeklyXP',0))&&xp(d.get('monthlyXP',0))&&xp(d.get('totalXP',0))&&d.get('streak',0) is number&&d.get('streak',0)>=0&&d.get('streak',0)<=10000&&d.updatedAt==request.time;}
+  function ugT(d){return d.amount is int&&d.durationDays is int&&d.monthlyAiLimit is int&&((d.planTier=='monthly'&&d.amount==49&&d.durationDays==30&&d.monthlyAiLimit==150)||(d.planTier=='quarterly'&&d.amount==99&&d.durationDays==90&&d.monthlyAiLimit==150)||(d.planTier=='halfyearly'&&d.amount==149&&d.durationDays==180&&d.monthlyAiLimit==250)||(d.planTier=='yearly'&&d.amount==249&&d.durationDays==365&&d.monthlyAiLimit==500));}
+  function ugOk(d){return d.keys().hasOnly(['uid','displayName','username','email','planTier','planLabel','amount','durationDays','monthlyAiLimit','utr','upiId','status','createdAt'])&&d.uid==request.auth.uid&&d.status=='pending'&&ugT(d)&&d.upiId=='7307475143-2@ibl'&&d.utr is string&&d.utr.matches('^[A-Za-z0-9_-]{8,40}$')&&sOk(d.displayName,60)&&sOk(d.username,20)&&sOk(d.email,120)&&sOk(d.planLabel,40)&&((tokEm()&&d.email==request.auth.token.email)||(!tokEm()&&d.email==''))&&d.createdAt==request.time;}
+  function unOk(d,u){return d.keys().hasOnly(['uid','username','updatedAt'])&&d.uid==request.auth.uid&&d.username==u&&d.updatedAt==request.time;}
+  // Community
+  function authOk(d){return d.authorUid==request.auth.uid&&sM(d,'authorName',60)&&sM(d,'authorUsername',20)&&img(d.get('authorPhoto',''));}
+  function rxKeys(m){return m is map&&m.keys().hasOnly(['like','love','fire','bulb','clap']);}
+  function rx0k(m,k){return m.get(k,0) is int&&m.get(k,0)==0;}
+  function rx0(m){return rxKeys(m)&&rx0k(m,'like')&&rx0k(m,'love')&&rx0k(m,'fire')&&rx0k(m,'bulb')&&rx0k(m,'clap');}
+  function rxK(n,o,k,ot,nt){return nnI(n.get(k,0))&&((ot==nt&&n.get(k,0)-o.get(k,0)==0)||(ot!=nt&&k==ot&&n.get(k,0)-o.get(k,0)==-1)||(ot!=nt&&k==nt&&n.get(k,0)-o.get(k,0)==1)||(ot!=nt&&k!=ot&&k!=nt&&n.get(k,0)-o.get(k,0)==0));}
+  function rxT(n,o,ot,nt){return rxKeys(n)&&rxK(n,o,'like',ot,nt)&&rxK(n,o,'love',ot,nt)&&rxK(n,o,'fire',ot,nt)&&rxK(n,o,'bulb',ot,nt)&&rxK(n,o,'clap',ot,nt);}
+  function rxD(d,u){return d.keys().hasOnly(['uid','type','updatedAt'])&&d.uid==u&&d.type in ['like','love','fire','bulb','clap']&&d.updatedAt==request.time;}
+  function rxU(pid,n,o){
+   return (!exists(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid))&&existsAfter(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid))&&rxT(n,o,'',getAfter(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid)).data.type))
+    ||(exists(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid))&&!existsAfter(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid))&&rxT(n,o,get(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid)).data.type,''))
+    ||(exists(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid))&&existsAfter(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid))&&rxT(n,o,get(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid)).data.type,getAfter(/databases/$(database)/documents/posts/$(pid)/reactions/$(request.auth.uid)).data.type));
+  }
+  function rxW(d,u,pid,ot){return own(u)&&nb()&&rxD(d,u)&&exists(/databases/$(database)/documents/posts/$(pid))&&existsAfter(/databases/$(database)/documents/posts/$(pid))&&rxT(getAfter(/databases/$(database)/documents/posts/$(pid)).data.get('reactionCounts',{}),get(/databases/$(database)/documents/posts/$(pid)).data.get('reactionCounts',{}),ot,d.type);}
+  function pCr(d){return d.keys().hasOnly(['authorUid','authorName','authorUsername','authorPhoto','text','imageURL','reactionCounts','commentCount','reportCount','createdAt'])&&authOk(d)&&sNe(d.text,300)&&img(d.get('imageURL',''))&&rx0(d.get('reactionCounts',{}))&&d.get('commentCount',0)==0&&d.get('reportCount',0)==0&&d.createdAt==request.time;}
+  function pUp(pid,n,o,a){
+   return a.hasOnly(['reactionCounts','commentCount','reportCount'])
+    &&(!a.hasAny(['commentCount'])||(nnI(n.commentCount)&&n.commentCount>=o.get('commentCount',0)-1&&n.commentCount<=o.get('commentCount',0)+1))
+    &&(!a.hasAny(['reportCount'])||(request.auth.uid!=o.authorUid&&n.reportCount is int&&n.reportCount==o.get('reportCount',0)+1&&!exists(/databases/$(database)/documents/posts/$(pid)/reports/$(request.auth.uid))&&existsAfter(/databases/$(database)/documents/posts/$(pid)/reports/$(request.auth.uid))))
+    &&(!a.hasAny(['reactionCounts'])||rxU(pid,n.reactionCounts,o.get('reactionCounts',{})));
+  }
+  function cCr(d){return d.keys().hasOnly(['authorUid','authorName','authorUsername','authorPhoto','text','createdAt'])&&authOk(d)&&sNe(d.text,200)&&d.createdAt==request.time;}
+  function rCr(d,u){return d.keys().hasOnly(['reporterUid','reason','createdAt'])&&d.reporterUid==u&&sNe(d.reason,120)&&d.createdAt==request.time;}
+
+  // 0. App config
+  match /appConfig/{docId} { allow read: if true; allow write: if adm(); }
+  // 1. Users (no self-delete)
+  match /users/{uid} {
+   allow read: if own(uid)||adm();
+   allow create: if adm()||(own(uid)&&uCr(request.resource.data));
+   allow update: if adm()||(own(uid)&&uUp(request.resource.data,resource.data));
+   allow delete: if adm();
+  }
+  // 2. Private profiles (owner PII only)
+  match /privateProfiles/{uid} {
+   allow read, delete: if own(uid);
+   allow create, update: if own(uid)&&pvOk(request.resource.data);
+  }
+  // 3. Public profiles
+  match /publicProfiles/{uid} {
+   allow read: if true;
+   allow create: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&request.resource.data.get('plan','free')=='free'&&request.resource.data.get('planTier','free')=='free'&&request.resource.data.get('monthlyAiLimit',0)==0&&request.resource.data.get('planExpiresAt',null)==null&&request.resource.data.get('role','user')=='user');
+   allow update: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&eqF(request.resource.data,resource.data,'plan','free')&&eqF(request.resource.data,resource.data,'planTier','free')&&eqF(request.resource.data,resource.data,'monthlyAiLimit',0)&&eqF(request.resource.data,resource.data,'planExpiresAt',null)&&eqF(request.resource.data,resource.data,'role','user'));
+   allow delete: if adm();
+  }
+  // 3b. Upgrade requests
+  match /upgradeRequests/{reqId} {
+   allow create: if si()&&nb()&&ugOk(request.resource.data);
+   allow read: if adm()||(si()&&resource.data.uid==request.auth.uid);
+   allow update, delete: if adm();
+  }
+  // 4. Usernames
+  match /usernames/{username} {
+   allow read: if true;
+   allow create: if adm()||(si()&&nb()&&unV(username)&&unOk(request.resource.data,username)&&!exists(/databases/$(database)/documents/usernames/$(username)));
+   allow update: if adm()||(si()&&nb()&&resource.data.uid==request.auth.uid&&unOk(request.resource.data,username));
+   allow delete: if adm()||(si()&&nb()&&resource.data.uid==request.auth.uid);
+  }
+  // 5. Community posts & subcollections
+  match /posts/{postId} {
+   allow read: if true;
+   allow create: if si()&&nb()&&pCr(request.resource.data);
+   allow update: if adm()||(si()&&nb()&&pUp(postId,request.resource.data,resource.data,request.resource.data.diff(resource.data).affectedKeys()));
+   allow delete: if adm()||(si()&&nb()&&resource.data.authorUid==request.auth.uid);
+   match /reactions/{uid} {
+    allow read: if own(uid)||adm();
+    allow create: if rxW(request.resource.data,uid,postId,'');
+    allow update: if rxW(request.resource.data,uid,postId,resource.data.type);
+    allow delete: if adm()||(own(uid)&&nb()&&(!existsAfter(/databases/$(database)/documents/posts/$(postId))||(exists(/databases/$(database)/documents/posts/$(postId))&&rxT(getAfter(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts',{}),get(/databases/$(database)/documents/posts/$(postId)).data.get('reactionCounts',{}),resource.data.type,''))));
+   }
+   match /comments/{commentId} {
+    allow read: if true;
+    allow create: if si()&&nb()&&exists(/databases/$(database)/documents/posts/$(postId))&&cCr(request.resource.data);
+    allow delete: if adm()||(si()&&nb()&&(resource.data.authorUid==request.auth.uid||(exists(/databases/$(database)/documents/posts/$(postId))&&get(/databases/$(database)/documents/posts/$(postId)).data.authorUid==request.auth.uid)));
+   }
+   match /reports/{reporterUid} {
+    allow create: if own(reporterUid)&&nb()&&exists(/databases/$(database)/documents/posts/$(postId))&&get(/databases/$(database)/documents/posts/$(postId)).data.authorUid!=request.auth.uid&&rCr(request.resource.data,reporterUid);
+    allow get: if adm()||own(reporterUid);
+    allow list, delete: if adm();
+    allow update: if false;
+   }
+  }
+  // CollectionGroup admin moderation
+  match /{path=**}/reports/{docId} { allow read, delete: if adm(); }
+  match /{path=**}/comments/{docId} { allow read, delete: if adm(); }
+  // 6. AI explanation cache
+  match /aiExplanationCache/{docId} {
+   allow read: if true;
+   allow create: if si()&&nb()&&docId.matches('^[a-z0-9_-]{8,140}$')&&request.resource.data.keys().hasOnly(['explanation','language','createdAt'])&&sNe(request.resource.data.explanation,8000)&&request.resource.data.language in ['hinglish','english']&&request.resource.data.createdAt==request.time;
+   allow update: if false;
+   allow delete: if adm();
+  }
+  // Default deny
+  match /{document=**} { allow read, write: if false; }
+ }
 }
