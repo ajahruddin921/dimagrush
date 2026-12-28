@@ -21,7 +21,11 @@ import {
   createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  updateProfile
+  updateProfile,
+  deleteUser,
+  reauthenticateWithPopup,
+  reauthenticateWithCredential,
+  EmailAuthProvider
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore,
@@ -37,6 +41,7 @@ import {
   where,
   orderBy,
   limit,
+  startAfter,
   runTransaction,
   serverTimestamp,
   increment
@@ -521,6 +526,8 @@ function formatAuthError(err) {
       return 'This domain is not authorized yet in Firebase Auth settings.';
     case 'auth/operation-not-allowed':
       return 'This sign-in method is not enabled yet in Firebase Console.';
+    case 'auth/requires-recent-login':
+      return 'For security, please re-authenticate before deleting your account.';
     default:
       return (err && err.message) ? err.message.replace(/^Firebase:\s*/i, '') : 'Sign-in failed. Please try again.';
   }
@@ -1213,13 +1220,25 @@ async function createPost({ text, imageFile }) {
 }
 
 async function fetchPosts(maxCount = 30) {
-  if (!db) return [];
-  const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(maxCount));
+  const res = await fetchPostsPage(maxCount, null);
+  return res.posts;
+}
+
+async function fetchPostsPage(pageSize = 15, cursor = null) {
+  if (!db) return { posts: [], lastDoc: null, hasMore: false };
+  const safeSize = Math.max(1, Math.min(50, Number(pageSize) || 15));
+  const constraints = [orderBy('createdAt', 'desc')];
+  if (cursor) constraints.push(startAfter(cursor));
+  constraints.push(limit(safeSize + 1));
+
+  const q = query(collection(db, 'posts'), ...constraints);
   const snap = await getDocs(q);
-  const list = [];
-  snap.forEach((d) => {
+  const hasMore = snap.docs.length > safeSize;
+  const pageDocs = hasMore ? snap.docs.slice(0, safeSize) : snap.docs;
+  const lastDoc = pageDocs.length ? pageDocs[pageDocs.length - 1] : null;
+  const posts = pageDocs.map((d) => {
     const data = d.data();
-    list.push({
+    return {
       id: d.id,
       ...data,
       reactionCounts: {
@@ -1231,9 +1250,9 @@ async function fetchPosts(maxCount = 30) {
       },
       commentCount: Number(data.commentCount || 0),
       createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date()
-    });
+    };
   });
-  return list;
+  return { posts, lastDoc, hasMore };
 }
 
 async function fetchMyReaction(postId) {
@@ -1820,6 +1839,125 @@ async function adminDeleteComment(postId, commentId) {
 }
 
 /* ============================================================================
+   DPDP Act Self-Service Account Deletion & Re-authentication
+   Deletes users/{uid}, publicProfiles/{uid}, privateProfiles/{uid}, owned
+   usernames/{username}, and Firebase Auth account safely.
+   ============================================================================ */
+function getAuthProviderIds() {
+  if (!currentUser || !Array.isArray(currentUser.providerData)) return [];
+  return currentUser.providerData.map((p) => String(p?.providerId || '')).filter(Boolean);
+}
+
+function needsRecentLogin(maxAgeMs = 4 * 60 * 1000) {
+  if (!currentUser) return false;
+  const lastSignInStr = currentUser.metadata?.lastSignInTime || '';
+  if (!lastSignInStr) return false;
+  const lastMs = Date.parse(lastSignInStr);
+  if (!Number.isFinite(lastMs)) return false;
+  return (Date.now() - lastMs) > maxAgeMs;
+}
+
+async function reauthenticateCurrentUser(password = '') {
+  if (!auth || !currentUser) throw new Error('No signed-in user to re-authenticate.');
+  const providers = getAuthProviderIds();
+  if (providers.includes('google.com')) {
+    await reauthenticateWithPopup(currentUser, googleProvider);
+    return true;
+  }
+  if (providers.includes('password') || currentUser.email) {
+    if (!password) {
+      const err = new Error('Please enter your current password to confirm deletion.');
+      err.code = 'auth/password-required';
+      throw err;
+    }
+    const cred = EmailAuthProvider.credential(currentUser.email, password);
+    await reauthenticateWithCredential(currentUser, cred);
+    return true;
+  }
+  throw new Error('Please sign out and sign in again to verify your identity.');
+}
+
+async function deleteDocIfAllowed(docRef) {
+  try {
+    await deleteDoc(docRef);
+  } catch (err) {
+    if (err?.code === 'not-found') return;
+    throw err;
+  }
+}
+
+async function deleteAccountAndData() {
+  if (!auth || !db || !currentUser) throw new Error('Please sign in first to delete your account.');
+  if (cachedBanned) {
+    throw new Error('Suspended accounts cannot be self-deleted. Email ajjubhaibhonu@gmail.com to request manual DPDP data deletion.');
+  }
+  // Check recent-login freshness BEFORE deleting Firestore records so we never orphan Auth accounts
+  if (needsRecentLogin()) {
+    const err = new Error('For your security, please re-authenticate before deleting your account.');
+    err.code = 'auth/requires-recent-login';
+    throw err;
+  }
+
+  const user = currentUser;
+  const uid = user.uid;
+  if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+  pendingSave = null;
+
+  // 1. Identify any owned username(s) from publicProfiles/{uid}
+  const usernamesToDelete = new Set();
+  const cachedHandle = sanitizeUsername(cachedPublicProfile?.username || '');
+  if (isValidUsername(cachedHandle)) usernamesToDelete.add(cachedHandle);
+
+  try {
+    const pubSnap = await getDoc(doc(db, 'publicProfiles', uid));
+    if (pubSnap.exists()) {
+      const pubHandle = sanitizeUsername(pubSnap.data()?.username || '');
+      if (isValidUsername(pubHandle)) usernamesToDelete.add(pubHandle);
+    }
+  } catch (_) {}
+
+  // 2. Delete owned usernames/{username} first (while users/{uid} still exists for rules check)
+  for (const uname of usernamesToDelete) {
+    const uRef = doc(db, 'usernames', uname);
+    try {
+      const uSnap = await getDoc(uRef);
+      if (uSnap.exists() && uSnap.data()?.uid === uid) {
+        await deleteDoc(uRef);
+      }
+    } catch (err) {
+      if (err?.code !== 'not-found' && err?.code !== 'permission-denied') throw err;
+    }
+  }
+
+  // 3. Delete privateProfiles/{uid}, publicProfiles/{uid}, and users/{uid}
+  await deleteDocIfAllowed(doc(db, 'privateProfiles', uid));
+  await deleteDocIfAllowed(doc(db, 'publicProfiles', uid));
+  await deleteDocIfAllowed(doc(db, 'users', uid));
+
+  // 4. Delete Firebase Auth account
+  await deleteUser(user);
+
+  // 5. Clear in-memory caches and per-UID localStorage slot
+  _pubProfileCache.delete(uid);
+  cachedPublicProfile = null;
+  cachedPrivateProfile = null;
+  cachedPlan = 'free';
+  cachedPlanTier = 'free';
+  cachedMonthlyAiLimit = 0;
+  cachedPlanExpiresAt = 0;
+  cachedBanned = false;
+  cachedAiUsage = { count: 0, date: getDailyKey() };
+  cachedMonthlyAiUsage = { count: 0, month: getMonthlyKey() };
+  currentUser = null;
+  try {
+    localStorage.removeItem(`dimagrush_save_${uid}`);
+    localStorage.removeItem('dimagrush_last_uid');
+  } catch (_) {}
+  setSyncState('guest');
+  return true;
+}
+
+/* ============================================================================
    Initialize & Export API on window.DimagRushFirebase
    ============================================================================ */
 try {
@@ -1969,6 +2107,7 @@ try {
     fetchLeaderboard,
     createPost,
     fetchPosts,
+    fetchPostsPage,
     fetchMyReaction,
     setPostReaction,
     deletePost,
@@ -1976,6 +2115,11 @@ try {
     addComment,
     deleteComment,
     reportPost,
+    // Account Deletion & Re-authentication (DPDP Act)
+    getAuthProviderIds,
+    needsRecentLogin,
+    reauthenticateCurrentUser,
+    deleteAccountAndData,
     // Announcements & Admin
     fetchAnnouncement,
     setAnnouncement,
@@ -2123,6 +2267,11 @@ try {
     fetchAnnouncement: async () => null,
     getCachedAiExplanation: async () => null,
     setCachedAiExplanation: async () => false,
+    fetchPostsPage: async () => ({ posts: [], lastDoc: null, hasMore: false }),
+    getAuthProviderIds: () => [],
+    needsRecentLogin: () => false,
+    reauthenticateCurrentUser: async () => { throw new Error('Please connect online to re-authenticate.'); },
+    deleteAccountAndData: async () => { throw new Error('Please connect online to delete your account.'); },
     saveUserMeta: async () => false,
     formatAuthError
   };

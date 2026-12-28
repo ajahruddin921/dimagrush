@@ -401,6 +401,8 @@ Short Explanation: ${explain}
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
       let res;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 20_000);
       try {
         res = await fetch(url, {
           method: "POST",
@@ -408,13 +410,23 @@ Short Explanation: ${explain}
             "Content-Type": "application/json",
             "x-goog-api-key": apiKey
           },
-          body: requestBody
+          body: requestBody,
+          signal: controller.signal
         });
-      } catch (_) {
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          return jsonResponse(
+            { error: "AI service took too long to respond (20s timeout). Please tap Retry.", triedModels },
+            504,
+            corsHeaders
+          );
+        }
         lastStatus = 502;
         lastError = "Network error contacting AI service. Please try again.";
         if (i < modelChain.length - 1) continue;
         return jsonResponse({ error: lastError, triedModels }, 502, corsHeaders);
+      } finally {
+        clearTimeout(timeoutId);
       }
 
       let data = {};

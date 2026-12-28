@@ -6759,6 +6759,304 @@ h1, h2, h3,
 
 /* Keep smooth reduced-motion accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .hero-arc-fill, .snap-follow-btn, .tab-item { transition: none !important; }
+  .hero-arc-fill, .snap-follow-btn, .tab-item, .skel { transition: none !important; animation: none !important; }
 }
+
+/* ============================================================================
+   7. DPDP Act Compliance UI, Skeleton Loaders & Community Pagination
+   ============================================================================ */
+
+/* Inline Privacy & Terms link and danger link button */
+.inline-policy-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--brand-bright, var(--brand));
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.inline-policy-link:hover { opacity: 0.85; }
+
+.auth-legal-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.btn-link-danger {
+  background: none;
+  border: 0;
+  padding: 8px 12px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease);
+}
+.btn-link-danger:hover {
+  background: var(--danger-soft);
+}
+
+/* Delete Account Warning & Re-auth Box */
+.delete-warn-box {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.delete-warn-title {
+  font-weight: 700;
+  color: var(--danger);
+  font-size: 0.84rem;
+}
+.delete-confirm-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 6px 2px;
+}
+.delete-confirm-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--danger);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.delete-reauth-box {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--glass-border-strong);
+}
+
+/* Transparent Pricing Disclosure Card (Pro Upgrade Modal) */
+.pricing-disclosure-card {
+  margin: 16px 0 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--glass-border-strong);
+}
+.pricing-disclosure-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.pricing-disc-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.pricing-disc-val {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pricing-disc-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.pricing-disc-note a {
+  color: var(--brand-bright, var(--brand));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 420px) {
+  .pricing-disclosure-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* Minimal First-Visit DPDP Consent Banner */
+.consent-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--bot-h, 64px) + var(--sab, 0px) + 12px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface-elev);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--shadow-glass-lg);
+}
+.consent-text {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+.consent-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.consent-actions .btn {
+  min-height: 40px;
+}
+@media (min-width: 768px) {
+  .consent-banner {
+    right: auto;
+    left: 20px;
+    bottom: 20px;
+    max-width: 460px;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .consent-actions {
+    flex-shrink: 0;
+  }
+}
+
+/* Enhanced Empty State Icon */
+.empty-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-muted);
+  border: 1px solid var(--glass-border);
+  color: var(--muted);
+}
+
+/* Community Load More Button Container */
+.comm-load-more-wrap {
+  margin-top: 8px;
+}
+.comm-load-more-wrap .btn {
+  min-height: 44px;
+}
+
+/* Obsidian Glassmorphic Skeleton Shimmer Placeholders */
+@keyframes drShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skel {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.14) 25%, rgba(148, 163, 184, 0.26) 50%, rgba(148, 163, 184, 0.14) 75%);
+  background-size: 200% 100%;
+  animation: drShimmer 1.45s ease-in-out infinite;
+}
+[data-theme="dark"] .skel {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.05) 75%);
+  background-size: 200% 100%;
+}
+.skel-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.skel-pod-av {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 10px;
+}
+.skel-rank {
+  width: 24px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.skel-pill {
+  width: 64px;
+  height: 22px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.skel-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skel-line {
+  height: 12px;
+}
+.skel-line.is-sm {
+  height: 9px;
+}
+.skel-line.is-w30 { width: 30%; }
+.skel-line.is-w35 { width: 35%; }
+.skel-line.is-w45 { width: 45%; }
+.skel-line.is-w60 { width: 60%; }
+.skel-line.is-w70 { width: 70%; }
+.skel-line.is-w75 { width: 75%; }
+.skel-line.is-w95 { width: 95%; }
+.skel-media {
+  height: 132px;
+  border-radius: 12px;
+  margin-top: 4px;
+}
+.skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.skel-row + .skel-row {
+  border-top: 1px solid var(--glass-border);
+}
+.skel-pod {
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.skel-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skel-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 

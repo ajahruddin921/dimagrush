@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  // Core helpers (no ternary, no let, no path-returning fns)
+  // Helpers (<=7 args, no ternary, no let)
   function si(){return request.auth!=null;}
   function own(u){return si()&&request.auth.uid==u;}
   function tokEm(){return ('email' in request.auth.token)&&request.auth.token.email is string;}
@@ -78,12 +78,12 @@ service cloud.firestore {
 
   // 0. App config
   match /appConfig/{docId} { allow read: if true; allow write: if adm(); }
-  // 1. Users (no self-delete)
+  // 1. Users
   match /users/{uid} {
    allow read: if own(uid)||adm();
    allow create: if adm()||(own(uid)&&uCr(request.resource.data));
    allow update: if adm()||(own(uid)&&uUp(request.resource.data,resource.data));
-   allow delete: if adm();
+   allow delete: if adm()||(own(uid)&&nb());
   }
   // 2. Private profiles (owner PII only)
   match /privateProfiles/{uid} {
@@ -95,7 +95,7 @@ service cloud.firestore {
    allow read: if true;
    allow create: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&request.resource.data.get('plan','free')=='free'&&request.resource.data.get('planTier','free')=='free'&&request.resource.data.get('monthlyAiLimit',0)==0&&request.resource.data.get('planExpiresAt',null)==null&&request.resource.data.get('role','user')=='user');
    allow update: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&eqF(request.resource.data,resource.data,'plan','free')&&eqF(request.resource.data,resource.data,'planTier','free')&&eqF(request.resource.data,resource.data,'monthlyAiLimit',0)&&eqF(request.resource.data,resource.data,'planExpiresAt',null)&&eqF(request.resource.data,resource.data,'role','user'));
-   allow delete: if adm();
+   allow delete: if adm()||(own(uid)&&nb());
   }
   // 3b. Upgrade requests
   match /upgradeRequests/{reqId} {

@@ -179,7 +179,7 @@
     box.innerHTML = filtered.map(u => {
       const init = (String(u.displayName || 'L').charAt(0) || 'L').toUpperCase();
       const av = (u.photoURL && (/^https:\/\//i.test(u.photoURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(u.photoURL)))
-        ? `<img src="${esc(u.photoURL)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer" />`
+        ? `<img src="${esc(u.photoURL)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" />`
         : esc(init);
       const aiTxt = u.unlimited
         ? '<strong>∞ Unlimited</strong>'
@@ -299,7 +299,7 @@
         </div>
         <p class="post-text">${esc(p.text)}</p>
         ${p.imageURL && (/^https:\/\//i.test(p.imageURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(p.imageURL))
-          ? `<div class="post-media"><img src="${esc(p.imageURL)}" alt="Reported attachment" loading="lazy" /></div>` : ''}
+          ? `<div class="post-media"><img src="${esc(p.imageURL)}" alt="Reported attachment" loading="lazy" decoding="async" /></div>` : ''}
         <div class="admin-mod-actions">
           <button type="button" class="btn btn-outline btn-sm" data-mod-inspect="${esc(p.id)}">${open ? 'Hide Details' : 'View Reports & Comments'}</button>
           <button type="button" class="btn btn-danger btn-sm" data-mod-del-post="${esc(p.id)}">Delete Post</button>
@@ -506,7 +506,18 @@
       return;
     }
     const uBox = document.getElementById('adminUsersList');
-    if (uBox) uBox.innerHTML = `<div class="loading-box">Loading admin overview...</div>`;
+    if (uBox) {
+      uBox.innerHTML = Array.from({ length: 5 }).map(() => `
+        <div class="skel-row" aria-hidden="true">
+          <div class="skel skel-circle"></div>
+          <div class="skel-col">
+            <div class="skel skel-line is-w45"></div>
+            <div class="skel skel-line is-w70 is-sm"></div>
+          </div>
+          <div class="skel skel-pill"></div>
+        </div>
+      `).join('');
+    }
     renderAdminErrorBanner([]);
     try {
       const data = await fb().adminFetchOverview();
@@ -536,6 +547,14 @@
     }
   }
 
+  function debounce(fn, waitMs = 300) {
+    let timer = null;
+    return (...args) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), waitMs);
+    };
+  }
+
   function init() {
     syncAdminVisibility();
     loadGlobalAnnouncement();
@@ -543,7 +562,8 @@
     document.querySelectorAll('[data-admin-tab]').forEach(btn => {
       btn.addEventListener('click', () => setAdminSubTab(btn.dataset.adminTab));
     });
-    document.getElementById('adminUserSearch')?.addEventListener('input', renderUsersList);
+    const debouncedUserSearch = debounce(renderUsersList, 300);
+    document.getElementById('adminUserSearch')?.addEventListener('input', debouncedUserSearch);
     document.getElementById('adminRefreshBtn')?.addEventListener('click', loadAdminDashboard);
     document.getElementById('openAdminFromProfileBtn')?.addEventListener('click', () => {
       if (isCurrentAdmin() && typeof window.__dimagRushShowView === 'function') {

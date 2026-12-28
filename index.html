@@ -157,7 +157,7 @@
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </button>
           </div>
-          <p class="onb-note">No account required. Each signed-in account keeps its own isolated XP &amp; cloud sync.</p>
+          <p class="onb-note">No account required. Each signed-in account keeps its own isolated XP &amp; cloud sync. · <button type="button" class="inline-policy-link" data-policy="privacy">Privacy &amp; Terms</button></p>
         </div>
 
         <!-- STEP 2: Personalize Medium & Goal -->
@@ -568,8 +568,7 @@
         <div>© <span id="yrDesk">2026</span> DimagRush · Free Student Practice Platform</div>
         <div class="desk-footer-links">
           <button type="button" data-policy="about">About</button>
-          <button type="button" data-policy="privacy">Privacy</button>
-          <button type="button" data-policy="terms">Terms</button>
+          <button type="button" data-policy="privacy">Privacy &amp; Terms</button>
           <button type="button" data-policy="contact">Contact</button>
         </div>
       </footer>
@@ -790,6 +789,9 @@
             </div>
 
             <div id="commFeedList" class="comm-feed-list"></div>
+            <div id="commLoadMoreWrap" class="hidden comm-load-more-wrap">
+              <button id="commLoadMoreBtn" type="button" class="btn btn-outline btn-block">Load More Posts</button>
+            </div>
           </div>
 
           <aside class="comm-side">
@@ -1099,6 +1101,16 @@
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
         </button>
+        <button id="deleteAccountBtn" type="button" class="hidden list-row">
+          <div class="list-row-left">
+            <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-x"/></svg></span>
+            <div>
+              <div class="list-row-title" style="color: var(--danger);">Delete My Account</div>
+              <div class="list-row-sub">Permanently erase profile, cloud data &amp; login</div>
+            </div>
+          </div>
+          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+        </button>
       </div>
 
       <div class="install-tip">
@@ -1108,8 +1120,7 @@
 
       <div class="footer-links-mini">
         <button type="button" data-policy="about">About</button>
-        <button type="button" data-policy="privacy">Privacy</button>
-        <button type="button" data-policy="terms">Terms</button>
+        <button type="button" data-policy="privacy">Privacy &amp; Terms</button>
         <button type="button" data-policy="contact">Contact</button>
       </div>
       </div>
@@ -1584,12 +1595,16 @@
     </div>
   </div>
 
-  <div id="policyModal" class="hidden modal-backdrop">
+  <div id="policyModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
     <div class="modal-panel">
       <div class="sheet-handle"></div>
       <div class="modal-head">
         <h3 id="policyTitle">About DimagRush</h3>
         <button id="closePolicyBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="policyTabs" class="hidden modal-tabs" role="tablist" aria-label="Legal documents">
+        <button type="button" class="modal-tab active" data-policy-tab="privacy" role="tab">Privacy Policy</button>
+        <button type="button" class="modal-tab" data-policy-tab="terms" role="tab">Terms of Service</button>
       </div>
       <div id="policyBody" class="modal-body policy-stack"></div>
     </div>
@@ -1659,8 +1674,12 @@
         <div class="stack-sm" style="margin-top: 14px;">
           <button id="syncNowBtn" type="button" class="hidden btn btn-primary btn-block btn-sm">Sync Now</button>
           <button id="firebaseSignOutBtn" type="button" class="hidden btn btn-outline btn-block" style="color: var(--danger); border-color: var(--danger-border);">Sign Out</button>
+          <button id="deleteAccountFromModalBtn" type="button" class="hidden btn-link-danger">Delete My Account</button>
           <button id="closeAuthBtn" type="button" class="btn btn-outline btn-block">Continue as Guest</button>
         </div>
+        <p class="auth-legal-note">
+          By signing in, you agree to our <button type="button" class="inline-policy-link" data-policy="privacy">Privacy &amp; Terms</button>.
+        </p>
       </div>
     </div>
   </div>
@@ -1775,6 +1794,24 @@
             <div class="pro-plan-meta">500 AI Credits / month</div>
             <div class="pro-plan-sub">₹20.7/month · Full-year mastery pass</div>
           </button>
+        </div>
+
+        <!-- Transparent Pricing & Refund Disclosure (Shown Before Payment) -->
+        <div class="pricing-disclosure-card" aria-label="Pricing and billing terms">
+          <div class="pricing-disclosure-grid">
+            <div>
+              <span class="pricing-disc-label">Plan Duration</span>
+              <strong id="pricingDiscDuration" class="pricing-disc-val">180 days (6 Months Pro)</strong>
+            </div>
+            <div>
+              <span class="pricing-disc-label">Total Payable</span>
+              <strong id="pricingDiscAmount" class="pricing-disc-val tabular">₹149 INR (one-time)</strong>
+            </div>
+          </div>
+          <p class="pricing-disc-note">
+            <strong>No automatic recurring billing</strong> or auto-debit — your plan expires naturally after the selected duration.
+            For duplicate payments, failed activation, or refund queries, contact <a href="mailto:ajjubhaibhonu@gmail.com">ajjubhaibhonu@gmail.com</a> within 7 days (typical reply: 24–48 hrs IST). Activated &amp; used plans are non-refundable unless technical failure prevents access.
+          </p>
         </div>
 
         <!-- Dynamic UPI QR & Direct App Payment -->
@@ -2067,6 +2104,65 @@
         <label class="radio-row"><input type="radio" name="reportReason" value="Harassment or bullying" /> <span>Harassment or bullying</span></label>
         <button id="submitReportBtn" type="submit" class="btn btn-danger btn-block" style="margin-top:8px;">Submit Report</button>
       </form>
+    </div>
+  </div>
+
+  <!-- DPDP ACT — DELETE ACCOUNT CONFIRMATION MODAL -->
+  <div id="deleteAccountModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
+    <div class="modal-panel is-sm">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3 id="deleteAccountTitle" style="color:var(--danger);">Delete My Account</h3>
+          <p id="deleteAccountEmailNote">Permanent action · Cannot be undone</p>
+        </div>
+        <button id="closeDeleteAccountBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body stack-md">
+        <div class="delete-warn-box">
+          <div class="delete-warn-title">What will be permanently deleted:</div>
+          <ul class="policy-list" style="margin:6px 0 0;padding-left:18px;">
+            <li>Your Firebase Auth login account</li>
+            <li>Private profile data (mobile, DOB, class, school, bio)</li>
+            <li>Public profile, XP, streak, levels &amp; Pro status</li>
+            <li>Your reserved <code>@username</code> handle</li>
+            <li>Cached progress for this account on this device</li>
+          </ul>
+          <p style="font-size:0.74rem;color:var(--muted);margin:8px 0 0;">Suspended accounts must email <strong>ajjubhaibhonu@gmail.com</strong> for manual DPDP review.</p>
+        </div>
+
+        <label class="delete-confirm-row">
+          <input id="deleteAccountConfirmChk" type="checkbox" />
+          <span>I understand this permanently deletes my account and all saved data.</span>
+        </label>
+
+        <div id="deleteReauthBox" class="hidden stack-sm delete-reauth-box">
+          <p id="deleteReauthHint" style="font-size:0.78rem;color:var(--ink-2);margin:0;">Please re-authenticate before deleting your account.</p>
+          <div id="deleteReauthPassWrap" class="hidden">
+            <label for="deleteReauthPassInput" class="field-label">Current Password</label>
+            <input id="deleteReauthPassInput" type="password" class="input" placeholder="Enter your password" autocomplete="current-password" />
+          </div>
+          <button id="reauthDeleteAccountBtn" type="button" class="btn btn-danger btn-block">Re-authenticate &amp; Delete</button>
+        </div>
+
+        <div id="deleteAccountMsg" class="hidden auth-msg"></div>
+
+        <div class="btn-pair">
+          <button id="cancelDeleteAccountBtn" type="button" class="btn btn-outline">Cancel</button>
+          <button id="confirmDeleteAccountBtn" type="button" class="btn btn-danger" disabled>Delete My Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINIMAL DPDP FIRST-VISIT CONSENT BANNER -->
+  <div id="consentBanner" class="hidden consent-banner" role="region" aria-label="Privacy and storage consent">
+    <p class="consent-text">
+      We use essential local storage for progress &amp; sign-in, and third-party ads on the free tier. Pro is ad-free.
+    </p>
+    <div class="consent-actions">
+      <button id="consentPrivacyBtn" type="button" class="btn btn-outline btn-sm">Privacy Policy</button>
+      <button id="consentAcceptBtn" type="button" class="btn btn-primary btn-sm">Accept</button>
     </div>
   </div>
 
@@ -3913,32 +4009,52 @@
           <p class="policy-meta">Version 2026 · Independent open-source project released under the MIT License.</p>`
       },
       privacy: {
-        title: 'Privacy Policy',
+        title: 'Privacy Policy & Terms',
+        tab: 'privacy',
         html: `
-          <p class="policy-meta"><strong>Effective Date:</strong> December 2026</p>
+          <p class="policy-meta"><strong>Effective Date:</strong> December 2026 · <strong>DPDP Act 2023 Compliance Notice</strong></p>
           <div class="policy-section">
-            <h4>1. Local Storage &amp; Guest Mode</h4>
-            <p>When you study as a Guest, your quiz progress, streaks, gems, and mistake notebook remain strictly on your device in <code>localStorage</code> and are never uploaded.</p>
+            <h4>(a) What Data We Collect</h4>
+            <ul class="policy-list">
+              <li><strong>Account Info:</strong> Display name, email address, unique username, and optional profile photo (when you sign in with Google or Email/Password).</li>
+              <li><strong>Study Progress:</strong> XP, streaks, completed levels, per-track progress, quiz medium, saved mistakes, and AI credit usage counters.</li>
+              <li><strong>Optional Profile Details:</strong> Mobile number, date of birth, class/grade, target exam, school/coaching, and bio (strictly private — never shown publicly).</li>
+              <li><strong>Community Content:</strong> Posts, comments, reactions, and optional compressed study images you choose to share publicly.</li>
+            </ul>
           </div>
           <div class="policy-section">
-            <h4>2. Firebase Authentication &amp; Cloud Firestore</h4>
-            <p>If you choose to sign in with Google or Email/Password, we store your account ID, display name, username, XP, track progress, and study preferences in <strong>Google Firebase (Auth &amp; Firestore)</strong> solely to sync progress across devices and power the Leaderboard/Community Hub. Private details (mobile number, email, DOB, school/coaching) are strictly protected by database security rules and hidden from other users.</p>
+            <h4>(b) Why We Collect It</h4>
+            <p>We process this data strictly to provide and improve DimagRush: cross-device progress sync, personalized exam practice, leaderboard rankings, community discussions, AI Study Coach &amp; Photo Doubt Solver answers (sent ephemerally to Google Gemini), study reminders (only if enabled), and manual UPI Pro plan activation.</p>
           </div>
           <div class="policy-section">
-            <h4>3. Google Gemini API (AI Coach &amp; Photo Doubt Solver)</h4>
-            <p>When you submit a quiz doubt or upload a question photo to the Photo Doubt Solver, the prompt and compressed image are sent through our secured Cloudflare Worker proxy to the <strong>Google Gemini API</strong> solely to generate your step-by-step solution. We do not permanently store your doubt photos on our servers.</p>
+            <h4>(c) Where It Is Stored</h4>
+            <ul class="policy-list">
+              <li><strong>Google Firebase:</strong> Authentication, Cloud Firestore database, and Cloud Storage (for signed-in user accounts, profiles, and community posts).</li>
+              <li><strong>Cloudflare:</strong> Pages/Workers hosting and stateless serverless AI proxy (<code>/api/gemini</code>). Doubt photos are not permanently saved on Cloudflare.</li>
+              <li><strong>Your Device:</strong> Guest progress and app preferences stay in browser <code>localStorage</code>.</li>
+              <li><strong>Third-Party Ads (Free Tier Only):</strong> Non-Pro/Guest users see passive banners from <strong>Adsterra</strong> (<code>bauval.org</code>), which may use standard cookies or device signals per their own privacy policy. Pro accounts are 100% ad-free.</li>
+            </ul>
           </div>
           <div class="policy-section">
-            <h4>4. Advertising (Free Users Only)</h4>
-            <p>To keep DimagRush free for students, non-Pro/Guest users see passive sponsored banners served by <strong>Adsterra</strong> (<code>bauval.org</code>), which may use standard cookies or device signals according to their own privacy policy. Pro and Admin accounts are 100% ad-free.</p>
+            <h4>(d) How Your Data Is Secured</h4>
+            <p>All traffic uses HTTPS/TLS encryption. Access to database records is enforced by strict <strong>Firestore Security Rules</strong> (owner-only access on <code>privateProfiles</code>, allowlisted fields, verified admin email, ban checks, and atomic transactions). Private API keys stay strictly server-side in Cloudflare secrets, and all dynamic UI and image uploads are validated and sanitized against XSS and spoofed files.</p>
           </div>
           <div class="policy-section">
-            <h4>5. Your Control &amp; Data Deletion</h4>
-            <p>You can reset local progress anytime from Profile → Settings, or email <strong>ajjubhaibhonu@gmail.com</strong> to request account or data deletion. We never sell student data to third parties.</p>
+            <h4>(e) Delete Your Data or Withdraw Consent</h4>
+            <p>You can withdraw consent or erase your data anytime:</p>
+            <ul class="policy-list">
+              <li><strong>Self-Service Account Deletion:</strong> Go to <strong>Profile → App Preferences → Delete My Account</strong> to permanently delete your Firestore profile docs (<code>users</code>, <code>publicProfiles</code>, <code>privateProfiles</code>, owned <code>usernames</code>) and Firebase Auth account immediately.</li>
+              <li><strong>Local Data &amp; Ad Consent:</strong> Use <strong>Reset Progress</strong> in Profile or clear browser site data to reset local storage and consent preferences.</li>
+              <li><strong>Grievance / Manual Deletion (incl. suspended accounts):</strong> Email <strong>ajjubhaibhonu@gmail.com</strong> (typical response: 24–48 hrs IST). We never sell student data.</li>
+            </ul>
+            <div style="margin-top:10px;">
+              <button id="openDeleteFromPolicyBtn" type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);">Open Delete My Account</button>
+            </div>
           </div>`
       },
       terms: {
-        title: 'Terms of Service',
+        title: 'Privacy Policy & Terms',
+        tab: 'terms',
         html: `
           <p class="policy-meta"><strong>Last Updated:</strong> December 2026</p>
           <div class="policy-section">
@@ -3954,8 +4070,12 @@
             <p>Users must keep posts and comments respectful, academic, and free of spam, abuse, or explicit content. Attempting to bypass AI credit limits, spoof badges/plans, or abuse the API may result in account suspension.</p>
           </div>
           <div class="policy-section">
-            <h4>4. Free Tier, Ads &amp; Pro Plans</h4>
-            <p>Free users receive daily AI credits supported by passive Adsterra banners and optional rewarded ads. Optional Pro plans unlock higher monthly AI limits, Photo Doubt Solver, and an ad-free experience for the selected duration (30 / 90 / 180 / 365 days).</p>
+            <h4>4. Transparent Pricing, No Auto-Renewal &amp; Refunds</h4>
+            <ul class="policy-list">
+              <li><strong>One-Time Payment Only:</strong> Pro plans are single, manual UPI payments in INR — ₹49 (30 days), ₹99 (90 days), ₹149 (180 days), or ₹249 (365 days).</li>
+              <li><strong>No Automatic Billing:</strong> There are no recurring subscriptions, mandates, or auto-debits. Plans expire naturally at the end of the selected duration.</li>
+              <li><strong>Refunds &amp; Support:</strong> For duplicate payments or failed activations, email <strong>ajjubhaibhonu@gmail.com</strong> with your UTR number within 7 days. Activated and used plans are generally non-refundable unless technical failure prevents service delivery.</li>
+            </ul>
           </div>`
       },
       contact: {
@@ -3985,10 +4105,34 @@
     };
 
     function openPolicy(key) {
-      const data = POLICY_CONTENT[key] || POLICY_CONTENT.about;
-      document.getElementById('policyTitle').textContent = data.title;
-      document.getElementById('policyBody').innerHTML = data.html;
+      const normalized = key === 'privacy-terms' ? 'privacy' : key;
+      const data = POLICY_CONTENT[normalized] || POLICY_CONTENT.about;
+      const titleEl = document.getElementById('policyTitle');
+      const bodyEl = document.getElementById('policyBody');
+      const tabsEl = document.getElementById('policyTabs');
+      if (titleEl) titleEl.textContent = data.title;
+      if (bodyEl) bodyEl.innerHTML = data.html;
+      if (tabsEl) {
+        const showTabs = normalized === 'privacy' || normalized === 'terms';
+        tabsEl.classList.toggle('hidden', !showTabs);
+        tabsEl.querySelectorAll('[data-policy-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.policyTab === normalized);
+        });
+      }
       document.getElementById('policyModal').classList.remove('hidden');
+      const delBtn = document.getElementById('openDeleteFromPolicyBtn');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          sfx.click();
+          document.getElementById('policyModal')?.classList.add('hidden');
+          const user = fbApi().getCurrentUser ? fbApi().getCurrentUser() : null;
+          if (!user) {
+            if (window.DimagRushToast) window.DimagRushToast('Sign in first, then use Profile → Delete My Account.', 'info');
+            return;
+          }
+          if (typeof openDeleteAccountModal === 'function') openDeleteAccountModal();
+        });
+      }
       const copyBtn = document.getElementById('copySupportEmailBtn');
       if (copyBtn) {
         copyBtn.addEventListener('click', async () => {
@@ -4020,6 +4164,9 @@
         });
       }
     }
+    document.querySelectorAll('[data-policy-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => { sfx.click(); openPolicy(btn.dataset.policyTab); });
+    });
 
     // =========================================================================
     // RENDER APP SCREENS
@@ -4194,6 +4341,8 @@
       if (ab) ab.textContent = fbUser ? 'Account' : 'Sign in';
       const pso = document.getElementById('profSignOutBtn');
       if (pso) pso.classList.toggle('hidden', !fbUser);
+      const delRow = document.getElementById('deleteAccountBtn');
+      if (delRow) delRow.classList.toggle('hidden', !fbUser);
       const px = document.getElementById('profXpStrip');
       if (px) {
         syncXpBuckets(save);
@@ -4881,6 +5030,16 @@
       } catch (_) {}
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function runGeminiExplain(q, lang, allowLive = true) {
       const drawer = document.getElementById('aiExplainDrawer'), body = document.getElementById('aiExplainBody');
       const modeChip = document.getElementById('aiModeChip');
@@ -4921,14 +5080,14 @@
       let liveErrorMsg = '';
       if (allowLive && GEMINI_CONFIG.liveEnabled) {
         try {
-          const res = await fetch(GEMINI_CONFIG.endpoint, {
+          const res = await fetchWithTimeout(GEMINI_CONFIG.endpoint, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-DimagRush-Session': getAiSessionId()
             },
             body: JSON.stringify(payload)
-          });
+          }, 20000);
           let data = {};
           try { data = await res.json(); } catch (_) {}
           if (res.ok && data && data.text) {
@@ -4944,8 +5103,10 @@
             return;
           }
           liveErrorMsg = data?.error || `Live AI unavailable (HTTP ${res.status}).`;
-        } catch (_) {
-          liveErrorMsg = 'Could not reach live AI right now.';
+        } catch (err) {
+          liveErrorMsg = err?.name === 'AbortError'
+            ? 'AI Tutor timed out after 20 seconds. Tap Retry to try again.'
+            : 'Could not reach live AI right now.';
         }
       }
 
@@ -5022,6 +5183,10 @@
       });
       const sumEl = document.getElementById('proSelectedSummary');
       if (sumEl) sumEl.textContent = `${meta.label} · ₹${meta.price} (${meta.days} days · ${meta.monthlyAiLimit} AI/mo)`;
+      const discDur = document.getElementById('pricingDiscDuration');
+      if (discDur) discDur.textContent = `${meta.days} days (${meta.label})`;
+      const discAmt = document.getElementById('pricingDiscAmount');
+      if (discAmt) discAmt.textContent = `₹${meta.price} INR (one-time)`;
       const qrEl = document.getElementById('proUpiQrImg');
       if (qrEl) qrEl.src = qrSrc;
       const payLink = document.getElementById('proUpiPayLink');
@@ -5930,6 +6095,7 @@
       document.getElementById('authUserCard').classList.toggle('hidden', !signed);
       document.getElementById('authSignedOutBox').classList.toggle('hidden', signed);
       document.getElementById('firebaseSignOutBtn').classList.toggle('hidden', !signed);
+      document.getElementById('deleteAccountFromModalBtn')?.classList.toggle('hidden', !signed);
       document.getElementById('syncNowBtn').classList.toggle('hidden', !signed);
       document.getElementById('authModalTitle').textContent = signed ? 'Account & Cloud Sync' : 'Save Your Progress';
       document.getElementById('authModalSub').textContent = signed ? 'Your progress syncs automatically to Firestore.' : 'Sync levels, gems & streak across devices.';
@@ -6189,9 +6355,142 @@
     document.getElementById('firebaseSignOutBtn').addEventListener('click', runSignOut);
     document.getElementById('profSignOutBtn').addEventListener('click', runSignOut);
 
-    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'heartsModal', 'authModal', 'proUpgradeModal', 'photoDoubtModal', 'guestLimitModal', 'iosInstallModal'];
+    const MODAL_IDS = ['streakModal', 'diamondModal', 'tricksModal', 'policyModal', 'resetModal', 'giftModal', 'mistakeModal', 'adModal', 'heartsModal', 'authModal', 'proUpgradeModal', 'photoDoubtModal', 'guestLimitModal', 'iosInstallModal', 'deleteAccountModal'];
     MODAL_IDS.forEach(id => {
       document.getElementById(id)?.addEventListener('click', e => { if (e.target.id === id && id !== 'adModal') document.getElementById(id).classList.add('hidden'); });
+    });
+
+    // DPDP Act — Delete My Account Modal Controller
+    function resetDeleteAccountModalState() {
+      const chk = document.getElementById('deleteAccountConfirmChk');
+      const confirmBtn = document.getElementById('confirmDeleteAccountBtn');
+      const reauthBox = document.getElementById('deleteReauthBox');
+      const reauthPassWrap = document.getElementById('deleteReauthPassWrap');
+      const reauthPass = document.getElementById('deleteReauthPassInput');
+      const reauthBtn = document.getElementById('reauthDeleteAccountBtn');
+      const msg = document.getElementById('deleteAccountMsg');
+      if (chk) chk.checked = false;
+      if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = 'Delete My Account'; confirmBtn.classList.remove('hidden'); }
+      if (reauthBox) reauthBox.classList.add('hidden');
+      if (reauthPassWrap) reauthPassWrap.classList.add('hidden');
+      if (reauthPass) reauthPass.value = '';
+      if (reauthBtn) { reauthBtn.disabled = false; reauthBtn.textContent = 'Re-authenticate & Delete'; }
+      if (msg) { msg.className = 'hidden auth-msg'; msg.textContent = ''; }
+    }
+
+    function openDeleteAccountModal() {
+      const api = fbApi();
+      const user = api.getCurrentUser ? api.getCurrentUser() : null;
+      if (!user) {
+        if (window.DimagRushToast) window.DimagRushToast('Please sign in first to delete an account.', 'warn');
+        return;
+      }
+      resetDeleteAccountModalState();
+      const emailEl = document.getElementById('deleteAccountEmailNote');
+      if (emailEl) emailEl.textContent = user.email ? `Signed in as ${user.email}` : 'Active cloud account';
+      document.getElementById('authModal')?.classList.add('hidden');
+      document.getElementById('deleteAccountModal')?.classList.remove('hidden');
+    }
+
+    function showDeleteReauthPrompt() {
+      const api = fbApi();
+      const providers = api.getAuthProviderIds ? api.getAuthProviderIds() : [];
+      const isGoogle = providers.includes('google.com');
+      const reauthBox = document.getElementById('deleteReauthBox');
+      const reauthPassWrap = document.getElementById('deleteReauthPassWrap');
+      const reauthHint = document.getElementById('deleteReauthHint');
+      const reauthBtn = document.getElementById('reauthDeleteAccountBtn');
+      const confirmBtn = document.getElementById('confirmDeleteAccountBtn');
+      if (reauthBox) reauthBox.classList.remove('hidden');
+      if (confirmBtn) confirmBtn.classList.add('hidden');
+      if (isGoogle) {
+        if (reauthPassWrap) reauthPassWrap.classList.add('hidden');
+        if (reauthHint) reauthHint.textContent = 'For security, confirm your Google account again before permanently deleting all data.';
+        if (reauthBtn) reauthBtn.textContent = 'Verify with Google & Delete';
+      } else {
+        if (reauthPassWrap) reauthPassWrap.classList.remove('hidden');
+        if (reauthHint) reauthHint.textContent = 'For security, enter your password to verify your identity before deleting your account.';
+        if (reauthBtn) reauthBtn.textContent = 'Verify Password & Delete';
+      }
+      setAuthMsg('deleteAccountMsg', 'Recent sign-in required. Verify your identity below to finish deleting your account.', 'is-info');
+    }
+
+    async function finishDeletedAccountReset() {
+      try { localStorage.removeItem(LAST_UID_KEY); } catch (_) {}
+      lastKnownUid = null;
+      authUser = null;
+      currentSaveKey = GUEST_KEY;
+      save = loadSave(null);
+      activeStream = save.stream || GOAL_TO_STREAM[save.goal] || 'pcm';
+      activeLang = save.activeLang || 'german';
+      activeFocus = 'mix';
+      explicitSignOutPending = false;
+      document.getElementById('deleteAccountModal')?.classList.add('hidden');
+      renderAuthModal();
+      renderHome();
+      updateAiQuotaUI();
+      if (typeof window.__dimagRushUpdateGuestTriesUI === 'function') window.__dimagRushUpdateGuestTriesUI();
+      if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
+      if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
+      if (window.DimagRushToast) window.DimagRushToast('Your account and cloud data have been permanently deleted.', 'ok');
+    }
+
+    document.getElementById('deleteAccountBtn')?.addEventListener('click', () => { sfx.click(); openDeleteAccountModal(); });
+    document.getElementById('deleteAccountFromModalBtn')?.addEventListener('click', () => { sfx.click(); openDeleteAccountModal(); });
+    document.getElementById('closeDeleteAccountBtn')?.addEventListener('click', () => document.getElementById('deleteAccountModal')?.classList.add('hidden'));
+    document.getElementById('cancelDeleteAccountBtn')?.addEventListener('click', () => document.getElementById('deleteAccountModal')?.classList.add('hidden'));
+    document.getElementById('deleteAccountConfirmChk')?.addEventListener('change', (e) => {
+      const btn = document.getElementById('confirmDeleteAccountBtn');
+      if (btn) btn.disabled = !e.target.checked;
+    });
+
+    document.getElementById('confirmDeleteAccountBtn')?.addEventListener('click', async () => {
+      sfx.click();
+      const api = fbApi();
+      const btn = document.getElementById('confirmDeleteAccountBtn');
+      if (!api.isAvailable || !api.deleteAccountAndData) {
+        setAuthMsg('deleteAccountMsg', 'You appear to be offline. Connect to the internet to delete your account.', 'is-err');
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Deleting...'; }
+      setAuthMsg('deleteAccountMsg', 'Deleting your profile and account data...', 'is-info');
+      try {
+        await api.deleteAccountAndData();
+        await finishDeletedAccountReset();
+      } catch (err) {
+        if (err?.code === 'auth/requires-recent-login') {
+          showDeleteReauthPrompt();
+        } else {
+          setAuthMsg('deleteAccountMsg', api.formatAuthError ? api.formatAuthError(err) : (err?.message || 'Could not delete account.'), 'is-err');
+          if (btn) {
+            btn.disabled = !document.getElementById('deleteAccountConfirmChk')?.checked;
+            btn.textContent = 'Delete My Account';
+          }
+        }
+      }
+    });
+
+    document.getElementById('reauthDeleteAccountBtn')?.addEventListener('click', async () => {
+      sfx.click();
+      const api = fbApi();
+      const btn = document.getElementById('reauthDeleteAccountBtn');
+      const pass = document.getElementById('deleteReauthPassInput')?.value || '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+      setAuthMsg('deleteAccountMsg', 'Verifying identity...', 'is-info');
+      try {
+        await api.reauthenticateCurrentUser(pass);
+        if (btn) btn.textContent = 'Deleting...';
+        setAuthMsg('deleteAccountMsg', 'Verified! Permanently deleting your account...', 'is-info');
+        await api.deleteAccountAndData();
+        await finishDeletedAccountReset();
+      } catch (err) {
+        setAuthMsg('deleteAccountMsg', api.formatAuthError ? api.formatAuthError(err) : (err?.message || 'Re-authentication failed.'), 'is-err');
+        if (btn) {
+          btn.disabled = false;
+          const isGoogle = (api.getAuthProviderIds ? api.getAuthProviderIds() : []).includes('google.com');
+          btn.textContent = isGoogle ? 'Verify with Google & Delete' : 'Verify Password & Delete';
+        }
+      }
     });
 
     // Pro Pricing Modal, Dynamic UPI QR & Feature Locks
@@ -6478,7 +6777,7 @@
       if (solWrap) solWrap.classList.add('hidden');
 
       try {
-        const res = await fetch(GEMINI_CONFIG.endpoint, {
+        const res = await fetchWithTimeout(GEMINI_CONFIG.endpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -6493,7 +6792,7 @@
               data: doubtPayload.base64
             }
           })
-        });
+        }, 20000);
 
         let data = {};
         try { data = await res.json(); } catch (_) {}
@@ -6518,7 +6817,9 @@
         sfx.right();
       } catch (err) {
         const errBox = document.getElementById('doubtErrorBox');
-        const msg = err?.message || 'Could not reach Gemini Vision API. Please check your connection and try again.';
+        const msg = err?.name === 'AbortError'
+          ? 'AI Tutor timed out after 20 seconds. Please check your internet connection and tap Retry.'
+          : (err?.message || 'Could not reach Gemini Vision API. Please check your connection and try again.');
         if (errBox) {
           errBox.innerHTML = '';
           const span = document.createElement('span');
@@ -7024,9 +7325,34 @@
       });
     }
 
+    const CONSENT_STORAGE_KEY = 'dimagrush_consent_v1';
+    function initConsentBanner() {
+      const banner = document.getElementById('consentBanner');
+      if (!banner) return;
+      let accepted = false;
+      try { accepted = !!localStorage.getItem(CONSENT_STORAGE_KEY); } catch (_) {}
+      if (accepted) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      document.getElementById('consentAcceptBtn')?.addEventListener('click', () => {
+        sfx.click();
+        try {
+          localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ accepted: true, ts: Date.now() }));
+        } catch (_) {}
+        banner.classList.add('hidden');
+      });
+      document.getElementById('consentPrivacyBtn')?.addEventListener('click', () => {
+        sfx.click();
+        openPolicy('privacy');
+      });
+    }
+
     function initRetentionFeatures() {
       initInAppBrowserBanner();
       initSnapchatBanner();
+      initConsentBanner();
       updateGuestTriesUI();
       updateReminderUI();
       syncInstallUI();

@@ -51,7 +51,7 @@
   function avatarHtml(photoURL, name, cls = 'lb-avatar') {
     const init = (String(name || 'L').trim().charAt(0) || 'L').toUpperCase();
     if (photoURL && (/^https:\/\//i.test(photoURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(photoURL))) {
-      return `<div class="${cls}"><img src="${esc(photoURL)}" alt="${esc(name || 'User')}" referrerpolicy="no-referrer" loading="lazy" /></div>`;
+      return `<div class="${cls}"><img src="${esc(photoURL)}" alt="${esc(name || 'User')}" referrerpolicy="no-referrer" loading="lazy" decoding="async" /></div>`;
     }
     return `<div class="${cls}">${esc(init)}</div>`;
   }
@@ -125,7 +125,11 @@
   let activeHubTab = 'leaderboard'; // 'leaderboard' | 'community'
   let activeLbBucket = 'daily';     // 'daily' | 'weekly' | 'monthly'
   let lbCache = {};
+  const POSTS_PAGE_SIZE = 15;
   let postsList = [];
+  let postsCursor = null;
+  let postsHasMore = false;
+  let loadingMorePosts = false;
   let myReactions = {};
   let openComments = new Set();
   let commentsCache = {};
@@ -135,6 +139,52 @@
   let pendingDpPreviewUrl = '';
   let reportingPostId = null;
   let usernameCheckTimer = null;
+
+  function renderLeaderboardSkeleton() {
+    const podiumEl = document.getElementById('lbPodium');
+    const listEl = document.getElementById('lbList');
+    if (podiumEl) {
+      podiumEl.innerHTML = [1, 2, 3].map((n) => `
+        <div class="skel-pod" aria-hidden="true">
+          <div class="skel skel-circle skel-pod-av"></div>
+          <div class="skel skel-line is-w70"></div>
+          <div class="skel skel-line is-w45 is-sm"></div>
+        </div>
+      `).join('');
+    }
+    if (listEl) {
+      listEl.innerHTML = Array.from({ length: 6 }).map(() => `
+        <div class="skel-row" aria-hidden="true">
+          <div class="skel skel-rank"></div>
+          <div class="skel skel-circle"></div>
+          <div class="skel-col">
+            <div class="skel skel-line is-w60"></div>
+            <div class="skel skel-line is-w35 is-sm"></div>
+          </div>
+          <div class="skel skel-pill"></div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function renderFeedSkeleton(count = 3) {
+    const box = document.getElementById('commFeedList');
+    if (!box) return;
+    box.innerHTML = Array.from({ length: count }).map(() => `
+      <div class="card skel-card" aria-hidden="true">
+        <div class="skel-card-head">
+          <div class="skel skel-circle"></div>
+          <div class="skel-col">
+            <div class="skel skel-line is-w45"></div>
+            <div class="skel skel-line is-w30 is-sm"></div>
+          </div>
+        </div>
+        <div class="skel skel-line is-w95"></div>
+        <div class="skel skel-line is-w75"></div>
+        <div class="skel skel-media"></div>
+      </div>
+    `).join('');
+  }
 
   /* --------------------------------------------------------------------------
      Hub Tab Switching (Leaderboard vs Community)
@@ -192,9 +242,10 @@
       podiumEl.innerHTML = '';
       const label = bucket === 'daily' ? 'today' : bucket === 'weekly' ? 'this week' : 'this month';
       listEl.innerHTML = `<div class="empty-state">
+        <div class="empty-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-trophy"/></svg></div>
         <div class="empty-title">No rankings yet for ${esc(label)}</div>
         <div class="empty-sub">${fb().getCurrentUser && fb().getCurrentUser()
-          ? 'Finish a quiz or daily opener to climb the leaderboard!'
+          ? 'Finish a quiz or daily opener to claim the #1 spot!'
           : 'Sign in and earn XP to appear on the live leaderboard.'}</div>
       </div>`;
       return;
@@ -290,17 +341,20 @@
       renderLeaderboardRows(lbCache[bucket].rows, bucket);
       return;
     }
-    if (listEl) listEl.innerHTML = `<div class="loading-box">Loading ${esc(bucket)} rankings...</div>`;
+    renderLeaderboardSkeleton();
     try {
       const rows = await api.fetchLeaderboard(bucket, 50);
       lbCache[bucket] = { rows, ts: Date.now() };
       renderLeaderboardRows(rows, bucket);
     } catch (err) {
       console.warn('Leaderboard fetch failed:', err?.code || err?.message);
+      const podiumEl = document.getElementById('lbPodium');
+      if (podiumEl) podiumEl.innerHTML = '';
       if (listEl) {
         listEl.innerHTML = `<div class="empty-state">
+          <div class="empty-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-refresh"/></svg></div>
           <div class="empty-title">Could not load leaderboard</div>
-          <div class="empty-sub">Please check your internet connection or Firestore Security Rules.</div>
+          <div class="empty-sub">Please check your internet connection and tap Refresh.</div>
         </div>`;
       }
     }
@@ -405,9 +459,12 @@
 
     if (!postsList.length) {
       box.innerHTML = `<div class="empty-state">
+        <div class="empty-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-users"/></svg></div>
         <div class="empty-title">Community feed is quiet</div>
         <div class="empty-sub">Share a study tip, tricky doubt, or daily win with fellow learners!</div>
       </div>`;
+      const moreWrapEmpty = document.getElementById('commLoadMoreWrap');
+      if (moreWrapEmpty) moreWrapEmpty.classList.add('hidden');
       return;
     }
 
@@ -447,7 +504,7 @@
         <p class="post-text">${esc(p.text)}</p>
 
         ${p.imageURL && (/^https:\/\//i.test(p.imageURL) || /^data:image\/(jpeg|png|webp);base64,/i.test(p.imageURL))
-          ? `<div class="post-media"><img src="${esc(p.imageURL)}" alt="Study post attachment" loading="lazy" /></div>`
+          ? `<div class="post-media"><img src="${esc(p.imageURL)}" alt="Study post attachment" loading="lazy" decoding="async" /></div>`
           : ''}
 
         ${rTotal > 0 ? `<div class="post-react-summary">${reactionSummaryHtml(p.reactionCounts, myReact)}</div>` : ''}
@@ -472,6 +529,14 @@
         ${commentsOpen ? renderCommentsHtml(p.id, p.authorUid) : ''}
       </article>`;
     }).join('');
+
+    const moreWrap = document.getElementById('commLoadMoreWrap');
+    const moreBtn = document.getElementById('commLoadMoreBtn');
+    if (moreWrap) moreWrap.classList.toggle('hidden', !postsHasMore);
+    if (moreBtn) {
+      moreBtn.disabled = loadingMorePosts;
+      moreBtn.textContent = loadingMorePosts ? 'Loading more posts...' : 'Load More Posts';
+    }
 
     bindPostEvents(box);
   }
@@ -660,7 +725,8 @@
     renderComposerAuthState();
     const box = document.getElementById('commFeedList');
     const api = fb();
-    if (!api.isAvailable || !api.fetchPosts) {
+    if (!api.isAvailable || (!api.fetchPostsPage && !api.fetchPosts)) {
+      postsHasMore = false;
       renderPostsFeed();
       return;
     }
@@ -668,15 +734,30 @@
       renderPostsFeed();
       return;
     }
-    if (box) box.innerHTML = `<div class="loading-box">Loading community feed...</div>`;
+    postsCursor = null;
+    postsHasMore = false;
+    loadingMorePosts = false;
+    const moreWrap = document.getElementById('commLoadMoreWrap');
+    if (moreWrap) moreWrap.classList.add('hidden');
+    renderFeedSkeleton(3);
     try {
-      postsList = await api.fetchPosts(30);
-      if (api.fetchPublicProfilesMap && postsList.length) {
-        const uids = postsList.map(p => p.authorUid).filter(Boolean);
+      let batch = [];
+      if (api.fetchPostsPage) {
+        const res = await api.fetchPostsPage(POSTS_PAGE_SIZE, null);
+        batch = res.posts || [];
+        postsCursor = res.lastDoc || null;
+        postsHasMore = !!res.hasMore;
+      } else {
+        batch = await api.fetchPosts(POSTS_PAGE_SIZE);
+        postsHasMore = false;
+      }
+      postsList = batch;
+      if (api.fetchPublicProfilesMap && batch.length) {
+        const uids = batch.map(p => p.authorUid).filter(Boolean);
         Object.assign(authorProfileMap, await api.fetchPublicProfilesMap(uids));
       }
       if (api.getCurrentUser && api.getCurrentUser() && api.fetchMyReaction) {
-        await Promise.all(postsList.slice(0, 20).map(async p => {
+        await Promise.all(batch.map(async p => {
           myReactions[p.id] = await api.fetchMyReaction(p.id);
         }));
       }
@@ -685,10 +766,49 @@
       console.warn('Community fetch failed:', err?.code || err?.message);
       if (box) {
         box.innerHTML = `<div class="empty-state">
+          <div class="empty-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-refresh"/></svg></div>
           <div class="empty-title">Could not load Community feed</div>
-          <div class="empty-sub">Please check your connection or Firestore Security Rules.</div>
+          <div class="empty-sub">Please check your internet connection and tap Refresh.</div>
         </div>`;
       }
+    }
+  }
+
+  async function loadMoreCommunityPosts() {
+    if (loadingMorePosts || !postsHasMore || !postsCursor) return;
+    const api = fb();
+    if (!api.isAvailable || !api.fetchPostsPage) return;
+    loadingMorePosts = true;
+    const moreBtn = document.getElementById('commLoadMoreBtn');
+    if (moreBtn) {
+      moreBtn.disabled = true;
+      moreBtn.textContent = 'Loading more posts...';
+    }
+    try {
+      const res = await api.fetchPostsPage(POSTS_PAGE_SIZE, postsCursor);
+      const existingIds = new Set(postsList.map(p => p.id));
+      const fresh = (res.posts || []).filter(p => !existingIds.has(p.id));
+      postsCursor = res.lastDoc || null;
+      postsHasMore = !!res.hasMore;
+      postsList = postsList.concat(fresh);
+      if (api.fetchPublicProfilesMap && fresh.length) {
+        const uids = fresh.map(p => p.authorUid).filter(Boolean);
+        Object.assign(authorProfileMap, await api.fetchPublicProfilesMap(uids));
+      }
+      if (api.getCurrentUser && api.getCurrentUser() && api.fetchMyReaction && fresh.length) {
+        await Promise.all(fresh.map(async p => {
+          myReactions[p.id] = await api.fetchMyReaction(p.id);
+        }));
+      }
+      loadingMorePosts = false;
+      renderPostsFeed();
+    } catch (err) {
+      loadingMorePosts = false;
+      if (moreBtn) {
+        moreBtn.disabled = false;
+        moreBtn.textContent = 'Load More Posts';
+      }
+      showToast('Could not load more posts. Please try again.', 'error');
     }
   }
 
@@ -820,6 +940,7 @@
     });
     document.getElementById('lbRefreshBtn')?.addEventListener('click', () => loadLeaderboard(activeLbBucket, true));
     document.getElementById('commRefreshBtn')?.addEventListener('click', () => loadCommunityFeed(true));
+    document.getElementById('commLoadMoreBtn')?.addEventListener('click', loadMoreCommunityPosts);
 
     // Community auth gate button
     document.getElementById('commSignInBtn')?.addEventListener('click', () => {
@@ -1062,10 +1183,16 @@
     renderMyXpSummary();
     renderComposerAuthState();
     lbCache = {};
+    myReactions = {};
+    postsCursor = null;
+    postsHasMore = false;
+    loadingMorePosts = false;
     if (activeHubTab === 'leaderboard' && !document.getElementById('hubView')?.classList.contains('hidden')) {
       loadLeaderboard(activeLbBucket, true);
     } else if (!document.getElementById('hubView')?.classList.contains('hidden')) {
       loadCommunityFeed(true);
+    } else {
+      postsList = [];
     }
   };
 
