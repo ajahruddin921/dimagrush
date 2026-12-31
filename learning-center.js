@@ -9,16 +9,30 @@
   'use strict';
 
   const TRACK_META = {
-    c68: { label: 'Class 6–8', streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
-    c910: { label: 'Class 9–10', streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
-    c1112: { label: 'Class 11–12', streams: ['pcm', 'pcb'], subjects: ['physics', 'chemistry', 'maths', 'biology', 'iq'] },
-    jee_main: { label: 'JEE Main', streams: ['pcm'], subjects: ['physics', 'chemistry', 'maths', 'iq'] },
-    jee_adv: { label: 'JEE Advanced', streams: ['pcm'], subjects: ['physics', 'chemistry', 'maths', 'iq'] },
-    neet: { label: 'NEET', streams: ['pcb'], subjects: ['biology', 'physics', 'chemistry', 'iq'] },
-    govt: { label: 'Govt Exams', streams: ['govt'], subjects: ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'] },
-    lang: { label: 'Languages', streams: ['languages'], subjects: ['languages'] },
-    fun: { label: 'General Practice', streams: ['pcm', 'pcb', 'govt'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] }
+    c6: { label: 'Class 6', bucket: 'c68', num: 6, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
+    c7: { label: 'Class 7', bucket: 'c68', num: 7, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
+    c8: { label: 'Class 8', bucket: 'c68', num: 8, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
+    c9: { label: 'Class 9', bucket: 'c910', num: 9, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
+    c10: { label: 'Class 10', bucket: 'c910', num: 10, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
+    c11: { label: 'Class 11', bucket: 'c1112', num: 11, streams: ['pcm', 'pcb'], subjects: ['physics', 'chemistry', 'maths', 'biology'] },
+    c12: { label: 'Class 12', bucket: 'c1112', num: 12, streams: ['pcm', 'pcb'], subjects: ['physics', 'chemistry', 'maths', 'biology'] },
+    c68: { label: 'Class 6–8', bucket: 'c68', num: 8, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
+    c910: { label: 'Class 9–10', bucket: 'c910', num: 10, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] },
+    c1112: { label: 'Class 11–12', bucket: 'c1112', num: 11, streams: ['pcm', 'pcb'], subjects: ['physics', 'chemistry', 'maths', 'biology', 'iq'] },
+    jee_main: { label: 'JEE Main', bucket: 'c1112', num: 11, streams: ['pcm'], subjects: ['physics', 'chemistry', 'maths'] },
+    jee_adv: { label: 'JEE Advanced', bucket: 'c1112', num: 12, streams: ['pcm'], subjects: ['physics', 'chemistry', 'maths'] },
+    neet: { label: 'NEET', bucket: 'c1112', num: 11, streams: ['pcb'], subjects: ['biology', 'physics', 'chemistry'] },
+    govt: { label: 'Govt Exams', bucket: 'c910', num: 12, streams: ['govt'], subjects: ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'] },
+    lang: { label: 'Languages', bucket: 'c10', num: 10, streams: ['languages'], subjects: ['languages'] },
+    fun: { label: 'General Practice', bucket: 'c910', num: 10, streams: ['pcm', 'pcb'], subjects: ['maths', 'physics', 'chemistry', 'biology', 'iq'] }
   };
+
+  function classBucket(goal) {
+    const g = String(goal || 'c10').toLowerCase();
+    if (['c6', 'c7', 'c8', 'c68'].includes(g)) return 'c68';
+    if (['c9', 'c10', 'c910', 'fun'].includes(g)) return 'c910';
+    return 'c1112';
+  }
 
   const SUBJECT_LABELS = {
     maths: { en: 'Mathematics', hi: 'गणित' },
@@ -235,27 +249,170 @@
     }
   ];
 
-  function getRelevantChapters(goal, stream, showAll = false) {
+  function getRelevantChapters(goal, stream, showAll = false, exam = 'none') {
     if (showAll) return CHAPTER_CATALOG.slice();
-    const g = String(goal || 'c910').toLowerCase();
+    const bucket = classBucket(goal);
     const s = String(stream || 'pcm').toLowerCase();
-    const scored = CHAPTER_CATALOG.map(ch => {
-      let score = 0;
-      if (ch.classLevel === g) score += 100;
-      if (g === 'jee_main' || g === 'jee_adv') {
-        if (ch.examTags.some(t => t.toLowerCase().includes('jee'))) score += 80;
-        if (ch.classLevel === 'c1112' && ch.stream === 'pcm') score += 50;
-      } else if (g === 'neet') {
-        if (ch.examTags.some(t => t.toLowerCase().includes('neet'))) score += 80;
-        if (ch.classLevel === 'c1112' && ch.subject !== 'maths') score += 50;
-      } else if (g === 'govt') {
-        if (ch.stream === 'govt') score += 100;
-      }
-      if (ch.stream === s) score += 30;
-      return { ch, score };
+    const ex = String(exam || 'none').toLowerCase();
+    const strictStream = (s === 'pcb') ? 'pcb' : 'pcm';
+    const isJee = ex === 'jee' || goal === 'jee_main' || goal === 'jee_adv';
+    const isNeet = ex === 'neet' || goal === 'neet';
+    const isGovt = ex === 'govt' || goal === 'govt';
+    if (isGovt) {
+      return CHAPTER_CATALOG.filter(ch => ch.stream === 'govt');
+    }
+    const matched = CHAPTER_CATALOG.filter(ch => {
+      if (isJee) return ch.classLevel === 'c1112' && (ch.subject === 'physics' || ch.subject === 'chemistry' || ch.subject === 'maths');
+      if (isNeet) return ch.classLevel === 'c1112' && (ch.subject === 'biology' || ch.subject === 'physics' || ch.subject === 'chemistry');
+      if (ch.classLevel !== bucket) return false;
+      if (strictStream === 'pcm' && ch.subject === 'biology' && bucket === 'c1112') return false;
+      if (strictStream === 'pcb' && ch.subject === 'maths' && bucket === 'c1112') return false;
+      return true;
     });
-    const matched = scored.filter(x => x.score >= 50).sort((a, b) => b.score - a.score).map(x => x.ch);
-    return matched.length ? matched : CHAPTER_CATALOG.slice(0, 6);
+    return matched.length ? matched : CHAPTER_CATALOG.filter(ch => ch.classLevel === bucket);
+  }
+
+  function getPersonalizedTrackCards(prefs) {
+    const classId = ['c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'].includes(prefs?.classLevel) ? prefs.classLevel : 'c10';
+    const cNum = classId.slice(1);
+    const cLbl = `Class ${cNum}`;
+    const stream = prefs?.stream === 'pcb' ? 'pcb' : 'pcm';
+    const exam = ['jee', 'neet', 'govt'].includes(prefs?.exam) ? prefs.exam : 'none';
+    const langCourse = (prefs?.langCourse && prefs.langCourse !== 'none') ? String(prefs.langCourse).toLowerCase() : 'none';
+    const hi = prefs?.medium === 'hi';
+    const streamLbl = stream.toUpperCase();
+    const prefix = `class${cNum}`;
+    const isSenior = classId === 'c11' || classId === 'c12';
+
+    const cards = [];
+    // 1. Primary Combined Track
+    let mainTitle = hi ? `कक्षा ${cNum} ${streamLbl} (संयुक्त)` : `${cLbl} ${streamLbl} (Combined)`;
+    let diffTag = hi ? 'स्कूल / NCERT बोर्ड स्तर' : 'School / NCERT Board Level';
+    if (exam === 'jee') {
+      mainTitle = hi ? `कक्षा ${cNum} ${streamLbl} + JEE` : `${cLbl} ${streamLbl} + JEE`;
+      diffTag = hi ? 'उच्च / प्रतियोगी स्तर (JEE)' : 'High / Competitive Level (JEE)';
+    } else if (exam === 'neet') {
+      mainTitle = hi ? `कक्षा ${cNum} ${streamLbl} + NEET` : `${cLbl} ${streamLbl} + NEET`;
+      diffTag = hi ? 'उच्च / प्रतियोगी स्तर (NEET)' : 'High / Competitive Level (NEET)';
+    } else if (exam === 'govt') {
+      mainTitle = hi ? `कक्षा ${cNum} ${streamLbl} (आधार)` : `${cLbl} ${streamLbl} (Foundation)`;
+    }
+    cards.push({
+      trackId: `${prefix}_${stream}_all`,
+      stream,
+      focus: 'mix',
+      lang: null,
+      examMode: exam === 'jee' || exam === 'neet' ? exam : 'none',
+      short: `${streamLbl} (${hi ? 'सभी' : 'All'})`,
+      label: mainTitle,
+      contextLabel: exam === 'jee'
+        ? `${cLbl} • ${streamLbl} + JEE (High / Competitive Level)`
+        : exam === 'neet'
+          ? `${cLbl} • ${streamLbl} + NEET (High / Competitive Level)`
+          : `${cLbl} • ${streamLbl} (School / NCERT Board Level)`,
+      diffTag,
+      isCompetitive: exam === 'jee' || exam === 'neet'
+    });
+
+    // 2. Individual Subject Tracks (strictly matching active stream!)
+    const subjs = stream === 'pcb'
+      ? (isSenior ? ['physics', 'chemistry', 'biology'] : ['physics', 'chemistry', 'biology', 'iq'])
+      : (isSenior ? ['physics', 'chemistry', 'maths'] : ['physics', 'chemistry', 'maths', 'iq']);
+    const sNames = {
+      physics: { en: 'Physics', hi: 'भौतिकी' },
+      chemistry: { en: 'Chemistry', hi: 'रसायन' },
+      maths: { en: 'Mathematics', hi: 'गणित' },
+      biology: { en: 'Biology', hi: 'जीव विज्ञान' },
+      iq: { en: 'IQ & Reasoning', hi: 'तर्कशक्ति' }
+    };
+    subjs.forEach(sk => {
+      const sTitle = hi ? sNames[sk].hi : sNames[sk].en;
+      cards.push({
+        trackId: `${prefix}_${sk}`,
+        stream,
+        focus: sk,
+        lang: null,
+        examMode: exam === 'jee' || exam === 'neet' ? exam : 'none',
+        short: sTitle,
+        label: hi ? `कक्षा ${cNum} ${sTitle}` : `${cLbl} ${sTitle}`,
+        contextLabel: exam === 'jee'
+          ? `${cLbl} • ${sTitle} + JEE (High / Competitive Level)`
+          : exam === 'neet'
+            ? `${cLbl} • ${sTitle} + NEET (High / Competitive Level)`
+            : `${cLbl} • ${sTitle} (School / NCERT Board Level)`,
+        diffTag,
+        isCompetitive: exam === 'jee' || exam === 'neet'
+      });
+    });
+
+    // 3. Dedicated Competitive Exam Prep Track (ONLY if selected!)
+    if (exam === 'jee') {
+      cards.push({
+        trackId: 'jee_prep',
+        stream: 'pcm',
+        focus: 'mix',
+        lang: null,
+        examMode: 'jee',
+        short: 'JEE Prep',
+        label: hi ? 'JEE तैयारी (मेन व एडवांस्ड)' : 'JEE Prep (Main & Adv)',
+        contextLabel: `${cLbl} • JEE Prep (High / Competitive Level)`,
+        diffTag: hi ? 'उच्च / प्रतियोगी स्तर' : 'High / Competitive Level',
+        isCompetitive: true
+      });
+    } else if (exam === 'neet') {
+      cards.push({
+        trackId: 'neet_prep',
+        stream: 'pcb',
+        focus: 'mix',
+        lang: null,
+        examMode: 'neet',
+        short: 'NEET Prep',
+        label: hi ? 'NEET तैयारी (NCERT + अभ्यास)' : 'NEET Prep (NCERT Focus)',
+        contextLabel: `${cLbl} • NEET Prep (High / Competitive Level)`,
+        diffTag: hi ? 'उच्च / प्रतियोगी स्तर' : 'High / Competitive Level',
+        isCompetitive: true
+      });
+    } else if (exam === 'govt') {
+      cards.push({
+        trackId: 'govt_exams',
+        stream: 'govt',
+        focus: 'mix',
+        lang: null,
+        examMode: 'govt',
+        short: hi ? 'सरकारी परीक्षा' : 'Govt Exams',
+        label: hi ? 'सरकारी परीक्षा (SSC · RRB · बैंकिंग)' : 'Govt Exams (SSC · RRB · Banking)',
+        contextLabel: `${cLbl} • Govt Exams (Competitive Level)`,
+        diffTag: hi ? 'प्रतियोगी तर्कशक्ति स्तर' : 'Competitive Level',
+        isCompetitive: true
+      });
+    }
+
+    // 4. Optional Language Course (ONLY if selected!)
+    if (langCourse !== 'none') {
+      const langMap = {
+        german: { en: 'German Language', hi: 'जर्मन भाषा (Deutsch)', short: 'German' },
+        french: { en: 'French Language', hi: 'फ़्रेंच भाषा (Français)', short: 'French' },
+        spanish: { en: 'Spanish Language', hi: 'स्पैनिश भाषा (Español)', short: 'Spanish' },
+        japanese: { en: 'Japanese Language', hi: 'जापानी भाषा (日本語)', short: 'Japanese' },
+        hindi: { en: 'Hindi Grammar', hi: 'हिन्दी व्याकरण', short: 'Hindi' },
+        english: { en: 'English Fluency', hi: 'अंग्रेज़ी कौशल', short: 'English' }
+      };
+      const meta = langMap[langCourse] || langMap.german;
+      cards.push({
+        trackId: `lang_${langCourse}`,
+        stream: 'languages',
+        focus: 'mix',
+        lang: langCourse,
+        examMode: 'lang',
+        short: meta.short,
+        label: hi ? meta.hi : meta.en,
+        contextLabel: `${meta.en} • A1–B1 Track`,
+        diffTag: hi ? 'ऑडियो व बोलचाल अभ्यास' : 'Audio & Grammar Track',
+        isCompetitive: false
+      });
+    }
+
+    return cards;
   }
 
   function getChapterMetrics(ch, save) {
@@ -364,12 +521,25 @@
     const isBoss = sub === 10;
     const isMid = sub === 5;
     const diff = sub <= 3 ? 'easy' : sub <= 7 ? 'medium' : 'hard';
-    const subjectsByTrack = {
-      pcm: ['maths', 'physics', 'chemistry', 'iq'],
-      pcb: ['biology', 'physics', 'chemistry', 'iq'],
-      govt: ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism']
-    };
-    const list = subjectsByTrack[trackId] || ['languages'];
+    const tid = String(trackId || '').toLowerCase();
+    let list = ['maths', 'physics', 'chemistry', 'iq'];
+    if (tid.startsWith('lang_') || ['german', 'french', 'spanish', 'japanese', 'hindi', 'english'].includes(tid)) {
+      list = ['languages'];
+    } else if (tid === 'govt_exams' || tid === 'govt') {
+      list = ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'];
+    } else if (tid === 'jee_prep') {
+      list = ['physics', 'chemistry', 'maths'];
+    } else if (tid === 'neet_prep') {
+      list = ['biology', 'physics', 'chemistry'];
+    } else if (/^class\d+_(physics|chemistry|maths|biology|iq)$/.test(tid)) {
+      list = [tid.split('_')[1]];
+    } else if (/^class(11|12)_pcm_all$/.test(tid)) {
+      list = ['physics', 'chemistry', 'maths'];
+    } else if (/^class(11|12)_pcb_all$/.test(tid)) {
+      list = ['biology', 'physics', 'chemistry'];
+    } else if (/^class\d+_pcb_all$/.test(tid) || tid === 'pcb') {
+      list = ['biology', 'physics', 'chemistry', 'iq'];
+    }
     const subj = list[(sub - 1) % list.length];
     const subjLabel = subj === 'languages' ? (medium === 'hi' ? 'भाषा' : 'Language') : getSubjectLabel(subj, medium);
     const desc = isBoss
@@ -385,6 +555,8 @@
     SUBJECT_LABELS,
     CHAPTER_SECTIONS,
     CHAPTER_CATALOG,
+    classBucket,
+    getPersonalizedTrackCards,
     getRelevantChapters,
     getChapterMetrics,
     getChapterById,

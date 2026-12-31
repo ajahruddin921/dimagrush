@@ -338,7 +338,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     Part B: Other Languages Procedural Generators (FR, ES, KO, JA, HI, EN)
+     Part B: Other Languages Procedural Generators (FR, ES, JA, HI, EN)
      -------------------------------------------------------------------------- */
   const FRENCH_DATA = {
     nouns: [
@@ -375,27 +375,6 @@
       { inf: 'hablar', en: 'to speak', c: { yo: 'hablo', tú: 'hablas', él: 'habla', nosotros: 'hablamos', ellos: 'hablan' } }
     ]
   };
-
-  const KOREAN_EXTRA = [
-    { w: '물 (mul)', speak: '물', q: 'What does this Korean word mean?', o: ['Water', 'Rice', 'Tea', 'Bread'], e: '물 (mul) = water.' },
-    { w: '밥 (bap)', speak: '밥', q: 'What is "밥 (bap)"?', o: ['Cooked rice / meal', 'Water', 'Juice', 'Fruit'], e: '밥 (bap) = rice / meal.' },
-    { w: '학교 (hakgyo)', speak: '학교', q: 'Meaning of "학교 (hakgyo)":', o: ['School', 'Hospital', 'Bank', 'Park'], e: '학교 = school.' },
-    { w: '선생님 (seonsaengnim)', speak: '선생님', q: 'Who is a "선생님"?', o: ['Teacher', 'Doctor', 'Student', 'Driver'], e: '선생님 = teacher (respectful).' },
-    { w: '친구 (chingu)', speak: '친구', q: 'Meaning of "친구 (chingu)":', o: ['Friend', 'Brother', 'Sister', 'Parent'], e: '친구 = friend.' },
-    { w: '저는 ___ 학생입니다', speak: '저는 학생입니다', q: 'Which topic marker attaches after "저" (I)?', o: ['는', '을', '에', '와'], e: 'After a vowel (저), topic marker is 는 → 저는.' },
-    { w: '사과___ 먹어요', speak: '사과를 먹어요', q: 'Pick the object marker after "사과" (apple):', o: ['를', '은', '가', '에서'], e: 'After a vowel (사과), object marker is 를 → 사과를.' },
-    { w: '도서관___ 공부해요', speak: '도서관에서 공부해요', q: 'Action-location marker for "studying AT the library":', o: ['에서', '을', '는', '도'], e: 'Use 에서 to mark the place where an action happens.' },
-    { w: '내일 (naeil)', speak: '내일', q: 'What does "내일 (naeil)" mean?', o: ['Tomorrow', 'Yesterday', 'Today', 'Now'], e: '어제 = yesterday, 오늘 = today, 내일 = tomorrow.' },
-    { w: '어제 (eoje)', speak: '어제', q: 'Meaning of "어제 (eoje)":', o: ['Yesterday', 'Tomorrow', 'Morning', 'Night'], e: '어제 = yesterday.' },
-    { w: '시간 (sigan)', speak: '시간', q: 'What is "시간 (sigan)"?', o: ['Time', 'Place', 'Money', 'Weather'], e: '시간 = time.' },
-    { w: '얼마예요? (eolmayeyo?)', speak: '얼마예요', q: 'When shopping in Seoul, what does this ask?', o: ['How much is it?', 'Where is the exit?', 'What time is it?', 'Do you speak English?'], e: 'Essential Korean shopping phrase!' }
-  ];
-  const KOREAN_SINO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십'];
-  function koreanSinoNum(n) {
-    if (n <= 10) return KOREAN_SINO[n];
-    const t = Math.floor(n / 10), u = n % 10;
-    return `${t > 1 ? KOREAN_SINO[t] : ''}십${u > 0 ? KOREAN_SINO[u] : ''}`;
-  }
 
   const JAPANESE_PARTICLES = [
     { eq: 'わたし___ がくせいです。', ans: 'は', o: ['は', 'を', 'に', 'で'], e: 'は (wa) marks the topic: "I am a student."' },
@@ -481,29 +460,6 @@
         vis: 'eq', eq: `${subj} ___ (${v.inf})`, sub: `Español · ${tier.toUpperCase()} Verb Drill`,
         hint: 'Watch stem changes like tener → tengo / tienes.',
         explain: `${subj} ${ans} (${v.inf}).`, options, answerIdx
-      };
-    }
-
-    if (langKey === 'korean') {
-      if (Math.random() < 0.45) {
-        const n = rand(2, 99);
-        const w = koreanSinoNum(n);
-        const { options, answerIdx } = makeNumOpts(n, [-10, 10, -1, 1, 2, -2, 11].filter(d => n + d > 0 && n + d < 100));
-        return {
-          cat: 'languages', lvl: lvNum, langKey: 'korean', speakText: w,
-          prompt: 'Which Sino-Korean number is this?',
-          vis: 'eq', eq: w, sub: `한국어 · ${tier.toUpperCase()} Numbers`,
-          hint: '1=일, 2=이, 3=삼, 4=사, 5=오, 6=육, 7=칠, 8=팔, 9=구, 10=십.',
-          explain: `${w} = ${n}.`, options, answerIdx
-        };
-      }
-      const it = pick(KOREAN_EXTRA);
-      const { options, answerIdx } = makeTextOpts(it.o[0], it.o);
-      return {
-        cat: 'languages', lvl: lvNum, langKey: 'korean', speakText: it.speak,
-        prompt: it.q, vis: 'eq', eq: it.w, sub: `한국어 · ${tier.toUpperCase()} Drill`,
-        hint: 'Tap Listen to hear natural Korean pronunciation.', explain: it.e,
-        options, answerIdx
       };
     }
 

@@ -4,29 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="DimagRush — Gamified 3D daily practice app for Indian Class 6–12, JEE Main/Advanced, NEET, Govt Exams, and 7 Languages with AI Study Coach & Photo Doubt Solver." />
-  <meta name="keywords" content="DimagRush, JEE practice, NEET quiz, Class 6-12, PCM, PCB, Govt exams reasoning, Hindi English medium, Korean German Japanese learning, AI doubt solver" />
+  <meta name="keywords" content="DimagRush, JEE practice, NEET quiz, Class 6 to 12, PCM, PCB, Govt exams reasoning, Hindi English medium, German language learning, AI doubt solver" />
   <meta name="author" content="Ajahruddin" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="VPsrpffD8DT57cV2R3LDsb7j2wggoPp1ZIKGRn5YNYc" />
-  <meta name="theme-color" content="#06070A" />
+  <meta name="theme-color" content="#F3F7FA" />
   <meta property="og:title" content="DimagRush — Smart Daily Practice for JEE, NEET, School & Languages" />
-  <meta property="og:description" content="Sharpen PCM, PCB, JEE/NEET, Govt Exams & 7 Languages with track-isolated progress, gamified 3D quizzes, Mistake Notebook, and Gemini AI Doubt Solver." />
+  <meta property="og:description" content="Sharpen Class 6–12 PCM, PCB, JEE/NEET, Govt Exams & German with track-isolated progress, gamified quizzes, Mistake Notebook, and Gemini AI Doubt Solver." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DimagRush" />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:image" content="./icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="DimagRush — Smart Daily Practice & AI Doubt Solver" />
-  <meta name="twitter:description" content="Gamified 3D EdTech app for PCM, PCB, JEE/NEET, Govt Exams & Languages." />
+  <meta name="twitter:description" content="Gamified EdTech app for Class 6–12, PCM, PCB, JEE/NEET, Govt Exams & German." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DimagRush" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>DimagRush — Smart Practice for JEE, NEET, School &amp; Languages</title>
+  <title>DimagRush — Smart Practice for JEE, NEET, School &amp; German</title>
   <link rel="canonical" href="https://dimagrushai.ajahruddinbhai3.workers.dev/" />
   <script type="application/ld+json">
   {
@@ -36,13 +36,13 @@
     "url": "https://dimagrushai.ajahruddinbhai3.workers.dev/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Any (Web PWA)",
-    "inLanguage": ["en", "hi", "ko"],
-    "description": "Free student practice platform for Classes 6–12, PCM/PCB, JEE, NEET, Govt Exams, and languages with NCERT notes, Mistake Notebook, Study Planner, and Formula Library."
+    "inLanguage": ["en", "hi"],
+    "description": "Free student practice platform for Classes 6–12, PCM/PCB, JEE, NEET, Govt Exams, and German with NCERT notes, Mistake Notebook, Study Planner, and Formula Library."
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- KaTeX math rendering (lightweight CDN with safe offline fallback) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -51,12 +51,14 @@
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('dimagrush_theme');
-        if (savedTheme !== 'light') {
+        var savedTheme = localStorage.getItem('dimagrush_theme_v2');
+        if (savedTheme === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
         }
       } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.removeAttribute('data-theme');
       }
     })();
   </script>
@@ -178,76 +180,137 @@
           <p class="onb-note">No account required. Each signed-in account keeps its own isolated XP &amp; cloud sync. · <button type="button" class="inline-policy-link" data-policy="privacy" data-i18n="home.privacyTerms">Privacy &amp; Terms</button></p>
         </div>
 
-        <!-- STEP 2: Personalize Medium & Goal -->
-        <div id="onbStep2" class="hidden">
-          <h2 class="onb-title" style="font-size:1.4rem;" data-i18n="onb.step2Title">Personalize your track</h2>
-          <p class="onb-sub" style="margin-top:4px;" data-i18n="onb.step2Sub">Choose your language &amp; exam goal. You can change both anytime in Profile.</p>
-
-          <div class="onb-section">
-            <div class="onb-label" data-i18n="onb.uiLangLabel">App Interface Language (UI)</div>
-            <div class="medium-grid is-3">
-              <button type="button" data-onb-uilang="en" class="medium-card active">
-                <strong>English</strong>
-                <span>Menus &amp; Labels</span>
-              </button>
-              <button type="button" data-onb-uilang="hi" class="medium-card">
-                <strong>हिंदी (Hindi)</strong>
-                <span>मेनू व लेबल</span>
-              </button>
-              <button type="button" data-onb-uilang="ko" class="medium-card">
-                <strong>한국어 (Korean)</strong>
-                <span>메뉴 및 레이블</span>
-                <span class="lang-status-badge">UI Only</span>
-              </button>
+        <!-- 4-STEP POST-LOGIN ONBOARDING WIZARD (One clean step per screen) -->
+        <div id="onbStep2" class="hidden neo-wiz-shell">
+          <div class="neo-wiz-head">
+            <div class="neo-wiz-progress-track" aria-hidden="true">
+              <div id="onbWizBar" class="neo-wiz-progress-fill" style="width:25%"></div>
+            </div>
+            <div class="neo-wiz-meta">
+              <span id="onbWizCount" class="mono tabular">Step 1 of 4</span>
+              <span id="onbWizTag" class="neo-ice-pill">Setup</span>
             </div>
           </div>
 
-          <div class="onb-section">
-            <div class="onb-label" data-i18n="onb.mediumLabel">Study Medium (Academic Tracks &amp; Exams)</div>
-            <div class="medium-grid">
-              <button type="button" data-onb-med="en" class="medium-card active">
+          <!-- WIZARD STEP 1: SELECT MEDIUM (Sets both UI & Study Medium) -->
+          <div id="onbWizStep1" class="neo-wiz-pane">
+            <h2 class="onb-title" style="font-size:1.38rem;">Select Medium</h2>
+            <p class="onb-sub" style="margin-top:4px;">Sets your app language, notes, formulas, and AI Tutor explanations.</p>
+            <div class="medium-grid neo-wiz-grid-2" style="margin-top:14px;">
+              <button type="button" data-onb-med="en" class="medium-card neo-wiz-card active">
                 <strong>English Medium</strong>
                 <span>NCERT, JEE, NEET, Govt</span>
               </button>
-              <button type="button" data-onb-med="hi" class="medium-card">
+              <button type="button" data-onb-med="hi" class="medium-card neo-wiz-card">
                 <strong>हिंदी माध्यम (Hindi)</strong>
                 <span>NCERT, बोर्ड व परीक्षा</span>
               </button>
             </div>
           </div>
 
-          <div class="onb-section">
-            <div class="onb-label" data-i18n="onb.goalLabel">Class / Exam Goal</div>
-            <div class="goal-group-label" data-i18n="prof.goalSchool">School</div>
-            <div class="goal-btn-grid">
-              <button type="button" data-onb-goal="c68" class="goal-choice">Class 6–8</button>
-              <button type="button" data-onb-goal="c910" class="goal-choice active">Class 9–10</button>
-              <button type="button" data-onb-goal="c1112" class="goal-choice">Class 11–12</button>
+          <!-- WIZARD STEP 2: SELECT INDIVIDUAL CLASS (6–12) & STREAM (for 11/12) -->
+          <div id="onbWizStep2" class="hidden neo-wiz-pane">
+            <h2 class="onb-title" style="font-size:1.38rem;">Select Your Class</h2>
+            <p class="onb-sub" style="margin-top:4px;">Pick your exact class so every track, quiz, and chapter matches your syllabus.</p>
+            <div class="neo-wiz-class-grid" style="margin-top:14px;" role="group" aria-label="Select exact class">
+              <button type="button" data-onb-class="c6" class="goal-choice neo-class-btn">Class 6</button>
+              <button type="button" data-onb-class="c7" class="goal-choice neo-class-btn">Class 7</button>
+              <button type="button" data-onb-class="c8" class="goal-choice neo-class-btn">Class 8</button>
+              <button type="button" data-onb-class="c9" class="goal-choice neo-class-btn">Class 9</button>
+              <button type="button" data-onb-class="c10" class="goal-choice neo-class-btn active">Class 10</button>
+              <button type="button" data-onb-class="c11" class="goal-choice neo-class-btn">Class 11</button>
+              <button type="button" data-onb-class="c12" class="goal-choice neo-class-btn">Class 12</button>
             </div>
-            <div class="goal-group-label" data-i18n="prof.goalEntrance">Entrance Exams</div>
-            <div class="goal-btn-grid">
-              <button type="button" data-onb-goal="jee_main" class="goal-choice">JEE Main</button>
-              <button type="button" data-onb-goal="jee_adv" class="goal-choice">JEE Advanced</button>
-              <button type="button" data-onb-goal="neet" class="goal-choice">NEET</button>
-            </div>
-            <div class="goal-group-label" data-i18n="prof.goalComp">Competitive &amp; Languages</div>
-            <div class="goal-btn-grid">
-              <button type="button" data-onb-goal="govt" class="goal-choice">Govt Exams (Reasoning)</button>
-              <button type="button" data-onb-goal="lang" class="goal-choice">Learn Languages</button>
+
+            <div id="onbStreamWrap" class="hidden neo-wiz-stream-box">
+              <div class="onb-label">Choose Your Stream (Class 11 / 12)</div>
+              <div class="medium-grid neo-wiz-grid-2">
+                <button type="button" data-onb-stream="pcm" class="medium-card neo-wiz-card active">
+                  <strong>PCM</strong>
+                  <span>Physics, Chemistry &amp; Maths</span>
+                </button>
+                <button type="button" data-onb-stream="pcb" class="medium-card neo-wiz-card">
+                  <strong>PCB</strong>
+                  <span>Physics, Chemistry &amp; Biology</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="dpdp-consent-note">
-            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
-              <input id="onbDpdpConsentChk" type="checkbox" checked style="margin-top:3px;" />
-              <span><span data-i18n="dpdp.onbNotice">Privacy &amp; Under-18 Notice: No phone number, school name, or DOB is required. Students under 18 should use DimagRush with parent/guardian awareness.</span> <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms</a></span>
-            </label>
+          <!-- WIZARD STEP 3: TARGET COMPETITIVE EXAM (Optional) -->
+          <div id="onbWizStep3" class="hidden neo-wiz-pane">
+            <h2 class="onb-title" style="font-size:1.38rem;">Target Competitive Exam</h2>
+            <p class="onb-sub" style="margin-top:4px;">Optional — calibrate question difficulty for entrance exams or keep it NCERT Board focused.</p>
+            <div class="neo-wiz-stack" style="margin-top:14px;" role="group" aria-label="Target competitive exam">
+              <button type="button" data-onb-exam="jee" class="neo-wiz-row-card">
+                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-atom"/></svg></span>
+                <span class="neo-wiz-row-copy">
+                  <strong>JEE (Main &amp; Advanced)</strong>
+                  <span>High / competitive Physics, Chemistry &amp; Maths</span>
+                </span>
+              </button>
+              <button type="button" data-onb-exam="neet" class="neo-wiz-row-card">
+                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-dna"/></svg></span>
+                <span class="neo-wiz-row-copy">
+                  <strong>NEET</strong>
+                  <span>High / competitive NCERT Biology, Physics &amp; Chemistry</span>
+                </span>
+              </button>
+              <button type="button" data-onb-exam="govt" class="neo-wiz-row-card">
+                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-shield"/></svg></span>
+                <span class="neo-wiz-row-copy">
+                  <strong>Government Exams</strong>
+                  <span>SSC, Railway, Banking reasoning &amp; aptitude</span>
+                </span>
+              </button>
+              <button type="button" data-onb-exam="none" class="neo-wiz-row-card active">
+                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
+                <span class="neo-wiz-row-copy">
+                  <strong>None (Only School / Board Studies)</strong>
+                  <span>Focused NCERT &amp; Board exam level</span>
+                </span>
+              </button>
+            </div>
           </div>
+
+          <!-- WIZARD STEP 4: OPTIONAL LANGUAGE COURSE -->
+          <div id="onbWizStep4" class="hidden neo-wiz-pane">
+            <h2 class="onb-title" style="font-size:1.38rem;">Optional Language Course</h2>
+            <p class="onb-sub" style="margin-top:4px;">Want to learn a language alongside your studies? You can change this anytime in Profile.</p>
+            <div class="neo-wiz-stack" style="margin-top:14px;" role="group" aria-label="Optional language course">
+              <button type="button" data-onb-lang="german" class="neo-wiz-row-card">
+                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-vol"/></svg></span>
+                <span class="neo-wiz-row-copy">
+                  <strong>German (Deutsch)</strong>
+                  <span>Goethe A1–B1 vocabulary, articles &amp; audio practice</span>
+                </span>
+              </button>
+              <button type="button" data-onb-lang="none" class="neo-wiz-row-card active">
+                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-check"/></svg></span>
+                <span class="neo-wiz-row-copy">
+                  <strong>Skip / No Language Track</strong>
+                  <span>Focus strictly on my academic class &amp; subjects</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="dpdp-consent-note" style="margin-top:14px;">
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+                <input id="onbDpdpConsentChk" type="checkbox" checked style="margin-top:3px;" />
+                <span><span data-i18n="dpdp.onbNotice">Privacy &amp; Under-18 Notice: No phone number, school name, or DOB is required. Students under 18 should use DimagRush with parent/guardian awareness.</span> <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms</a></span>
+              </label>
+            </div>
+          </div>
+
           <div class="onb-foot">
             <button id="onbBackBtn" type="button" class="btn btn-outline" style="flex-shrink:0;" aria-label="Back">
               <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
             </button>
-            <button id="onbDoneBtn" type="button" class="btn btn-primary btn-block btn-lg">
+            <button id="onbNextBtn" type="button" class="btn btn-primary btn-block btn-lg">
+              <span>Next</span>
+              <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+            </button>
+            <button id="onbDoneBtn" type="button" class="hidden btn btn-primary btn-block btn-lg">
               <span data-i18n="onb.start">Start Learning</span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </button>
@@ -305,6 +368,16 @@
       <symbol id="i-ios-share" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/></symbol>
       <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
       <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.29 3.86-8.4 14.55A2 2 0 0 0 3.62 21h16.76a2 2 0 0 0 1.73-2.59l-8.4-14.55a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></symbol>
+      <symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-35 12 12)"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 3v6.5L4.5 18.8A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/><path d="M8.5 3h7M7 16h10"/></symbol>
+      <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+      <symbol id="i-dna" viewBox="0 0 24 24"><path d="M6 3c0 5 12 5 12 9s-12 4-12 9M18 3c0 5-12 5-12 9s12 4 12 9M7.5 6.5h9M7.5 17.5h9"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="11" rx="1"/><rect x="15" y="10" width="3" height="8" rx="1"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16.5l9 5 9-5"/></symbol>
     </defs>
   </svg>
 
@@ -361,7 +434,7 @@
 
     <!-- STRUCTURED OFFICIAL ADMIN NOTICE CARD (Below navbar, inside main layout) -->
     <div id="announcementSlot" class="announcement-slot is-empty">
-      <!-- IN-APP BROWSER DETECTOR BANNER (Shown only inside Snapchat/Instagram/Facebook/TikTok WebViews) -->
+      <!-- IN-APP BROWSER DETECTOR BANNER (Shown only inside social WebViews) -->
       <div id="inAppBrowserBanner" class="hidden inapp-banner" role="region" aria-label="Open in external browser notice">
         <div class="inapp-banner-inner">
           <div class="inapp-banner-msg">
@@ -374,6 +447,19 @@
               <svg class="icon icon-xs"><use href="#i-x"/></svg>
             </button>
           </div>
+        </div>
+      </div>
+      <!-- One-time migration banner for legacy grouped classes (6-8, 9-10, 11-12) -->
+      <div id="classMigrationBanner" class="hidden reminder-prompt-card neo-migration-banner" role="region" aria-label="Choose your exact class">
+        <div class="reminder-prompt-left">
+          <span class="icon-tile is-sm is-brand"><svg class="icon icon-sm"><use href="#i-layers"/></svg></span>
+          <div style="min-width:0;">
+            <div class="reminder-prompt-title">Pick your exact class (6–12)</div>
+            <div class="reminder-prompt-sub">Your XP, streak, and progress are safely preserved. Choose your single class to personalize Learn.</div>
+          </div>
+        </div>
+        <div class="reminder-prompt-actions">
+          <button id="openClassMigrationBtn" type="button" class="btn btn-primary btn-sm">Choose Class</button>
         </div>
       </div>
       <div id="globalAnnouncementBar" class="hidden official-notice-card is-brand" role="region" aria-label="Official Admin Notice"></div>
@@ -406,12 +492,45 @@
     <!-- =================================================================== -->
     <!-- TAB 1: HOME (PERSONALIZED STUDENT DASHBOARD)                        -->
     <!-- =================================================================== -->
-    <main id="homeView" class="app-screen">
-      <div class="dash-shell">
-        <!-- A. WELCOME SECTION -->
-        <section class="dash-welcome" aria-label="Welcome">
-          <div class="dash-welcome-copy">
-            <h1 id="dashGreeting" class="dash-greeting">Welcome back, Learner</h1>
+    <main id="homeView" class="app-screen neo-home-screen">
+      <div class="dash-shell neo-home-shell">
+        <!-- A. TOP STATUS & GREETING BAR (~60px) -->
+        <section class="neo-topbar" aria-label="Study status and profile">
+          <div class="neo-status-cluster">
+            <div class="neo-status-pill">
+              <span class="neo-status-icon is-amber" aria-hidden="true">
+                <svg class="icon icon-sm"><use href="#i-flame"/></svg>
+              </span>
+              <span class="neo-status-copy">
+                <span id="neoTopDate" class="neo-status-eyebrow">Today</span>
+                <span id="neoTopStreakVal" class="neo-status-val mono tabular">0 Days</span>
+              </span>
+            </div>
+            <div class="neo-status-pill">
+              <span class="neo-status-icon is-teal" aria-hidden="true">
+                <svg class="icon icon-sm"><use href="#i-zap"/></svg>
+              </span>
+              <span class="neo-status-copy">
+                <span class="neo-status-eyebrow">Study • XP</span>
+                <span id="neoTopTimeXp" class="neo-status-val mono tabular">0m • 0 XP</span>
+              </span>
+            </div>
+          </div>
+          <div class="dash-welcome-actions">
+            <button id="dashNotifBtn" type="button" class="neo-circle-btn" aria-label="Notifications" data-i18n-aria-label="nav.notifications">
+              <svg class="icon icon-sm"><use href="#i-bell"/></svg>
+              <span id="dashNotifDot" class="hidden notif-dot" aria-hidden="true"></span>
+            </button>
+            <button id="dashProfileBtn" type="button" class="dash-avatar-btn neo-avatar-circle" aria-label="Profile" data-i18n-aria-label="nav.profile">
+              <img id="dashAvatarImg" src="./icon.svg" alt="Profile" />
+            </button>
+          </div>
+        </section>
+
+        <!-- Compact Greeting Meta Strip (keeps existing IDs intact) -->
+        <div class="neo-greeting-strip">
+          <div class="neo-greeting-left">
+            <h1 id="dashGreeting" class="neo-greeting-title">Good morning, Learner</h1>
             <div class="dash-meta-row">
               <span id="dashTrackBadge" class="dash-track-pill">Class 9–10 · PCM · English Medium</span>
               <span id="dashStreakPill" class="dash-streak-pill">
@@ -420,111 +539,232 @@
               </span>
             </div>
           </div>
-          <div class="dash-welcome-actions">
-            <button id="dashNotifBtn" type="button" class="hdr-icon-btn" aria-label="Notifications" data-i18n-aria-label="nav.notifications">
-              <svg class="icon icon-sm"><use href="#i-bell"/></svg>
-              <span id="dashNotifDot" class="hidden notif-dot" aria-hidden="true"></span>
-            </button>
-            <button id="dashProfileBtn" type="button" class="dash-avatar-btn" aria-label="Profile" data-i18n-aria-label="nav.profile">
-              <img id="dashAvatarImg" src="./icon.svg" alt="Profile" />
-            </button>
-          </div>
-        </section>
-
-        <!-- B. DAILY LEARNING GOAL & C. CONTINUE LEARNING -->
-        <div class="dash-top-grid">
-          <section class="dash-card" aria-labelledby="dashGoalTitle">
-            <div class="dash-card-head">
-              <h2 id="dashGoalTitle" class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-target"/></svg>
-                <span data-i18n="dash.dailyGoal">Daily Learning Goal</span>
-              </h2>
-              <button id="dashEditGoalBtn" type="button" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:0.72rem;" data-i18n="dash.qaPlanner">Study Planner</button>
-            </div>
-            <div class="dash-goal-nums">
-              <span id="dashGoalMain" class="dash-goal-main">0:00 / 15:00</span>
-              <span id="dashGoalPct" class="dash-meta mono tabular">0%</span>
-            </div>
-            <progress id="dashGoalBar" class="dash-progress-el" max="100" value="0">0%</progress>
-            <div class="dash-goal-foot">
-              <span id="dashGoalLeft">15 min left</span>
-              <span id="dashGoalTodayXp" class="mono tabular">0 XP today</span>
-            </div>
-          </section>
-
-          <section class="dash-card" aria-labelledby="dashContinueTitle">
-            <div class="dash-card-head">
-              <h2 id="dashContinueTitle" class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--accent-2);"><use href="#i-play"/></svg>
-                <span data-i18n="dash.continueTitle">Continue Learning</span>
-              </h2>
-              <span id="dashContinuePct" class="pill-soft is-brand mono tabular">0%</span>
-            </div>
-            <div>
-              <div id="dashContinueSub" class="dash-continue-sub">PCM Track · Stage 1</div>
-              <div id="dashContinueChapter" class="dash-continue-chapter">Level 1.1 · Ready to begin</div>
-            </div>
-            <progress id="dashContinueBar" class="dash-progress-el" max="100" value="0">0%</progress>
-            <div class="dash-continue-row">
-              <span id="dashContinueMeta" class="dash-meta mono tabular">0 / 10 cleared</span>
-              <button id="dashContinueBtn" type="button" class="btn btn-primary btn-sm">
-                <span data-i18n="dash.continueBtn">Continue Learning</span>
-                <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
-              </button>
-            </div>
-          </section>
+          <button id="qaAiBtn" type="button" class="neo-ai-mini-pill">
+            <svg class="icon icon-xs"><use href="#i-sparkles"/></svg>
+            <span data-i18n="dash.qaAi">AI Tutor</span>
+          </button>
         </div>
 
-        <!-- F. QUICK ACTIONS (6 Real Working Shortcuts) -->
-        <section aria-labelledby="dashQaTitle">
-          <div class="dash-card-head" style="margin-bottom:8px;">
-            <h2 id="dashQaTitle" class="dash-card-title" data-i18n="dash.quickActions">Quick Actions</h2>
+        <!-- B. 3-COLUMN CIRCULAR QUICK-ACTION / DAILY ROUTINE STRIP (~150px) -->
+        <section class="neo-routine-card" aria-label="Daily routines">
+          <div class="neo-routine-row">
+            <button id="qaMistakesBtn" type="button" class="neo-routine-item" data-neo-routine="revision" aria-pressed="false">
+              <span class="neo-routine-circle">
+                <svg class="icon"><use href="#i-rotate"/></svg>
+              </span>
+              <span class="neo-routine-label" data-i18n="dash.qaRevision">Daily Revision</span>
+            </button>
+            <button id="qaQuizBtn" type="button" class="neo-routine-item is-active" data-neo-routine="quiz" aria-pressed="true">
+              <span class="neo-routine-circle">
+                <svg class="icon"><use href="#i-compass"/></svg>
+              </span>
+              <span class="neo-routine-label" data-i18n="dash.qaQuickQuiz">Quick Quiz</span>
+            </button>
+            <button id="neoRoutineDboBtn" type="button" class="neo-routine-item" data-neo-routine="dbo" aria-pressed="false">
+              <span class="neo-routine-circle">
+                <svg class="icon"><use href="#i-zap"/></svg>
+              </span>
+              <span class="neo-routine-label" data-i18n="dash.brainOpenerTitle">Brain Opener</span>
+            </button>
           </div>
-          <div class="dash-qa-grid">
-            <button id="qaAiBtn" type="button" class="dash-qa-btn">
-              <span class="icon-tile is-sm is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
-              <span class="dash-qa-label" data-i18n="dash.qaAi">AI Tutor</span>
-            </button>
-            <button id="qaQuizBtn" type="button" class="dash-qa-btn">
-              <span class="icon-tile is-sm is-brand"><svg class="icon icon-sm"><use href="#i-compass"/></svg></span>
-              <span class="dash-qa-label" data-i18n="dash.qaQuiz">Practice Quiz</span>
-            </button>
-            <button id="qaPlannerBtn" type="button" class="dash-qa-btn">
-              <span class="icon-tile is-sm is-amber"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
-              <span class="dash-qa-label" data-i18n="dash.qaPlanner">Study Planner</span>
-            </button>
-            <button id="qaMistakesBtn" type="button" class="dash-qa-btn">
-              <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-bookmark"/></svg></span>
-              <span class="dash-qa-label" data-i18n="dash.qaMistakes">Mistake Notebook</span>
-            </button>
-            <button id="qaFormulasBtn" type="button" class="dash-qa-btn">
-              <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
-              <span class="dash-qa-label" data-i18n="dash.qaFormulas">Formula Library</span>
-            </button>
-            <button id="qaMockBtn" type="button" class="dash-qa-btn">
-              <span class="icon-tile is-sm is-brand"><svg class="icon icon-sm"><use href="#i-rocket"/></svg></span>
-              <span class="dash-qa-label" data-i18n="dash.qaMock">Mock Tests</span>
-            </button>
+          <div id="neoRoutineDots" class="neo-routine-dots" aria-hidden="true">
+            <span></span>
+            <span class="active"></span>
+            <span></span>
           </div>
         </section>
 
-        <!-- D. TODAY'S REVISION & E. WEAK AREAS -->
+        <!-- C. SECTION HEADER + HORIZONTAL CATEGORY FILTER PILLS (~36px) -->
+        <section aria-labelledby="neoModulesHeading" class="neo-modules-section">
+          <div class="neo-section-head">
+            <div class="neo-section-title-group">
+              <h2 id="neoModulesHeading" class="neo-section-title">Study Modules</h2>
+              <span id="neoModuleCount" class="neo-coral-badge mono tabular">06</span>
+            </div>
+            <button id="neoViewAllModulesBtn" type="button" class="neo-view-all-btn">
+              <span>View all</span>
+              <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg>
+            </button>
+          </div>
+
+          <div id="neoCatPills" class="neo-cat-scroll no-scrollbar" role="group" aria-label="Filter study modules by subject">
+            <button type="button" class="neo-cat-pill active" data-neo-cat="all" aria-pressed="true">
+              <svg class="icon icon-xs"><use href="#i-layers"/></svg>
+              <span>All</span>
+            </button>
+            <button type="button" class="neo-cat-pill" data-neo-cat="physics" aria-pressed="false">
+              <svg class="icon icon-xs"><use href="#i-atom"/></svg>
+              <span>Physics</span>
+            </button>
+            <button type="button" class="neo-cat-pill" data-neo-cat="chemistry" aria-pressed="false">
+              <svg class="icon icon-xs"><use href="#i-flask"/></svg>
+              <span>Chemistry</span>
+            </button>
+            <button type="button" class="neo-cat-pill" data-neo-cat="maths" aria-pressed="false">
+              <svg class="icon icon-xs"><use href="#i-calc"/></svg>
+              <span>Mathematics</span>
+            </button>
+            <button type="button" class="neo-cat-pill" data-neo-cat="biology" aria-pressed="false">
+              <svg class="icon icon-xs"><use href="#i-dna"/></svg>
+              <span>Biology</span>
+            </button>
+            <button type="button" class="neo-cat-pill" data-neo-cat="iq" aria-pressed="false">
+              <svg class="icon icon-xs"><use href="#i-brain"/></svg>
+              <span>IQ &amp; Logic</span>
+            </button>
+          </div>
+
+          <!-- D. 2-COLUMN BENTO CARD GRID (~200px height, 20px gap, 22px radius) -->
+          <div id="neoBentoGrid" class="neo-bento-grid">
+            <!-- Card 1: Primary Active Hero Card — Deep Ocean Teal -->
+            <article class="neo-bento-card is-hero-teal" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="dashContinueBtn" aria-labelledby="dashContinueTitle">
+              <div class="neo-bento-top">
+                <span class="neo-bento-icon is-on-teal" aria-hidden="true">
+                  <svg class="icon icon-sm"><use href="#i-play"/></svg>
+                </span>
+                <span class="neo-pill-on-teal">Active</span>
+              </div>
+              <div class="neo-bento-body">
+                <h3 id="dashContinueTitle" class="neo-bento-title" data-i18n="dash.continueTitle">Continue Learning</h3>
+                <div id="dashContinueSub" class="neo-bento-sub">PCM Track · Stage 1</div>
+                <div id="dashContinueChapter" class="neo-bento-chapter">Level 1.1 · Ready to begin</div>
+                <div class="neo-bento-metric-row">
+                  <span id="dashContinuePct" class="neo-bento-big mono tabular">0%</span>
+                  <span id="dashContinueMeta" class="neo-bento-meta mono tabular">0 / 10 cleared</span>
+                </div>
+                <progress id="dashContinueBar" class="neo-hidden-prog" max="100" value="0">0%</progress>
+              </div>
+              <div class="neo-bento-foot">
+                <div id="neoHeroDots" class="neo-hero-dots" aria-hidden="true">
+                  <span class="neo-hero-dot is-curr"></span>
+                  <span class="neo-hero-dot"></span>
+                  <span class="neo-hero-dot"></span>
+                  <span class="neo-hero-dot"></span>
+                  <span class="neo-hero-dot"></span>
+                </div>
+                <button id="dashContinueBtn" type="button" class="neo-hero-resume-btn" aria-label="Continue Learning">
+                  <span data-i18n="dash.continueBtn">Resume</span>
+                  <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 2: Mistake Notebook (White Bento Card) -->
+            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="dashOpenMistakesBtn" aria-labelledby="neoMistakeTitle">
+              <div class="neo-bento-top">
+                <span class="neo-bento-icon" aria-hidden="true">
+                  <svg class="icon icon-sm"><use href="#i-bookmark"/></svg>
+                </span>
+                <span id="neoMistakeDueTag" class="neo-sand-pill mono tabular">0 Due</span>
+              </div>
+              <div class="neo-bento-body">
+                <h3 id="neoMistakeTitle" class="neo-bento-title" data-i18n="dash.qaMistakes">Mistake Notebook</h3>
+                <div class="neo-bento-sub">Spaced Repetition</div>
+                <div id="neoMistakeSavedVal" class="neo-bento-big mono tabular">0 Saved</div>
+              </div>
+              <div class="neo-bento-foot is-bar">
+                <div class="neo-mini-track" aria-hidden="true"><div id="neoMistakeBarFill" class="neo-mini-fill is-amber" style="width: 100%"></div></div>
+                <button id="dashOpenMistakesBtn" type="button" class="neo-bento-link" data-i18n="dash.openMistakes">Open</button>
+              </div>
+            </article>
+
+            <!-- Card 3: Formula Library (White Bento Card) -->
+            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology" data-neo-card-trigger="qaFormulasBtn" aria-labelledby="neoFormulaTitle">
+              <div class="neo-bento-top">
+                <span class="neo-bento-icon" aria-hidden="true">
+                  <svg class="icon icon-sm"><use href="#i-book"/></svg>
+                </span>
+                <span class="neo-sand-pill">NCERT</span>
+              </div>
+              <div class="neo-bento-body">
+                <h3 id="neoFormulaTitle" class="neo-bento-title" data-i18n="dash.qaFormulas">Formula Library</h3>
+                <div class="neo-bento-sub">Quick Revision</div>
+                <div class="neo-bento-big mono tabular">120+</div>
+              </div>
+              <div class="neo-bento-foot is-bar">
+                <div class="neo-mini-track" aria-hidden="true"><div class="neo-mini-fill is-teal" style="width: 72%"></div></div>
+                <button id="qaFormulasBtn" type="button" class="neo-bento-link">Browse</button>
+              </div>
+            </article>
+
+            <!-- Card 4: Mock Tests (White Bento Card) -->
+            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="qaMockBtn" aria-labelledby="neoMockTitle">
+              <div class="neo-bento-top">
+                <span class="neo-bento-icon" aria-hidden="true">
+                  <svg class="icon icon-sm"><use href="#i-rocket"/></svg>
+                </span>
+                <span class="neo-ice-pill">JEE / NEET</span>
+              </div>
+              <div class="neo-bento-body">
+                <h3 id="neoMockTitle" class="neo-bento-title" data-i18n="dash.qaMock">Mock Tests</h3>
+                <div class="neo-bento-sub">Exam Simulator</div>
+                <div class="neo-bento-big">Full &amp; Quick</div>
+              </div>
+              <div class="neo-bento-foot is-bar">
+                <div class="neo-mini-track" aria-hidden="true"><div class="neo-mini-fill is-mint" style="width: 60%"></div></div>
+                <button id="qaMockBtn" type="button" class="neo-bento-link">Start</button>
+              </div>
+            </article>
+
+            <!-- Card 5: Daily Learning Goal (White Bento Card) -->
+            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="dashEditGoalBtn" aria-labelledby="dashGoalTitle">
+              <div class="neo-bento-top">
+                <span class="neo-bento-icon" aria-hidden="true">
+                  <svg class="icon icon-sm"><use href="#i-target"/></svg>
+                </span>
+                <span id="dashGoalPct" class="neo-mint-pill mono tabular">0%</span>
+              </div>
+              <div class="neo-bento-body">
+                <h3 id="dashGoalTitle" class="neo-bento-title" data-i18n="dash.dailyGoal">Daily Goal</h3>
+                <div id="dashGoalLeft" class="neo-bento-sub">15 min left</div>
+                <div id="dashGoalMain" class="neo-bento-big mono tabular">0:00 / 15:00</div>
+              </div>
+              <div class="neo-bento-foot is-col">
+                <progress id="dashGoalBar" class="dash-progress-el neo-prog-bar" max="100" value="0">0%</progress>
+                <div class="neo-bento-sub-row">
+                  <span id="dashGoalTodayXp" class="mono tabular">0 XP today</span>
+                  <button id="dashEditGoalBtn" type="button" class="neo-bento-link" data-i18n="dash.qaPlanner">Planner</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 6: Study Planner (White Bento Card) -->
+            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="qaPlannerBtn" aria-labelledby="neoPlannerTitle">
+              <div class="neo-bento-top">
+                <span class="neo-bento-icon" aria-hidden="true">
+                  <svg class="icon icon-sm"><use href="#i-calendar"/></svg>
+                </span>
+                <span class="neo-ice-pill">7-Day</span>
+              </div>
+              <div class="neo-bento-body">
+                <h3 id="neoPlannerTitle" class="neo-bento-title" data-i18n="dash.qaPlanner">Study Planner</h3>
+                <div class="neo-bento-sub">Focus &amp; Schedule</div>
+                <div class="neo-bento-big">Auto Plan</div>
+              </div>
+              <div class="neo-bento-foot is-bar">
+                <div class="neo-mini-track" aria-hidden="true"><div class="neo-mini-fill is-teal" style="width: 48%"></div></div>
+                <button id="qaPlannerBtn" type="button" class="neo-bento-link">Open</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- E. TODAY'S REVISION & WEAK AREAS -->
         <div class="dash-mid-grid">
-          <section class="dash-card" aria-labelledby="dashRevHeading">
+          <section class="dash-card neo-panel" aria-labelledby="dashRevHeading">
             <div class="dash-card-head">
               <h2 id="dashRevHeading" class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--amber-bright);"><use href="#i-rotate"/></svg>
+                <span class="neo-inline-icon is-amber"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></span>
                 <span data-i18n="dash.revisionTitle">Today's Revision</span>
               </h2>
-              <button id="dashOpenMistakesBtn" type="button" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:0.72rem;" data-i18n="dash.openMistakes">Open Notebook</button>
             </div>
             <div id="dashRevisionList" class="dash-list"></div>
           </section>
 
-          <section class="dash-card" aria-labelledby="dashWeakHeading">
+          <section class="dash-card neo-panel" aria-labelledby="dashWeakHeading">
             <div class="dash-card-head">
               <h2 id="dashWeakHeading" class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--danger);"><use href="#i-brain"/></svg>
+                <span class="neo-inline-icon is-coral"><svg class="icon icon-sm"><use href="#i-brain"/></svg></span>
                 <span data-i18n="dash.weakTitle">Weak Areas</span>
               </h2>
             </div>
@@ -532,17 +772,17 @@
           </section>
         </div>
 
-        <!-- G. DAILY BRAIN OPENER (1 Maths + 1 Science + 1 Logic Inline) -->
-        <section id="dashDboCard" class="dash-card" aria-labelledby="dashDboHeading">
+        <!-- F. DAILY BRAIN OPENER (1 Maths + 1 Science + 1 Logic Inline) -->
+        <section id="dashDboCard" class="dash-card neo-panel" aria-labelledby="dashDboHeading">
           <div class="dash-card-head" style="flex-wrap:wrap;">
             <div>
               <h2 id="dashDboHeading" class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-zap"/></svg>
+                <span class="neo-inline-icon is-teal"><svg class="icon icon-sm"><use href="#i-zap"/></svg></span>
                 <span data-i18n="dash.brainOpenerTitle">Daily Brain Opener</span>
               </h2>
               <div class="dash-meta" data-i18n="dash.brainOpenerSub">3 curated daily questions: Maths, Science &amp; Logic</div>
             </div>
-            <span id="dboStatusPill" class="pill-soft is-amber mono tabular">0 / 3</span>
+            <span id="dboStatusPill" class="neo-sand-pill mono tabular">0 / 3</span>
           </div>
           <div class="dbo-tabs" role="tablist" aria-label="Daily Brain Opener questions">
             <button type="button" data-dbo-idx="0" class="dbo-tab active" role="tab" aria-selected="true" data-i18n="dash.tabMath">Maths</button>
@@ -557,86 +797,26 @@
     <!-- =================================================================== -->
     <!-- TAB 2: LEARN (TRACK MAP + PRACTICE TOOLS)                           -->
     <!-- =================================================================== -->
-    <section id="learnView" class="hidden app-screen">
-      <div class="screen-heading">
-        <h2 data-i18n="learn.title">Learn</h2>
-        <p data-i18n="learn.sub">Follow your track map or jump into targeted exam practice.</p>
-      </div>
-      <!-- FULL-BLEED ATMOSPHERIC STUDY HERO -->
-      <section class="hero-card hero-atmospheric" aria-label="Daily study overview">
-        <div class="hero-horizon-glow" aria-hidden="true"></div>
-        <div class="hero-atmo-inner">
-          <div class="hero-atmo-top">
-            <div class="hero-badges">
-              <span id="heroStreamBadge" class="hero-tag is-accent">PCM + IQ</span>
-              <span id="heroGoalBadge" class="hero-tag">Class 9–10</span>
-            </div>
-            <span id="heroGoalStatus" class="hero-status-chip tabular">Goal 0%</span>
-          </div>
-
-          <div class="hero-metric-band">
-            <div class="hero-metric-primary">
-              <div class="hero-micro-label" data-i18n="home.dailyStreak">DAILY STREAK</div>
-              <div class="hero-display-line">
-                <span id="heroStreakVal" class="hero-display-num mono tabular">0</span>
-                <span id="heroStreakUnit" class="hero-display-unit">days</span>
-              </div>
-              <h1 id="stageTitle" class="hero-title">Stage 1 · PCM Track</h1>
-              <p id="stageSub" class="hero-sub">Zero-repeat Maths, Physics, Chemistry &amp; IQ.</p>
-            </div>
-
-            <div class="hero-arc-wrap" aria-hidden="true">
-              <svg class="hero-arc-svg" viewBox="0 0 120 120" width="112" height="112">
-                <defs>
-                  <linearGradient id="heroArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#059669" />
-                    <stop offset="60%" stop-color="#10B981" />
-                    <stop offset="100%" stop-color="#6EE7B7" />
-                  </linearGradient>
-                </defs>
-                <circle class="hero-arc-track" cx="60" cy="60" r="48" />
-                <circle id="heroGoalArc" class="hero-arc-fill" cx="60" cy="60" r="48" stroke="url(#heroArcGrad)" stroke-dasharray="301.59" stroke-dashoffset="286" />
-              </svg>
-              <div class="hero-arc-center">
-                <span id="heroGoalPct" class="hero-arc-val mono tabular">0%</span>
-                <span class="hero-arc-cap" data-i18n="home.goal">Goal</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="hero-stats-strip">
-            <div class="hero-stat-cell">
-              <span class="hero-stat-label" data-i18n="home.todayXp">Today XP</span>
-              <span id="heroTodayXp" class="hero-stat-val mono tabular">0</span>
-            </div>
-            <div class="hero-stat-cell">
-              <span class="hero-stat-label" data-i18n="home.studyTime">Study Time</span>
-              <span id="heroStudyTime" class="hero-stat-val mono tabular">0:00</span>
-            </div>
-            <div class="hero-stat-cell">
-              <span class="hero-stat-label" data-i18n="home.stageDone">Stage Done</span>
-              <span id="heroStageDone" class="hero-stat-val mono tabular">0/10</span>
-            </div>
-          </div>
-
-          <div class="hero-cta">
-            <button id="quickPlayBtn" type="button" class="btn btn-hero btn-block btn-lg">
-              <span><span data-i18n="home.startLevel">Start Level</span> <span id="quickPlayCode" class="mono tabular">1.1</span></span>
-              <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
-            </button>
-          </div>
+    <section id="learnView" class="hidden app-screen neo-control-screen">
+      <!-- Neosoft Sub-View Header (< Back | Title | Settings) -->
+      <div class="neo-sub-header">
+        <button id="learnBackHomeBtn" type="button" class="neo-circle-btn" aria-label="Back to Home">
+          <svg class="icon icon-sm"><use href="#i-chevron-left"/></svg>
+        </button>
+        <div class="neo-sub-title-wrap">
+          <h2 class="neo-sub-title" data-i18n="learn.title">Learn</h2>
+          <p class="neo-sub-desc" data-i18n="learn.sub">Track Map &amp; Chapter Mastery</p>
         </div>
-      </section>
+        <button id="learnSettingsBtn" type="button" class="neo-circle-btn" aria-label="Study Preferences">
+          <svg class="icon icon-sm"><use href="#i-settings"/></svg>
+        </button>
+      </div>
 
-      <div class="home-toolbar">
+      <!-- Strictly Personalized Single-Row Horizontal Track Rail (shows ONLY selected class/stream/exam/language tracks) -->
+      <div class="home-toolbar neo-learn-toolbar">
         <div class="home-toolbar-top">
-          <div class="seg-control" role="tablist" aria-label="Study stream">
-            <button type="button" data-stream="pcm" class="stream-tab active" data-i18n="home.stream.pcm">PCM</button>
-            <button type="button" data-stream="pcb" class="stream-tab" data-i18n="home.stream.pcb">PCB</button>
-            <button type="button" data-stream="govt" class="stream-tab" data-i18n="home.stream.govt">Govt</button>
-            <button type="button" data-stream="languages" class="stream-tab" data-i18n="home.stream.lang">Lang</button>
-          </div>
-          <div id="subFilterRow" class="chip-scroll no-scrollbar"></div>
+          <div id="neoPersonalTrackRail" class="neo-cat-scroll neo-track-rail no-scrollbar" role="tablist" aria-label="Your study tracks"></div>
+          <div id="subFilterRow" class="hidden chip-scroll no-scrollbar" aria-hidden="true"></div>
         </div>
 
         <div id="langLevelRow" class="lang-level-box">
@@ -654,6 +834,114 @@
           </button>
         </div>
       </div>
+
+      <!-- NEOSOFT RADIAL DIAL CONTROL STAGE -->
+      <section class="hero-card hero-atmospheric neo-dial-stage" aria-label="Daily study overview">
+        <svg class="neo-constellation-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+        <div class="hero-atmo-inner neo-dial-inner">
+          <div class="hero-atmo-top">
+            <div class="hero-badges">
+              <span id="heroStreamBadge" class="hero-tag is-accent">PCM (Combined)</span>
+              <span id="heroGoalBadge" class="hero-tag">Class 10</span>
+            </div>
+            <span id="heroGoalStatus" class="hero-status-chip tabular">Goal 0%</span>
+          </div>
+
+          <div id="learnContextBanner" class="neo-context-banner">Class 10 • PCM (School / NCERT Board Level)</div>
+
+          <!-- Centered Circular Primary Start/Play Button above the Dial -->
+          <div class="neo-dial-power-wrap">
+            <button id="quickPlayBtn" type="button" class="neo-dial-power-btn" aria-label="Start current level">
+              <svg class="icon"><use href="#i-play"/></svg>
+            </button>
+            <div class="neo-dial-power-label">
+              <span data-i18n="home.startLevel">Start Level</span> <span id="quickPlayCode" class="mono tabular">1.1</span>
+            </div>
+          </div>
+
+          <!-- 220px Interactive SVG Radial Dial Ring -->
+          <div class="neo-radial-wrap">
+            <span class="neo-dial-tick is-mid mono tabular" aria-hidden="true">50%</span>
+            <span class="neo-dial-tick is-min mono tabular" aria-hidden="true">0%</span>
+            <span class="neo-dial-tick is-max mono tabular" aria-hidden="true">100%</span>
+            <svg class="neo-radial-svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Daily goal progress ring">
+              <defs>
+                <linearGradient id="heroArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0F4C66" />
+                  <stop offset="100%" stop-color="#176887" />
+                </linearGradient>
+              </defs>
+              <circle id="heroGoalTrack" class="neo-dial-track" cx="110" cy="110" r="86" />
+              <circle id="heroGoalArc" class="neo-dial-arc" cx="110" cy="110" r="86" stroke="url(#heroArcGrad)" />
+              <circle id="heroGoalKnob" class="neo-dial-thumb" cx="49" cy="171" r="11" />
+            </svg>
+            <div class="neo-dial-disk">
+              <svg class="icon icon-xs neo-disk-icon" aria-hidden="true"><use href="#i-target"/></svg>
+              <span id="heroGoalPct" class="neo-dial-val mono tabular">0%</span>
+              <span class="neo-dial-cap" data-i18n="home.goal">Daily Goal</span>
+            </div>
+          </div>
+
+          <div class="neo-dial-stage-copy">
+            <h1 id="stageTitle" class="hero-title neo-stage-title">Stage 1 · PCM Track</h1>
+            <p id="stageSub" class="hero-sub neo-stage-sub">Zero-repeat Maths, Physics, Chemistry &amp; IQ.</p>
+          </div>
+
+          <!-- Compact Metric Row -->
+          <div class="hero-stats-strip neo-dial-stats">
+            <div class="hero-stat-cell">
+              <span class="hero-stat-label" data-i18n="home.dailyStreak">Streak</span>
+              <span class="hero-stat-val mono tabular"><span id="heroStreakVal">0</span> <span id="heroStreakUnit" class="neo-unit-sm">d</span></span>
+            </div>
+            <div class="hero-stat-cell">
+              <span class="hero-stat-label" data-i18n="home.todayXp">Today XP</span>
+              <span id="heroTodayXp" class="hero-stat-val mono tabular">0</span>
+            </div>
+            <div class="hero-stat-cell">
+              <span class="hero-stat-label" data-i18n="home.studyTime">Study Time</span>
+              <span id="heroStudyTime" class="hero-stat-val mono tabular">0:00</span>
+            </div>
+            <div class="hero-stat-cell">
+              <span class="hero-stat-label" data-i18n="home.stageDone">Stage</span>
+              <span id="heroStageDone" class="hero-stat-val mono tabular">0/10</span>
+            </div>
+          </div>
+
+          <!-- Inline White Schedule Card + Circular + Button -->
+          <div class="neo-sched-card">
+            <div class="neo-sched-left">
+              <span class="neo-bento-icon" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
+              <div style="min-width:0;">
+                <div class="neo-sched-title">Set Automatic Revision Schedule</div>
+                <div class="neo-sched-sub">Smart daily target &amp; spaced repetition</div>
+              </div>
+            </div>
+            <button id="learnAddSchedBtn" type="button" class="neo-plus-circle-btn" aria-label="Open Study Planner">
+              <svg class="icon icon-sm"><use href="#i-plus"/></svg>
+            </button>
+          </div>
+
+          <!-- 3-Column Quick-Toggle Card Row (1 active Deep Teal + 2 crisp white) -->
+          <div class="neo-quick-trio" role="group" aria-label="Learn sections">
+            <button id="neoLearnTogglePractice" type="button" class="neo-trio-card is-active" data-scroll-target="#questBoard" aria-pressed="true">
+              <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-compass"/></svg></span>
+              <span class="neo-trio-val">Map</span>
+              <span class="neo-trio-sub">Stage Path</span>
+            </button>
+            <button id="neoLearnToggleNotes" type="button" class="neo-trio-card" data-scroll-target="#ncertCenterWrap" aria-pressed="false">
+              <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
+              <span class="neo-trio-val">NCERT</span>
+              <span class="neo-trio-sub">Chapters</span>
+            </button>
+            <button id="neoLearnToggleMock" type="button" class="neo-trio-card" data-scroll-target="#mockCenterWrap" aria-pressed="false">
+              <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-rocket"/></svg></span>
+              <span class="neo-trio-val">Mocks</span>
+              <span class="neo-trio-sub">Exam Sim</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
       <div class="home-layout">
         <div class="home-main-col">
@@ -862,7 +1150,7 @@
       <div class="section-label" data-i18n="prac.subjectsLabel">Study Subjects</div>
       <div class="card card-pad">
         <div style="font-size: 0.82rem; color: var(--muted); line-height: 1.55;" data-i18n="prac.subjectsDesc">
-          Choose PCM + IQ for Maths, Physics, Chemistry &amp; reasoning; PCB + IQ for NCERT Biology &amp; NEET prep; or Languages for Korean, Japanese, German, French, Spanish, Hindi &amp; English.
+          Choose your exact class (6–12), stream (PCM/PCB), optional competitive exam (JEE/NEET/Govt), and optional German language course.
         </div>
       </div>
       </div>
@@ -905,8 +1193,13 @@
           </select>
           <select id="pyqClassSel" class="pyq-select" aria-label="Filter by class">
             <option value="all">All Classes</option>
-            <option value="c910">Class 9–10</option>
-            <option value="c1112">Class 11–12</option>
+            <option value="c6">Class 6</option>
+            <option value="c7">Class 7</option>
+            <option value="c8">Class 8</option>
+            <option value="c9">Class 9</option>
+            <option value="c10">Class 10</option>
+            <option value="c11">Class 11</option>
+            <option value="c12">Class 12</option>
           </select>
           <select id="pyqSubjectSel" class="pyq-select" aria-label="Filter by subject">
             <option value="all">All Subjects</option>
@@ -944,6 +1237,36 @@
       </div>
 
       <div id="progOverviewPane" class="stack-md">
+        <!-- Neosoft Spectrum Radial Accuracy Dial (Reference Screen 2/7) -->
+        <section class="dash-card neo-dial-stage is-compact" aria-label="Overall accuracy dial">
+          <svg class="neo-constellation-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          <div class="neo-dial-inner">
+            <div class="neo-radial-wrap">
+              <span class="neo-dial-tick is-mid mono tabular" aria-hidden="true">50%</span>
+              <span class="neo-dial-tick is-min mono tabular" aria-hidden="true">0%</span>
+              <span class="neo-dial-tick is-max mono tabular" aria-hidden="true">100%</span>
+              <svg class="neo-radial-svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Overall accuracy meter">
+                <defs>
+                  <linearGradient id="neoSpectrumGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0F4C66" />
+                    <stop offset="32%" stop-color="#176887" />
+                    <stop offset="65%" stop-color="#137A52" />
+                    <stop offset="100%" stop-color="#B87A1E" />
+                  </linearGradient>
+                </defs>
+                <circle id="neoProgAccTrack" class="neo-dial-track" cx="110" cy="110" r="86" />
+                <circle id="neoProgAccArc" class="neo-dial-arc" cx="110" cy="110" r="86" stroke="url(#neoSpectrumGrad)" />
+                <circle id="neoProgAccThumb" class="neo-dial-thumb" cx="49" cy="171" r="11" />
+              </svg>
+              <div class="neo-dial-disk">
+                <svg class="icon icon-xs neo-disk-icon is-amber" aria-hidden="true"><use href="#i-chart"/></svg>
+                <span id="neoProgAccVal" class="neo-dial-val mono tabular">—</span>
+                <span id="neoProgAccSub" class="neo-dial-cap">Overall Accuracy</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <div id="progStatsGrid" class="prog-summary-6"></div>
 
         <div class="two-col-desk">
@@ -1005,6 +1328,69 @@
               <button id="saveWeeklyTargetBtn" type="button" class="btn btn-outline btn-sm">Set</button>
             </div>
           </div>
+
+          <!-- Interactive Neosoft Focus Study Radial Dial -->
+          <div class="neo-dial-stage is-embedded">
+            <svg class="neo-constellation-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+            <div class="neo-dial-inner">
+              <div class="neo-dial-power-wrap">
+                <button id="neoFocusToggleBtn" type="button" class="neo-dial-power-btn" aria-pressed="false" aria-label="Start focus timer">
+                  <svg class="icon"><use href="#i-play"/></svg>
+                </button>
+                <span class="neo-dial-power-label">Tap to start/pause Focus Timer</span>
+              </div>
+
+              <div class="neo-radial-wrap">
+                <span class="neo-dial-tick is-mid mono tabular" aria-hidden="true">60m</span>
+                <span class="neo-dial-tick is-min mono tabular" aria-hidden="true">15m</span>
+                <span class="neo-dial-tick is-max mono tabular" aria-hidden="true">120m</span>
+                <svg id="neoFocusDialSvg" class="neo-radial-svg is-interactive" viewBox="0 0 220 220" width="220" height="220" role="slider" tabindex="0" aria-label="Daily focus target in minutes" aria-valuemin="15" aria-valuemax="120" aria-valuenow="25">
+                  <defs>
+                    <linearGradient id="neoFocusGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#0F4C66" />
+                      <stop offset="100%" stop-color="#176887" />
+                    </linearGradient>
+                  </defs>
+                  <circle id="neoFocusTrack" class="neo-dial-track" cx="110" cy="110" r="86" />
+                  <circle id="neoFocusArc" class="neo-dial-arc" cx="110" cy="110" r="86" stroke="url(#neoFocusGrad)" />
+                  <circle id="neoFocusThumb" class="neo-dial-thumb" cx="62" cy="180" r="11" />
+                </svg>
+                <div class="neo-dial-disk">
+                  <svg class="icon icon-xs neo-disk-icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                  <span id="neoFocusDialVal" class="neo-dial-val mono tabular">25:00</span>
+                  <span id="neoFocusDialSub" class="neo-dial-cap">Daily Focus Target</span>
+                </div>
+              </div>
+
+              <!-- Segmented Mode Bar -->
+              <div class="neo-seg-bar" role="group" aria-label="Study session mode">
+                <button type="button" class="neo-planner-seg-btn active" data-planner-mode="focus" aria-pressed="true">Focus</button>
+                <button type="button" class="neo-planner-seg-btn" data-planner-mode="revision" aria-pressed="false">NCERT</button>
+                <button type="button" class="neo-planner-seg-btn" data-planner-mode="pyqs" aria-pressed="false">PYQs</button>
+                <button type="button" class="neo-planner-seg-btn" data-planner-mode="exam" aria-pressed="false">Exam Sim</button>
+              </div>
+
+              <!-- 3-Column Quick-Toggle Cards (1 active Deep Ocean Teal + 2 white) -->
+              <div class="neo-quick-trio" role="group" aria-label="Quick focus presets">
+                <button type="button" class="neo-trio-card neo-focus-mode-card is-active" data-focus-preset="25" aria-pressed="true">
+                  <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
+                  <span class="neo-trio-val mono tabular">25 min</span>
+                  <span class="neo-trio-sub">Timed Mode</span>
+                </button>
+                <button type="button" class="neo-trio-card neo-focus-mode-card" data-focus-preset="45" aria-pressed="false">
+                  <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-brain"/></svg></span>
+                  <span class="neo-trio-val mono tabular">45 min</span>
+                  <span class="neo-trio-sub">Deep Study</span>
+                </button>
+                <button type="button" class="neo-trio-card neo-focus-mode-card" data-focus-preset="60" aria-pressed="false">
+                  <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-rocket"/></svg></span>
+                  <span class="neo-trio-val mono tabular">60 min</span>
+                  <span class="neo-trio-sub">Mock Block</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="two-col-desk">
             <div class="stack-sm">
               <div class="field-label" data-i18n="prog.targetLabel">Daily study target</div>
@@ -1423,61 +1809,95 @@
         </div>
       </div>
 
-      <div class="section-label" data-i18n="prof.uiLangSection">App Interface Language (Menus &amp; Buttons)</div>
-      <div class="card card-pad">
-        <div class="medium-grid is-3">
-          <button type="button" data-uilang="en" class="medium-card active">
-            <strong>English</strong>
-            <span>Menus &amp; Labels</span>
-          </button>
-          <button type="button" data-uilang="hi" class="medium-card">
-            <strong>हिंदी (Hindi)</strong>
-            <span>मेनू व लेबल</span>
-          </button>
-          <button type="button" data-uilang="ko" class="medium-card">
-            <strong>한국어 (Korean)</strong>
-            <span>메뉴 및 레이블</span>
-            <span class="lang-status-badge">UI Only</span>
-          </button>
+      <div class="section-label">Study Preferences (Class, Stream, Medium, Exam &amp; Language)</div>
+      <div class="card card-pad stack-md neo-prof-prefs-card">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <div style="font-family:var(--font-display);font-weight:800;font-size:0.95rem;color:var(--ink);">Active Learning Setup</div>
+            <div id="profActiveSetupTxt" class="dash-meta" style="margin-top:2px;">Class 10 · PCM · English Medium · School/Board</div>
+          </div>
+          <button id="openSetupWizardBtn" type="button" class="btn btn-primary btn-sm">Open 4-Step Wizard</button>
         </div>
-        <p class="lang-coverage-note" data-i18n="prof.langStatusNote">Korean changes app menus, buttons, and labels only. Academic tracks, quizzes, and AI Tutor explanations use English Medium or Hindi Medium.</p>
-      </div>
 
-      <div class="section-label" data-i18n="prof.studyMediumSection">Study Medium (Exams &amp; Quizzes)</div>
-      <div class="card card-pad">
-        <div class="medium-grid">
-          <button type="button" data-medium="en" class="medium-card active">
-            <strong>English Medium</strong>
-            <span>NCERT, JEE, NEET, Govt</span>
-          </button>
-          <button type="button" data-medium="hi" class="medium-card">
-            <strong>हिंदी माध्यम (Hindi)</strong>
-            <span>NCERT, बोर्ड व परीक्षा</span>
-          </button>
+        <div>
+          <div class="goal-group-label" data-i18n="prof.studyMediumSection">Medium (UI &amp; Study)</div>
+          <div class="medium-grid">
+            <button type="button" data-medium="en" class="medium-card active">
+              <strong>English Medium</strong>
+              <span>UI, NCERT, JEE, NEET, Govt</span>
+            </button>
+            <button type="button" data-medium="hi" class="medium-card">
+              <strong>हिंदी माध्यम (Hindi)</strong>
+              <span>UI, NCERT, बोर्ड व परीक्षा</span>
+            </button>
+          </div>
         </div>
-        <p class="lang-coverage-note" data-i18n="prof.studyMediumNote">Study Medium controls quizzes, notes, formulas &amp; AI Tutor explanations (English or Hindi only). App Interface Language changes menus &amp; buttons independently.</p>
-      </div>
 
-      <div class="section-label" data-i18n="prof.goalSection">Class / Exam Goal</div>
-      <div class="card card-pad">
-        <div class="goal-group-label" data-i18n="prof.goalSchool">School</div>
-        <div class="goal-btn-grid">
-          <button type="button" data-goal="c68" class="goal-choice">Class 6–8</button>
-          <button type="button" data-goal="c910" class="goal-choice active">Class 9–10</button>
-          <button type="button" data-goal="c1112" class="goal-choice">Class 11–12</button>
+        <div>
+          <div class="goal-group-label">Interface Language (Optional Override)</div>
+          <div class="medium-grid">
+            <button type="button" data-uilang="en" class="medium-card active">
+              <strong>English</strong>
+              <span>Menus &amp; Labels</span>
+            </button>
+            <button type="button" data-uilang="hi" class="medium-card">
+              <strong>हिंदी (Hindi)</strong>
+              <span>मेनू व लेबल</span>
+            </button>
+          </div>
         </div>
-        <div class="goal-group-label" data-i18n="prof.goalEntrance">Entrance Exams</div>
-        <div class="goal-btn-grid">
-          <button type="button" data-goal="jee_main" class="goal-choice">JEE Main</button>
-          <button type="button" data-goal="jee_adv" class="goal-choice">JEE Advanced</button>
-          <button type="button" data-goal="neet" class="goal-choice">NEET</button>
+
+        <div>
+          <div class="goal-group-label">Individual Class (6–12)</div>
+          <div class="neo-wiz-class-grid">
+            <button type="button" data-goal="c6" class="goal-choice">Class 6</button>
+            <button type="button" data-goal="c7" class="goal-choice">Class 7</button>
+            <button type="button" data-goal="c8" class="goal-choice">Class 8</button>
+            <button type="button" data-goal="c9" class="goal-choice">Class 9</button>
+            <button type="button" data-goal="c10" class="goal-choice active">Class 10</button>
+            <button type="button" data-goal="c11" class="goal-choice">Class 11</button>
+            <button type="button" data-goal="c12" class="goal-choice">Class 12</button>
+          </div>
         </div>
-        <div class="goal-group-label" data-i18n="prof.goalComp">Competitive &amp; Languages</div>
-        <div class="goal-btn-grid">
-          <button type="button" data-goal="govt" class="goal-choice">Govt Exams</button>
-          <button type="button" data-goal="lang" class="goal-choice">Learn Languages</button>
-          <button type="button" data-goal="fun" class="goal-choice">Just for Fun</button>
+
+        <div>
+          <div class="goal-group-label">Stream</div>
+          <div class="medium-grid">
+            <button type="button" data-prof-stream="pcm" class="medium-card active">
+              <strong>PCM</strong>
+              <span>Physics, Chemistry &amp; Maths</span>
+            </button>
+            <button type="button" data-prof-stream="pcb" class="medium-card">
+              <strong>PCB</strong>
+              <span>Physics, Chemistry &amp; Biology</span>
+            </button>
+          </div>
         </div>
+
+        <div>
+          <div class="goal-group-label">Target Competitive Exam</div>
+          <div class="goal-btn-grid">
+            <button type="button" data-prof-exam="none" class="goal-choice active">None (School / Board)</button>
+            <button type="button" data-prof-exam="jee" class="goal-choice">JEE (Main &amp; Adv)</button>
+            <button type="button" data-prof-exam="neet" class="goal-choice">NEET</button>
+            <button type="button" data-prof-exam="govt" class="goal-choice">Govt Exams</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="goal-group-label">Optional Language Course</div>
+          <div class="medium-grid">
+            <button type="button" data-prof-lang="german" class="medium-card">
+              <strong>German (Deutsch)</strong>
+              <span>Goethe A1–B1 Course</span>
+            </button>
+            <button type="button" data-prof-lang="none" class="medium-card active">
+              <strong>None (Skip)</strong>
+              <span>Academic subjects only</span>
+            </button>
+          </div>
+        </div>
+        <p class="lang-coverage-note" data-i18n="prof.langStatusNote">DimagRush supports English and Hindi mediums across menus, quizzes, notes, and AI Tutor. Switching preferences never deletes your prior track progress.</p>
       </div>
 
       </div>
@@ -1680,8 +2100,38 @@
       </div>
 
       <div id="examModeBanner" class="hidden quiz-exam-banner" data-i18n="quiz.examHiddenNote">Exam Simulation: Answers are revealed after final submission.</div>
+      <div id="quizContextBanner" class="neo-context-banner is-quiz">Class 10 • PCM (School / NCERT Board Level)</div>
 
-      <div class="bar-track is-thin">
+      <!-- Compact Neosoft Radial Quiz Dial & Quick Toggles -->
+      <div class="neo-quiz-dial-bar" aria-label="Quiz timer and controls">
+        <div class="neo-quiz-dial-mini">
+          <svg class="neo-quiz-dial-svg" viewBox="0 0 104 104" width="84" height="84" aria-hidden="true">
+            <circle id="neoQuizDialTrack" class="neo-dial-track is-mini" cx="52" cy="52" r="44" />
+            <circle id="neoQuizDialArc" class="neo-dial-arc is-mini" cx="52" cy="52" r="44" />
+            <circle id="neoQuizDialThumb" class="neo-dial-thumb is-mini" cx="21" cy="83" r="6" />
+          </svg>
+          <div class="neo-quiz-dial-center">
+            <span id="neoQuizDialSec" class="neo-quiz-dial-num mono tabular">30s</span>
+            <span id="neoQuizDialQMeta" class="neo-quiz-dial-cap mono tabular">1/6</span>
+          </div>
+        </div>
+        <div class="neo-quiz-toggles">
+          <button id="neoQuizToggleTimer" type="button" class="neo-mini-toggle is-active">
+            <svg class="icon icon-xs"><use href="#i-clock"/></svg>
+            <span>Timed Mode</span>
+          </button>
+          <button id="neoQuizToggleHint" type="button" class="neo-mini-toggle">
+            <svg class="icon icon-xs"><use href="#i-sparkles"/></svg>
+            <span>Hint</span>
+          </button>
+          <button id="neoQuizToggleMark" type="button" class="neo-mini-toggle">
+            <svg class="icon icon-xs"><use href="#i-bookmark"/></svg>
+            <span>Review</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bar-track is-thin neo-quiz-linear-bar">
         <div id="timerBar" class="bar-fill" style="width: 100%"></div>
       </div>
 
@@ -1856,9 +2306,24 @@
       </div>
     </div>
 
-    <!-- FIXED BOTTOM TAB NAVIGATION BAR (Native 5-Tab App Bar) -->
-    <nav id="bottomNav" class="bottom-nav" aria-label="Primary app navigation">
-      <div class="bottom-nav-inner">
+    <!-- SIGNATURE NEOSOFT CURVED WAVE BOTTOM NAVIGATION BAR -->
+    <nav id="bottomNav" class="bottom-nav neo-wave-nav" aria-label="Primary app navigation">
+      <div class="neo-wave-backdrop" aria-hidden="true">
+        <div class="neo-wave-wing"></div>
+        <svg class="neo-wave-svg" viewBox="0 0 430 84" preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <linearGradient id="neoWaveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#DCEEF5" />
+              <stop offset="55%" stop-color="#E6F1F6" />
+              <stop offset="100%" stop-color="#F6FAFC" />
+            </linearGradient>
+          </defs>
+          <path d="M0,18 C36,18 62,2 108,8 C148,13 166,46 215,46 C264,46 282,13 322,8 C368,2 394,18 430,18 L430,84 L0,84 Z" fill="url(#neoWaveGrad)" />
+          <path d="M0,18 C36,18 62,2 108,8 C148,13 166,46 215,46 C264,46 282,13 322,8 C368,2 394,18 430,18" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
+        </svg>
+        <div class="neo-wave-wing"></div>
+      </div>
+      <div class="bottom-nav-inner neo-wave-inner">
         <button type="button" data-tab="home" class="tab-item active" aria-current="page">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-home"/></svg></span>
           <span data-i18n="nav.home">Home</span>
@@ -1867,12 +2332,12 @@
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-compass"/></svg></span>
           <span data-i18n="nav.learn">Learn</span>
         </button>
-        <button type="button" data-tab="ai" class="tab-item">
-          <span class="tab-icon-wrap"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-          <span data-i18n="nav.aiShort">AI Tutor</span>
+        <button type="button" data-tab="ai" class="tab-item is-center-fab" aria-label="AI Tutor">
+          <span class="tab-icon-wrap neo-fab-circle"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+          <span class="neo-fab-label" data-i18n="nav.aiShort">AI Tutor</span>
         </button>
         <button type="button" data-tab="progress" class="tab-item">
-          <span class="tab-icon-wrap"><svg class="icon"><use href="#i-trophy"/></svg><span id="rewardsTabDot" class="hidden tab-dot"></span></span>
+          <span class="tab-icon-wrap"><svg class="icon"><use href="#i-chart"/></svg><span id="rewardsTabDot" class="hidden tab-dot"></span></span>
           <span data-i18n="nav.progress">Progress</span>
         </button>
         <button type="button" data-tab="profile" class="tab-item">
@@ -2707,6 +3172,7 @@
   <script src="./ui-state.js"></script>
   <script src="./learning-center.js"></script>
   <script src="./study-suite.js"></script>
+  <script src="./neosoft-ui.js"></script>
   <script src="./banks.js"></script>
   <script src="./question-engine.js"></script>
   <script>
@@ -2736,8 +3202,7 @@
 
     const LANG_VOICE = {
       german: 'de-DE', hindi: 'hi-IN', english: 'en-US',
-      french: 'fr-FR', spanish: 'es-ES', japanese: 'ja-JP',
-      korean: 'ko-KR'
+      french: 'fr-FR', spanish: 'es-ES', japanese: 'ja-JP'
     };
 
     function speakText(text, langKey, rate = 1) {
@@ -2849,15 +3314,136 @@
     }
 
     const VALID_STREAMS = ['pcm', 'pcb', 'govt', 'languages'];
+    const VALID_CLASSES = ['c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'];
+    const SUPPORTED_LANGS = ['german', 'french', 'spanish', 'japanese', 'hindi', 'english'];
+    const sanitizeLangKey = (v) => {
+      const k = String(v || '').toLowerCase();
+      return SUPPORTED_LANGS.includes(k) ? k : 'german';
+    };
     const defTrackProgress = () => ({ stage: 1, sub: 1, completed: {}, scores: {}, history: [] });
 
-    function getActiveTrackId(streamOverride, langOverride) {
-      const st = streamOverride || (typeof activeStream !== 'undefined' ? activeStream : (typeof save !== 'undefined' && save ? save.stream : 'pcm')) || 'pcm';
-      if (st === 'languages') {
-        const lg = langOverride || (typeof activeLang !== 'undefined' ? activeLang : (typeof save !== 'undefined' && save ? save.activeLang : 'german')) || 'german';
-        return String(lg).toLowerCase();
+    function getStudentPrefs(targetSave) {
+      const s = targetSave || (typeof save !== 'undefined' && save ? save : {});
+      const g = String(s.goal || 'c10').toLowerCase();
+      const classLevel = VALID_CLASSES.includes(g) ? g : (g === 'c68' ? 'c8' : g === 'c1112' ? 'c11' : 'c10');
+      const stream = s.stream === 'pcb' ? 'pcb' : 'pcm';
+      const exam = ['none', 'jee', 'neet', 'govt'].includes(s.studyPlan?.exam) ? s.studyPlan.exam : 'none';
+      const langCourse = s.studyPlan?.langCourse === 'german' ? 'german' : 'none';
+      const medium = s.medium === 'hi' ? 'hi' : 'en';
+      const uiLang = s.uiLang === 'hi' ? 'hi' : 'en';
+      return {
+        classLevel,
+        stream,
+        exam,
+        langCourse,
+        medium,
+        uiLang,
+        needsClassMigration: !!s.studyPlan?.needsClassMigration,
+        activeTrackKey: typeof s.studyPlan?.activeTrackKey === 'string' ? s.studyPlan.activeTrackKey : ''
+      };
+    }
+
+    function getPersonalizedTrackCardsNow(targetSave) {
+      const prefs = getStudentPrefs(targetSave);
+      if (window.DimagRushLearning?.getPersonalizedTrackCards) {
+        return window.DimagRushLearning.getPersonalizedTrackCards(prefs);
       }
-      return VALID_STREAMS.includes(st) ? st : 'pcm';
+      const cNum = prefs.classLevel.slice(1);
+      return [{
+        trackId: `class${cNum}_${prefs.stream}_all`,
+        classLevel: prefs.classLevel,
+        stream: prefs.stream,
+        focus: 'mix',
+        lang: null,
+        examMode: prefs.exam === 'jee' || prefs.exam === 'neet' ? prefs.exam : 'none',
+        short: `${prefs.stream.toUpperCase()} (All)`,
+        label: `Class ${cNum} ${prefs.stream.toUpperCase()} (Combined)`,
+        contextLabel: `Class ${cNum} • ${prefs.stream.toUpperCase()} (School / NCERT Board Level)`,
+        diffTag: 'School / NCERT Board Level',
+        isCompetitive: false
+      }];
+    }
+
+    function getActiveTrackCard(targetSave) {
+      const prefs = getStudentPrefs(targetSave);
+      const cards = getPersonalizedTrackCardsNow(targetSave);
+      const found = prefs.activeTrackKey ? cards.find(c => c.trackId === prefs.activeTrackKey) : null;
+      const card = found || cards[0] || null;
+      return card ? { ...card, classLevel: prefs.classLevel } : null;
+    }
+
+    function resolveRunContext(trackId) {
+      const prefs = getStudentPrefs();
+      const cards = getPersonalizedTrackCardsNow();
+      const tid = String(trackId || '').toLowerCase();
+      const matched = cards.find(c => c.trackId === tid);
+      if (matched) return { ...matched, classLevel: prefs.classLevel };
+
+      const cNum = prefs.classLevel.slice(1);
+      if (tid.startsWith('lang_')) {
+        const lg = sanitizeLangKey(tid.slice(5));
+        const nm = lg === 'german' ? 'German Language' : lg;
+        return { trackId: tid, classLevel: prefs.classLevel, stream: 'languages', focus: 'mix', lang: lg, examMode: 'lang', short: nm, label: nm, contextLabel: `${nm} • A1–B1 Track`, isCompetitive: false };
+      }
+      if (tid === 'govt_exams' || tid === 'govt') {
+        return { trackId: 'govt_exams', classLevel: prefs.classLevel, stream: 'govt', focus: 'mix', lang: null, examMode: 'govt', short: 'Govt Exams', label: 'Govt Exams', contextLabel: `Class ${cNum} • Govt Exams (Competitive Level)`, isCompetitive: true };
+      }
+      if (tid === 'jee_prep') {
+        return { trackId: 'jee_prep', classLevel: prefs.classLevel, stream: 'pcm', focus: 'mix', lang: null, examMode: 'jee', short: 'JEE Prep', label: 'JEE Prep (Main & Adv)', contextLabel: `Class ${cNum} • JEE Prep (High / Competitive Level)`, isCompetitive: true };
+      }
+      if (tid === 'neet_prep') {
+        return { trackId: 'neet_prep', classLevel: prefs.classLevel, stream: 'pcb', focus: 'mix', lang: null, examMode: 'neet', short: 'NEET Prep', label: 'NEET Prep (NCERT Focus)', contextLabel: `Class ${cNum} • NEET Prep (High / Competitive Level)`, isCompetitive: true };
+      }
+      const clsMatch = tid.match(/^class(\d+)_(pcm_all|pcb_all|physics|chemistry|maths|biology|iq)$/);
+      if (clsMatch) {
+        const n = clsMatch[1];
+        const part = clsMatch[2];
+        const st = part === 'pcb_all' || part === 'biology' ? 'pcb' : (part === 'pcm_all' || part === 'maths' ? 'pcm' : prefs.stream);
+        const focus = (part === 'pcm_all' || part === 'pcb_all') ? 'mix' : part;
+        const ex = prefs.exam === 'jee' || prefs.exam === 'neet' ? prefs.exam : 'none';
+        const isComp = ex === 'jee' || ex === 'neet';
+        const sLbl = focus === 'mix' ? st.toUpperCase() : focus.charAt(0).toUpperCase() + focus.slice(1);
+        return {
+          trackId: tid,
+          classLevel: `c${n}`,
+          stream: st,
+          focus,
+          lang: null,
+          examMode: ex,
+          short: sLbl,
+          label: `Class ${n} ${sLbl}`,
+          contextLabel: isComp ? `Class ${n} • ${sLbl} + ${ex.toUpperCase()} (High / Competitive Level)` : `Class ${n} • ${sLbl} (School / NCERT Board Level)`,
+          isCompetitive: isComp
+        };
+      }
+      return getActiveTrackCard() || {
+        trackId: `class${cNum}_${prefs.stream}_all`,
+        classLevel: prefs.classLevel,
+        stream: prefs.stream,
+        focus: 'mix',
+        lang: null,
+        examMode: 'none',
+        short: prefs.stream.toUpperCase(),
+        label: `Class ${cNum} ${prefs.stream.toUpperCase()}`,
+        contextLabel: `Class ${cNum} • ${prefs.stream.toUpperCase()} (School / NCERT Board Level)`,
+        isCompetitive: false
+      };
+    }
+
+    function getActiveTrackId(streamOverride, langOverride) {
+      if (streamOverride === 'languages') {
+        const lg = langOverride || (typeof activeLang !== 'undefined' ? activeLang : (typeof save !== 'undefined' && save ? save.activeLang : 'german')) || 'german';
+        return `lang_${sanitizeLangKey(lg)}`;
+      }
+      if (!streamOverride) {
+        const card = getActiveTrackCard();
+        if (card && card.trackId) return card.trackId;
+      }
+      const st = streamOverride || (typeof activeStream !== 'undefined' ? activeStream : (typeof save !== 'undefined' && save ? save.stream : 'pcm')) || 'pcm';
+      if (st === 'govt') return 'govt_exams';
+      const prefs = getStudentPrefs();
+      const cNum = prefs.classLevel.slice(1);
+      return `class${cNum}_${st === 'pcb' ? 'pcb' : 'pcm'}_all`;
     }
 
     function normalizeTrackProgress(rawTp) {
@@ -2929,9 +3515,9 @@
         diamondLog: [{ label: 'Welcome Bonus', delta: 60, date: todayISO() }],
         hearts: AD_CONFIG.MAX_HEARTS, freezes: 0, timeBoosts: 1, doubleXpUntil: 0,
         onboarded: false,
-        uiLang: 'en',      // App UI Language: 'en' | 'hi' | 'ko'
-        medium: 'en',      // Study / Academic Medium: 'en' | 'hi' ONLY (legacy 'ko' migrates to 'en')
-        goal: 'c910',
+        uiLang: 'en',      // App UI Language: 'en' | 'hi' ONLY (unsupported legacy locales normalize to 'en')
+        medium: 'en',      // Study / Academic Medium: 'en' | 'hi' ONLY
+        goal: 'c10',
         stream: 'pcm',
         activeLang: 'german',
         stage: 1, sub: 1, completed: {},
@@ -2957,7 +3543,7 @@
         dailyGoalMin: 15,
         lastOpened: null,
         dailyOpenerState: {},
-        studyPlan: { targetMin: 15, focusNote: '' },
+        studyPlan: { targetMin: 15, focusNote: '', exam: 'none', langCourse: 'none', needsClassMigration: false, activeTrackKey: '' },
         aiLang: 'hinglish',
         demoUser: null,
         timerOn: true, muted: false
@@ -2966,18 +3552,66 @@
     function normalizeLoadedSave(raw) {
       const s = raw ? { ...defSave(), ...raw } : defSave();
       s.schemaVersion = 2;
+      const rawUi = raw ? raw.uiLang : s.uiLang;
       const rawMed = raw ? raw.medium : s.medium;
-      // Separate UI Language (en|hi|ko) from Study Medium (en|hi only).
-      // Backward compatibility: legacy 'ko' saved as medium migrates UI to 'ko' and Study Medium to 'en'.
-      if (raw && ['en', 'hi', 'ko'].includes(raw.uiLang)) {
-        s.uiLang = raw.uiLang;
+      // UI Language and Study Medium strictly 'en' | 'hi'. Silently normalize unsupported legacy locales to 'en'.
+      s.medium = rawMed === 'hi' ? 'hi' : 'en';
+      if (rawUi === 'en' || rawUi === 'hi') {
+        s.uiLang = rawUi;
       } else {
-        s.uiLang = rawMed === 'ko' ? 'ko' : (rawMed === 'hi' ? 'hi' : 'en');
+        s.uiLang = s.medium;
       }
-      s.medium = s.medium === 'hi' ? 'hi' : 'en';
       if (s.aiLang !== 'english' && s.aiLang !== 'hinglish') {
         s.aiLang = s.medium === 'hi' ? 'hinglish' : 'english';
       }
+
+      // Normalize activeLang to supported language list
+      s.activeLang = sanitizeLangKey(s.activeLang);
+
+      // Normalize studyPlan preferences & backward-compatible migration for legacy grouped classes (c68, c910, c1112)
+      const baseSp = (raw && raw.studyPlan && typeof raw.studyPlan === 'object') ? { ...raw.studyPlan } : {};
+      const sp = {
+        targetMin: Math.max(5, Number(baseSp.targetMin || s.dailyGoalMin || 15)),
+        focusNote: typeof baseSp.focusNote === 'string' ? baseSp.focusNote.slice(0, 120) : '',
+        exam: ['none', 'jee', 'neet', 'govt'].includes(baseSp.exam) ? baseSp.exam : 'none',
+        langCourse: baseSp.langCourse === 'german' ? 'german' : 'none',
+        needsClassMigration: !!baseSp.needsClassMigration,
+        activeTrackKey: typeof baseSp.activeTrackKey === 'string' ? baseSp.activeTrackKey : ''
+      };
+      const rawGoal = String(raw && raw.goal ? raw.goal : s.goal || 'c10').toLowerCase();
+      if (['c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'].includes(rawGoal)) {
+        s.goal = rawGoal;
+      } else if (rawGoal === 'c68') {
+        s.goal = 'c8';
+        sp.needsClassMigration = true;
+      } else if (rawGoal === 'c910') {
+        s.goal = 'c10';
+        sp.needsClassMigration = true;
+      } else if (rawGoal === 'c1112') {
+        s.goal = 'c11';
+        sp.needsClassMigration = true;
+      } else if (rawGoal === 'jee_main' || rawGoal === 'jee_adv') {
+        s.goal = 'c11';
+        s.stream = 'pcm';
+        sp.exam = 'jee';
+        sp.needsClassMigration = true;
+      } else if (rawGoal === 'neet') {
+        s.goal = 'c11';
+        s.stream = 'pcb';
+        sp.exam = 'neet';
+        sp.needsClassMigration = true;
+      } else if (rawGoal === 'govt') {
+        s.goal = 'c12';
+        sp.exam = 'govt';
+      } else if (rawGoal === 'lang') {
+        s.goal = 'c10';
+        sp.langCourse = 'german';
+      } else {
+        s.goal = 'c10';
+      }
+      s.stream = s.stream === 'pcb' ? 'pcb' : 'pcm';
+      s.studyPlan = sp;
+
       const t = todayISO();
       s.progressByTrack = {};
       if (raw && raw.progressByTrack && typeof raw.progressByTrack === 'object') {
@@ -2993,7 +3627,7 @@
       );
       if (hasLegacyFlat) {
         const initTrack = raw.stream === 'languages'
-          ? String(raw.activeLang || 'german').toLowerCase()
+          ? sanitizeLangKey(raw.activeLang)
           : (['pcm', 'pcb', 'govt'].includes(raw.stream) ? raw.stream : 'pcm');
         if (!s.progressByTrack[initTrack]) {
           s.progressByTrack[initTrack] = normalizeTrackProgress({
@@ -3020,7 +3654,7 @@
         s.mistakes = s.mistakes.map(m => window.DimagRushStudy.normalizeMistake(m, t));
       }
       s.mistakesRevisedToday = Math.max(0, Number(s.mistakesRevisedToday) || 0);
-      if (!s.activeLang || typeof s.activeLang !== 'string') s.activeLang = 'german';
+      s.activeLang = sanitizeLangKey(s.activeLang);
       if (s.todayDate !== t) {
         s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0; s.mistakesRevisedToday = 0;
         if (s.claimedGifts) { delete s.claimedGifts.q1; delete s.claimedGifts.q3; delete s.claimedGifts.q10m; delete s.claimedGifts.qRev5; delete s.claimedGifts.q30m; delete s.claimedGifts.qDaily; }
@@ -3046,19 +3680,15 @@
           try {
             const uiL = localStorage.getItem('dimagrush_ui_lang');
             const m = localStorage.getItem('dimagrush_medium');
-            if (['en', 'hi', 'ko'].includes(uiL) && !(raw && ['en', 'hi', 'ko'].includes(raw.uiLang))) {
+            if ((uiL === 'en' || uiL === 'hi') && !(raw && (raw.uiLang === 'en' || raw.uiLang === 'hi'))) {
               s.uiLang = uiL;
-            } else if (m === 'ko' && !(raw && ['en', 'hi', 'ko'].includes(raw.uiLang))) {
-              s.uiLang = 'ko';
             }
             if ((m === 'en' || m === 'hi') && !(raw && (raw.medium === 'en' || raw.medium === 'hi'))) {
               s.medium = m;
-            } else if (m === 'ko' && !(raw && raw.medium === 'hi')) {
-              s.medium = 'en';
             }
           } catch (_) {}
         }
-        if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(s.uiLang);
+        if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(s.uiLang === 'hi' ? 'hi' : 'en');
         return s;
       } catch (_) { return defSave(); }
     }
@@ -3069,7 +3699,7 @@
           ? saveKeyFor(curU.uid)
           : (currentSaveKey || GUEST_KEY);
         currentSaveKey = activeKey;
-        const uiLang = ['en', 'hi', 'ko'].includes(save.uiLang) ? save.uiLang : 'en';
+        const uiLang = save.uiLang === 'hi' ? 'hi' : 'en';
         const studyMed = save.medium === 'hi' ? 'hi' : 'en';
         save.uiLang = uiLang;
         save.medium = studyMed;
@@ -3114,22 +3744,25 @@
     let activeLangLvl = 'beginner';
 
     const GOAL_LABELS = {
+      c6: 'Class 6', c7: 'Class 7', c8: 'Class 8', c9: 'Class 9', c10: 'Class 10', c11: 'Class 11', c12: 'Class 12',
       c68: 'Class 6–8', c910: 'Class 9–10', c1112: 'Class 11–12',
       jee_main: 'JEE Main', jee_adv: 'JEE Advanced', neet: 'NEET',
-      govt: 'Govt Exams', lang: 'Languages', fun: 'Just for Fun'
+      govt: 'Govt Exams', lang: 'Languages', fun: 'General Practice'
     };
     const GOAL_LABELS_HI = {
+      c6: 'कक्षा 6', c7: 'कक्षा 7', c8: 'कक्षा 8', c9: 'कक्षा 9', c10: 'कक्षा 10', c11: 'कक्षा 11', c12: 'कक्षा 12',
       c68: 'कक्षा 6–8', c910: 'कक्षा 9–10', c1112: 'कक्षा 11–12',
       jee_main: 'JEE मेन', jee_adv: 'JEE एडवांस्ड', neet: 'NEET',
-      govt: 'सरकारी परीक्षाएँ', lang: 'भाषाएँ सीखें', fun: 'मनोरंजन'
+      govt: 'सरकारी परीक्षाएँ', lang: 'भाषाएँ सीखें', fun: 'सामान्य अभ्यास'
     };
     const GOAL_TO_STREAM = {
+      c6: 'pcm', c7: 'pcm', c8: 'pcm', c9: 'pcm', c10: 'pcm', c11: 'pcm', c12: 'pcm',
       c68: 'pcm', c910: 'pcm', c1112: 'pcm',
       jee_main: 'pcm', jee_adv: 'pcm', neet: 'pcb',
       govt: 'govt', lang: 'languages', fun: 'pcm'
     };
     const isHiMode = () => save.medium === 'hi';
-    const gLabel = (g) => (isHiMode() && GOAL_LABELS_HI[g]) ? GOAL_LABELS_HI[g] : (GOAL_LABELS[g] || 'Class 9–10');
+    const gLabel = (g) => (isHiMode() && GOAL_LABELS_HI[g]) ? GOAL_LABELS_HI[g] : (GOAL_LABELS[g] || 'Class 10');
     const getTime = (lvl, superHots = false) => lvl === 1 ? 30 : lvl === 2 ? 40 : lvl === 3 ? 50 : lvl === 4 ? 60 : (superHots ? 120 : 90);
     const fmtClock = (s) => { const n = Math.max(0, Math.ceil(s)); return n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `${n}s`; };
     const fmtMMSS = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -3150,62 +3783,51 @@
       series: 'शृंखला', coding: 'कोडिंग', blood: 'रक्त संबंध', direction: 'दिशा ज्ञान', analogy: 'सादृश्य', syllogism: 'न्याय निगमन'
     };
     const sLabel = (k) => (isHiMode() && k !== 'languages' && SUBJ_LABEL_HI[k]) ? SUBJ_LABEL_HI[k] : (SUBJ_LABEL[k] || k);
-    const LANG_NAMES = { german: 'Deutsch (German)', hindi: 'हिन्दी (Hindi)', english: 'English', french: 'Français (French)', spanish: 'Español (Spanish)', japanese: '日本語 (Japanese)', korean: '한국어 (Korean)' };
+    const LANG_NAMES = { german: 'Deutsch (German)', hindi: 'हिन्दी (Hindi)', english: 'English', french: 'Français (French)', spanish: 'Español (Spanish)', japanese: '日本語 (Japanese)' };
 
-    function buildCurve(stageNum, sub = 1) {
-      const g = save.goal || 'c910';
+    function buildCurve(stageNum, sub = 1, ctx = null) {
+      const prefs = typeof getStudentPrefs === 'function' ? getStudentPrefs() : { classLevel: save.goal || 'c10', exam: 'none' };
+      const g = ctx?.classLevel || prefs.classLevel || 'c10';
+      const ex = ctx?.examMode || prefs.exam || 'none';
       const isBoss = sub === 10;
       const isChest = sub === 5;
-      // Class 6–8: Approachable warm-up -> solid middle-school practice -> fun challenge
-      if (g === 'c68') {
+      // JEE / NEET competitive high-difficulty curves
+      if (ex === 'jee' || ex === 'neet') {
+        if (sub <= 2 && stageNum === 1) return [3, 3, 3, 4, 4, 4];
+        if (isBoss) return [4, 4, 5, 5, 5, 5];
+        if (isChest) return [3, 4, 4, 4, 5, 5];
+        return stageNum >= 2 ? [3, 4, 4, 5, 5, 5] : [3, 3, 4, 4, 4, 5];
+      }
+      // Govt Exams (SSC/Railway/Banking): Friendly speed warm-up -> exam level
+      if (ex === 'govt') {
+        if (sub <= 2 && stageNum === 1) return [1, 1, 2, 2, 2, 3];
+        if (isBoss) return [2, 3, 3, 4, 4, 5];
+        if (isChest) return [2, 2, 3, 3, 4, 4];
+        return stageNum >= 2 ? [2, 3, 3, 4, 4, 5] : [1, 2, 2, 3, 3, 4];
+      }
+      // Classes 6–8: Approachable warm-up -> solid middle-school NCERT practice
+      if (['c6', 'c7', 'c8', 'c68'].includes(g)) {
         if (sub <= 2 && stageNum === 1) return [1, 1, 1, 1, 2, 2];
         if (isBoss) return stageNum >= 2 ? [2, 2, 2, 3, 3, 3] : [1, 2, 2, 2, 3, 3];
         if (isChest) return [1, 1, 2, 2, 2, 3];
         if (stageNum <= 2) return sub <= 4 ? [1, 1, 1, 2, 2, 2] : [1, 1, 2, 2, 2, 3];
         return [1, 2, 2, 2, 3, 3];
       }
-      // JEE Main / NEET: Balanced formula & NCERT speed progression
-      if (g === 'jee_main' || g === 'neet') {
+      // Classes 11–12 (Board/NCERT): Senior-secondary level without elementary arithmetic
+      if (['c11', 'c12', 'c1112'].includes(g)) {
         if (sub <= 2 && stageNum === 1) return [2, 2, 3, 3, 3, 4];
-        if (isBoss) return [3, 4, 4, 5, 5, 5];
-        if (isChest) return [3, 3, 4, 4, 4, 5];
-        return stageNum >= 2 ? [3, 3, 4, 4, 5, 5] : [2, 3, 3, 4, 4, 4];
-      }
-      // JEE Advanced: Multi-concept & HOTS progression
-      if (g === 'jee_adv') {
-        if (sub <= 2 && stageNum === 1) return [3, 3, 3, 4, 4, 4];
-        if (isBoss) return [4, 4, 5, 5, 5, 5];
-        return [3, 4, 4, 4, 5, 5];
-      }
-      // Govt Exams (SSC/Railway/Banking): Friendly speed warm-up -> exam level
-      if (g === 'govt') {
-        if (sub <= 2 && stageNum === 1) return [1, 1, 2, 2, 2, 3];
-        if (isBoss) return [2, 3, 3, 4, 4, 5];
-        if (isChest) return [2, 2, 3, 3, 4, 4];
-        return stageNum >= 2 ? [2, 3, 3, 4, 4, 5] : [1, 2, 2, 3, 3, 4];
-      }
-      // Class 11–12: Respects senior-secondary level (no elementary arithmetic warm-ups)
-      if (g === 'c1112') {
-        if (sub <= 2 && stageNum === 1) return [2, 2, 3, 3, 3, 4];
-        if (isBoss) return [3, 4, 4, 5, 5, 5];
-        if (isChest) return [3, 3, 4, 4, 4, 5];
+        if (isBoss) return [3, 4, 4, 4, 5, 5];
+        if (isChest) return [3, 3, 3, 4, 4, 4];
         if (sub <= 4 && stageNum === 1) return [2, 3, 3, 3, 4, 4];
-        return stageNum >= 3 ? [3, 4, 4, 4, 5, 5] : [3, 3, 4, 4, 4, 5];
+        return stageNum >= 3 ? [3, 3, 4, 4, 4, 5] : [2, 3, 3, 4, 4, 4];
       }
-      // Just for Fun: Balanced, encouraging mix with a fun capstone at Boss
-      if (g === 'fun') {
-        if (sub <= 2 && stageNum === 1) return [1, 1, 2, 2, 2, 3];
-        if (isBoss) return [2, 2, 3, 3, 4, 5];
-        if (isChest) return [1, 2, 2, 3, 3, 4];
-        return [1, 2, 2, 2, 3, 4];
-      }
-      // Class 9–10 (default): Smooth warm-up -> board-level core -> HOTS Boss capstone
+      // Classes 9–10 (Board/NCERT default): Smooth warm-up -> board-level core
       if (sub <= 2 && stageNum === 1) return [1, 1, 2, 2, 2, 3];
-      if (isBoss) return [2, 3, 3, 4, 4, 5];
-      if (isChest) return [2, 2, 3, 3, 4, 4];
+      if (isBoss) return [2, 3, 3, 4, 4, 4];
+      if (isChest) return [2, 2, 3, 3, 3, 4];
       if (sub <= 4 && stageNum === 1) return [1, 2, 2, 3, 3, 3];
       if (stageNum <= 2) return [2, 2, 3, 3, 3, 4];
-      return [2, 3, 3, 4, 4, 5];
+      return [2, 3, 3, 4, 4, 4];
     }
 
     const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
@@ -3505,46 +4127,6 @@
           { speak: '一期一会', w: '一期一会 (Ichigo ichie)', q: 'What does this idiom mean?', o: ['Treasure every encounter', 'Study every day', 'Knowledge is wealth', 'Time flies'], e: 'Once-in-a-lifetime meeting.' },
           { speak: 'お疲れ様です', w: 'お疲れ様です (Otsukaresama desu)', q: 'Said to acknowledge:', o: ['Good work / Thank you for your effort', 'Good morning', 'Happy journey', 'Excuse me'], e: 'Appreciation for hard work.' }
         ]
-      },
-      korean: {
-        beginner: [
-          { speak: '안녕하세요', w: '안녕하세요 (Annyeonghaseyo)', q: 'What does this polite greeting mean?', o: ['Hello / Good day', 'Goodbye', 'Sorry', 'Water'], e: 'Annyeonghaseyo (안녕하세요) is the standard polite "Hello".' },
-          { speak: '감사합니다', w: '감사합니다 (Gamsahamnida)', q: 'Meaning of "감사합니다":', o: ['Thank you', 'Please', 'Yes', 'No'], e: 'Gamsahamnida = polite "Thank you".' },
-          { speak: '죄송합니다', w: '죄송합니다 (Joesonghamnida)', q: 'When do you say "죄송합니다"?', o: ['I am sorry / Excuse me', 'Good night', 'Hello', 'Delicious'], e: 'Polite apology in everyday Korean.' },
-          { speak: '네', w: '네 (Ne)', q: 'Meaning of "네 (Ne)":', o: ['Yes', 'No', 'Maybe', 'Wait'], e: 'Ne = Yes (polite).' },
-          { speak: '아니요', w: '아니요 (Aniyo)', q: 'Meaning of "아니요 (Aniyo)":', o: ['No', 'Yes', 'Hello', 'Please'], e: 'Aniyo = No (polite).' },
-          { speak: '물', w: '물 (Mul)', q: 'What is "물 (Mul)"?', o: ['Water', 'Rice', 'Milk', 'Bread'], e: 'Mul (물) = Water.' },
-          { speak: '밥', w: '밥 (Bap)', q: 'What is "밥 (Bap)"?', o: ['Rice / Meal', 'Tea', 'Book', 'Fruit'], e: 'Bap (밥) means cooked rice or a meal.' },
-          { speak: '책', w: '책 (Chaek)', q: 'What is "책 (Chaek)"?', o: ['Book', 'Pen', 'Bag', 'Desk'], e: 'Chaek (책) = Book.' },
-          { speak: '친구', w: '친구 (Chingu)', q: 'Who is a "친구 (Chingu)"?', o: ['Friend', 'Teacher', 'Doctor', 'Parent'], e: 'Chingu (친구) = Friend.' },
-          { speak: '학교', w: '학교 (Hakgyo)', q: 'What place is "학교 (Hakgyo)"?', o: ['School', 'Hospital', 'Station', 'Market'], e: 'Hakgyo (학교) = School.' },
-          { speak: '집', w: '집 (Jip)', q: 'What is "집 (Jip)"?', o: ['Home / House', 'Street', 'Shop', 'Office'], e: 'Jip (집) = Home or house.' },
-          { speak: '주세요', w: '주세요 (Juseyo)', q: 'When ordering food or asking, "주세요" means:', o: ['Please give me', 'Goodbye', 'Thank you', 'Excuse me'], e: 'Example: 물 주세요 (Mul juseyo) = Water, please.' },
-          { speak: '안녕히 가세요', w: '안녕히 가세요 (Annyeonghi gaseyo)', q: 'Said to someone who is leaving:', o: ['Goodbye (go peacefully)', 'Good morning', 'Welcome', 'Sorry'], e: 'Literal meaning: go in peace.' },
-          { speak: '안녕히 계세요', w: '안녕히 계세요 (Annyeonghi gyeseyo)', q: 'Said when YOU are leaving someone behind:', o: ['Goodbye (stay peacefully)', 'Thank you', 'Excuse me', 'Good luck'], e: 'Literal meaning: stay in peace.' }
-        ],
-        intermediate: [
-          { speak: '잘 지냈어요?', w: '잘 지냈어요? (Jal jinaesseoyo?)', q: 'What are you asking?', o: ['How have you been?', 'Where are you going?', 'What time is it?', 'How old are you?'], e: 'Common warm catch-up greeting.' },
-          { speak: '제 이름은 아준이에요', w: '제 이름은 ...이에요 (Je ireumeun ...ieyo)', q: 'How is this phrase used?', o: ['My name is ...', 'I live in ...', 'I like ...', 'I study ...'], e: 'ireum (이름) = name.' },
-          { speak: '얼마예요?', w: '얼마예요? (Eolmayeyo?)', q: 'When shopping, what does this ask?', o: ['How much is it?', 'Is it open?', 'Where is the exit?', 'Any water?'], e: 'Eolma (얼마) = how much.' },
-          { speak: '이해 못 했어요', w: '이해 못 했어요 (Ihae mot haesseoyo)', q: 'Translate:', o: ['I didn’t understand.', 'I am hungry.', 'I am tired.', 'I agree.'], e: 'ihae (이해) = understanding.' },
-          { speak: '도와주세요', w: '도와주세요 (Dowajuseyo)', q: 'What are you asking for?', o: ['Please help me.', 'Please wait.', 'Please sit down.', 'Please listen.'], e: 'dowajuda = to help + juseyo = please.' },
-          { speak: '지하철역이 어디예요?', w: '지하철역이 어디예요? (Jihacheoryeogi eodiyeyo?)', q: 'What is the traveler looking for?', o: ['Subway station', 'Airport', 'Library', 'Restaurant'], e: 'eodi (어디) = where; jihacheoryeok = subway station.' },
-          { speak: '맛있어요', w: '맛있어요 (Masisseoyo)', q: 'You say this when food is:', o: ['Delicious', 'Spicy', 'Cold', 'Expensive'], e: 'mat (맛) = taste; isseoyo = has good taste.' },
-          { speak: '내일 봐요', w: '내일 봐요 (Naeil bwayo)', q: 'Meaning of "내일 봐요":', o: ['See you tomorrow', 'Good morning', 'Welcome back', 'No problem'], e: 'naeil (내일) = tomorrow.' },
-          { speak: '천만에요', w: '천만에요 (Cheonmaneyo)', q: 'Polite reply to "Thank you":', o: ['You’re welcome', 'I am sorry', 'Good luck', 'Wait please'], e: 'Also heard as "아니에요 (Anieyo)".' },
-          { speak: '한국어를 공부해요', w: '한국어를 공부해요 (Hangugeoreul gongbuhaeyo)', q: 'What does this sentence mean?', o: ['I study Korean.', 'I live in Korea.', 'I like music.', 'I read fast.'], e: 'gongbuhaeyo (공부해요) = study.' }
-        ],
-        advanced: [
-          { speak: '수고하셨습니다', w: '수고하셨습니다 (Sugohasyeotseumnida)', q: 'Said to thank someone after effort or teamwork:', o: ['Thank you for your hard work', 'Good morning', 'Safe trip', 'Excuse me'], e: 'Very respectful phrase at school or work.' },
-          { speak: '화이팅', w: '화이팅! (Hwaiting!)', q: 'When do Koreans cheer "화이팅!"?', o: ['Encouraging someone to do their best', 'Saying sorry', 'Ordering food', 'Saying goodbye'], e: 'Popular cheer before exams or matches.' },
-          { speak: '천리 길도 한 걸음부터', w: '천리 길도 한 걸음부터 (Cheolli gildo han georeumbuteo)', q: 'Meaning of this Korean proverb:', o: ['A long journey starts with one step', 'Time flies fast', 'Silence is golden', 'Health is wealth'], e: '한 걸음 = one step.' },
-          { speak: '시작이 반이다', w: '시작이 반이다 (Sijagi banida)', q: 'Meaning of "Start is half":', o: ['Well begun is half done', 'Never rush', 'Practice daily', 'Think twice'], e: 'sijak (시작) = start, ban (반) = half.' },
-          { speak: '잘 부탁드립니다', w: '잘 부탁드립니다 (Jal butakdeurimnida)', q: 'Used when starting a project or meeting:', o: ['Please look after me / Nice to work together', 'See you tomorrow', 'Thanks for the meal', 'No problem'], e: 'Essential polite business/school expression.' },
-          { speak: '제 생각에는', w: '제 생각에는... (Je saenggageneun...)', q: 'How is this used in discussions?', o: ['In my opinion...', 'For example...', 'In contrast...', 'Finally...'], e: 'saenggak (생각) = thought / opinion.' },
-          { speak: '괜찮습니다', w: '괜찮습니다 (Gwaenchanseumnida)', q: 'Formal meaning of "괜찮습니다":', o: ['It’s okay / I am fine', 'It’s urgent', 'Be careful', 'I forgot'], e: 'Polite reassurance in formal situations.' },
-          { speak: '연습이 완벽을 만든다', w: '연습이 완벽을 만든다 (Yeonseubi wanbyeogeul mandeunda)', q: 'Proverb meaning:', o: ['Practice makes perfect', 'Early bird wins', 'Honesty pays', 'Stay humble'], e: 'yeonseup (연습) = practice.' }
-        ]
       }
     };
 
@@ -3554,7 +4136,7 @@
     function genMaths(lvl, superHots) {
       return makeUniqueDynamic(() => {
         if (lvl === 1) {
-          if (save.goal !== 'c68') {
+          if (!['c6', 'c7', 'c8', 'c68'].includes(save.goal)) {
             const mode = pick(['perim', 'pct10', 'sq', 'onestep', 'mul9', 'unit']);
             const hi = isHiMode();
             if (mode === 'pct10') { const base = rand(4, 15) * 20, pct = pick([10, 20, 25]); const ans = Math.round(base * pct / 100); return { cat: 'maths', lvl, prompt: hi ? 'जल्दी ज्ञात करें:' : 'Find quickly:', vis: 'eq', eq: hi ? `${base} का ${pct}% = ?` : `${pct}% of ${base} = ?`, sub: hi ? 'प्रतिशत अभ्यास' : 'Percentage Warm-up', hint: hi ? `${base} का 10% = ${base / 10}।` : `10% of ${base} = ${base / 10}.`, explain: hi ? `${base} का ${pct}% = ${ans}।` : `${pct}% of ${base} = ${ans}.`, ...numOpts(ans, [-10, -5, 5, 10]) }; }
@@ -3950,19 +4532,22 @@
       };
     }
 
-    function clampLvlForGrade(subj, rawLvl, stream) {
-      const g = save.goal || 'c910';
-      if (g === 'c68') {
-        // Keep Class 6–8 strictly out of Class 11–12 organic/NEET/JEE banks
+    function clampLvlForGrade(subj, rawLvl, stream, clsLvl = null, examMode = 'none') {
+      const g = clsLvl || save.goal || 'c10';
+      if (examMode === 'jee' || examMode === 'neet') {
+        return Math.min(5, Math.max(3, rawLvl));
+      }
+      if (['c6', 'c7', 'c8', 'c68'].includes(g)) {
+        // Keep Classes 6–8 strictly out of Class 11–12 organic/NEET/JEE banks
         if (subj === 'biology' || subj === 'chemistry' || (subj === 'physics' && stream === 'pcb')) return Math.min(2, Math.max(1, rawLvl));
         return Math.min(3, Math.max(1, rawLvl));
       }
-      if (g === 'c1112') {
+      if (['c11', 'c12', 'c1112'].includes(g)) {
         // Skip elementary warm-up questions for Class 11–12 learners
         return Math.min(5, Math.max(2, rawLvl));
       }
-      if (g === 'c910' || g === 'fun') {
-        return Math.min(5, Math.max(1, rawLvl));
+      if (['c9', 'c10', 'c910', 'fun'].includes(g)) {
+        return Math.min(4, Math.max(1, rawLvl));
       }
       return rawLvl;
     }
@@ -4084,28 +4669,35 @@
       return candidate;
     }
 
-    function makeQuestion(lvl, superHots, qIndex, forcedStream = null) {
+    function makeQuestion(lvl, superHots, qIndex, forcedStream = null, forcedCtx = null) {
       const E = window.DimagRushEngine;
-      const stream = forcedStream || activeStream;
+      const ctx = forcedCtx || (typeof getActiveTrackCard === 'function' ? getActiveTrackCard() : null) || {};
+      const stream = forcedStream || ctx.stream || activeStream;
+      const prefs = typeof getStudentPrefs === 'function' ? getStudentPrefs() : { classLevel: save.goal || 'c10', exam: 'none', stream: 'pcm' };
+      const clsLvl = ctx.classLevel || prefs.classLevel || 'c10';
+      const examMode = ctx.examMode || (prefs.exam === 'jee' || prefs.exam === 'neet' || prefs.exam === 'govt' ? prefs.exam : 'none');
+      const effFocus = (ctx.focus && ctx.focus !== 'mix') ? ctx.focus : activeFocus;
 
-      // 1. LANGUAGES (German Goethe A1/A2/B1 + FR/ES/KO/JA/HI/EN Hybrid Engine!)
+      // 1. LANGUAGES (German Goethe A1/A2/B1 + FR/ES/JA/HI/EN Hybrid Engine!)
       if (stream === 'languages') {
+        const useLang = sanitizeLangKey(ctx.lang || activeLang);
         const mappedLvl = activeLangLvl === 'beginner' ? Math.min(2, lvl) : activeLangLvl === 'intermediate' ? Math.min(4, Math.max(2, lvl)) : Math.max(4, lvl);
-        const bucket = `lang_${activeLang}_${activeLangLvl}`;
-        const bankObj = LANG_CURRICULUM[activeLang] || LANG_CURRICULUM.german;
+        const bucket = `lang_${useLang}_${activeLangLvl}`;
+        const bankObj = LANG_CURRICULUM[useLang] || LANG_CURRICULUM.german;
         const list = bankObj[activeLangLvl] || bankObj.beginner;
         const cursor = save.langCursor[bucket] || 0;
+        const prevLang = activeLang;
+        activeLang = useLang;
         const q = pickUniqueHybrid(bucket, (attempt) => {
-          // Use sequential curated bank items first until exhausted, then switch seamlessly to procedural drills!
           if (attempt === 0 && cursor < list.length && Math.random() < 0.72) {
             return genLanguageSequential(mappedLvl);
           }
           if (E && E.genOtherLangProcedural) {
-            // Mix procedural drills (articles, verb conjugations, Perfekt, connectors, numbers, clock time, particles)
-            return E.genOtherLangProcedural(activeLang, activeLangLvl);
+            return E.genOtherLangProcedural(useLang, activeLangLvl);
           }
           return genLanguageSequential(mappedLvl);
         });
+        activeLang = prevLang;
         q.timeLimit = getTime(q.lvl, false);
         return q;
       }
@@ -4115,7 +4707,7 @@
       // 2. GOVT EXAMS (SSC, Railway, Banking — Bank + Unlimited Procedural Reasoning!)
       if (stream === 'govt' && B.GOVT) {
         const gCats = ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'];
-        const chosen = activeFocus === 'mix' ? gCats[qIndex % gCats.length] : (gCats.includes(activeFocus) ? activeFocus : gCats[0]);
+        const chosen = effFocus === 'mix' ? gCats[qIndex % gCats.length] : (gCats.includes(effFocus) ? effFocus : gCats[0]);
         const bucket = `govt_${chosen}`;
         return pickUniqueHybrid(bucket, (attempt) => {
           const useProc = E && E.genIQProcedural && (['series', 'coding', 'direction'].includes(chosen)) && (attempt > 0 || Math.random() < 0.55);
@@ -4128,65 +4720,45 @@
           const { item, options, answerIdx } = drawFromDeck(`govt_${chosen}_${lvl}`, pool, 'bilingual');
           return {
             cat: chosen, lvl: item.lvl || lvl, prompt: item.q, vis: 'eq', eq: item.eq,
-            sub: `${sLabel(chosen)} · ${gLabel('govt')}`, hint: item.h, explain: item.e,
+            sub: `${sLabel(chosen)} · Govt Exams`, hint: item.h, explain: item.e,
             options, answerIdx, timeLimit: getTime(lvl, false)
           };
         });
       }
 
-      // 3. JEE MAIN (Bank + Unlimited Procedural PCM Numericals!)
-      if (save.goal === 'jee_main' && stream === 'pcm' && B.JEE_MAIN) {
+      // 3. JEE (MAIN & ADVANCED — High / Competitive Level PCM Numericals!)
+      if (examMode === 'jee' && stream === 'pcm' && (B.JEE_MAIN || B.JEE_ADV)) {
         const list = ['physics', 'chemistry', 'maths'];
-        const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (list.includes(activeFocus) ? activeFocus : 'physics');
-        const effLvl = Math.min(5, Math.max(2, lvl));
-        const bucket = `jeem_${chosen}`;
-        return pickUniqueHybrid(bucket, (attempt) => {
-          const useProc = E && (attempt > 0 || Math.random() < 0.48);
-          if (useProc) {
-            const raw = chosen === 'maths' ? E.genMathsProcedural(effLvl)
-              : chosen === 'physics' ? E.genPhysicsProcedural(effLvl)
-                : E.genChemistryProcedural(effLvl);
-            const pq = trDyn(raw);
-            pq.sub = `${sLabel(chosen)} · ${gLabel('jee_main')}`;
-            pq.timeLimit = getTime(effLvl, effLvl === 5);
-            return pq;
-          }
-          const pool = pickByLvl(B.JEE_MAIN[chosen], effLvl);
-          const { item, options, answerIdx } = drawFromDeck(`jeem_${chosen}_${effLvl}`, pool, 'bilingual');
-          return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_main')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
-        });
-      }
-
-      // 4. JEE ADVANCED (Bank + Hard Procedural Calculus/Modern Physics/Stoichiometry!)
-      if (save.goal === 'jee_adv' && stream === 'pcm' && B.JEE_ADV) {
-        const list = ['physics', 'chemistry', 'maths'];
-        const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (list.includes(activeFocus) ? activeFocus : 'physics');
+        const chosen = effFocus === 'mix' ? list[qIndex % list.length] : (list.includes(effFocus) ? effFocus : 'physics');
         const effLvl = Math.min(5, Math.max(3, lvl));
-        const bucket = `jeea_${chosen}`;
+        const useAdv = (effLvl >= 5 || (superHots && B.JEE_ADV));
+        const bank = useAdv && B.JEE_ADV ? B.JEE_ADV : B.JEE_MAIN;
+        const bankTag = useAdv ? 'JEE Advanced' : 'JEE Main';
+        const bucket = `jee_${clsLvl}_${chosen}`;
         return pickUniqueHybrid(bucket, (attempt) => {
-          const useProc = E && (attempt > 0 || Math.random() < 0.48);
+          const useProc = E && (attempt > 0 || Math.random() < 0.45);
           if (useProc) {
             const raw = chosen === 'maths' ? E.genMathsProcedural(Math.max(4, effLvl))
               : chosen === 'physics' ? E.genPhysicsProcedural(Math.max(4, effLvl))
                 : E.genChemistryProcedural(Math.max(3, effLvl));
             const pq = trDyn(raw);
             pq.superHots = effLvl === 5;
-            pq.sub = `${sLabel(chosen)} · ${gLabel('jee_adv')}`;
+            pq.sub = `${sLabel(chosen)} · ${gLabel(clsLvl)} + ${bankTag}`;
             pq.timeLimit = getTime(effLvl, effLvl === 5);
             return pq;
           }
-          const pool = pickByLvl(B.JEE_ADV[chosen], effLvl);
-          const { item, options, answerIdx } = drawFromDeck(`jeea_${chosen}_${effLvl}`, pool, 'bilingual');
-          return { cat: chosen, lvl: effLvl, superHots: effLvl === 5, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('jee_adv')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+          const pool = pickByLvl(bank[chosen], effLvl);
+          const { item, options, answerIdx } = drawFromDeck(`${useAdv ? 'jeea' : 'jeem'}_${chosen}_${effLvl}`, pool, 'bilingual');
+          return { cat: chosen, lvl: effLvl, superHots: effLvl === 5, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel(clsLvl)} + ${bankTag}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
         });
       }
 
-      // 5. NEET (NCERT Bank + Procedural Genetics/Physics/Chemistry!)
-      if (save.goal === 'neet' && stream === 'pcb' && B.NEET) {
+      // 4. NEET (High / Competitive Level NCERT Biology, Physics & Chemistry!)
+      if (examMode === 'neet' && stream === 'pcb' && B.NEET) {
         const list = ['biology', 'biology', 'physics', 'chemistry'];
-        const chosen = activeFocus === 'mix' ? list[qIndex % list.length] : (['biology', 'physics', 'chemistry'].includes(activeFocus) ? activeFocus : 'biology');
-        const effLvl = Math.min(5, Math.max(2, lvl));
-        const bucket = `neet_${chosen}`;
+        const chosen = effFocus === 'mix' ? list[qIndex % list.length] : (['biology', 'physics', 'chemistry'].includes(effFocus) ? effFocus : 'biology');
+        const effLvl = Math.min(5, Math.max(3, lvl));
+        const bucket = `neet_${clsLvl}_${chosen}`;
         return pickUniqueHybrid(bucket, (attempt) => {
           const useProc = E && (attempt > 0 || Math.random() < 0.45);
           if (useProc) {
@@ -4194,22 +4766,26 @@
               : chosen === 'physics' ? E.genPhysicsProcedural(effLvl)
                 : E.genChemistryProcedural(effLvl);
             const pq = trDyn(raw);
-            pq.sub = `${sLabel(chosen)} · ${gLabel('neet')}`;
+            pq.sub = `${sLabel(chosen)} · ${gLabel(clsLvl)} + NEET`;
             pq.timeLimit = getTime(effLvl, effLvl === 5);
             return pq;
           }
           const pool = pickByLvl(B.NEET[chosen], effLvl);
           const { item, options, answerIdx } = drawFromDeck(`neet_${chosen}_${effLvl}`, pool, 'bilingual');
-          return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel('neet')}`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
+          return { cat: chosen, lvl: effLvl, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel(chosen)} · ${gLabel(clsLvl)} + NEET`, hint: item.h, explain: item.e, options, answerIdx, timeLimit: getTime(effLvl, effLvl === 5) };
         });
       }
 
-      // 6. SCHOOL TRACKS (Class 6–8, 9–10, 11–12 & Fun) — Grade-Aligned + Unlimited Procedural!
-      const streamList = stream === 'pcm' ? ['maths', 'physics', 'chemistry', 'iq'] : ['biology', 'physics', 'chemistry', 'iq'];
-      const chosen = activeFocus === 'mix' ? streamList[qIndex % streamList.length] : activeFocus;
-      const effLvl = clampLvlForGrade(chosen, lvl, stream);
-      const effSuper = superHots && effLvl === 5 && save.goal !== 'c68';
-      const bucket = `school_${stream}_${save.goal || 'c910'}_${chosen}`;
+      // 5. SCHOOL / NCERT BOARD TRACKS (Individual Classes 6..12) — Grade-Calibrated!
+      const isSenior = clsLvl === 'c11' || clsLvl === 'c12';
+      const streamList = stream === 'pcm'
+        ? (isSenior ? ['maths', 'physics', 'chemistry'] : ['maths', 'physics', 'chemistry', 'iq'])
+        : (isSenior ? ['biology', 'physics', 'chemistry'] : ['biology', 'physics', 'chemistry', 'iq']);
+      const chosen = effFocus === 'mix' ? streamList[qIndex % streamList.length] : effFocus;
+      const effLvl = clampLvlForGrade(chosen, lvl, stream, clsLvl, examMode);
+      const isJunior = ['c6', 'c7', 'c8'].includes(clsLvl);
+      const effSuper = superHots && effLvl === 5 && !isJunior;
+      const bucket = `school_${stream}_${clsLvl}_${examMode}_${chosen}`;
       return pickUniqueHybrid(bucket, (attempt) => {
         let q;
         const mixProc = E && (attempt > 0 || Math.random() < 0.45);
@@ -4218,7 +4794,7 @@
           if (mixProc && E.genBiologyProcedural) q = trDyn(E.genBiologyProcedural(effLvl));
           else {
             const { item, options, answerIdx } = drawFromDeck(`bio_${effLvl}`, BIO_BANK[effLvl] || BIO_BANK[1]);
-            q = { cat: 'biology', lvl: effLvl, superHots: effSuper, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel('biology')} · ${gLabel(save.goal)}`, hint: item.h, explain: item.e, options, answerIdx };
+            q = { cat: 'biology', lvl: effLvl, superHots: effSuper, prompt: item.q, vis: 'eq', eq: item.eq, sub: `${sLabel('biology')} · ${gLabel(clsLvl)}`, hint: item.h, explain: item.e, options, answerIdx };
           }
         } else if (chosen === 'physics') q = trDyn(mixProc && E.genPhysicsProcedural ? E.genPhysicsProcedural(effLvl) : genPhysics(effLvl, effSuper));
         else if (chosen === 'chemistry') q = (mixProc && E.genChemistryProcedural) ? trDyn(E.genChemistryProcedural(effLvl)) : genChemistry(effLvl);
@@ -4241,9 +4817,9 @@
     function applyTheme(dark) {
       if (dark) document.documentElement.setAttribute('data-theme', 'dark');
       else document.documentElement.removeAttribute('data-theme');
-      try { localStorage.setItem('dimagrush_theme', dark ? 'dark' : 'light'); } catch (_) {}
+      try { localStorage.setItem('dimagrush_theme_v2', dark ? 'dark' : 'light'); } catch (_) {}
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#06070A' : '#F2F5F7');
+      if (meta) meta.setAttribute('content', dark ? '#0A161E' : '#F3F7FA');
       const dt = document.querySelector('#deskThemeIconSvg use');
       if (dt) dt.setAttribute('href', dark ? '#i-sun' : '#i-moon');
       updateSwitches();
@@ -4755,63 +5331,58 @@
     // RENDER APP SCREENS
     // =========================================================================
     function renderSubFilters() {
+      const rail = document.getElementById('neoPersonalTrackRail');
       const row = document.getElementById('subFilterRow');
       const langRow = document.getElementById('langLevelRow');
-      row.innerHTML = '';
+      if (row) row.innerHTML = '';
 
-      if (activeStream === 'languages') {
-        langRow.classList.add('is-open');
-        [
-          { k: 'korean', l: '한국어' }, { k: 'japanese', l: '日本語' },
-          { k: 'german', l: 'Deutsch' }, { k: 'french', l: 'Français' },
-          { k: 'spanish', l: 'Español' }, { k: 'hindi', l: 'हिन्दी' },
-          { k: 'english', l: 'English' }
-        ].forEach(item => {
-          const b = document.createElement('button'); b.type = 'button';
-          b.className = `chip-btn ${activeLang === item.k ? 'active' : ''}`;
-          b.textContent = item.l;
-          b.addEventListener('click', () => { sfx.click(); activeLang = item.k; save.activeLang = item.k; writeSave(); renderHome(); });
-          row.appendChild(b);
-        });
-      } else if (activeStream === 'govt') {
-        langRow.classList.remove('is-open');
-        const hi = isHiMode();
-        const opts = [
-          { k: 'mix', l: hi ? 'सभी विषय' : 'All Reasoning' },
-          { k: 'series', l: hi ? 'शृंखला' : 'Series' },
-          { k: 'coding', l: hi ? 'कोडिंग' : 'Coding' },
-          { k: 'blood', l: hi ? 'रक्त संबंध' : 'Blood Rel.' },
-          { k: 'direction', l: hi ? 'दिशा ज्ञान' : 'Directions' },
-          { k: 'analogy', l: hi ? 'सादृश्य' : 'Analogy' },
-          { k: 'syllogism', l: hi ? 'न्याय निगमन' : 'Syllogism' }
-        ];
-        if (!opts.some(o => o.k === activeFocus)) activeFocus = 'mix';
-        opts.forEach(item => {
-          const b = document.createElement('button'); b.type = 'button';
-          b.className = `chip-btn ${activeFocus === item.k ? 'active' : ''}`;
-          b.textContent = item.l;
-          b.addEventListener('click', () => { sfx.click(); activeFocus = item.k; renderHome(); });
-          row.appendChild(b);
-        });
-      } else {
-        langRow.classList.remove('is-open');
-        const hi = isHiMode();
-        const isJee = (save.goal === 'jee_main' || save.goal === 'jee_adv') && activeStream === 'pcm';
-        const isNeet = save.goal === 'neet' && activeStream === 'pcb';
-        const opts = activeStream === 'pcm'
-          ? (isJee
-            ? [{ k: 'mix', l: hi ? 'सभी (PCM)' : 'All PCM' }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }, { k: 'maths', l: sLabel('maths') }]
-            : [{ k: 'mix', l: hi ? 'सभी PCM + IQ' : 'All PCM + IQ' }, { k: 'maths', l: sLabel('maths') }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }, { k: 'iq', l: sLabel('iq') }])
-          : (isNeet
-            ? [{ k: 'mix', l: hi ? 'सभी (PCB)' : 'All PCB' }, { k: 'biology', l: sLabel('biology') }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }]
-            : [{ k: 'mix', l: hi ? 'सभी PCB + IQ' : 'All PCB + IQ' }, { k: 'biology', l: sLabel('biology') }, { k: 'physics', l: sLabel('physics') }, { k: 'chemistry', l: sLabel('chemistry') }, { k: 'iq', l: sLabel('iq') }]);
-        if (!opts.some(o => o.k === activeFocus)) activeFocus = 'mix';
-        opts.forEach(item => {
-          const b = document.createElement('button'); b.type = 'button';
-          b.className = `chip-btn ${activeFocus === item.k ? 'active' : ''}`;
-          b.textContent = item.l;
-          b.addEventListener('click', () => { sfx.click(); activeFocus = item.k; renderHome(); });
-          row.appendChild(b);
+      const cards = getPersonalizedTrackCardsNow();
+      const activeCard = getActiveTrackCard();
+      if (activeCard) {
+        activeStream = activeCard.stream;
+        activeFocus = activeCard.focus;
+        if (activeCard.lang) activeLang = activeCard.lang;
+      }
+
+      if (langRow) {
+        langRow.classList.toggle('is-open', activeCard?.stream === 'languages');
+      }
+
+      if (rail) {
+        rail.innerHTML = '';
+        cards.forEach(card => {
+          const isCurr = activeCard && activeCard.trackId === card.trackId;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `neo-cat-pill neo-track-pill${isCurr ? ' active' : ''}`;
+          b.setAttribute('role', 'tab');
+          b.setAttribute('aria-selected', isCurr ? 'true' : 'false');
+          b.dataset.trackId = card.trackId;
+          const iconId = card.stream === 'languages' ? 'i-vol'
+            : card.examMode === 'govt' ? 'i-shield'
+              : card.focus === 'physics' ? 'i-atom'
+                : card.focus === 'chemistry' ? 'i-flask'
+                  : card.focus === 'maths' ? 'i-calc'
+                    : card.focus === 'biology' ? 'i-dna'
+                      : card.focus === 'iq' ? 'i-brain'
+                        : 'i-layers';
+          b.innerHTML = `${svgIcon(iconId, 'icon icon-xs')}<span>${escHtml(card.short)}</span>`;
+          b.title = card.label;
+          b.addEventListener('click', () => {
+            sfx.click();
+            if (!save.studyPlan || typeof save.studyPlan !== 'object') save.studyPlan = { targetMin: 15, focusNote: '' };
+            save.studyPlan.activeTrackKey = card.trackId;
+            activeStream = card.stream;
+            activeFocus = card.focus;
+            if (card.lang) {
+              activeLang = card.lang;
+              save.activeLang = card.lang;
+            }
+            save.stream = card.stream === 'pcb' ? 'pcb' : 'pcm';
+            writeSave();
+            renderHome();
+          });
+          rail.appendChild(b);
         });
       }
     }
@@ -4976,59 +5547,66 @@
         <div class="coach-note">Focus on <strong>${weakLabel}</strong> (${mCount} saved ${mCount === 1 ? 'mistake' : 'mistakes'}). Double-check units before tapping!</div>`;
     }
 
+    function syncPrefsUI() {
+      const prefs = getStudentPrefs();
+      document.querySelectorAll('[data-goal]').forEach(b => b.classList.toggle('active', b.dataset.goal === prefs.classLevel));
+      document.querySelectorAll('[data-prof-stream]').forEach(b => b.classList.toggle('active', b.dataset.profStream === prefs.stream));
+      document.querySelectorAll('[data-prof-exam]').forEach(b => b.classList.toggle('active', b.dataset.profExam === prefs.exam));
+      document.querySelectorAll('[data-prof-lang]').forEach(b => b.classList.toggle('active', b.dataset.profLang === (prefs.langCourse === 'german' ? 'german' : 'none')));
+      document.querySelectorAll('[data-uilang]').forEach(b => b.classList.toggle('active', b.dataset.uilang === prefs.uiLang));
+      document.querySelectorAll('[data-medium]').forEach(b => b.classList.toggle('active', b.dataset.medium === prefs.medium));
+
+      const setupTxt = document.getElementById('profActiveSetupTxt');
+      if (setupTxt) {
+        const examTxt = prefs.exam === 'jee' ? 'JEE (Main & Adv)' : prefs.exam === 'neet' ? 'NEET' : prefs.exam === 'govt' ? 'Govt Exams' : 'School / NCERT Board';
+        const langTxt = prefs.langCourse === 'german' ? ' · German' : '';
+        const medTxt = prefs.medium === 'hi' ? 'Hindi Medium' : 'English Medium';
+        setupTxt.textContent = `${gLabel(prefs.classLevel)} · ${prefs.stream.toUpperCase()} · ${medTxt} · ${examTxt}${langTxt}`;
+      }
+
+      const migBanner = document.getElementById('classMigrationBanner');
+      if (migBanner) {
+        migBanner.classList.toggle('hidden', !prefs.needsClassMigration);
+        if (typeof syncAnnouncementSlotVisibility === 'function') syncAnnouncementSlotVisibility();
+      }
+    }
+
     function renderHome() {
       renderHdr();
       renderSubFilters();
       updateSwitches();
+      syncPrefsUI();
 
       document.querySelectorAll('.stream-tab').forEach(b => b.classList.toggle('active', b.dataset.stream === activeStream));
       document.querySelectorAll('[data-langlvl]').forEach(b => b.classList.toggle('active', b.dataset.langlvl === activeLangLvl));
-      document.querySelectorAll('[data-goal]').forEach(b => b.classList.toggle('active', b.dataset.goal === save.goal));
-      document.querySelectorAll('[data-uilang]').forEach(b => b.classList.toggle('active', b.dataset.uilang === (save.uiLang || 'en')));
-      document.querySelectorAll('[data-medium]').forEach(b => b.classList.toggle('active', b.dataset.medium === (save.medium === 'hi' ? 'hi' : 'en')));
 
-      const trackId = getActiveTrackId();
+      const activeCard = getActiveTrackCard();
+      const trackId = activeCard ? activeCard.trackId : getActiveTrackId();
       const tp = getTrackProgress(trackId);
-      const hi = isHiMode();
-      const streamName = activeStream === 'pcm'
-        ? (hi ? 'PCM ट्रैक' : 'PCM Track')
-        : activeStream === 'pcb'
-          ? (hi ? 'PCB ट्रैक' : 'PCB Track')
-          : activeStream === 'govt'
-            ? (hi ? 'सरकारी परीक्षाएँ' : 'Govt Exams')
-            : `${LANG_NAMES[activeLang]}`;
+      const prefs = getStudentPrefs();
+      const hi = prefs.medium === 'hi';
+
+      const ctxBanner = document.getElementById('learnContextBanner');
+      if (ctxBanner && activeCard) {
+        ctxBanner.textContent = activeCard.contextLabel;
+        ctxBanner.classList.toggle('is-competitive', !!activeCard.isCompetitive);
+      }
+
+      const streamName = activeCard ? activeCard.short : (activeStream === 'languages' ? `${LANG_NAMES[activeLang]}` : activeStream.toUpperCase());
       document.getElementById('heroStreamBadge').textContent = streamName;
-      document.getElementById('heroGoalBadge').textContent = activeStream === 'languages'
+      document.getElementById('heroGoalBadge').textContent = activeCard?.stream === 'languages'
         ? activeLangLvl.toUpperCase()
-        : activeStream === 'govt'
+        : activeCard?.examMode === 'govt'
           ? (hi ? 'SSC · रेलवे · बैंकिंग' : 'SSC · RRB · Banking')
-          : gLabel(save.goal);
-      document.getElementById('stageTitle').textContent = activeStream === 'languages'
-        ? `Stage ${tp.stage} · ${LANG_NAMES[activeLang].split(' ')[0]}`
-        : activeStream === 'govt'
-          ? (hi ? `स्टेज ${tp.stage} · तर्कशक्ति व अभिरुचि` : `Stage ${tp.stage} · Reasoning & Aptitude`)
-          : save.goal === 'jee_adv' && activeStream === 'pcm'
-            ? (hi ? `स्टेज ${tp.stage} · JEE एडवांस्ड` : `Stage ${tp.stage} · JEE Advanced`)
-            : save.goal === 'jee_main' && activeStream === 'pcm'
-              ? (hi ? `स्टेज ${tp.stage} · JEE मेन` : `Stage ${tp.stage} · JEE Main`)
-              : save.goal === 'neet' && activeStream === 'pcb'
-                ? (hi ? `स्टेज ${tp.stage} · NEET अभ्यास` : `Stage ${tp.stage} · NEET Track`)
-                : hi
-                  ? `स्टेज ${tp.stage} · ${activeStream === 'pcb' ? 'PCB ट्रैक' : 'PCM ट्रैक'}`
-                  : `Stage ${tp.stage} · ${activeStream === 'pcb' ? 'PCB Track' : 'PCM Track'}`;
-      document.getElementById('stageSub').textContent = activeStream === 'languages'
+          : gLabel(prefs.classLevel);
+      document.getElementById('stageTitle').textContent = activeCard
+        ? `Stage ${tp.stage} · ${activeCard.label}`
+        : `Stage ${tp.stage} · ${streamName}`;
+      document.getElementById('stageSub').textContent = activeCard?.stream === 'languages'
         ? `Sequential ${activeLangLvl} words with Listen, Slow & Speak checks.`
-        : activeStream === 'govt'
-          ? (hi ? 'SSC, रेलवे, बैंकिंग व राज्य परीक्षाओं के लिए शृंखला, कोडिंग, रक्त संबंध व दिशा प्रश्न।' : 'SSC, Railway, Banking & State level Series, Coding, Blood Relations, Directions & Logic.')
-          : save.goal === 'jee_adv' && activeStream === 'pcm'
-            ? (hi ? 'गहन बहु-संकल्पना भौतिकी, रसायन और गणित प्रश्न।' : 'Multi-concept Physics, Chemistry & Maths problems.')
-            : save.goal === 'jee_main' && activeStream === 'pcm'
-              ? (hi ? 'NCERT + गति आधारित भौतिकी, रसायन और गणित।' : 'NCERT concepts & speed numericals in Physics, Chemistry & Maths.')
-              : save.goal === 'neet' && activeStream === 'pcb'
-                ? (hi ? 'NCERT आधारित वनस्पति व जंतु विज्ञान, भौतिकी और रसायन।' : 'NCERT-aligned Botany, Zoology, Physics & Chemistry.')
-                : activeStream === 'pcb'
-                  ? (hi ? 'NCERT जीव विज्ञान, भौतिकी, रसायन व तर्कशक्ति।' : 'NCERT Biology, PCB Physics, Chemistry & IQ.')
-                  : (hi ? 'त्वरित गणित, भौतिकी, रसायन व तर्कशक्ति।' : 'Speed Maths, Physics, Chemistry & Logic IQ.');
+        : activeCard?.isCompetitive
+          ? (hi ? `${activeCard.diffTag} — प्रत्येक ट्रैक का स्तर स्वतंत्र है।` : `${activeCard.diffTag} — independent level progression for this track.`)
+          : (hi ? `${activeCard?.diffTag || 'NCERT स्तर'} — प्रत्येक विषय का स्तर अलग से सेव होता है।` : `${activeCard?.diffTag || 'NCERT Board Level'} — progress is saved independently for this track.`);
 
       document.getElementById('stageNumTxt').textContent = tp.stage;
       document.getElementById('quickPlayCode').textContent = `${tp.stage}.${tp.sub}`;
@@ -5062,14 +5640,18 @@
       const goalPct = dailyDone && secToday < goalTargetSec
         ? Math.max(50, Math.min(100, Math.round((secToday / goalTargetSec) * 100)))
         : Math.min(100, Math.round((secToday / goalTargetSec) * 100));
-      const arcCircumference = 301.59;
-      const heroGoalArc = document.getElementById('heroGoalArc');
-      if (heroGoalArc) {
-        const dashOffset = arcCircumference * (1 - (Math.max(goalPct, 4) / 100));
-        heroGoalArc.setAttribute('stroke-dashoffset', dashOffset.toFixed(2));
-      }
       const heroGoalPct = document.getElementById('heroGoalPct');
       if (heroGoalPct) heroGoalPct.textContent = `${goalPct}%`;
+      if (window.DimagRushNeosoft?.syncLearnHeroDial) {
+        window.DimagRushNeosoft.syncLearnHeroDial();
+      } else {
+        const heroGoalArc = document.getElementById('heroGoalArc');
+        if (heroGoalArc) {
+          const arcLen = 2 * Math.PI * 86 * 0.75;
+          heroGoalArc.setAttribute('stroke-dasharray', `${arcLen.toFixed(2)} ${(2 * Math.PI * 86).toFixed(2)}`);
+          heroGoalArc.setAttribute('stroke-dashoffset', (arcLen * (1 - goalPct / 100)).toFixed(2));
+        }
+      }
       const heroGoalStatus = document.getElementById('heroGoalStatus');
       if (heroGoalStatus) {
         heroGoalStatus.textContent = goalPct >= 100 ? 'Goal Done' : `Goal ${goalPct}%`;
@@ -5348,6 +5930,15 @@
       return plan === 'pro' || plan === 'premium';
     }
 
+    let adFillObserverBound = false;
+    function hasLoadedAdMarkup() {
+      const box = document.getElementById(AD_CONFIG.ADSTERRA_CONTAINER_ID);
+      if (!box) return false;
+      const frame = box.querySelector('iframe');
+      if (frame && (frame.offsetHeight >= 16 || parseInt(frame.getAttribute('height') || '0', 10) >= 16)) return true;
+      return box.children.length > 0 && box.offsetHeight >= 24 && box.textContent.trim().length > 0;
+    }
+
     function syncAdsterraBanner() {
       const wrap = document.getElementById('adsterraNativeWrap');
       if (!wrap) return;
@@ -5363,7 +5954,26 @@
       }
 
       wrap.classList.remove('hidden');
+      wrap.classList.toggle('is-unfilled', !hasLoadedAdMarkup());
       ensureAdsterraScript(wrap);
+
+      if (!adFillObserverBound && window.MutationObserver) {
+        const box = document.getElementById(AD_CONFIG.ADSTERRA_CONTAINER_ID);
+        if (box) {
+          adFillObserverBound = true;
+          const obs = new MutationObserver(() => {
+            if (!wrap.classList.contains('hidden')) {
+              wrap.classList.toggle('is-unfilled', !hasLoadedAdMarkup());
+            }
+          });
+          obs.observe(box, { childList: true, subtree: true, attributes: true });
+          setTimeout(() => {
+            if (!wrap.classList.contains('hidden')) {
+              wrap.classList.toggle('is-unfilled', !hasLoadedAdMarkup());
+            }
+          }, 2200);
+        }
+      }
     }
     window.__dimagRushSyncAds = syncAdsterraBanner;
 
@@ -5453,6 +6063,8 @@
         chapterTitle: opts.chapterTitle || '',
         topic: opts.topic || '',
         trackId: opts.trackId || getActiveTrackId(),
+        contextLabel: opts.contextLabel || '',
+        isCompetitive: !!opts.isCompetitive,
         stageNum: opts.stageNum || 1,
         sub: opts.sub || 1,
         questions: qs,
@@ -5472,28 +6084,68 @@
       sfx.click();
       // Heart-free unlimited educational practice
       const trackId = forcedTrackId || getActiveTrackId();
-      const streamForRun = ['pcm', 'pcb', 'govt'].includes(trackId) ? trackId : 'languages';
-      save.lastOpened = { trackId, stream: streamForRun, stage: stageNum, sub, ts: Date.now() };
-      const curve = buildCurve(stageNum, sub);
+      const ctx = resolveRunContext(trackId);
+      save.lastOpened = { trackId: ctx.trackId, stream: ctx.stream, stage: stageNum, sub, ts: Date.now() };
+      const prevStream = activeStream, prevFocus = activeFocus, prevLang = activeLang;
+      activeStream = ctx.stream;
+      activeFocus = ctx.focus;
+      if (ctx.lang) activeLang = ctx.lang;
+      const curve = buildCurve(stageNum, sub, ctx);
+      const isSeniorOrComp = ctx.isCompetitive || ['c11', 'c12'].includes(ctx.classLevel);
+      const qs = curve.map((lvl, i) => makeQuestion(lvl, (sub === 10 || (stageNum >= 3 && isSeniorOrComp)) && i === curve.length - 1, i, ctx.stream, ctx));
+      activeStream = prevStream; activeFocus = prevFocus; activeLang = prevLang;
       run = makeRunState({
-        mode: 'level', trackId, stageNum, sub,
-        questions: curve.map((lvl, i) => makeQuestion(lvl, (sub === 10 || (stageNum >= 3 && save.goal === 'c1112')) && i === curve.length - 1, i, streamForRun))
+        mode: 'level',
+        trackId: ctx.trackId,
+        contextLabel: ctx.contextLabel,
+        isCompetitive: ctx.isCompetitive,
+        stageNum,
+        sub,
+        questions: qs
       });
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
     function startDailyChallenge() {
       sfx.click();
       const trackId = getActiveTrackId();
-      const tp = getTrackProgress(trackId);
-      const dLvls = save.goal === 'c68' ? [1, 2, 3] : (save.goal === 'c1112' || save.goal === 'jee_main' || save.goal === 'neet') ? [3, 4, 5] : save.goal === 'jee_adv' ? [3, 4, 5] : [2, 3, 4];
-      run = makeRunState({ mode: 'daily', trackId, stageNum: tp.stage, sub: tp.sub, questions: dLvls.map((lvl, i) => makeQuestion(lvl, i === 2 && save.goal === 'c1112', i)) });
+      const ctx = resolveRunContext(trackId);
+      const tp = getTrackProgress(ctx.trackId);
+      const isJunior = ['c6', 'c7', 'c8'].includes(ctx.classLevel);
+      const dLvls = ctx.isCompetitive ? [3, 4, 5] : isJunior ? [1, 2, 3] : (['c11', 'c12'].includes(ctx.classLevel) ? [3, 4, 4] : [2, 3, 4]);
+      const prevStream = activeStream, prevFocus = activeFocus;
+      activeStream = ctx.stream; activeFocus = ctx.focus;
+      const qs = dLvls.map((lvl, i) => makeQuestion(lvl, i === 2 && (ctx.isCompetitive || ['c11', 'c12'].includes(ctx.classLevel)), i, ctx.stream, ctx));
+      activeStream = prevStream; activeFocus = prevFocus;
+      run = makeRunState({
+        mode: 'daily',
+        trackId: ctx.trackId,
+        contextLabel: ctx.contextLabel,
+        isCompetitive: ctx.isCompetitive,
+        stageNum: tp.stage,
+        sub: tp.sub,
+        questions: qs
+      });
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
     function startLangPracticeSet() {
       sfx.click();
-      const trackId = getActiveTrackId('languages', activeLang);
-      const tp = getTrackProgress(trackId);
-      run = makeRunState({ mode: 'practice', trackId, stageNum: tp.stage, sub: tp.sub, questions: Array.from({ length: 10 }, (_, i) => makeQuestion(2, false, i, 'languages')) });
+      const langKey = sanitizeLangKey(activeLang);
+      const trackId = `lang_${langKey}`;
+      const ctx = resolveRunContext(trackId);
+      const tp = getTrackProgress(ctx.trackId);
+      const prevStream = activeStream, prevLang = activeLang;
+      activeStream = 'languages'; activeLang = langKey;
+      const qs = Array.from({ length: 10 }, (_, i) => makeQuestion(2, false, i, 'languages', ctx));
+      activeStream = prevStream; activeLang = prevLang;
+      run = makeRunState({
+        mode: 'practice',
+        trackId: ctx.trackId,
+        contextLabel: ctx.contextLabel,
+        isCompetitive: false,
+        stageNum: tp.stage,
+        sub: tp.sub,
+        questions: qs
+      });
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
 
@@ -5546,6 +6198,15 @@
       const priorPick = run.answers[run.idx];
       run.answered = !run.examMode && typeof priorPick === 'number';
       run.hintUsed = false;
+
+      const ctxBanner = document.getElementById('quizContextBanner');
+      if (ctxBanner) {
+        const ctxInfo = run.contextLabel
+          ? { contextLabel: run.contextLabel, isCompetitive: !!run.isCompetitive }
+          : resolveRunContext(run.trackId || getActiveTrackId());
+        ctxBanner.textContent = ctxInfo.contextLabel;
+        ctxBanner.classList.toggle('is-competitive', !!ctxInfo.isCompetitive);
+      }
 
       document.getElementById('hudHearts').textContent = '∞';
       document.getElementById('quizBar').style.width = `${((run.idx + 1) / run.questions.length) * 100}%`;
@@ -5870,7 +6531,7 @@
       document.getElementById('adDoubleAmt').textContent = run.gems;
       document.getElementById('adDoubleGemBtn').classList.toggle('hidden', run.gems <= 0);
 
-      const trackLabel = LANG_NAMES[trackId] || (trackId === 'govt' ? 'Govt Exams' : trackId.toUpperCase() + ' + IQ');
+      const trackLabel = LANG_NAMES[trackId] || resolveRunContext(trackId).label || (trackId === 'govt' || trackId === 'govt_exams' ? 'Govt Exams' : trackId.toUpperCase());
       lastShareMsg = `DimagRush Score\n${run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'chapter' ? run.chapterTitle : 'Level ' + key} | ${rightCount}/${total} (${pct}%)\n${trackLabel} | Streak: ${save.dailyStreak} days`;
       document.getElementById('sharePreviewTxt').textContent = lastShareMsg.replace(/\n/g, ' · ');
       burst(window.innerWidth / 2, window.innerHeight * 0.3, 30);
@@ -6400,38 +7061,99 @@
     document.getElementById('quitRunBtn').addEventListener('click', () => show('home'));
     document.getElementById('sumHomeBtn').addEventListener('click', () => show('home'));
 
+    function applyStudentPrefsUpdate(patch, toastMsg) {
+      const prev = getStudentPrefs();
+      const nextClass = patch.classLevel || prev.classLevel;
+      const nextStream = patch.stream || prev.stream;
+      const nextExam = patch.exam !== undefined ? patch.exam : prev.exam;
+      const nextLang = patch.langCourse !== undefined ? patch.langCourse : prev.langCourse;
+      const nextMed = patch.medium !== undefined ? (patch.medium === 'hi' ? 'hi' : 'en') : prev.medium;
+      const nextUiLang = patch.uiLang !== undefined ? (patch.uiLang === 'hi' ? 'hi' : 'en') : prev.uiLang;
+
+      save.goal = ['c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'].includes(nextClass) ? nextClass : 'c10';
+      save.stream = nextStream === 'pcb' ? 'pcb' : 'pcm';
+      save.medium = nextMed;
+      save.uiLang = nextUiLang;
+      save.aiLang = nextMed === 'hi' ? 'hinglish' : 'english';
+      if (nextLang !== 'none') save.activeLang = nextLang;
+      if (!save.studyPlan || typeof save.studyPlan !== 'object') save.studyPlan = { targetMin: 15, focusNote: '' };
+      save.studyPlan.exam = ['none', 'jee', 'neet', 'govt'].includes(nextExam) ? nextExam : 'none';
+      save.studyPlan.langCourse = nextLang === 'german' ? 'german' : 'none';
+      if (patch.clearMigration !== false) save.studyPlan.needsClassMigration = false;
+      save.studyPlan.activeTrackKey = patch.activeTrackKey !== undefined ? patch.activeTrackKey : '';
+
+      const cards = getPersonalizedTrackCardsNow();
+      const primary = cards[0];
+      if (primary) {
+        activeStream = primary.stream;
+        activeFocus = primary.focus;
+        save.studyPlan.activeTrackKey = primary.trackId;
+      } else {
+        activeStream = save.stream;
+        activeFocus = 'mix';
+      }
+      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(save.uiLang);
+      dboCacheDate = '';
+      if (typeof syncPyqDefaults === 'function') syncPyqDefaults();
+      writeSave(true);
+      renderHome();
+      if (typeof renderExamCenter === 'function') renderExamCenter();
+      if (typeof renderFormulaLibrary === 'function') renderFormulaLibrary();
+      if (toastMsg && window.DimagRushToast) window.DimagRushToast(toastMsg, 'ok');
+    }
+
     document.querySelectorAll('.stream-tab').forEach(b => b.addEventListener('click', () => { sfx.click(); activeStream = b.dataset.stream; save.stream = activeStream; activeFocus = 'mix'; writeSave(); renderHome(); }));
     document.querySelectorAll('[data-langlvl]').forEach(b => b.addEventListener('click', () => { sfx.click(); activeLangLvl = b.dataset.langlvl; renderHome(); }));
     document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => {
       sfx.click();
-      save.goal = b.dataset.goal;
-      const mapped = GOAL_TO_STREAM[save.goal];
-      if (mapped && (save.goal === 'jee_main' || save.goal === 'jee_adv' || save.goal === 'neet' || save.goal === 'govt' || save.goal === 'lang')) {
-        activeStream = mapped;
-        save.stream = mapped;
-        activeFocus = 'mix';
-      }
-      writeSave(true); renderHome();
+      applyStudentPrefsUpdate({ classLevel: b.dataset.goal, clearMigration: true }, `Updated class to ${gLabel(b.dataset.goal)}.`);
+    }));
+    document.querySelectorAll('[data-prof-stream]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      const st = b.dataset.profStream === 'pcb' ? 'pcb' : 'pcm';
+      applyStudentPrefsUpdate({ stream: st }, `Switched stream to ${st.toUpperCase()}.`);
+    }));
+    document.querySelectorAll('[data-prof-exam]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      const ex = b.dataset.profExam || 'none';
+      const patch = { exam: ex };
+      if (ex === 'jee') patch.stream = 'pcm';
+      else if (ex === 'neet') patch.stream = 'pcb';
+      applyStudentPrefsUpdate(patch, ex === 'none' ? 'Switched to School / NCERT Board level.' : `Target exam set to ${ex.toUpperCase()}.`);
+    }));
+    document.querySelectorAll('[data-prof-lang]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      const lg = b.dataset.profLang === 'german' ? 'german' : 'none';
+      applyStudentPrefsUpdate({ langCourse: lg }, lg === 'german' ? 'German language track added to Learn.' : 'Optional language track hidden.');
     }));
     document.querySelectorAll('[data-uilang]').forEach(b => b.addEventListener('click', () => {
       sfx.click();
-      const uiLang = ['en', 'hi', 'ko'].includes(b.dataset.uilang) ? b.dataset.uilang : 'en';
-      save.uiLang = uiLang;
-      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(uiLang);
-      writeSave(true); renderHome();
+      const uiLang = b.dataset.uilang === 'hi' ? 'hi' : 'en';
+      applyStudentPrefsUpdate({ uiLang, clearMigration: false });
     }));
     document.querySelectorAll('[data-medium]').forEach(b => b.addEventListener('click', () => {
       sfx.click();
       const studyMed = b.dataset.medium === 'hi' ? 'hi' : 'en';
-      save.medium = studyMed;
-      save.aiLang = studyMed === 'hi' ? 'hinglish' : 'english';
-      writeSave(true); renderHome();
+      applyStudentPrefsUpdate({ medium: studyMed, uiLang: studyMed, clearMigration: false }, studyMed === 'hi' ? 'Hindi Medium enabled.' : 'English Medium enabled.');
     }));
+    document.getElementById('openSetupWizardBtn')?.addEventListener('click', () => {
+      sfx.click();
+      openOnboardingWizardAt(1, true);
+    });
+    document.getElementById('openClassMigrationBtn')?.addEventListener('click', () => {
+      sfx.click();
+      openOnboardingWizardAt(2, true);
+    });
 
-    // 2-Step First-Time Onboarding Logic (no forced login)
-    let onbUiLang = save.uiLang || 'en';
+    // 4-Step Post-Login Onboarding Wizard Logic (Medium -> Class 6-12 -> Exam -> Language)
+    let onbUiLang = save.uiLang === 'hi' ? 'hi' : 'en';
     let onbMed = save.medium === 'hi' ? 'hi' : 'en';
-    let onbGoal = save.goal || 'c910';
+    let onbGoal = ['c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'].includes(save.goal) ? save.goal : 'c10';
+    let onbStream = save.stream === 'pcb' ? 'pcb' : 'pcm';
+    let onbExam = ['none', 'jee', 'neet', 'govt'].includes(save.studyPlan?.exam) ? save.studyPlan.exam : 'none';
+    let onbLang = save.studyPlan?.langCourse === 'german' ? 'german' : 'none';
+    let onbWizStep = 1;
+    let onbReturnToApp = false;
     let onbAuthMode = 'signin';
     const onbEl = document.getElementById('onboardingOverlay');
 
@@ -6554,28 +7276,73 @@
     });
 
     function syncOnbUI() {
-      document.querySelectorAll('[data-onb-uilang]').forEach(b => b.classList.toggle('active', b.dataset.onbUilang === onbUiLang));
       document.querySelectorAll('[data-onb-med]').forEach(b => b.classList.toggle('active', b.dataset.onbMed === onbMed));
-      document.querySelectorAll('[data-onb-goal]').forEach(b => b.classList.toggle('active', b.dataset.onbGoal === onbGoal));
+      document.querySelectorAll('[data-onb-class]').forEach(b => b.classList.toggle('active', b.dataset.onbClass === onbGoal));
+      document.querySelectorAll('[data-onb-stream]').forEach(b => b.classList.toggle('active', b.dataset.onbStream === onbStream));
+      document.querySelectorAll('[data-onb-exam]').forEach(b => b.classList.toggle('active', b.dataset.onbExam === onbExam));
+      document.querySelectorAll('[data-onb-lang]').forEach(b => b.classList.toggle('active', b.dataset.onbLang === onbLang));
+      const streamWrap = document.getElementById('onbStreamWrap');
+      if (streamWrap) streamWrap.classList.toggle('hidden', onbGoal !== 'c11' && onbGoal !== 'c12');
     }
-    function showOnbStep(step) {
-      document.getElementById('onbStep1').classList.toggle('hidden', step !== 1);
-      document.getElementById('onbStep2').classList.toggle('hidden', step !== 2);
-      document.getElementById('onbDot1').classList.toggle('active', step === 1);
-      document.getElementById('onbDot2').classList.toggle('active', step === 2);
+
+    function showOnbWizStep(n) {
+      onbWizStep = Math.max(1, Math.min(4, Number(n) || 1));
+      const tags = { 1: 'Medium', 2: 'Class', 3: 'Exam', 4: 'Language' };
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById(`onbWizStep${i}`)?.classList.toggle('hidden', i !== onbWizStep);
+      });
+      const bar = document.getElementById('onbWizBar');
+      if (bar) bar.style.width = `${onbWizStep * 25}%`;
+      const cnt = document.getElementById('onbWizCount');
+      if (cnt) cnt.textContent = `Step ${onbWizStep} of 4`;
+      const tag = document.getElementById('onbWizTag');
+      if (tag) tag.textContent = tags[onbWizStep] || 'Setup';
+      document.getElementById('onbNextBtn')?.classList.toggle('hidden', onbWizStep >= 4);
+      document.getElementById('onbDoneBtn')?.classList.toggle('hidden', onbWizStep < 4);
       syncOnbUI();
     }
+
+    function showOnbStep(step) {
+      document.getElementById('onbStep1')?.classList.toggle('hidden', step !== 1);
+      document.getElementById('onbStep2')?.classList.toggle('hidden', step !== 2);
+      document.getElementById('onbDot1')?.classList.toggle('active', step === 1);
+      document.getElementById('onbDot2')?.classList.toggle('active', step === 2);
+      if (step === 2) showOnbWizStep(onbWizStep);
+      else syncOnbUI();
+    }
+
+    function hydrateOnbStateFromSave() {
+      const prefs = getStudentPrefs();
+      onbMed = prefs.medium;
+      onbUiLang = prefs.uiLang;
+      onbGoal = prefs.classLevel;
+      onbStream = prefs.stream;
+      onbExam = prefs.exam;
+      onbLang = prefs.langCourse === 'german' ? 'german' : 'none';
+    }
+
+    function openOnboardingWizardAt(wizStep = 1, returnToApp = false) {
+      hydrateOnbStateFromSave();
+      onbReturnToApp = !!returnToApp;
+      onbWizStep = Math.max(1, Math.min(4, Number(wizStep) || 1));
+      applyLampUI();
+      showOnbStep(2);
+      onbEl.classList.remove('hidden');
+      if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
+    }
+
     function openOnboarding() {
-      onbUiLang = ['en', 'hi', 'ko'].includes(save.uiLang) ? save.uiLang : 'en';
-      onbMed = save.medium === 'hi' ? 'hi' : 'en';
-      onbGoal = save.goal || 'c910';
+      hydrateOnbStateFromSave();
+      onbReturnToApp = false;
+      onbWizStep = 1;
       setOnbAuthMode('signin');
       applyLampUI();
       showOnbStep(1);
       onbEl.classList.remove('hidden');
       if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
     }
-    document.getElementById('onbGuestBtn').addEventListener('click', () => { sfx.click(); showOnbStep(2); });
+
+    document.getElementById('onbGuestBtn').addEventListener('click', () => { sfx.click(); onbReturnToApp = false; onbWizStep = 1; showOnbStep(2); });
     document.getElementById('onbGoogleBtn').addEventListener('click', async () => {
       sfx.click();
       const api = fbApi();
@@ -6597,41 +7364,70 @@
         btn.disabled = false;
       }
     });
-    document.getElementById('onbBackBtn').addEventListener('click', () => { sfx.click(); showOnbStep(1); });
-    document.querySelectorAll('[data-onb-uilang]').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('onbBackBtn').addEventListener('click', () => {
       sfx.click();
-      onbUiLang = ['en', 'hi', 'ko'].includes(b.dataset.onbUilang) ? b.dataset.onbUilang : 'en';
-      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(onbUiLang);
-      syncOnbUI();
-    }));
+      if (onbWizStep > 1) showOnbWizStep(onbWizStep - 1);
+      else if (onbReturnToApp) {
+        onbEl.classList.add('hidden');
+        if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
+      } else showOnbStep(1);
+    });
+    document.getElementById('onbNextBtn')?.addEventListener('click', () => {
+      sfx.click();
+      if (onbWizStep < 4) showOnbWizStep(onbWizStep + 1);
+    });
     document.querySelectorAll('[data-onb-med]').forEach(b => b.addEventListener('click', () => {
       sfx.click();
       onbMed = b.dataset.onbMed === 'hi' ? 'hi' : 'en';
+      onbUiLang = onbMed;
+      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(onbUiLang);
       syncOnbUI();
     }));
-    document.querySelectorAll('[data-onb-goal]').forEach(b => b.addEventListener('click', () => {
-      sfx.click(); onbGoal = b.dataset.onbGoal; syncOnbUI();
+    document.querySelectorAll('[data-onb-class]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      onbGoal = b.dataset.onbClass;
+      syncOnbUI();
+    }));
+    document.querySelectorAll('[data-onb-stream]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      onbStream = b.dataset.onbStream === 'pcb' ? 'pcb' : 'pcm';
+      syncOnbUI();
+    }));
+    document.querySelectorAll('[data-onb-exam]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      onbExam = b.dataset.onbExam || 'none';
+      if (onbExam === 'jee') onbStream = 'pcm';
+      else if (onbExam === 'neet') onbStream = 'pcb';
+      syncOnbUI();
+    }));
+    document.querySelectorAll('[data-onb-lang]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      onbLang = b.dataset.onbLang === 'german' ? 'german' : 'none';
+      syncOnbUI();
     }));
     document.getElementById('onbDoneBtn').addEventListener('click', () => {
       sfx.right();
       save.onboarded = true;
-      save.uiLang = ['en', 'hi', 'ko'].includes(onbUiLang) ? onbUiLang : 'en';
-      save.medium = onbMed === 'hi' ? 'hi' : 'en';
-      save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
-      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(save.uiLang);
-      save.goal = onbGoal;
-      activeStream = GOAL_TO_STREAM[onbGoal] || 'pcm';
-      save.stream = activeStream;
-      activeFocus = 'mix';
-      writeSave(true);
+      const wasReturn = onbReturnToApp;
+      onbReturnToApp = false;
+      applyStudentPrefsUpdate({
+        medium: onbMed,
+        uiLang: onbMed,
+        classLevel: onbGoal,
+        stream: onbStream,
+        exam: onbExam,
+        langCourse: onbLang,
+        clearMigration: true
+      }, `${gLabel(onbGoal)} • ${onbStream.toUpperCase()} workspace ready!`);
       onbEl.classList.add('hidden');
-      show('home');
+      show(wasReturn ? 'learn' : 'home');
     });
     document.querySelectorAll('[data-policy]').forEach(b => b.addEventListener('click', () => { sfx.click(); openPolicy(b.dataset.policy); }));
 
     document.getElementById('quickPlayBtn').addEventListener('click', () => {
-      const tp = getTrackProgress();
-      startLesson(tp.stage, tp.sub, getActiveTrackId());
+      const tid = getActiveTrackId();
+      const tp = getTrackProgress(tid);
+      startLesson(tp.stage, tp.sub, tid);
     });
     document.getElementById('dailyChallengeBtn').addEventListener('click', startDailyChallenge);
     document.getElementById('pracDailyBtn').addEventListener('click', startDailyChallenge);
@@ -6850,7 +7646,7 @@
       else if (/phys|motion|force|circuit|ohm|optic|light/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'physics'; }
       else if (/chem|organic|acid|mole|gas|ph|bond/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'chemistry'; }
       else if (/iq|logic|puzzle|series|blood|clock/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'iq'; }
-      else if (/german|hindi|english|french|spanish|japanese|korean|hangul|lang/.test(tLow)) { fs = 'languages'; }
+      else if (/german|hindi|english|french|spanish|japanese|lang/.test(tLow)) { fs = 'languages'; }
       document.getElementById('aiGenStatus').classList.remove('hidden');
 
       const launchSet = (qs, sourceLabel) => {
@@ -6976,13 +7772,13 @@
     function mergeProgress(localRaw, cloudDoc) {
       const local = normalizeLoadedSave(localRaw);
       const cloudRaw = (cloudDoc && cloudDoc.dimagrush_v2) ? cloudDoc.dimagrush_v2 : null;
-      const validUiLangs = ['en', 'hi', 'ko'];
-      // Backward compatibility: if Firestore has 'ko' saved as study medium, safely default medium to 'en'
+      const validUiLangs = ['en', 'hi'];
+      // Backward compatibility: silently normalize unsupported legacy locales to 'en' without losing XP/progress
       const rawCloudMed = (cloudDoc && cloudDoc.dimagrush_medium) || (cloudRaw && cloudRaw.medium) || 'en';
       const cloudMed = rawCloudMed === 'hi' ? 'hi' : 'en';
       const cloudUiLang = (cloudRaw && validUiLangs.includes(cloudRaw.uiLang))
         ? cloudRaw.uiLang
-        : (rawCloudMed === 'ko' ? 'ko' : (rawCloudMed === 'hi' ? 'hi' : 'en'));
+        : (rawCloudMed === 'hi' ? 'hi' : 'en');
       if (!cloudRaw) {
         const merged = { ...local };
         delete merged.demoUser;
@@ -7002,7 +7798,7 @@
         return loaded;
       }
 
-      // Smart per-track merge (never bleed levels/stars/scores between PCM, PCB, Govt, Languages!)
+      // Smart per-track merge (never bleed levels/stars/scores between independent class/subject/exam/lang tracks!)
       const progressByTrack = {};
       const allTrackIds = new Set([
         ...Object.keys(cloud.progressByTrack || {}),
@@ -7091,6 +7887,16 @@
         seenFps[k] = union.slice(-400);
       }
 
+      const prefSrc = local.onboarded ? local : cloud;
+      const mergedStudyPlan = {
+        ...(cloud.studyPlan || {}),
+        ...(local.onboarded ? (local.studyPlan || {}) : {}),
+        exam: prefSrc.studyPlan?.exam || 'none',
+        langCourse: prefSrc.studyPlan?.langCourse || 'none',
+        needsClassMigration: !!(prefSrc.studyPlan?.needsClassMigration),
+        activeTrackKey: prefSrc.studyPlan?.activeTrackKey || ''
+      };
+
       const merged = {
         ...cloud,
         seenFps,
@@ -7119,7 +7925,7 @@
         stage: 1, sub: 1, completed: {},
         progressByTrack,
         trackMigrated: true,
-        activeLang: local.activeLang || cloud.activeLang || 'german',
+        activeLang: sanitizeLangKey(local.activeLang || cloud.activeLang),
         ownedFrames,
         activeFrame: (local.ownedFrames && local.ownedFrames.includes(local.activeFrame)) ? local.activeFrame : (cloud.activeFrame || 'default'),
         dailyStreak: Math.max(local.dailyStreak || 0, cloud.dailyStreak || 0),
@@ -7128,7 +7934,8 @@
         playedDays, mistakes, diamondLog, langCursor, subjStats,
         deckState: Object.keys(local.deckState || {}).length >= Object.keys(cloud.deckState || {}).length ? (local.deckState || {}) : (cloud.deckState || {}),
         claimedGifts: { ...(cloud.claimedGifts || {}), ...(local.claimedGifts || {}) },
-        goal: local.onboarded ? (local.goal || cloud.goal || 'c910') : (cloud.goal || local.goal || 'c910'),
+        studyPlan: mergedStudyPlan,
+        goal: local.onboarded ? (local.goal || cloud.goal || 'c10') : (cloud.goal || local.goal || 'c10'),
         medium: (local.onboarded ? (local.medium || cloud.medium) : (cloud.medium || local.medium)) === 'hi' ? 'hi' : 'en',
         uiLang: validUiLangs.includes(local.uiLang) ? local.uiLang : (validUiLangs.includes(cloud.uiLang) ? cloud.uiLang : 'en'),
         stream: local.onboarded ? (local.stream || cloud.stream || 'pcm') : (cloud.stream || local.stream || 'pcm'),
@@ -7215,13 +8022,11 @@
       if (cloudRaw) {
         // Existing cloud account -> load ONLY its own Firestore progress!
         save = normalizeLoadedSave(cloudRaw);
-        const validUiLangs = ['en', 'hi', 'ko'];
+        const validUiLangs = ['en', 'hi'];
         const rawCloudMed = cloudData.dimagrush_medium || cloudRaw.medium || 'en';
-        // Study Medium strictly en/hi — safely default legacy 'ko' to 'en' without breaking profile/progress
+        // Study Medium & UI Language strictly en/hi — silently normalize unsupported legacy locales to 'en' without losing progress
         save.medium = rawCloudMed === 'hi' ? 'hi' : 'en';
-        save.uiLang = validUiLangs.includes(cloudRaw.uiLang)
-          ? cloudRaw.uiLang
-          : (rawCloudMed === 'ko' ? 'ko' : save.medium);
+        save.uiLang = validUiLangs.includes(cloudRaw.uiLang) ? cloudRaw.uiLang : save.medium;
         save.aiLang = save.aiLang === 'english' ? 'english' : (save.medium === 'hi' ? 'hinglish' : 'english');
         if (cloudData.plan) save.plan = String(cloudData.plan).toLowerCase();
         if (cloudData.planTier) save.planTier = String(cloudData.planTier).toLowerCase();
@@ -7258,7 +8063,7 @@
         }
         if (onbGoogleClicked) {
           save.medium = onbMed === 'hi' ? 'hi' : 'en';
-          save.uiLang = ['en', 'hi', 'ko'].includes(onbUiLang) ? onbUiLang : save.medium;
+          save.uiLang = ['en', 'hi'].includes(onbUiLang) ? onbUiLang : save.medium;
           save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
         }
       }
@@ -7272,12 +8077,13 @@
       }
 
       activeStream = save.stream || GOAL_TO_STREAM[save.goal] || 'pcm';
-      activeLang = save.activeLang || 'german';
+      activeLang = sanitizeLangKey(save.activeLang);
+      save.activeLang = activeLang;
       save.stream = activeStream;
       activeFocus = 'mix';
       try {
         const studyMed = save.medium === 'hi' ? 'hi' : 'en';
-        const uiLang = ['en', 'hi', 'ko'].includes(save.uiLang) ? save.uiLang : 'en';
+        const uiLang = ['en', 'hi'].includes(save.uiLang) ? save.uiLang : 'en';
         save.medium = studyMed;
         save.uiLang = uiLang;
         localStorage.setItem(currentSaveKey, JSON.stringify(save));
@@ -7299,11 +8105,13 @@
           onbEl.classList.add('hidden');
           show('home');
         } else {
-          showOnbStep(2);
+          openOnboardingWizardAt(1, false);
         }
       } else if (save.onboarded) {
         // Never leave a returning signed-in user stranded on the login overlay
         onbEl.classList.add('hidden');
+      } else {
+        openOnboardingWizardAt(1, false);
       }
       renderAuthModal();
       renderHome();
@@ -8066,15 +8874,20 @@
       gateProFeature('Timed Exam Mock Tests', () => {
         // Heart-free Exam Simulation Mode: answers hidden until final submission
         const tid = getActiveTrackId();
-        const streamForRun = ['pcm', 'pcb', 'govt'].includes(tid) ? tid : 'languages';
-        const tp = getTrackProgress(tid);
+        const ctx = resolveRunContext(tid);
+        const tp = getTrackProgress(ctx.trackId);
         const mockLvls = Array.from({ length: 20 }, (_, i) => i < 5 ? 2 : i < 12 ? 3 : i < 17 ? 4 : 5);
-        const qs = mockLvls.map((lvl, i) => makeQuestion(lvl, i >= 18, i, streamForRun));
+        const prevFocus = activeFocus;
+        activeFocus = ctx.focus;
+        const qs = mockLvls.map((lvl, i) => makeQuestion(lvl, i >= 18, i, ctx.stream, ctx));
+        activeFocus = prevFocus;
         run = makeRunState({
           mode: 'mock',
           examMode: true,
           topic: '20-Question Mock Test',
-          trackId: tid,
+          contextLabel: ctx.contextLabel,
+          isCompetitive: ctx.isCompetitive,
+          trackId: ctx.trackId,
           stageNum: tp.stage,
           sub: tp.sub,
           questions: qs
@@ -8184,7 +8997,7 @@
     function syncAnnouncementSlotVisibility() {
       const slot = document.getElementById('announcementSlot');
       if (!slot) return;
-      const anyVisible = ['inAppBrowserBanner', 'globalAnnouncementBar', 'guestTriesBar', 'reminderPromptCard']
+      const anyVisible = ['inAppBrowserBanner', 'classMigrationBanner', 'globalAnnouncementBar', 'guestTriesBar', 'reminderPromptCard']
         .some((id) => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
@@ -8196,7 +9009,6 @@
     // --- 1. In-App Browser Detector ---
     function detectInAppBrowser() {
       const ua = navigator.userAgent || '';
-      if (/Snapchat/i.test(ua)) return 'Snapchat';
       if (/Instagram/i.test(ua)) return 'Instagram';
       if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua)) return 'Facebook';
       if (/TikTok|BytedanceWebview|musical_ly/i.test(ua)) return 'TikTok';
@@ -8662,13 +9474,16 @@
 
     function getDailyOpenerItems() {
       const dateStr = todayISO();
-      const hi = save.medium === 'hi';
-      const med = hi ? 'hi' : 'en';
+      const prefs = getStudentPrefs();
+      const hi = prefs.medium === 'hi';
+      const med = `${hi ? 'hi' : 'en'}_${prefs.classLevel}_${prefs.stream}_${prefs.exam}`;
       if (dboCacheDate === dateStr && dboCacheMed === med && dboCacheItems.length === 3) {
         return dboCacheItems;
       }
       const B = window.DIMAGRUSH_BANKS || {};
-      const seed = daySeed(`dimagrush-dbo-${dateStr}`);
+      const seed = daySeed(`dimagrush-dbo-${dateStr}-${prefs.classLevel}-${prefs.stream}-${prefs.exam}`);
+      const isJunior = ['c6', 'c7', 'c8'].includes(prefs.classLevel);
+      const isComp = prefs.exam === 'jee' || prefs.exam === 'neet';
 
       const pickItem = (pools, salt) => {
         const merged = [];
@@ -8677,19 +9492,29 @@
         return merged[(seed + salt) % merged.length];
       };
 
-      const rawMath = pickItem([B.JEE_MAIN?.maths, B.JEE_ADV?.maths], 7) || {
-        q: 'If 2x + 5 = 17, what is the value of x?', eq: '2x + 5 = 17', o: ['6', '5', '7', '11'], e: 'Subtract 5 from both sides: 2x = 12 ⇒ x = 6.',
-        q_hi: 'यदि 2x + 5 = 17 हो, तो x का मान क्या है?', eq_hi: '2x + 5 = 17', o_hi: ['6', '5', '7', '11'], e_hi: 'दोनों ओर से 5 घटाएँ: 2x = 12 ⇒ x = 6।'
-      };
-      const rawSci = pickItem(
-        activeStream === 'pcb' || save.goal === 'neet'
-          ? [B.NEET?.biology, B.NEET?.physics, B.JEE_MAIN?.chemistry]
-          : [B.JEE_MAIN?.physics, B.JEE_MAIN?.chemistry, B.NEET?.biology],
-        19
-      ) || {
-        q: 'What is the SI unit of electric current?', eq: 'I = Q / t', o: ['Ampere (A)', 'Volt (V)', 'Ohm (Ω)', 'Watt (W)'], e: 'Charge per second (C/s) is called 1 Ampere (A).',
-        q_hi: 'विद्युत धारा का SI मात्रक क्या है?', eq_hi: 'I = Q / t', o_hi: ['एम्पियर (A)', 'वोल्ट (V)', 'ओम (Ω)', 'वाट (W)'], e_hi: 'प्रति सेकंड आवेश (C/s) को 1 एम्पियर कहते हैं।'
-      };
+      const rawMath = isJunior
+        ? {
+            q: `If 3x + 4 = 19, what is x? (${gLabel(prefs.classLevel)})`, eq: '3x + 4 = 19', o: ['5', '4', '6', '7'], e: 'Subtract 4 from both sides: 3x = 15 ⇒ x = 5.',
+            q_hi: `यदि 3x + 4 = 19 हो, तो x का मान क्या है? (${gLabel(prefs.classLevel)})`, eq_hi: '3x + 4 = 19', o_hi: ['5', '4', '6', '7'], e_hi: 'दोनों ओर से 4 घटाएँ: 3x = 15 ⇒ x = 5।'
+          }
+        : (pickItem(isComp ? [B.JEE_ADV?.maths, B.JEE_MAIN?.maths] : [B.JEE_MAIN?.maths], 7) || {
+            q: 'If 2x + 5 = 17, what is the value of x?', eq: '2x + 5 = 17', o: ['6', '5', '7', '11'], e: 'Subtract 5 from both sides: 2x = 12 ⇒ x = 6.',
+            q_hi: 'यदि 2x + 5 = 17 हो, तो x का मान क्या है?', eq_hi: '2x + 5 = 17', o_hi: ['6', '5', '7', '11'], e_hi: 'दोनों ओर से 5 घटाएँ: 2x = 12 ⇒ x = 6।'
+          });
+      const rawSci = isJunior
+        ? {
+            q: 'What is the SI unit of speed?', eq: 'v = d / t', o: ['m/s', 'km/h', 'N', 'J'], e: 'Distance in metres (m) divided by time in seconds (s) gives m/s.',
+            q_hi: 'चाल (speed) का SI मात्रक क्या है?', eq_hi: 'v = d / t', o_hi: ['m/s', 'km/h', 'N', 'J'], e_hi: 'मीटर (m) प्रति सेकंड (s) को m/s कहते हैं।'
+          }
+        : (pickItem(
+            prefs.stream === 'pcb' || prefs.exam === 'neet'
+              ? [B.NEET?.biology, B.NEET?.physics, B.JEE_MAIN?.chemistry]
+              : [B.JEE_MAIN?.physics, B.JEE_MAIN?.chemistry],
+            19
+          ) || {
+            q: 'What is the SI unit of electric current?', eq: 'I = Q / t', o: ['Ampere (A)', 'Volt (V)', 'Ohm (Ω)', 'Watt (W)'], e: 'Charge per second (C/s) is called 1 Ampere (A).',
+            q_hi: 'विद्युत धारा का SI मात्रक क्या है?', eq_hi: 'I = Q / t', o_hi: ['एम्पियर (A)', 'वोल्ट (V)', 'ओम (Ω)', 'वाट (W)'], e_hi: 'प्रति सेकंड आवेश (C/s) को 1 एम्पियर कहते हैं।'
+          });
       const rawLogic = pickItem([B.GOVT?.series, B.GOVT?.coding, B.GOVT?.analogy, B.GOVT?.direction], 31) || {
         q: 'Complete the series:', eq: '3, 6, 11, 18, 27, ?', o: ['38', '36', '40', '35'], e: 'Differences increase by 2 each step (+3, +5, +7, +9, +11) ⇒ 27 + 11 = 38.',
         q_hi: 'शृंखला पूरी करें:', eq_hi: '3, 6, 11, 18, 27, ?', o_hi: ['38', '36', '40', '35'], e_hi: 'अंतर क्रमशः +3, +5, +7, +9, +11 है ⇒ 27 + 11 = 38।'
@@ -8913,10 +9738,20 @@
         if (avatarImg.getAttribute('src') !== src) avatarImg.setAttribute('src', src);
       }
 
-      const medLabel = save.medium === 'hi' ? 'Hindi Medium' : 'English Medium';
+      const prefs = getStudentPrefs();
+      const cards = getPersonalizedTrackCardsNow();
+      const medLabel = prefs.medium === 'hi' ? 'Hindi Medium' : 'English Medium';
+      const examShort = prefs.exam === 'jee' ? ' + JEE' : prefs.exam === 'neet' ? ' + NEET' : prefs.exam === 'govt' ? ' + Govt' : '';
+      const langShort = prefs.langCourse !== 'none' ? ' · German' : '';
       const trackBadge = document.getElementById('dashTrackBadge');
-      const streamShort = activeStream === 'languages' ? (LANG_NAMES[activeLang]?.split(' ')[0] || 'Languages') : activeStream.toUpperCase();
-      if (trackBadge) trackBadge.textContent = `${gLabel(save.goal)} · ${streamShort} · ${medLabel}`;
+      if (trackBadge) trackBadge.textContent = `${gLabel(prefs.classLevel)} · ${prefs.stream.toUpperCase()}${examShort}${langShort} · ${medLabel}`;
+
+      // Filter Home subject category pills strictly to student's active stream/subjects
+      const activeCats = new Set(['all', 'physics', 'chemistry', prefs.stream === 'pcb' ? 'biology' : 'maths']);
+      if (prefs.classLevel !== 'c11' && prefs.classLevel !== 'c12' || prefs.exam === 'govt') activeCats.add('iq');
+      document.querySelectorAll('#neoCatPills [data-neo-cat]').forEach(p => {
+        p.classList.toggle('hidden', !activeCats.has(p.dataset.neoCat || 'all'));
+      });
 
       const streakVal = document.getElementById('dashStreakVal');
       if (streakVal) streakVal.textContent = `${save.dailyStreak || 0}d`;
@@ -8938,21 +9773,19 @@
       const gx = document.getElementById('dashGoalTodayXp');
       if (gx) gx.textContent = `${save.dailyXP || 0} XP today`;
 
-      // C. Continue Learning (real lastOpened or active track)
+      // C. Continue Learning (real lastOpened ONLY if still within active personalized tracks)
       const lo = save.lastOpened && save.lastOpened.trackId ? save.lastOpened : null;
-      const contTrackId = lo ? lo.trackId : getActiveTrackId();
-      const contStream = lo ? lo.stream : activeStream;
+      const validLoCard = lo ? cards.find(c => c.trackId === lo.trackId) : null;
+      const contCard = validLoCard || cards[0] || resolveRunContext(getActiveTrackId());
+      const contTrackId = contCard.trackId;
       const contTp = getTrackProgress(contTrackId);
-      const contStage = lo?.stage || contTp.stage;
-      const contSub = lo?.sub || contTp.sub;
+      const contStage = validLoCard ? (lo.stage || contTp.stage) : contTp.stage;
+      const contSub = validLoCard ? (lo.sub || contTp.sub) : contTp.sub;
       let contCleared = 0;
       for (let s = 1; s <= 10; s++) if ((contTp.completed[`${contStage}.${s}`] || 0) > 0) contCleared++;
       const contPct = Math.round((contCleared / 10) * 100);
-      const contLabel = contStream === 'languages'
-        ? (LANG_NAMES[contTrackId] || 'Languages')
-        : contStream === 'govt' ? 'Govt Exams' : contStream === 'pcb' ? 'PCB Track' : 'PCM Track';
       const cs = document.getElementById('dashContinueSub');
-      if (cs) cs.textContent = `${contLabel} · Stage ${contStage}`;
+      if (cs) cs.textContent = `${contCard.label} · Stage ${contStage}`;
       const cc = document.getElementById('dashContinueChapter');
       if (cc) cc.textContent = `Level ${contStage}.${contSub} · ${contSub === 10 ? 'Boss Milestone' : contSub === 5 ? 'Bonus Chest' : 'Next chapter'}`;
       const cp = document.getElementById('dashContinuePct');
@@ -9043,15 +9876,23 @@
 
       renderDailyOpenerCard();
       renderNotificationsDrawer();
+      if (window.DimagRushNeosoft?.syncHomeBento) {
+        window.DimagRushNeosoft.syncHomeBento({ save, cleared: typeof contCleared === 'number' ? contCleared : 0 });
+      }
     }
 
     function renderProgressOverview() {
       syncXpBuckets(save);
       const st = window.DimagRushStudy;
       const lc = window.DimagRushLearning;
+      const prefs = getStudentPrefs();
       const today = todayISO();
-      const relChapters = lc ? lc.getRelevantChapters(save.goal, activeStream) : [];
+      const relChapters = lc ? lc.getRelevantChapters(prefs.classLevel, prefs.stream, false, prefs.exam) : [];
       const rep = st ? st.computeWeeklyReport(save, relChapters, today) : { overallAccuracy: 0, totalAttempted: 0, totalCorrect: 0, chaptersMastered: 0, studySecThisWeek: 0, hasData: false, accuracyChange: null, chaptersImproved: 0, weakestSubject: null };
+
+      if (window.DimagRushNeosoft?.syncProgressAccuracyDial) {
+        window.DimagRushNeosoft.syncProgressAccuracyDial(rep.overallAccuracy, rep.totalAttempted);
+      }
 
       // 1. Overall 6-metric Performance Summary
       const grid = document.getElementById('progStatsGrid');
@@ -9067,10 +9908,10 @@
         `;
       }
 
-      // 2. Subject Performance Cards (ONLY subjects relevant to student's class/stream)
+      // 2. Subject Performance Cards (ONLY subjects relevant to student's class/stream/exam)
       const accBox = document.getElementById('progAccuracyList');
       if (accBox) {
-        const relSubjs = st ? st.getRelevantSubjects(save.goal, activeStream) : Object.keys(SUBJ_LABEL);
+        const relSubjs = st ? st.getRelevantSubjects(prefs.classLevel, prefs.stream, prefs.exam) : Object.keys(SUBJ_LABEL);
         const cards = relSubjs.map(k => {
           const v = save.subjStats?.[k] || { r: 0, t: 0 };
           return { k, v };
@@ -9213,10 +10054,12 @@
     document.getElementById('dashEditGoalBtn')?.addEventListener('click', () => { sfx.click(); show('planner'); });
     document.getElementById('dashOpenMistakesBtn')?.addEventListener('click', () => { sfx.click(); renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); });
     document.getElementById('dashContinueBtn')?.addEventListener('click', () => {
+      const cards = getPersonalizedTrackCardsNow();
       const lo = save.lastOpened && save.lastOpened.trackId ? save.lastOpened : null;
-      const tid = lo ? lo.trackId : getActiveTrackId();
+      const validLo = lo && cards.some(c => c.trackId === lo.trackId);
+      const tid = validLo ? lo.trackId : (cards[0]?.trackId || getActiveTrackId());
       const tp = getTrackProgress(tid);
-      startLesson(lo?.stage || tp.stage, lo?.sub || tp.sub, tid);
+      startLesson(validLo ? (lo.stage || tp.stage) : tp.stage, validLo ? (lo.sub || tp.sub) : tp.sub, tid);
     });
 
     // Quick Actions (all 6 route to real working features)
@@ -9258,7 +10101,7 @@
       const targetMin = pendingPlanMin || Number(save.studyPlan?.targetMin || save.dailyGoalMin || 15);
       const focusNote = (document.getElementById('plannerFocusInput')?.value || '').trim().slice(0, 120);
       save.dailyGoalMin = targetMin;
-      save.studyPlan = { targetMin, focusNote };
+      save.studyPlan = { ...(save.studyPlan || {}), targetMin, focusNote };
       pendingPlanMin = null;
       writeSave(true);
       renderHomeDashboard();
@@ -9277,10 +10120,11 @@
       const toggleBtn = document.getElementById('lcToggleAllBtn');
       const lc = window.DimagRushLearning;
       if (!grid || !lc) return;
+      const prefs = getStudentPrefs();
       const t = (k, f) => window.DimagRushI18n?.t(k, null, f) || f;
-      const med = save.medium === 'hi' ? 'hi' : 'en';
+      const med = prefs.medium;
       if (toggleBtn) toggleBtn.textContent = lcShowAllTracks ? t('lc.showMine', 'Show my track') : t('lc.showAll', 'Show all tracks');
-      const chapters = lcShowAllTracks ? lc.CHAPTER_CATALOG : lc.getRelevantChapters(save.goal, activeStream);
+      const chapters = lcShowAllTracks ? lc.CHAPTER_CATALOG : lc.getRelevantChapters(prefs.classLevel, prefs.stream, false, prefs.exam);
       if (!chapters.length) {
         if (window.DimagRushUI?.renderState) {
           window.DimagRushUI.renderState(grid, 'empty', { title: t('lc.title', 'NCERT Chapter Center'), message: 'Switch your track or tap Show all tracks to explore chapters.' });
@@ -9318,19 +10162,24 @@
 
     function launchChapterQuiz(ch, modeKind) {
       const prevStream = activeStream, prevFocus = activeFocus;
+      const prefs = getStudentPrefs();
       const isExam = modeKind === 'test' && activeChapterExamMode;
-      const lvl = modeKind === 'basic' ? 2 : modeKind === 'ncert' ? 3 : modeKind === 'application' ? 4 : 3;
+      const isComp = prefs.exam === 'jee' || prefs.exam === 'neet';
+      const baseLvl = modeKind === 'basic' ? 2 : modeKind === 'ncert' ? 3 : modeKind === 'application' ? 4 : 3;
+      const lvl = isComp ? Math.min(5, baseLvl + 1) : baseLvl;
       const count = modeKind === 'test' ? 8 : 5;
       const examCat = modeKind === 'basic' ? 'Basic Practice' : modeKind === 'ncert' ? 'NCERT Practice' : modeKind === 'application' ? 'Application' : 'Chapter Test';
-      const trackForCh = ch.stream === 'govt' ? 'govt' : ch.stream === 'pcb' ? 'pcb' : 'pcm';
-      activeStream = trackForCh;
+      const cNum = prefs.classLevel.slice(1);
+      const trackForCh = ch.stream === 'govt' ? 'govt_exams' : `class${cNum}_${['maths', 'physics', 'chemistry', 'biology', 'iq'].includes(ch.subject) ? ch.subject : (prefs.stream + '_all')}`;
+      const ctx = resolveRunContext(trackForCh);
+      activeStream = ctx.stream;
       if (['maths', 'physics', 'chemistry', 'biology', 'iq', 'series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'].includes(ch.subject)) {
         activeFocus = ch.subject;
       } else {
         activeFocus = 'mix';
       }
       const qs = Array.from({ length: count }, (_, i) => {
-        const q = makeQuestion(Math.min(5, lvl + (modeKind === 'test' && i >= 5 ? 1 : 0)), modeKind === 'test' && i === count - 1, i, trackForCh);
+        const q = makeQuestion(Math.min(5, lvl + (modeKind === 'test' && i >= 5 ? 1 : 0)), modeKind === 'test' && i === count - 1, i, ctx.stream, ctx);
         if (q) {
           q.chapter = ch.title;
           q.examCategory = examCat;
@@ -9339,17 +10188,19 @@
         return q;
       }).filter(Boolean);
       activeStream = prevStream; activeFocus = prevFocus;
-      const med = save.medium === 'hi' ? 'hi' : 'en';
+      const med = prefs.medium;
       const chTitle = med === 'hi' && ch.title_hi ? ch.title_hi : ch.title;
       const dlg = document.getElementById('chapterModal');
       if (dlg?.open) dlg.close();
-      save.lastOpened = { trackId: trackForCh, stream: trackForCh, chapterId: ch.id, topic: chTitle, ts: Date.now() };
+      save.lastOpened = { trackId: trackForCh, stream: ctx.stream, chapterId: ch.id, topic: chTitle, ts: Date.now() };
       run = makeRunState({
         mode: modeKind === 'test' ? 'chapter_test' : 'practice',
         examMode: isExam,
         chapterId: ch.id,
         chapterTitle: chTitle,
         topic: `${chTitle} · ${examCat}`,
+        contextLabel: ctx.contextLabel,
+        isCompetitive: ctx.isCompetitive,
         trackId: trackForCh,
         stageNum: getTrackProgress(trackForCh).stage,
         sub: getTrackProgress(trackForCh).sub,
@@ -9538,8 +10389,10 @@
 
     function buildLocalTutorGuide(question, mode) {
       const q = String(question || '').trim();
-      const goalLbl = window.DimagRushLearning?.TRACK_META[save.goal]?.label || 'Class 9–10';
-      const subjLbl = window.DimagRushLearning?.getSubjectLabel(activeFocus, save.medium === 'hi' ? 'hi' : 'en') || 'Core Concept';
+      const prefs = getStudentPrefs();
+      const activeCard = getActiveTrackCard();
+      const goalLbl = activeCard ? activeCard.contextLabel : (window.DimagRushLearning?.TRACK_META[prefs.classLevel]?.label || 'Class 10');
+      const subjLbl = window.DimagRushLearning?.getSubjectLabel(activeFocus, prefs.medium) || 'Core Concept';
       const low = q.toLowerCase();
       const formulaHint = low.includes('ohm') || low.includes('circuit') || low.includes('current') || low.includes('resist')
         ? 'V = I × R  |  Series: R_eq = R1 + R2  |  Parallel: 1/R_eq = 1/R1 + 1/R2'
@@ -9566,7 +10419,7 @@
         explain_mistakes: '1. Error-Check Checklist:\n• Sign error (+ vs −)?\n• Unit mismatch (km/h vs m/s, cm vs m)?\n• Formula swapped (series vs parallel)?'
       }[mode] || '1. Core Concept: Break the question into Given → Rule → Solution.';
       const lines = [
-        `Mode: ${AI_TUTOR_LABELS[mode] || mode} · Level: ${goalLbl} (${subjLbl})`,
+        `Mode: ${AI_TUTOR_LABELS[mode] || mode} · ${goalLbl} (${subjLbl})`,
         `Your question: "${q}"`,
         '',
         modeIntro,
@@ -9622,6 +10475,7 @@
       if (useLive) {
         if (window.DimagRushUI?.renderState) window.DimagRushUI.renderState(out, 'loading', { lines: 3 });
         try {
+          const prefs = getStudentPrefs();
           const headers = { 'Content-Type': 'application/json', 'X-DimagRush-Session': getAiSessionId() };
           if (authUser?.uid) headers['X-DimagRush-User'] = authUser.uid;
           const res = await fetchWithTimeout(GEMINI_CONFIG.endpoint, {
@@ -9631,9 +10485,9 @@
               mode: 'tutor',
               tutorMode: activeTutorMode,
               prompt: question,
-              classLevel: save.goal,
+              classLevel: `${gLabel(prefs.classLevel)} ${prefs.stream.toUpperCase()}${prefs.exam !== 'none' ? ' + ' + prefs.exam.toUpperCase() : ''}`,
               subject: activeFocus,
-              lang: activeTutorMode === 'hindi' ? 'hindi' : activeTutorMode === 'hinglish' ? 'hinglish' : (save.medium === 'hi' ? 'hinglish' : 'english')
+              lang: activeTutorMode === 'hindi' ? 'hindi' : activeTutorMode === 'hinglish' ? 'hinglish' : (prefs.medium === 'hi' ? 'hinglish' : 'english')
             })
           }, 20000);
           const data = await res.json().catch(() => ({}));
@@ -9686,16 +10540,28 @@
       return i18n?.t(pair[0], null, pair[1]) || pair[1];
     }
 
+    function syncPyqDefaults() {
+      const prefs = getStudentPrefs();
+      const exSel = document.getElementById('pyqExamSel');
+      const clsSel = document.getElementById('pyqClassSel');
+      if (clsSel) clsSel.value = prefs.classLevel || 'all';
+      if (exSel) {
+        exSel.value = prefs.exam === 'jee' ? 'jee_main' : prefs.exam === 'neet' ? 'neet' : prefs.exam === 'govt' ? 'govt' : 'cbse';
+      }
+    }
+
     function renderExamCenter() {
       const st = window.DimagRushStudy;
       if (!st) return;
+      const prefs = getStudentPrefs();
+      const effGoal = prefs.exam === 'jee' ? 'jee_main' : prefs.exam === 'neet' ? 'neet' : prefs.exam === 'govt' ? 'govt' : prefs.classLevel;
       // 1. Mock Test Center (4 structured formats)
       const mockGrid = document.getElementById('mockFormatsGrid');
       if (mockGrid) {
-        const med = save.medium === 'hi' ? 'hi' : 'en';
+        const med = prefs.medium;
         const t = (k, f) => window.DimagRushI18n?.t(k, null, f) || f;
         mockGrid.innerHTML = st.MOCK_FORMATS.map(fmt => {
-          const mk = st.getMarkingScheme(save.goal, fmt.id);
+          const mk = st.getMarkingScheme(effGoal, fmt.id);
           const mins = Math.round(fmt.durationSec / 60);
           const title = med === 'hi' && fmt.title_hi ? fmt.title_hi : fmt.title;
           return `<div class="mock-format-card">
@@ -9717,25 +10583,30 @@
             const fmt = st.MOCK_FORMATS.find(f => f.id === btn.dataset.launchMock);
             if (!fmt) return;
             const tid = getActiveTrackId();
-            const streamForRun = ['pcm', 'pcb', 'govt'].includes(tid) ? tid : 'languages';
-            const tp = getTrackProgress(tid);
-            const mk = st.getMarkingScheme(save.goal, fmt.id);
+            const ctx = resolveRunContext(tid);
+            const tp = getTrackProgress(ctx.trackId);
+            const mk = st.getMarkingScheme(ctx.examMode === 'jee' ? 'jee_main' : ctx.examMode === 'neet' ? 'neet' : ctx.examMode === 'govt' ? 'govt' : prefs.classLevel, fmt.id);
+            const prevFocus = activeFocus;
+            activeFocus = ctx.focus;
             const qs = Array.from({ length: fmt.questions }, (_, i) => {
               const lvl = fmt.id === 'quick' ? Math.min(4, 2 + Math.floor(i / 2)) : (i < fmt.questions * 0.3 ? 2 : i < fmt.questions * 0.7 ? 3 : 4);
-              const q = makeQuestion(lvl, i === fmt.questions - 1 && fmt.questions >= 10, i, streamForRun);
+              const q = makeQuestion(lvl, i === fmt.questions - 1 && fmt.questions >= 10, i, ctx.stream, ctx);
               if (q) {
                 q.examCategory = fmt.title;
                 q.source = 'Adaptive Mock Engine';
               }
               return q;
             }).filter(Boolean);
+            activeFocus = prevFocus;
             run = makeRunState({
               mode: fmt.id === 'chapter' ? 'chapter_test' : 'mock',
               examMode: fmt.examMode,
               marking: mk,
               customDurationSec: fmt.durationSec,
-              topic: `${fmt.title} (${gLabel(save.goal)})`,
-              trackId: tid,
+              topic: `${fmt.title} (${ctx.contextLabel})`,
+              contextLabel: ctx.contextLabel,
+              isCompetitive: ctx.isCompetitive,
+              trackId: ctx.trackId,
               stageNum: tp.stage,
               sub: tp.sub,
               questions: qs
@@ -9778,8 +10649,9 @@
       const st = window.DimagRushStudy;
       if (!st) return;
       const today = todayISO();
+      const prefs = getStudentPrefs();
       const lc = window.DimagRushLearning;
-      const relCh = lc ? lc.getRelevantChapters(save.goal, activeStream) : [];
+      const relCh = lc ? lc.getRelevantChapters(prefs.classLevel, prefs.stream, false, prefs.exam) : [];
       const userTasks = Array.isArray(save.plannerTasks) ? save.plannerTasks.map(t => st.normalizePlannerTask(t, today)) : [];
       const autoTasks = st.buildAutoRevisionTasks(save, relCh, today);
       save.plannerTasks = userTasks;
@@ -9872,12 +10744,20 @@
       const st = window.DimagRushStudy;
       const body = document.getElementById('fmlLibraryBody');
       if (!st || !body) return;
+      const prefs = getStudentPrefs();
       const bm = Array.isArray(save.formulaBookmarks) ? save.formulaBookmarks : [];
-      const items = st.filterFormulas({
+      const relSubjs = st.getRelevantSubjects ? st.getRelevantSubjects(prefs.classLevel, prefs.stream, prefs.exam) : ['physics', 'chemistry', 'maths'];
+      let items = st.filterFormulas({
         subject: activeFmlSubj,
         bookmarkedOnly: activeFmlBookmarked,
         search: activeFmlSearch
       }, bm);
+      if (activeFmlSubj === 'all' && !activeFmlSearch.trim() && !activeFmlBookmarked) {
+        const filtered = items.filter(f => relSubjs.includes(f.subject));
+        if (filtered.length) items = filtered;
+        const myBucket = window.DimagRushLearning?.classBucket ? window.DimagRushLearning.classBucket(prefs.classLevel) : 'c910';
+        items = items.slice().sort((a, b) => (a.classLevel === myBucket ? -1 : 1) - (b.classLevel === myBucket ? -1 : 1));
+      }
       if (!items.length) {
         const t = (k, f) => window.DimagRushI18n?.t(k, null, f) || f;
         if (window.DimagRushUI?.renderState) {
@@ -10001,6 +10881,8 @@
         renderHomeDashboard();
         renderNcertCenter();
         renderExamCenter();
+        renderFormulaLibrary();
+        if (typeof syncPrefsUI === 'function') syncPrefsUI();
         if (activeViewName === 'progress' && activeProgTab === 'overview') renderProgressOverview();
       });
     }
@@ -10014,6 +10896,7 @@
       const dt = document.querySelector('#deskThemeIconSvg use');
       if (dt) dt.setAttribute('href', isDark() ? '#i-sun' : '#i-moon');
       resizeFx();
+      if (typeof syncPyqDefaults === 'function') syncPyqDefaults();
       renderHome();
       renderExamCenter();
       renderFormulaLibrary();

@@ -10,7 +10,7 @@ DimagRush is a fast, mobile-first Progressive Web App (PWA) with zero build step
 
 - **Interactive 3D UI & Track-Isolated Progress**
   - Responsive mobile bottom-tab app shell (`< 768px`) and full-width desktop layout (`>= 768px`) with dark mode and an interactive pull-cord lamp sign-in screen.
-  - Strictly isolated per-track progress (`progressByTrack`) across **PCM**, **PCB**, **Govt Exams** (SSC, Railway, Banking Reasoning & Aptitude), and **Languages** (Korean, Japanese, German, French, Spanish, Hindi, and English) — switching tracks never bleeds levels, stars, scores, or question history.
+  - Strictly isolated per-track progress (`progressByTrack`) across **Class 6–12** individual tracks, **PCM** / **PCB**, **Govt Exams** (SSC, Railway, Banking Reasoning & Aptitude), and optional **Languages** (German, Japanese, French, Spanish, Hindi, and English) — switching tracks never bleeds levels, stars, scores, or question history.
   - Full **English & Hindi Medium (`हिंदी माध्यम`)** support and Web Speech pronunciation support for languages.
 - **AI Study Coach & Photo Doubt Solver**
   - Powered by the **Google Gemini API** through a secure **Cloudflare Worker** proxy (`/api/gemini`) so API keys never touch the browser.

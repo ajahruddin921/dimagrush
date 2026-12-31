@@ -609,9 +609,7 @@ async function flushSaveNow(user, data) {
   try {
     const clean = cleanProgress(data);
     const studyMedium = clean.medium === 'hi' ? 'hi' : 'en';
-    const uiLang = ['en', 'hi', 'ko'].includes(clean.uiLang)
-      ? clean.uiLang
-      : (clean.medium === 'ko' ? 'ko' : studyMedium);
+    const uiLang = ['en', 'hi'].includes(clean.uiLang) ? clean.uiLang : studyMedium;
     clean.medium = studyMedium;
     clean.uiLang = uiLang;
     clean.aiLang = clean.aiLang === 'english' ? 'english' : (studyMedium === 'hi' ? 'hinglish' : 'english');

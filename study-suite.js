@@ -187,15 +187,18 @@
     return MASTERY_STATES.not_started;
   }
 
-  function getRelevantSubjects(goal, stream) {
-    const g = String(goal || 'c910').toLowerCase();
+  function getRelevantSubjects(goal, stream, exam) {
+    const g = String(goal || 'c10').toLowerCase();
     const s = String(stream || 'pcm').toLowerCase();
+    const ex = String(exam || 'none').toLowerCase();
     if (s === 'languages') return ['languages'];
-    if (g === 'govt' || s === 'govt') return ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'];
-    if (g === 'jee_main' || g === 'jee_adv') return ['physics', 'chemistry', 'maths', 'iq'];
-    if (g === 'neet') return ['biology', 'physics', 'chemistry', 'iq'];
-    if (s === 'pcb') return ['biology', 'physics', 'chemistry', 'iq'];
-    return ['maths', 'physics', 'chemistry', 'iq'];
+    if (ex === 'govt' || g === 'govt' || s === 'govt') return ['series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'];
+    if (ex === 'jee' || g === 'jee_main' || g === 'jee_adv') return ['physics', 'chemistry', 'maths'];
+    if (ex === 'neet' || g === 'neet') return ['biology', 'physics', 'chemistry'];
+    if (s === 'pcb') {
+      return (g === 'c11' || g === 'c12') ? ['biology', 'physics', 'chemistry'] : ['biology', 'physics', 'chemistry', 'iq'];
+    }
+    return (g === 'c11' || g === 'c12') ? ['physics', 'chemistry', 'maths'] : ['maths', 'physics', 'chemistry', 'iq'];
   }
 
   function computeWeeklyReport(save, chapters = [], today = todayLocalISO()) {
@@ -607,10 +610,14 @@
   function filterFormulas(filters = {}, bookmarks = []) {
     const q = String(filters.search || '').trim().toLowerCase();
     const bmSet = new Set(Array.isArray(bookmarks) ? bookmarks : []);
+    let targetCls = String(filters.classLevel || 'all').toLowerCase();
+    if (['c6', 'c7', 'c8'].includes(targetCls)) targetCls = 'c68';
+    else if (['c9', 'c10'].includes(targetCls)) targetCls = 'c910';
+    else if (['c11', 'c12'].includes(targetCls)) targetCls = 'c1112';
     return FORMULA_LIBRARY.filter(f => {
       if (filters.bookmarkedOnly && !bmSet.has(f.id)) return false;
       if (filters.subject && filters.subject !== 'all' && f.subject !== filters.subject) return false;
-      if (filters.classLevel && filters.classLevel !== 'all' && f.classLevel !== filters.classLevel) return false;
+      if (targetCls && targetCls !== 'all' && f.classLevel !== targetCls) return false;
       if (q) {
         const hay = `${f.name} ${f.expr} ${f.chapter} ${f.topic} ${f.subject} ${f.symbols}`.toLowerCase();
         if (!hay.includes(q)) return false;
