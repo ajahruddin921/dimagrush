@@ -37,6 +37,7 @@ import {
   updateDoc,
   addDoc,
   deleteDoc,
+  writeBatch,
   query,
   where,
   orderBy,
@@ -1078,8 +1079,13 @@ async function submitUpgradeRequest({ planTier, utr }) {
     status: 'pending',
     createdAt: serverTimestamp()
   };
-  const docRef = await addDoc(collection(db, 'upgradeRequests'), payload);
-  return { id: docRef.id, ...payload, createdAt: new Date() };
+  const batch = writeBatch(db);
+  const claimRef = doc(db, 'utrClaims', cleanUtr);
+  const reqRef = doc(collection(db, 'upgradeRequests'));
+  batch.set(claimRef, { uid: currentUser.uid, createdAt: serverTimestamp() });
+  batch.set(reqRef, payload);
+  await batch.commit();
+  return { id: reqRef.id, ...payload, createdAt: new Date() };
 }
 
 /* ============================================================================
@@ -1436,7 +1442,7 @@ async function getCachedAiExplanation(cacheKey) {
 }
 
 async function setCachedAiExplanation(cacheKey, explanation, language = 'hinglish') {
-  if (!db || !currentUser) return false;
+  if (!db || !currentUser || !isAdminUser(currentUser)) return false;
   const cleanKey = String(cacheKey || '').trim().toLowerCase();
   const cleanExp = String(explanation || '').trim();
   const cleanLang = String(language === 'english' ? 'english' : 'hinglish').slice(0, 32);
@@ -1487,7 +1493,7 @@ async function setAnnouncement({ text = '', type = 'brand', active = true }) {
     text: cleanText,
     type: ['info', 'brand', 'warn'].includes(type) ? type : 'brand',
     active: !!(active && cleanText),
-    updatedBy: currentUser.email || '',
+    updatedBy: 'admin',
     updatedAt: serverTimestamp()
   });
   return true;
@@ -1707,8 +1713,6 @@ async function adminUpdateUserPlan(uid, planOrTier) {
         uid,
         plan: 'pro',
         planTier: meta.tier,
-        monthlyAiLimit: meta.monthlyAiLimit,
-        planExpiresAt: expiresISO,
         updatedAt: serverTimestamp()
       }, { merge: true })
     ]);
@@ -1721,7 +1725,7 @@ async function adminUpdateUserPlan(uid, planOrTier) {
       cachedPlanExpiresAt = Date.parse(expiresISO);
       cachedMonthlyAiUsage = { count: 0, month: thisMonth };
       if (cachedPublicProfile) {
-        Object.assign(cachedPublicProfile, { plan: 'pro', planTier: meta.tier, monthlyAiLimit: meta.monthlyAiLimit, planExpiresAt: expiresISO });
+        Object.assign(cachedPublicProfile, { plan: 'pro', planTier: meta.tier });
       }
     }
     return { plan: 'pro', planTier: meta.tier, monthlyAiLimit: meta.monthlyAiLimit, planExpiresAt: expiresISO };
@@ -1744,8 +1748,6 @@ async function adminUpdateUserPlan(uid, planOrTier) {
       uid,
       plan: cleanPlan,
       planTier: tierVal,
-      monthlyAiLimit: monthlyLim,
-      planExpiresAt: expVal,
       updatedAt: serverTimestamp()
     }, { merge: true })
   ]);

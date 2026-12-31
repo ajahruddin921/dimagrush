@@ -27,6 +27,19 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <title>DimagRush — Smart Practice for JEE, NEET, School &amp; Languages</title>
+  <link rel="canonical" href="https://dimagrushai.ajahruddinbhai3.workers.dev/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "DimagRush",
+    "url": "https://dimagrushai.ajahruddinbhai3.workers.dev/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (Web PWA)",
+    "inLanguage": ["en", "hi", "ko"],
+    "description": "Free student practice platform for Classes 6–12, PCM/PCB, JEE, NEET, Govt Exams, and languages with NCERT notes, Mistake Notebook, Study Planner, and Formula Library."
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -49,6 +62,11 @@
   </script>
 </head>
 <body>
+  <div id="offlineStatusBanner" class="hidden offline-status-banner" role="status" aria-live="polite" data-i18n="pwa.offlineBanner">You’re offline — cached quizzes &amp; formulas still work. AI Tutor &amp; Photo Doubt require internet.</div>
+  <div id="swUpdateBanner" class="hidden sw-update-banner" role="status" aria-live="polite">
+    <span data-i18n="pwa.updateReady">New update available</span>
+    <button id="swUpdateRefreshBtn" type="button" class="btn btn-primary btn-sm" data-i18n="pwa.tapRefresh">Tap to refresh</button>
+  </div>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
   <!-- BRIEF AUTH HYDRATION LOADER (Prevents login flash while restoring persisted session) -->
@@ -219,6 +237,12 @@
             </div>
           </div>
 
+          <div class="dpdp-consent-note">
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+              <input id="onbDpdpConsentChk" type="checkbox" checked style="margin-top:3px;" />
+              <span><span data-i18n="dpdp.onbNotice">Privacy &amp; Under-18 Notice: No phone number, school name, or DOB is required. Students under 18 should use DimagRush with parent/guardian awareness.</span> <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms</a></span>
+            </label>
+          </div>
           <div class="onb-foot">
             <button id="onbBackBtn" type="button" class="btn btn-outline" style="flex-shrink:0;" aria-label="Back">
               <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
@@ -281,7 +305,6 @@
       <symbol id="i-ios-share" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/></symbol>
       <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
       <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.29 3.86-8.4 14.55A2 2 0 0 0 3.62 21h16.76a2 2 0 0 0 1.73-2.59l-8.4-14.55a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
-      <symbol id="i-snapchat" viewBox="0 0 24 24"><path d="M12 3.2c-2.9 0-4.7 2.1-4.7 5.2v2c-.5.1-1.1-.1-1.5-.3-.3-.1-.7 0-.8.3-.1.4.1.8.5 1 .5.2.9.4 1 .7.1.3-.1.8-.8 1.5-.7.7-1.5 1.1-2.2 1.3-.3.1-.5.4-.4.7.1.4.6.6 1.5.8.2.1.4.3.5.7.1.3.4.5.8.4.4-.1 1-.1 1.6.1.6.2 1.1.7 1.8 1.1.7.4 1.5.8 2.7.8s2-.4 2.7-.8c.7-.4 1.2-.9 1.8-1.1.6-.2 1.2-.2 1.6-.1.4.1.7-.1.8-.4.1-.4.3-.6.5-.7.9-.2 1.4-.4 1.5-.8.1-.3-.1-.6-.4-.7-.7-.2-1.5-.6-2.2-1.3-.7-.7-.9-1.2-.8-1.5.1-.3.5-.5 1-.7.4-.2.6-.6.5-1-.1-.3-.5-.4-.8-.3-.4.2-1 .4-1.5.3v-2c0-3.1-1.8-5.2-4.7-5.2Z"/></symbol>
     </defs>
   </svg>
 
@@ -604,28 +627,6 @@
           </div>
         </div>
       </section>
-
-      <!-- DISMISSIBLE FROSTED-GLASS SNAPCHAT FOLLOW BANNER -->
-      <aside id="snapPromoBanner" class="snap-banner hidden" role="region" aria-label="Follow DimagRush on Snapchat">
-        <div class="snap-banner-left">
-          <div class="snap-icon-badge" aria-hidden="true">
-            <svg class="icon icon-fill" viewBox="0 0 24 24"><use href="#i-snapchat"/></svg>
-          </div>
-          <div class="snap-banner-copy">
-            <div class="snap-banner-title-row">
-              <span id="snapBannerTitle" class="snap-banner-title">Daily Tricks on Snapchat</span>
-              <span id="snapBannerHandle" class="snap-handle mono">@dimagrush</span>
-            </div>
-            <div id="snapBannerSub" class="snap-banner-sub">Quick 10-second JEE, NEET &amp; IQ shortcuts every morning.</div>
-          </div>
-        </div>
-        <div class="snap-banner-actions">
-          <a id="snapFollowLink" href="https://www.snapchat.com/add/your_snapchat_username" target="_blank" rel="noopener noreferrer" class="snap-follow-btn">Follow</a>
-          <button id="snapDismissBtn" type="button" class="snap-dismiss-btn" aria-label="Dismiss Snapchat banner">
-            <svg class="icon icon-xs"><use href="#i-x"/></svg>
-          </button>
-        </div>
-      </aside>
 
       <div class="home-toolbar">
         <div class="home-toolbar-top">
@@ -1092,6 +1093,7 @@
 
       <!-- TAB B: COMMUNITY -->
       <div id="hubCommunityPane" class="hidden stack-md">
+        <div class="comm-guidelines" role="note" data-i18n="comm.guidelines">Community Guidelines: Keep posts educational &amp; respectful. Never share phone numbers, emails, school IDs, exam leaks, or spam. No unrestricted private messaging.</div>
         <div class="comm-layout">
           <div class="comm-main">
             <!-- Composer Card -->
@@ -2300,7 +2302,9 @@
           </div>
           <p class="pricing-disc-note">
             <strong>No automatic recurring billing</strong> or auto-debit — your plan expires naturally after the selected duration.
-            For duplicate payments, failed activation, or refund queries, contact <a href="mailto:ajjubhaibhonu@gmail.com">ajjubhaibhonu@gmail.com</a> within 7 days (typical reply: 24–48 hrs IST). Activated &amp; used plans are non-refundable unless technical failure prevents access.
+            <strong>Credit rule:</strong> 1 live AI credit is consumed only after a successful live response (offline local guides cost 0 credits).
+            <strong>Activation:</strong> Pro activates only after manual admin verification of your UTR (never instantly on submit).
+            Refund queries (duplicate payment or technical failure) within 7 days: <a href="mailto:ajjubhaibhonu@gmail.com">ajjubhaibhonu@gmail.com</a>. Read full <a href="./terms.html" target="_blank" rel="noopener">Terms</a> &amp; <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a>.
           </p>
         </div>
 
@@ -2728,15 +2732,7 @@
       dailyLimit: 5
     };
 
-    // Configurable Snapchat Promo / Follow Banner — set enabled: true after replacing `url` and `handle` with real details
-    const SNAPCHAT_PROMO_CONFIG = {
-      enabled: false,
-      handle: '@dimagrush',
-      url: '',
-      title: 'Daily Tricks on Snapchat',
-      subtitle: 'Quick 10-second JEE, NEET & IQ shortcuts every morning.',
-      dailyGoalSeconds: 600 // 10 minutes daily study goal for hero progress arc
-    };
+    const DAILY_GOAL_SECONDS = 600; // 10-minute default daily study goal for hero progress arc
 
     const LANG_VOICE = {
       german: 'de-DE', hindi: 'hi-IN', english: 'en-US',
@@ -5061,7 +5057,7 @@
       if (heroStreakVal) heroStreakVal.textContent = String(save.dailyStreak || 0);
       if (heroStreakUnit) heroStreakUnit.textContent = (save.dailyStreak === 1) ? 'day' : 'days';
 
-      const goalTargetSec = Math.max(60, Number(SNAPCHAT_PROMO_CONFIG.dailyGoalSeconds) || 600);
+      const goalTargetSec = Math.max(60, Number(DAILY_GOAL_SECONDS) || 600);
       const secToday = Math.max(0, Math.floor(save.secondsToday || 0));
       const goalPct = dailyDone && secToday < goalTargetSec
         ? Math.max(50, Math.min(100, Math.round((secToday / goalTargetSec) * 100)))
@@ -8118,6 +8114,19 @@
         swRefreshing = true;
         window.location.reload();
       });
+      let pendingSwWorker = null;
+      function showSwUpdateBanner(worker) {
+        pendingSwWorker = worker;
+        const bar = document.getElementById('swUpdateBanner');
+        if (bar) bar.classList.remove('hidden');
+      }
+      document.getElementById('swUpdateRefreshBtn')?.addEventListener('click', () => {
+        if (pendingSwWorker) {
+          try { pendingSwWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (_) {}
+        } else {
+          window.location.reload();
+        }
+      });
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'SW_UPDATED' && !swRefreshing && !window.__dimagRushAuthInProgress) {
           swRefreshing = true;
@@ -8125,19 +8134,41 @@
         }
       });
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        if (reg.waiting) showSwUpdateBanner(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              showSwUpdateBanner(nw);
+            }
+          });
+        });
         try { reg.update(); } catch (_) {}
       }).catch(() => {});
     }
 
+    // Live Offline / Online Status Banner (never promise offline AI)
+    function syncOfflineBanner() {
+      const bar = document.getElementById('offlineStatusBanner');
+      if (bar) bar.classList.toggle('hidden', navigator.onLine !== false);
+    }
+    window.addEventListener('online', () => {
+      syncOfflineBanner();
+      if (authUser && typeof writeSave === 'function') {
+        try { writeSave(true); } catch (_) {}
+      }
+    });
+    window.addEventListener('offline', syncOfflineBanner);
+    syncOfflineBanner();
+
     /* =========================================================================
        RETENTION & GROWTH FEATURES
-       1. In-App Browser Detector (Snapchat, Instagram, Facebook, TikTok)
+       1. In-App Browser Detector (Instagram, Facebook, WebViews)
        2. Guest Mode 3-Try Soft Paywall
        3. Full PWA 1-Click Install + iOS Safari 2-Step Guide
-       4. Study Reminders (Web Push + Local SW Notification) & Welcome Email
+       4. In-App Study Reminders & Welcome Email
        ========================================================================= */
-    // Optional: set your public VAPID key here to enable background Web Push subscriptions
-    window.DIMAGRUSH_VAPID_PUBLIC_KEY = window.DIMAGRUSH_VAPID_PUBLIC_KEY || '';
 
     const GUEST_TRY_LIMIT = 3;
     const GUEST_TRY_KEY = 'dimagrush_guest_tries';
@@ -8377,29 +8408,8 @@
         return false;
       }
       try { localStorage.setItem(REMINDER_ENABLED_KEY, '1'); } catch (_) {}
-      let pushSubJson = null;
-      if ('serviceWorker' in navigator && 'PushManager' in window) {
-        try {
-          const reg = await navigator.serviceWorker.ready;
-          const existing = await reg.pushManager.getSubscription();
-          if (existing) {
-            pushSubJson = existing.toJSON();
-          } else if (window.DIMAGRUSH_VAPID_PUBLIC_KEY) {
-            const sub = await reg.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: urlBase64ToUint8Array(window.DIMAGRUSH_VAPID_PUBLIC_KEY)
-            });
-            pushSubJson = sub ? sub.toJSON() : null;
-          }
-        } catch (err) {
-          console.warn('Web Push subscription note:', err?.message || err);
-        }
-      }
-      if (pushSubJson) {
-        try { localStorage.setItem(PUSH_SUB_KEY, JSON.stringify(pushSubJson)); } catch (_) {}
-      }
       if (authUser && fbApi().isAvailable && typeof fbApi().saveUserMeta === 'function') {
-        fbApi().saveUserMeta({ studyRemindersEnabled: true, pushSubscription: pushSubJson });
+        fbApi().saveUserMeta({ studyRemindersEnabled: true });
       }
       document.getElementById('reminderPromptCard')?.classList.add('hidden');
       syncAnnouncementSlotVisibility();
@@ -8511,38 +8521,6 @@
     }
     window.__dimagRushMaybeSendWelcome = maybeSendWelcomeEmail;
 
-    const SNAP_DISMISS_KEY = 'dimagrush_snap_dismissed_v1';
-    function initSnapchatBanner() {
-      const banner = document.getElementById('snapPromoBanner');
-      if (!banner || !SNAPCHAT_PROMO_CONFIG || !SNAPCHAT_PROMO_CONFIG.enabled) return;
-      try {
-        if (localStorage.getItem(SNAP_DISMISS_KEY) === '1') return;
-      } catch (_) {}
-
-      const rawUrl = String(SNAPCHAT_PROMO_CONFIG.url || '').trim();
-      const safeUrl = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s"'<>]*)?$/i.test(rawUrl) ? rawUrl : '';
-      if (!safeUrl) return;
-
-      const titleEl = document.getElementById('snapBannerTitle');
-      const handleEl = document.getElementById('snapBannerHandle');
-      const subEl = document.getElementById('snapBannerSub');
-      const linkEl = document.getElementById('snapFollowLink');
-      const dismissBtn = document.getElementById('snapDismissBtn');
-
-      if (titleEl && SNAPCHAT_PROMO_CONFIG.title) titleEl.textContent = SNAPCHAT_PROMO_CONFIG.title;
-      if (handleEl && SNAPCHAT_PROMO_CONFIG.handle) handleEl.textContent = SNAPCHAT_PROMO_CONFIG.handle;
-      if (subEl && SNAPCHAT_PROMO_CONFIG.subtitle) subEl.textContent = SNAPCHAT_PROMO_CONFIG.subtitle;
-      if (linkEl) linkEl.setAttribute('href', safeUrl);
-
-      banner.classList.remove('hidden');
-
-      dismissBtn?.addEventListener('click', () => {
-        sfx.click();
-        banner.classList.add('hidden');
-        try { localStorage.setItem(SNAP_DISMISS_KEY, '1'); } catch (_) {}
-      });
-    }
-
     const CONSENT_STORAGE_KEY = 'dimagrush_consent_v1';
     function initConsentBanner() {
       const banner = document.getElementById('consentBanner');
@@ -8569,7 +8547,6 @@
 
     function initRetentionFeatures() {
       initInAppBrowserBanner();
-      initSnapchatBanner();
       initConsentBanner();
       updateGuestTriesUI();
       updateReminderUI();

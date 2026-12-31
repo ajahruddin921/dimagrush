@@ -8735,6 +8735,67 @@ dialog.notif-drawer::backdrop {
   background: var(--amber-soft);
 }
 
+/* ============================================================================
+   STAGE 5: Offline PWA Banner, SW Update Toast, Community Guidelines & DPDP
+   ============================================================================ */
+.offline-status-banner,
+.sw-update-banner {
+  position: sticky;
+  top: 0;
+  z-index: 95;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.offline-status-banner {
+  background: rgba(245, 158, 11, 0.16);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--ink);
+}
+.sw-update-banner {
+  background: rgba(16, 185, 129, 0.16);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.45);
+  color: var(--ink);
+}
+.comm-guidelines {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.dpdp-consent-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.dpdp-consent-note a {
+  color: var(--brand);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
 
 
 

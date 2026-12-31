@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /privacy.html
+Allow: /terms.html
+Disallow: /api/
+Disallow: /__/auth/
+Disallow: /admin
+
+Sitemap: https://dimagrushai.ajahruddinbhai3.workers.dev/sitemap.xml

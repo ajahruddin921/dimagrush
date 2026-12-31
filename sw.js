@@ -1,7 +1,9 @@
-const CACHE_NAME = 'dimagrush-shell-v22';
+const CACHE_NAME = 'dimagrush-shell-v23';
 const ASSETS = [
   './',
   './index.html',
+  './offline.html',
+  './404.html',
   './styles.css',
   './i18n.js',
   './ui-state.js',
@@ -44,7 +46,6 @@ function shouldBypassSW(req) {
   if (url.origin !== self.location.origin) {
     const host = url.hostname.toLowerCase();
     if (AUTH_BYPASS_HOSTS.some((h) => host === h || host.endsWith('.' + h))) return true;
-    // Never cache arbitrary cross-origin auth/CDN requests
     return true;
   }
   return false;
@@ -54,7 +55,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
-  self.skipWaiting();
+  // Wait for user tap on "New update available — Tap to refresh" banner via SKIP_WAITING message
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -83,29 +90,19 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(async () => {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        if (req.mode === 'navigate' || (req.headers.get('Accept') || '').includes('text/html')) {
+          const fallback = await caches.match('./offline.html');
+          if (fallback) return fallback;
+        }
+        return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+      })
   );
 });
 
-// Web Push & Study Reminder Notification Handler
-self.addEventListener('push', (event) => {
-  let payload = {};
-  if (event.data) {
-    try { payload = event.data.json(); }
-    catch (_) { payload = { body: event.data.text() }; }
-  }
-  const title = payload.title || 'DimagRush Study Reminder';
-  const options = {
-    body: payload.body || 'Time for a quick 5-minute quiz to keep your streak alive!',
-    icon: './icon-192.png',
-    badge: './icon-192.png',
-    tag: payload.tag || 'dimagrush-study-reminder',
-    renotify: false,
-    data: { url: payload.url || './' }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
+// Keep notification click routing clean (unbuilt VAPID push stub removed in Stage 5)
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || './';

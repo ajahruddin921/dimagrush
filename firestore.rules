@@ -1,11 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
+  // Assumed Data Model: appConfig, users (+ Stage 4 subcollections: mistakes, plannerTasks, formulaBookmarks),
+  // privateProfiles (owner PII), publicProfiles (leaderboard, no private plan expiry/limit),
+  // upgradeRequests, utrClaims (atomic one-time UTR replay guard), usernames,
+  // posts (+ reactions, comments, reports), aiExplanationCache (admin/server-write only).
   // Helpers (<=7 args, no ternary, no let)
   function si(){return request.auth!=null;}
   function own(u){return si()&&request.auth.uid==u;}
   function tokEm(){return ('email' in request.auth.token)&&request.auth.token.email is string;}
-  function adm(){return si()&&tokEm()&&('email_verified' in request.auth.token)&&request.auth.token.email_verified==true&&request.auth.token.email.lower()=='ajjubhaibhonu@gmail.com';}
+  function tokEmV(){return tokEm()&&('email_verified' in request.auth.token)&&request.auth.token.email_verified==true;}
+  function adm(){return si()&&tokEmV()&&request.auth.token.email.lower()=='ajjubhaibhonu@gmail.com';}
   function nb(){return si()&&(!exists(/databases/$(database)/documents/users/$(request.auth.uid))||get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banned',false)!=true);}
   function sOk(v,m){return v is string&&v.size()<=m;}
   function sNe(v,m){return v is string&&v.size()>=1&&v.size()<=m;}
@@ -31,7 +36,7 @@ service cloud.firestore {
   function uKeys(){return ['dimagrush_v2','dimagrush_medium','email','displayName','photoURL','aiUsageCount','lastAiUsageDate','monthlyAiUsageCount','lastAiUsageMonth','updatedAt','pushSubscription','studyRemindersEnabled','welcomeEmailSent','welcomeEmailSentAt'];}
   function uAt(v){return v is timestamp&&v==request.time;}
   function uWe(n,o){return (o.get('welcomeEmailSent',false)!=true||n.get('welcomeEmailSent',false)==true)&&((!('welcomeEmailSentAt' in o)&&uAt(n.get('welcomeEmailSentAt',request.time)))||('welcomeEmailSentAt' in o&&n.get('welcomeEmailSentAt',null)==o.welcomeEmailSentAt));}
-  function uCmn(d){return sM(d,'email',120)&&sM(d,'displayName',60)&&img(d.get('photoURL',''))&&d.get('dimagrush_medium','en') in ['en','hi']&&(d.get('pushSubscription',null)==null||sOk(d.get('pushSubscription',''),4000))&&d.get('studyRemindersEnabled',false) is bool&&d.get('welcomeEmailSent',false) is bool&&(!('dimagrush_v2' in d)||d.dimagrush_v2 is map)&&d.updatedAt==request.time;}
+  function uCmn(d){return sM(d,'email',120)&&sM(d,'displayName',60)&&img(d.get('photoURL',''))&&d.get('dimagrush_medium','en') in ['en','hi']&&(d.get('pushSubscription',null)==null||sOk(d.get('pushSubscription',''),4000))&&d.get('studyRemindersEnabled',false) is bool&&d.get('welcomeEmailSent',false) is bool&&(!('dimagrush_v2' in d)||(d.dimagrush_v2 is map&&d.dimagrush_v2.size()<=45))&&d.updatedAt==request.time;}
   function uCr(d){
    return d.keys().hasOnly(uKeys().concat(['plan','planTier','role','isAdmin','isPro','unlimited','unlimitedCredits','monthlyAiLimit','planExpiresAt','banned']))
     &&d.get('plan','free')=='free'&&d.get('planTier','free')=='free'&&d.get('role','user')=='user'
@@ -51,9 +56,11 @@ service cloud.firestore {
   }
   // Profiles & Upgrades
   function pvOk(d){return d.keys().hasOnly(['mobile','email','dob','classGrade','targetExam','schoolCoaching','bio','updatedAt'])&&sM(d,'mobile',20)&&sM(d,'email',120)&&sM(d,'dob',16)&&sM(d,'classGrade',40)&&sM(d,'targetExam',50)&&sM(d,'schoolCoaching',100)&&sM(d,'bio',200)&&d.updatedAt==request.time;}
-  function pbOk(d,u){return d.uid==u&&d.keys().hasOnly(['uid','displayName','username','photoURL','dailyXP','lastDailyKey','weeklyXP','lastWeeklyKey','monthlyXP','lastMonthlyKey','totalXP','streak','lastActiveDate','plan','planTier','monthlyAiLimit','planExpiresAt','role','updatedAt'])&&sNe(d.displayName,60)&&img(d.get('photoURL',''))&&(d.get('username','')==''||unV(d.username))&&sM(d,'lastDailyKey',16)&&sM(d,'lastWeeklyKey',16)&&sM(d,'lastMonthlyKey',16)&&sM(d,'lastActiveDate',16)&&xp(d.get('dailyXP',0))&&xp(d.get('weeklyXP',0))&&xp(d.get('monthlyXP',0))&&xp(d.get('totalXP',0))&&d.get('streak',0) is number&&d.get('streak',0)>=0&&d.get('streak',0)<=10000&&d.updatedAt==request.time;}
+  function pbOk(d,u){return d.uid==u&&d.keys().hasOnly(['uid','displayName','username','photoURL','dailyXP','lastDailyKey','weeklyXP','lastWeeklyKey','monthlyXP','lastMonthlyKey','totalXP','streak','lastActiveDate','plan','planTier','role','updatedAt'])&&sNe(d.displayName,60)&&img(d.get('photoURL',''))&&(d.get('username','')==''||(unV(d.username)&&existsAfter(/databases/$(database)/documents/usernames/$(d.username))&&getAfter(/databases/$(database)/documents/usernames/$(d.username)).data.uid==u))&&sM(d,'lastDailyKey',16)&&sM(d,'lastWeeklyKey',16)&&sM(d,'lastMonthlyKey',16)&&sM(d,'lastActiveDate',16)&&xp(d.get('dailyXP',0))&&xp(d.get('weeklyXP',0))&&xp(d.get('monthlyXP',0))&&xp(d.get('totalXP',0))&&d.get('streak',0) is number&&d.get('streak',0)>=0&&d.get('streak',0)<=10000&&d.updatedAt==request.time;}
+  function pbXpOk(n,o,k,lk){return n.get(k,0)>=0&&((n.get(lk,'')==o.get(lk,'')&&n.get(k,0)>=o.get(k,0)&&n.get(k,0)-o.get(k,0)<=5000)||(n.get(lk,'')!=o.get(lk,'')&&n.get(k,0)<=5000));}
+  function pbStep(n,o){return pbXpOk(n,o,'dailyXP','lastDailyKey')&&pbXpOk(n,o,'weeklyXP','lastWeeklyKey')&&pbXpOk(n,o,'monthlyXP','lastMonthlyKey')&&n.get('totalXP',0)>=o.get('totalXP',0)&&n.get('totalXP',0)-o.get('totalXP',0)<=5000&&n.get('streak',0)<=o.get('streak',0)+1;}
   function ugT(d){return d.amount is int&&d.durationDays is int&&d.monthlyAiLimit is int&&((d.planTier=='monthly'&&d.amount==49&&d.durationDays==30&&d.monthlyAiLimit==150)||(d.planTier=='quarterly'&&d.amount==99&&d.durationDays==90&&d.monthlyAiLimit==150)||(d.planTier=='halfyearly'&&d.amount==149&&d.durationDays==180&&d.monthlyAiLimit==250)||(d.planTier=='yearly'&&d.amount==249&&d.durationDays==365&&d.monthlyAiLimit==500));}
-  function ugOk(d){return d.keys().hasOnly(['uid','displayName','username','email','planTier','planLabel','amount','durationDays','monthlyAiLimit','utr','upiId','status','createdAt'])&&d.uid==request.auth.uid&&d.status=='pending'&&ugT(d)&&d.upiId=='7307475143-2@ibl'&&d.utr is string&&d.utr.matches('^[A-Za-z0-9_-]{8,40}$')&&sOk(d.displayName,60)&&sOk(d.username,20)&&sOk(d.email,120)&&sOk(d.planLabel,40)&&((tokEm()&&d.email==request.auth.token.email)||(!tokEm()&&d.email==''))&&d.createdAt==request.time;}
+  function ugOk(d){return d.keys().hasOnly(['uid','displayName','username','email','planTier','planLabel','amount','durationDays','monthlyAiLimit','utr','upiId','status','createdAt'])&&d.uid==request.auth.uid&&d.status=='pending'&&ugT(d)&&d.upiId=='7307475143-2@ibl'&&d.utr is string&&d.utr.matches('^[A-Za-z0-9_-]{8,40}$')&&sOk(d.displayName,60)&&sOk(d.username,20)&&sOk(d.email,120)&&tokEmV()&&d.email==request.auth.token.email&&sOk(d.planLabel,40)&&d.createdAt==request.time;}
   function unOk(d,u){return d.keys().hasOnly(['uid','username','updatedAt'])&&d.uid==request.auth.uid&&d.username==u&&d.updatedAt==request.time;}
   // Community
   function authOk(d){return d.authorUid==request.auth.uid&&sM(d,'authorName',60)&&sM(d,'authorUsername',20)&&img(d.get('authorPhoto',''));}
@@ -70,9 +77,13 @@ service cloud.firestore {
   }
   function rxW(d,u,pid,ot){return own(u)&&nb()&&rxD(d,u)&&exists(/databases/$(database)/documents/posts/$(pid))&&existsAfter(/databases/$(database)/documents/posts/$(pid))&&rxT(getAfter(/databases/$(database)/documents/posts/$(pid)).data.get('reactionCounts',{}),get(/databases/$(database)/documents/posts/$(pid)).data.get('reactionCounts',{}),ot,d.type);}
   function pCr(d){return d.keys().hasOnly(['authorUid','authorName','authorUsername','authorPhoto','text','imageURL','reactionCounts','commentCount','reportCount','createdAt'])&&authOk(d)&&sNe(d.text,300)&&img(d.get('imageURL',''))&&rx0(d.get('reactionCounts',{}))&&d.get('commentCount',0)==0&&d.get('reportCount',0)==0&&d.createdAt==request.time;}
+  // NOTE: commentCount allows only strict +1/-1 non-negative integer deltas by non-banned signed-in users.
+  // Because comments/{commentId} uses random auto-IDs, Firestore rules on posts/{postId} cannot reference
+  // the unknown commentId via existsAfter()/getAfter(); exact atomic per-comment counter enforcement
+  // requires a server-side Cloud Function/Worker trigger when deployed.
   function pUp(pid,n,o,a){
    return a.hasOnly(['reactionCounts','commentCount','reportCount'])
-    &&(!a.hasAny(['commentCount'])||(nnI(n.commentCount)&&n.commentCount>=o.get('commentCount',0)-1&&n.commentCount<=o.get('commentCount',0)+1))
+    &&(!a.hasAny(['commentCount'])||(nnI(n.commentCount)&&(n.commentCount==o.get('commentCount',0)+1||n.commentCount==o.get('commentCount',0)-1)))
     &&(!a.hasAny(['reportCount'])||(request.auth.uid!=o.authorUid&&n.reportCount is int&&n.reportCount==o.get('reportCount',0)+1&&!exists(/databases/$(database)/documents/posts/$(pid)/reports/$(request.auth.uid))&&existsAfter(/databases/$(database)/documents/posts/$(pid)/reports/$(request.auth.uid))))
     &&(!a.hasAny(['reactionCounts'])||rxU(pid,n.reactionCounts,o.get('reactionCounts',{})));
   }
@@ -112,7 +123,8 @@ service cloud.firestore {
    allow read: if own(uid)||adm();
    allow create: if adm()||(own(uid)&&uCr(request.resource.data));
    allow update: if adm()||(own(uid)&&uUp(request.resource.data,resource.data));
-   allow delete: if adm()||(own(uid)&&nb());
+   // Owner account deletion executes cleanly via admin/deletion pipeline to prevent delete-and-recreate reset of daily AI quotas and welcomeEmailSent.
+   allow delete: if adm();
    // 1b. Stage 4 owner-only subcollections
    match /mistakes/{mistakeId} {
     allow read, delete: if own(uid)||adm();
@@ -135,14 +147,20 @@ service cloud.firestore {
   // 3. Public profiles
   match /publicProfiles/{uid} {
    allow read: if true;
-   allow create: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&request.resource.data.get('plan','free')=='free'&&request.resource.data.get('planTier','free')=='free'&&request.resource.data.get('monthlyAiLimit',0)==0&&request.resource.data.get('planExpiresAt',null)==null&&request.resource.data.get('role','user')=='user');
-   allow update: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&eqF(request.resource.data,resource.data,'plan','free')&&eqF(request.resource.data,resource.data,'planTier','free')&&eqF(request.resource.data,resource.data,'monthlyAiLimit',0)&&eqF(request.resource.data,resource.data,'planExpiresAt',null)&&eqF(request.resource.data,resource.data,'role','user'));
+   allow create: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&request.resource.data.get('plan','free')=='free'&&request.resource.data.get('planTier','free')=='free'&&request.resource.data.get('role','user')=='user');
+   allow update: if adm()||(own(uid)&&nb()&&pbOk(request.resource.data,uid)&&pbStep(request.resource.data,resource.data)&&eqF(request.resource.data,resource.data,'plan','free')&&eqF(request.resource.data,resource.data,'planTier','free')&&eqF(request.resource.data,resource.data,'role','user'));
    allow delete: if adm()||(own(uid)&&nb());
   }
   // 3b. Upgrade requests
   match /upgradeRequests/{reqId} {
    allow create: if si()&&nb()&&ugOk(request.resource.data);
    allow read: if adm()||(si()&&resource.data.uid==request.auth.uid);
+   allow update, delete: if adm();
+  }
+  // 3c. Atomic UTR replay guard (one-time claim per UTR)
+  match /utrClaims/{utr} {
+   allow read: if adm();
+   allow create: if si()&&nb()&&tokEmV()&&utr.matches('^[A-Za-z0-9_-]{8,40}$')&&!exists(/databases/$(database)/documents/utrClaims/$(utr))&&request.resource.data.keys().hasOnly(['uid','createdAt'])&&request.resource.data.uid==request.auth.uid&&request.resource.data.createdAt==request.time;
    allow update, delete: if adm();
   }
   // 4. Usernames
@@ -179,11 +197,10 @@ service cloud.firestore {
   // CollectionGroup admin moderation
   match /{path=**}/reports/{docId} { allow read, delete: if adm(); }
   match /{path=**}/comments/{docId} { allow read, delete: if adm(); }
-  // 6. AI explanation cache
+  // 6. AI explanation cache (read-only for signed-in students; admin/server writes only to prevent client cache poisoning)
   match /aiExplanationCache/{docId} {
-   allow read: if true;
-   allow create: if si()&&nb()&&docId.matches('^[a-z0-9_-]{8,140}$')&&request.resource.data.keys().hasOnly(['explanation','language','createdAt'])&&sNe(request.resource.data.explanation,8000)&&request.resource.data.language in ['hinglish','english']&&request.resource.data.createdAt==request.time;
-   allow update: if false;
+   allow read: if si();
+   allow create, update: if adm()&&docId.matches('^[a-z0-9_-]{8,140}$')&&request.resource.data.keys().hasOnly(['explanation','language','createdAt'])&&sNe(request.resource.data.explanation,8000)&&request.resource.data.language in ['hinglish','english']&&request.resource.data.createdAt==request.time;
    allow delete: if adm();
   }
   // Default deny

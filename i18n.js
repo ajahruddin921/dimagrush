@@ -217,6 +217,12 @@
       'fml.bookmarked': 'Saved',
       'fml.emptyTitle': 'No formulas match your filter',
       'fml.emptySub': 'Try clearing the search box or switching subject filter.',
+      // Stage 5: PWA offline/update UX, Community Guidelines & DPDP notice
+      'pwa.offlineBanner': 'You’re offline — cached quizzes & formulas still work. AI Tutor & Photo Doubt require internet.',
+      'pwa.updateReady': 'New update available',
+      'pwa.tapRefresh': 'Tap to refresh',
+      'comm.guidelines': 'Community Guidelines: Keep posts educational & respectful. Never share phone numbers, emails, school IDs, exam leaks, or spam. No unrestricted private messaging.',
+      'dpdp.onbNotice': 'Privacy & Under-18 Notice: No phone number, school name, or DOB is required. Students under 18 should use DimagRush with parent/guardian awareness.',
 
       // Common actions & states
       'common.retry': 'Retry',
@@ -675,6 +681,11 @@
       'fml.bookmarked': 'सहेजे गए',
       'fml.emptyTitle': 'कोई सूत्र नहीं मिला',
       'fml.emptySub': 'खोज शब्द साफ़ करें या दूसरा विषय चुनें।',
+      'pwa.offlineBanner': 'आप ऑफ़लाइन हैं — सहेजे गए क्विज़ और सूत्र काम करते हैं। AI ट्यूटर और फ़ोटो डाउट के लिए इंटरनेट आवश्यक है।',
+      'pwa.updateReady': 'नया अपडेट उपलब्ध है',
+      'pwa.tapRefresh': 'रीफ़्रेश करें',
+      'comm.guidelines': 'समुदाय नियम: केवल पढ़ाई से जुड़ी और सम्मानजनक पोस्ट लिखें। फ़ोन नंबर, ईमेल, स्कूल आईडी, लीक या स्पैम साझा न करें।',
+      'dpdp.onbNotice': 'गोपनीयता व 18 वर्ष से कम सूचना: फ़ोन नंबर, स्कूल नाम या जन्मतिथि आवश्यक नहीं है। नाबालिग छात्र माता-पिता/अभिभावक की जानकारी में उपयोग करें।',
 
       // Common actions & states
       'common.retry': 'पुनः प्रयास करें',
@@ -1133,6 +1144,11 @@
       'fml.bookmarked': '저장됨',
       'fml.emptyTitle': '일치하는 공식이 없습니다',
       'fml.emptySub': '검색어를 지우거나 다른 과목을 선택해 보세요.',
+      'pwa.offlineBanner': '오프라인 상태입니다 — 저장된 퀴즈와 공식은 작동합니다. AI 튜터와 사진 풀이에는 인터넷이 필요합니다.',
+      'pwa.updateReady': '새 업데이트가 있습니다',
+      'pwa.tapRefresh': '새로고침',
+      'comm.guidelines': '커뮤니티 가이드: 학습 관련의 존중하는 게시물만 작성해 주세요. 전화번호, 이메일, 학교 ID, 유출, 스팸을 공유하지 마세요.',
+      'dpdp.onbNotice': '개인정보 및 만 18세 미만 안내: 전화번호, 학교명, 생년월일은 필수가 아닙니다. 만 18세 미만 학생은 보호자 동의 하에 이용해 주세요.',
 
       // Common actions & states
       'common.retry': '다시 시도',
