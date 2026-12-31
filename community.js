@@ -13,6 +13,15 @@
     { key: 'clap', emoji: '👏', label: 'Clap' }
   ];
   const REACTION_MAP = Object.fromEntries(REACTIONS.map(r => [r.key, r]));
+  const ui = () => window.DimagRushUI || null;
+  const tr = (key, fallback, vars) => (window.DimagRushI18n && window.DimagRushI18n.t)
+    ? window.DimagRushI18n.t(key, vars, fallback)
+    : fallback;
+  const safeErr = (err, context, fallbackKey) => {
+    const u = ui();
+    if (u && u.friendlyError) return u.friendlyError(err, { context, fallbackKey });
+    return tr(fallbackKey || 'err.generic', 'We could not complete that right now. Please check your connection and try again.');
+  };
 
   /* --------------------------------------------------------------------------
      Global Policy / Status Toast
@@ -217,10 +226,10 @@
     const save = typeof window.__getDimagRushSave === 'function' ? window.__getDimagRushSave() : {};
     const b = api.normalizeXpBuckets ? api.normalizeXpBuckets(save || {}) : { dailyXP: 0, weeklyXP: 0, monthlyXP: 0, totalXP: save?.xp || 0 };
     el.innerHTML = `
-      <div class="lb-xp-pill"><span>Today</span><strong class="tabular">${b.dailyXP}</strong></div>
-      <div class="lb-xp-pill"><span>Week</span><strong class="tabular">${b.weeklyXP}</strong></div>
-      <div class="lb-xp-pill"><span>Month</span><strong class="tabular">${b.monthlyXP}</strong></div>
-      <div class="lb-xp-pill is-total"><span>Total</span><strong class="tabular">${b.totalXP}</strong></div>
+      <div class="lb-xp-pill"><span>${esc(tr('hub.today', 'Today'))}</span><strong class="tabular">${b.dailyXP}</strong></div>
+      <div class="lb-xp-pill"><span>${esc(tr('hub.week', 'Week'))}</span><strong class="tabular">${b.weeklyXP}</strong></div>
+      <div class="lb-xp-pill"><span>${esc(tr('hub.month', 'Month'))}</span><strong class="tabular">${b.monthlyXP}</strong></div>
+      <div class="lb-xp-pill is-total"><span>${esc(tr('hub.total', 'Total'))}</span><strong class="tabular">${b.totalXP}</strong></div>
     `;
   }
 
@@ -240,16 +249,24 @@
 
     if (!rows.length) {
       podiumEl.innerHTML = '';
-      const label = bucket === 'daily' ? 'today' : bucket === 'weekly' ? 'this week' : 'this month';
-      listEl.innerHTML = `<div class="empty-state">
-        <div class="empty-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-trophy"/></svg></div>
-        <div class="empty-title">No rankings yet for ${esc(label)}</div>
-        <div class="empty-sub">${fb().getCurrentUser && fb().getCurrentUser()
-          ? 'Finish a quiz or daily opener to claim the #1 spot!'
-          : 'Sign in and earn XP to appear on the live leaderboard.'}</div>
-      </div>`;
+      const period = bucket === 'daily'
+        ? tr('hub.periodToday', 'today')
+        : bucket === 'weekly'
+          ? tr('hub.periodWeek', 'this week')
+          : tr('hub.periodMonth', 'this month');
+      const title = tr('hub.noRankings', `No rankings yet for ${period}`, { period });
+      const message = (fb().getCurrentUser && fb().getCurrentUser())
+        ? tr('hub.noRankingsSignedIn', 'Finish a quiz or daily opener to claim the #1 spot!')
+        : tr('hub.noRankingsGuest', 'Sign in and earn XP to appear on the live leaderboard.');
+      if (ui()?.renderState) {
+        ui().renderState(listEl, 'empty', { icon: 'i-trophy', title, message });
+      } else {
+        listEl.innerHTML = `<div class="empty-state"><div class="empty-title">${esc(title)}</div><div class="empty-sub">${esc(message)}</div></div>`;
+      }
       return;
     }
+
+    if (ui()?.renderState) ui().renderState(listEl, 'success');
 
     const me = fb().getCurrentUser ? fb().getCurrentUser() : null;
     const myUid = me?.uid || '';
@@ -270,7 +287,7 @@
         <span class="lb-pod-crown">${rank === 1 ? '👑' : rank === 2 ? '🥈' : '🥉'}</span>
         ${avatarHtml(u.photoURL, u.displayName, `lb-pod-avatar ${ringCls}`.trim())}
         <div class="lb-pod-name tier-name-wrap"><span>${esc(u.displayName)}</span>${badge}</div>
-        <div class="lb-pod-user">${u.username ? '@' + esc(u.username) : 'Learner'}</div>
+        <div class="lb-pod-user">${u.username ? '@' + esc(u.username) : esc(tr('hub.learner', 'Learner'))}</div>
         <div class="lb-pod-xp tabular">${u.xp.toLocaleString()} XP</div>
         <div class="lb-pod-streak tabular">🔥 ${u.streak}</div>
       </button>`;
@@ -287,8 +304,8 @@
         <span class="lb-rank tabular ${rank <= 3 ? 'is-top' : ''}">#${rank}</span>
         ${avatarHtml(u.photoURL, u.displayName, `lb-avatar ${ringCls}`.trim())}
         <div class="lb-info">
-          <div class="lb-name tier-name-wrap"><span>${esc(u.displayName)}</span>${badge}${isMe ? ' <span class="you-tag">You</span>' : ''}</div>
-          <div class="lb-username">${u.username ? '@' + esc(u.username) : 'Learner'}</div>
+          <div class="lb-name tier-name-wrap"><span>${esc(u.displayName)}</span>${badge}${isMe ? ` <span class="you-tag">${esc(tr('hub.you', 'You'))}</span>` : ''}</div>
+          <div class="lb-username">${u.username ? '@' + esc(u.username) : esc(tr('hub.learner', 'Learner'))}</div>
         </div>
         <div class="lb-stats">
           <span class="lb-xp tabular">${u.xp.toLocaleString()} XP</span>
@@ -325,10 +342,10 @@
     const resetNote = document.getElementById('lbResetNote');
     if (resetNote) {
       resetNote.textContent = bucket === 'daily'
-        ? 'Resets daily at midnight · Outdated scores show as 0 XP'
+        ? tr('hub.resetDaily', 'Resets daily at midnight · Outdated scores show as 0 XP')
         : bucket === 'weekly'
-          ? 'Resets every Monday (ISO Week) · Lifetime Total XP unaffected'
-          : 'Resets on the 1st of every month · Lifetime Total XP unaffected';
+          ? tr('hub.resetWeekly', 'Resets every Monday (ISO Week) · Lifetime Total XP unaffected')
+          : tr('hub.resetMonthly', 'Resets on the 1st of every month · Lifetime Total XP unaffected');
     }
 
     const listEl = document.getElementById('lbList');
@@ -347,15 +364,16 @@
       lbCache[bucket] = { rows, ts: Date.now() };
       renderLeaderboardRows(rows, bucket);
     } catch (err) {
-      console.warn('Leaderboard fetch failed:', err?.code || err?.message);
       const podiumEl = document.getElementById('lbPodium');
       if (podiumEl) podiumEl.innerHTML = '';
-      if (listEl) {
-        listEl.innerHTML = `<div class="empty-state">
-          <div class="empty-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-refresh"/></svg></div>
-          <div class="empty-title">Could not load leaderboard</div>
-          <div class="empty-sub">Please check your internet connection and tap Refresh.</div>
-        </div>`;
+      if (listEl && ui()?.renderState) {
+        ui().renderState(listEl, 'error', {
+          title: tr('hub.lbError', 'Could not load leaderboard'),
+          error: err,
+          context: 'leaderboard',
+          fallbackKey: 'err.loadLeaderboard',
+          onRetry: () => loadLeaderboard(bucket, true)
+        });
       }
     }
   }
@@ -649,7 +667,7 @@
           showToast('Comment posted!', 'ok');
           renderPostsFeed();
         } catch (err) {
-          showToast(err?.message || 'Could not post comment.', 'error');
+          showToast(safeErr(err, 'community.comment.create', 'err.commentCreate'), 'error');
           if (btn) btn.disabled = false;
         }
       });
@@ -668,7 +686,7 @@
           showToast('Comment deleted.', 'info');
           renderPostsFeed();
         } catch (err) {
-          showToast(err?.message || 'Could not delete comment.', 'error');
+          showToast(safeErr(err, 'community.comment.delete', 'err.deleteItem'), 'error');
         }
       });
     });
@@ -683,7 +701,7 @@
           showToast('Post deleted.', 'info');
           renderPostsFeed();
         } catch (err) {
-          showToast(err?.message || 'Could not delete post.', 'error');
+          showToast(safeErr(err, 'community.post.delete', 'err.deleteItem'), 'error');
         }
       });
     });
@@ -717,7 +735,7 @@
       if (post) post.reactionCounts = res.reactionCounts;
       renderPostsFeed();
     } catch (err) {
-      showToast(err?.message || 'Could not save reaction.', 'error');
+      showToast(safeErr(err, 'community.reaction', 'err.reaction'), 'error');
     }
   }
 
@@ -739,7 +757,15 @@
     loadingMorePosts = false;
     const moreWrap = document.getElementById('commLoadMoreWrap');
     if (moreWrap) moreWrap.classList.add('hidden');
-    renderFeedSkeleton(3);
+    if (box && ui()?.renderState) {
+      ui().renderState(box, 'loading', {
+        variant: 'card',
+        count: 3,
+        message: tr('hub.feedLoading', 'Loading community posts...')
+      });
+    } else {
+      renderFeedSkeleton(3);
+    }
     try {
       let batch = [];
       if (api.fetchPostsPage) {
@@ -763,13 +789,14 @@
       }
       renderPostsFeed();
     } catch (err) {
-      console.warn('Community fetch failed:', err?.code || err?.message);
-      if (box) {
-        box.innerHTML = `<div class="empty-state">
-          <div class="empty-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-refresh"/></svg></div>
-          <div class="empty-title">Could not load Community feed</div>
-          <div class="empty-sub">Please check your internet connection and tap Refresh.</div>
-        </div>`;
+      if (box && ui()?.renderState) {
+        ui().renderState(box, 'error', {
+          title: tr('hub.feedError', 'Could not load Community feed'),
+          error: err,
+          context: 'community.feed',
+          fallbackKey: 'err.loadCommunity',
+          onRetry: () => loadCommunityFeed(true)
+        });
       }
     }
   }
@@ -1121,7 +1148,7 @@
         if (activeHubTab === 'leaderboard') loadLeaderboard(activeLbBucket, true);
       } catch (err) {
         msgEl.className = 'auth-msg is-err';
-        msgEl.textContent = err?.message || 'Could not save profile.';
+        msgEl.textContent = safeErr(err, 'profile.save', 'err.saveProfile');
         msgEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -1146,7 +1173,7 @@
         document.getElementById('reportModal')?.classList.add('hidden');
         reportingPostId = null;
       } catch (err) {
-        showToast(err?.message || 'Could not submit report.', 'error');
+        showToast(safeErr(err, 'community.report', 'err.report'), 'error');
       } finally {
         btn.disabled = false;
       }
@@ -1171,6 +1198,22 @@
     // Home sidebar quick shortcut buttons
     document.getElementById('deskOpenHubBtn')?.addEventListener('click', () => window.DimagRushOpenHub('leaderboard'));
     document.getElementById('deskOpenCommBtn')?.addEventListener('click', () => window.DimagRushOpenHub('community'));
+
+    if (window.DimagRushI18n && window.DimagRushI18n.onChange) {
+      window.DimagRushI18n.onChange(() => {
+        renderMyXpSummary();
+        if (lbCache[activeLbBucket]) renderLeaderboardRows(lbCache[activeLbBucket].rows, activeLbBucket);
+        const resetNote = document.getElementById('lbResetNote');
+        if (resetNote) {
+          resetNote.textContent = activeLbBucket === 'daily'
+            ? tr('hub.resetDaily', 'Resets daily at midnight · Outdated scores show as 0 XP')
+            : activeLbBucket === 'weekly'
+              ? tr('hub.resetWeekly', 'Resets every Monday (ISO Week) · Lifetime Total XP unaffected')
+              : tr('hub.resetMonthly', 'Resets on the 1st of every month · Lifetime Total XP unaffected');
+        }
+        renderPostsFeed();
+      });
+    }
   }
 
   window.__dimagRushOnHubShown = () => {

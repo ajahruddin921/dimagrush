@@ -9,6 +9,10 @@
   const fb = () => window.DimagRushFirebase || { isAvailable: false, isAdminUser: () => false };
   const toast = (m, t = 'info') => window.DimagRushToast ? window.DimagRushToast(m, t) : console.log(m);
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const ui = () => window.DimagRushUI || null;
+  const tr = (key, fallback, vars) => (window.DimagRushI18n && window.DimagRushI18n.t)
+    ? window.DimagRushI18n.t(key, vars, fallback)
+    : fallback;
 
   let adminUsers = [];
   let adminReported = [];
@@ -172,9 +176,14 @@
     );
 
     if (!filtered.length) {
-      box.innerHTML = `<div class="empty-state"><div class="empty-title">No matching users</div></div>`;
+      if (ui()?.renderState) {
+        ui().renderState(box, 'empty', { icon: 'i-users', title: tr('adm.noUsers', 'No matching users'), message: '' });
+      } else {
+        box.innerHTML = `<div class="empty-state"><div class="empty-title">${esc(tr('adm.noUsers', 'No matching users'))}</div></div>`;
+      }
       return;
     }
+    if (ui()?.renderState) ui().renderState(box, 'success');
 
     box.innerHTML = filtered.map(u => {
       const init = (String(u.displayName || 'L').charAt(0) || 'L').toUpperCase();
@@ -279,12 +288,18 @@
     const box = document.getElementById('adminModList');
     if (!box) return;
     if (!adminReported.length) {
-      box.innerHTML = `<div class="empty-state">
-        <div class="empty-title">Moderation queue is clear</div>
-        <div class="empty-sub">No reported community posts need review right now.</div>
-      </div>`;
+      if (ui()?.renderState) {
+        ui().renderState(box, 'empty', {
+          icon: 'i-shield',
+          title: tr('adm.modClear', 'Moderation queue is clear'),
+          message: tr('adm.modClearSub', 'No reported community posts need review right now.')
+        });
+      } else {
+        box.innerHTML = `<div class="empty-state"><div class="empty-title">${esc(tr('adm.modClear', 'Moderation queue is clear'))}</div><div class="empty-sub">${esc(tr('adm.modClearSub', 'No reported community posts need review right now.'))}</div></div>`;
+      }
       return;
     }
+    if (ui()?.renderState) ui().renderState(box, 'success');
 
     box.innerHTML = adminReported.map(p => {
       const open = expandedPostDetails.has(p.id);
@@ -409,12 +424,18 @@
     const box = document.getElementById('adminUpgradesList');
     if (!box) return;
     if (!adminUpgradeReqs.length) {
-      box.innerHTML = `<div class="empty-state">
-        <div class="empty-title">No upgrade requests yet</div>
-        <div class="empty-sub">When students submit UPI payment UTRs for Pro plans, they will appear here for 1-click approval.</div>
-      </div>`;
+      if (ui()?.renderState) {
+        ui().renderState(box, 'empty', {
+          icon: 'i-crown',
+          title: tr('adm.noUpgrades', 'No upgrade requests yet'),
+          message: tr('adm.noUpgradesSub', 'When students submit UPI payment UTRs for Pro plans, they will appear here for 1-click approval.')
+        });
+      } else {
+        box.innerHTML = `<div class="empty-state"><div class="empty-title">${esc(tr('adm.noUpgrades', 'No upgrade requests yet'))}</div><div class="empty-sub">${esc(tr('adm.noUpgradesSub', 'When students submit UPI payment UTRs for Pro plans, they will appear here for 1-click approval.'))}</div></div>`;
+      }
       return;
     }
+    if (ui()?.renderState) ui().renderState(box, 'success');
     const plans = fb().PRO_PLANS || {};
     box.innerHTML = adminUpgradeReqs.map(r => {
       const meta = plans[r.planTier] || { label: r.planLabel || r.planTier, price: r.amount || 0, days: r.durationDays || 30, monthlyAiLimit: r.monthlyAiLimit || 150 };
@@ -506,17 +527,12 @@
       return;
     }
     const uBox = document.getElementById('adminUsersList');
-    if (uBox) {
-      uBox.innerHTML = Array.from({ length: 5 }).map(() => `
-        <div class="skel-row" aria-hidden="true">
-          <div class="skel skel-circle"></div>
-          <div class="skel-col">
-            <div class="skel skel-line is-w45"></div>
-            <div class="skel skel-line is-w70 is-sm"></div>
-          </div>
-          <div class="skel skel-pill"></div>
-        </div>
-      `).join('');
+    if (uBox && ui()?.renderState) {
+      ui().renderState(uBox, 'loading', {
+        variant: 'row',
+        count: 5,
+        message: tr('adm.loading', 'Loading admin overview...')
+      });
     }
     renderAdminErrorBanner([]);
     try {
@@ -536,14 +552,22 @@
       if (data.errors && data.errors.length) {
         const who = `Signed in as ${data.adminEmail || 'unknown'} (emailVerified: ${data.emailVerified ? 'true' : 'false'}).`;
         renderAdminErrorBanner(data.errors, who);
-        toast(`Admin query failed on: ${data.errors.map(e => e.collection).join(', ')}`, 'error');
+        toast(tr('err.adminLoad', 'Some admin data could not be loaded. Check permissions or tap Retry.'), 'error');
       }
     } catch (err) {
       console.error('[Admin] Overview load failed:', err);
-      const msg = err?.message || 'Admin load failed.';
-      renderAdminErrorBanner([{ collection: 'overview', code: err?.code || 'error', message: msg }]);
-      toast(msg, 'error');
-      if (uBox) uBox.innerHTML = `<div class="empty-state"><div class="empty-title">Could not load admin data</div><div class="empty-sub">${esc(msg)}</div></div>`;
+      const safeMsg = ui()?.friendlyError
+        ? ui().friendlyError(err, { context: 'admin.overview', fallbackKey: 'err.adminLoad' })
+        : tr('err.adminLoad', 'Some admin data could not be loaded. Check permissions or tap Retry.');
+      renderAdminErrorBanner([{ collection: 'overview', code: err?.code || 'error', message: err?.message || 'load_failed' }]);
+      toast(safeMsg, 'error');
+      if (uBox && ui()?.renderState) {
+        ui().renderState(uBox, 'error', {
+          title: tr('adm.loadFailed', 'Could not load admin data'),
+          message: safeMsg,
+          onRetry: () => loadAdminDashboard()
+        });
+      }
     }
   }
 
@@ -614,6 +638,15 @@
     loadAdminDashboard();
     loadGlobalAnnouncement();
   };
+
+  if (window.DimagRushI18n?.onChange) {
+    window.DimagRushI18n.onChange(() => {
+      if (document.getElementById('adminView')?.classList.contains('hidden')) return;
+      if (typeof renderUsersList === 'function') renderUsersList();
+      if (typeof renderModerationQueue === 'function') renderModerationQueue();
+      if (typeof renderUpgradeRequests === 'function') renderUpgradeRequests();
+    });
+  }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

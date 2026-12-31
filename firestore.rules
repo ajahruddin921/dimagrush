@@ -28,23 +28,26 @@ service cloud.firestore {
   function moSt(nm,om){return nm==om||(moOk(nm)&&nm>=om);}
   // Users
   function mLim(d,c){return (d.get('plan','free')!='free'&&d.get('monthlyAiLimit',0)>0&&c<=d.get('monthlyAiLimit',0))||(d.get('monthlyAiLimit',0)==0&&d.get('plan','free')=='pro'&&c<=150)||(d.get('monthlyAiLimit',0)==0&&d.get('plan','free')=='premium'&&c<=500)||(d.get('plan','free')=='free'&&c==0);}
-  function uCmn(d){return sM(d,'email',120)&&sM(d,'displayName',60)&&img(d.get('photoURL',''))&&d.get('dimagrush_medium','en') in ['en','hi']&&(!('dimagrush_v2' in d)||d.dimagrush_v2 is map)&&d.updatedAt==request.time;}
+  function uKeys(){return ['dimagrush_v2','dimagrush_medium','email','displayName','photoURL','aiUsageCount','lastAiUsageDate','monthlyAiUsageCount','lastAiUsageMonth','updatedAt','pushSubscription','studyRemindersEnabled','welcomeEmailSent','welcomeEmailSentAt'];}
+  function uAt(v){return v is timestamp&&v==request.time;}
+  function uWe(n,o){return (o.get('welcomeEmailSent',false)!=true||n.get('welcomeEmailSent',false)==true)&&((!('welcomeEmailSentAt' in o)&&uAt(n.get('welcomeEmailSentAt',request.time)))||('welcomeEmailSentAt' in o&&n.get('welcomeEmailSentAt',null)==o.welcomeEmailSentAt));}
+  function uCmn(d){return sM(d,'email',120)&&sM(d,'displayName',60)&&img(d.get('photoURL',''))&&d.get('dimagrush_medium','en') in ['en','hi']&&(d.get('pushSubscription',null)==null||sOk(d.get('pushSubscription',''),4000))&&d.get('studyRemindersEnabled',false) is bool&&d.get('welcomeEmailSent',false) is bool&&(!('dimagrush_v2' in d)||d.dimagrush_v2 is map)&&d.updatedAt==request.time;}
   function uCr(d){
-   return d.keys().hasOnly(['dimagrush_v2','dimagrush_medium','email','displayName','photoURL','plan','planTier','role','isAdmin','isPro','unlimited','unlimitedCredits','monthlyAiLimit','planExpiresAt','banned','aiUsageCount','lastAiUsageDate','monthlyAiUsageCount','lastAiUsageMonth','updatedAt'])
+   return d.keys().hasOnly(uKeys().concat(['plan','planTier','role','isAdmin','isPro','unlimited','unlimitedCredits','monthlyAiLimit','planExpiresAt','banned']))
     &&d.get('plan','free')=='free'&&d.get('planTier','free')=='free'&&d.get('role','user')=='user'
     &&f0(d,'isAdmin')&&f0(d,'isPro')&&f0(d,'unlimited')&&f0(d,'unlimitedCredits')&&f0(d,'banned')
     &&d.get('monthlyAiLimit',0)==0&&d.get('planExpiresAt',null)==null
     &&(!('lastAiUsageDate' in d)||dtOk(d.lastAiUsageDate))&&(!('lastAiUsageMonth' in d)||moOk(d.lastAiUsageMonth))
-    &&nnI(d.get('aiUsageCount',0))&&d.get('aiUsageCount',0)<=5&&d.get('monthlyAiUsageCount',0)==0&&uCmn(d);
+    &&nnI(d.get('aiUsageCount',0))&&d.get('aiUsageCount',0)<=5&&d.get('monthlyAiUsageCount',0)==0&&uAt(d.get('welcomeEmailSentAt',request.time))&&uCmn(d);
   }
   function uUpD(n,o){return dtSt(n.get('lastAiUsageDate',''),o.get('lastAiUsageDate',''))&&nnI(n.get('aiUsageCount',0))&&(o.get('plan','free')!='free'||n.get('aiUsageCount',0)<=5)&&(n.get('lastAiUsageDate','')!=o.get('lastAiUsageDate','')||n.get('aiUsageCount',0)>=o.get('aiUsageCount',0));}
   function uUpM(n,o){return moSt(n.get('lastAiUsageMonth',''),o.get('lastAiUsageMonth',''))&&nnI(n.get('monthlyAiUsageCount',0))&&mLim(o,n.get('monthlyAiUsageCount',0))&&(n.get('lastAiUsageMonth','')!=o.get('lastAiUsageMonth','')||n.get('monthlyAiUsageCount',0)>=o.get('monthlyAiUsageCount',0));}
   function uUp(n,o){
-   return n.diff(o).affectedKeys().hasOnly(['dimagrush_v2','dimagrush_medium','email','displayName','photoURL','aiUsageCount','lastAiUsageDate','monthlyAiUsageCount','lastAiUsageMonth','updatedAt'])
+   return n.diff(o).affectedKeys().hasOnly(uKeys())
     &&eqF(n,o,'plan','free')&&eqF(n,o,'planTier','free')&&eqF(n,o,'role','user')
     &&eqF(n,o,'isAdmin',false)&&eqF(n,o,'isPro',false)&&eqF(n,o,'unlimited',false)&&eqF(n,o,'unlimitedCredits',false)
     &&eqF(n,o,'monthlyAiLimit',0)&&eqF(n,o,'planExpiresAt',null)&&eqF(n,o,'banned',false)&&o.get('banned',false)!=true
-    &&uUpD(n,o)&&uUpM(n,o)&&uCmn(n);
+    &&uUpD(n,o)&&uUpM(n,o)&&uWe(n,o)&&uCmn(n);
   }
   // Profiles & Upgrades
   function pvOk(d){return d.keys().hasOnly(['mobile','email','dob','classGrade','targetExam','schoolCoaching','bio','updatedAt'])&&sM(d,'mobile',20)&&sM(d,'email',120)&&sM(d,'dob',16)&&sM(d,'classGrade',40)&&sM(d,'targetExam',50)&&sM(d,'schoolCoaching',100)&&sM(d,'bio',200)&&d.updatedAt==request.time;}

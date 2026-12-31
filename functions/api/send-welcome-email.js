@@ -12,6 +12,7 @@ const sentEmails = new Map();
 const EXACT_ALLOWED_ORIGINS = new Set([
   "https://dimagrush.pages.dev",
   "https://dimagrush.workers.dev",
+  "https://dimagrushai.ajahruddinbhai3.workers.dev",
   "https://dimagrush.in",
   "https://www.dimagrush.in"
 ]);
@@ -179,10 +180,12 @@ export async function onRequestPost(context) {
   const req = context.request;
   const env = context.env || {};
   const origin = req.headers.get("Origin") || "";
-  const allowed = !origin || isAllowedOrigin(origin, env, req.url);
-  const cors = buildCorsHeaders(origin, Boolean(origin && allowed));
+  const secFetchSite = (req.headers.get("Sec-Fetch-Site") || "").toLowerCase();
+  const hasOrigin = origin.length > 0;
+  const allowed = hasOrigin ? isAllowedOrigin(origin, env, req.url) : secFetchSite === "same-origin";
+  const cors = buildCorsHeaders(origin, Boolean(hasOrigin && allowed));
 
-  if (origin && !allowed) {
+  if (!allowed) {
     return jsonResponse({ error: "Origin not allowed." }, 403, cors);
   }
 
@@ -205,7 +208,7 @@ export async function onRequestPost(context) {
     return jsonResponse({
       sent: false,
       skipped: true,
-      reason: "RESEND_API_KEY is not configured in the Worker environment yet."
+      reason: "Email service is not configured yet."
     }, 200, cors);
   }
 
@@ -230,9 +233,13 @@ export async function onRequestPost(context) {
     return jsonResponse({ sent: false, skipped: true, reason: "Welcome email already sent recently." }, 200, cors);
   }
 
-  const appUrl = sanitizeText(env.APP_URL, 200) || (origin && allowed ? new URL(origin).origin : "https://dimagrush.pages.dev");
+  let reqOrigin = "";
+  try { reqOrigin = new URL(req.url).origin; } catch (_) {}
+  const appUrl = sanitizeText(env.APP_URL, 200) || (origin && allowed ? new URL(origin).origin : (reqOrigin || "https://dimagrushai.ajahruddinbhai3.workers.dev"));
   const fromEmail = sanitizeText(env.RESEND_FROM_EMAIL, 160) || "DimagRush <onboarding@resend.dev>";
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10_000);
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -245,26 +252,30 @@ export async function onRequestPost(context) {
         to: [email],
         subject: "Welcome to DimagRush — Your free study account is ready",
         html: buildWelcomeHtml(name, appUrl)
-      })
+      }),
+      signal: controller.signal
     });
 
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
+      console.error("[send-welcome-email] Resend rejected request", res.status, errText.slice(0, 160));
       return jsonResponse({
         sent: false,
         skipped: false,
-        error: `Resend rejected request (${res.status})`,
-        detail: errText.slice(0, 200)
+        error: "Could not deliver welcome email right now."
       }, 200, cors);
     }
 
     const data = await res.json().catch(() => ({}));
     return jsonResponse({ sent: true, id: data?.id || null }, 200, cors);
   } catch (err) {
+    console.error("[send-welcome-email] Delivery error", err?.name || "error");
     return jsonResponse({
       sent: false,
       skipped: false,
-      error: "Could not reach Resend API."
+      error: "Email service is temporarily unreachable."
     }, 200, cors);
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

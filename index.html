@@ -29,7 +29,7 @@
   <title>DimagRush — Smart Practice for JEE, NEET, School &amp; Languages</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- KaTeX math rendering (lightweight CDN with safe offline fallback) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -116,84 +116,103 @@
           <div class="lamp-panel-head">
             <img src="./icon.svg" alt="DimagRush" class="lamp-panel-logo" width="44" height="44" />
             <div>
-              <h1 id="onbTitle" class="onb-title">Practice smarter every day</h1>
-              <p class="onb-sub">Adaptive quizzes for Class 6–12, JEE, NEET, Govt Exams &amp; 7 Languages.</p>
+              <h1 id="onbTitle" class="onb-title" data-i18n="onb.title">Practice smarter every day</h1>
+              <p class="onb-sub" data-i18n="onb.sub">Adaptive quizzes for Class 6–12, JEE, NEET, Govt Exams &amp; 7 Languages.</p>
             </div>
           </div>
 
           <button id="onbGoogleBtn" type="button" class="btn btn-google btn-block">
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.83Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l3.99-3.1Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l3.99 3.1C6.23 6.86 8.88 4.75 12 4.75Z"/></svg>
-            <span>Continue with Google</span>
+            <span data-i18n="onb.google">Continue with Google</span>
           </button>
 
-          <div class="auth-divider">or with email</div>
+          <div class="auth-divider" data-i18n="onb.orEmail">or with email</div>
 
           <div class="auth-mode-tabs">
-            <button id="onbModeSignIn" type="button" class="auth-mode-btn active">Sign In</button>
-            <button id="onbModeSignUp" type="button" class="auth-mode-btn">Create Account</button>
+            <button id="onbModeSignIn" type="button" class="auth-mode-btn active" data-i18n="onb.signInTab">Sign In</button>
+            <button id="onbModeSignUp" type="button" class="auth-mode-btn" data-i18n="onb.signUpTab">Create Account</button>
           </div>
 
           <form id="onbEmailForm" class="auth-form" autocomplete="on">
             <div id="onbNameWrap" class="hidden">
-              <label for="onbNameInput" class="field-label">Full Name</label>
+              <label for="onbNameInput" class="field-label" data-i18n="onb.fullName">Full Name</label>
               <input id="onbNameInput" type="text" class="input" placeholder="e.g., Aarav Sharma" autocomplete="name" />
             </div>
             <div>
-              <label for="onbEmailInput" class="field-label">Email</label>
+              <label for="onbEmailInput" class="field-label" data-i18n="onb.email">Email</label>
               <input id="onbEmailInput" type="email" required class="input" placeholder="you@example.com" autocomplete="email" />
             </div>
             <div>
-              <label for="onbPassInput" class="field-label">Password</label>
+              <label for="onbPassInput" class="field-label" data-i18n="onb.password">Password</label>
               <input id="onbPassInput" type="password" required minlength="6" class="input" placeholder="Minimum 6 characters" autocomplete="current-password" />
             </div>
-            <button id="onbEmailSubmitBtn" type="submit" class="btn btn-gold btn-block">Sign In</button>
+            <button id="onbEmailSubmitBtn" type="submit" class="btn btn-gold btn-block" data-i18n="onb.signInTab">Sign In</button>
           </form>
 
           <div id="onbAuthMsg" class="hidden auth-msg is-err"></div>
 
           <div style="margin-top:12px;">
             <button id="onbGuestBtn" type="button" class="btn btn-primary btn-block btn-lg">
-              <span>Continue as Guest</span>
+              <span data-i18n="common.guest">Continue as Guest</span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </button>
           </div>
-          <p class="onb-note">No account required. Each signed-in account keeps its own isolated XP &amp; cloud sync. · <button type="button" class="inline-policy-link" data-policy="privacy">Privacy &amp; Terms</button></p>
+          <p class="onb-note">No account required. Each signed-in account keeps its own isolated XP &amp; cloud sync. · <button type="button" class="inline-policy-link" data-policy="privacy" data-i18n="home.privacyTerms">Privacy &amp; Terms</button></p>
         </div>
 
         <!-- STEP 2: Personalize Medium & Goal -->
         <div id="onbStep2" class="hidden">
-          <h2 class="onb-title" style="font-size:1.4rem;">Personalize your track</h2>
-          <p class="onb-sub" style="margin-top:4px;">Choose your medium &amp; exam goal. You can change both anytime in Profile.</p>
+          <h2 class="onb-title" style="font-size:1.4rem;" data-i18n="onb.step2Title">Personalize your track</h2>
+          <p class="onb-sub" style="margin-top:4px;" data-i18n="onb.step2Sub">Choose your language &amp; exam goal. You can change both anytime in Profile.</p>
 
           <div class="onb-section">
-            <div class="onb-label">Study Medium (भाषा)</div>
-            <div class="medium-grid">
-              <button type="button" data-onb-med="en" class="medium-card active">
-                <strong>English Medium</strong>
-                <span>Questions &amp; explanations</span>
+            <div class="onb-label" data-i18n="onb.uiLangLabel">App Interface Language (UI)</div>
+            <div class="medium-grid is-3">
+              <button type="button" data-onb-uilang="en" class="medium-card active">
+                <strong>English</strong>
+                <span>Menus &amp; Labels</span>
               </button>
-              <button type="button" data-onb-med="hi" class="medium-card">
-                <strong>हिंदी माध्यम</strong>
-                <span>NCERT हिंदी व व्याख्या</span>
+              <button type="button" data-onb-uilang="hi" class="medium-card">
+                <strong>हिंदी (Hindi)</strong>
+                <span>मेनू व लेबल</span>
+              </button>
+              <button type="button" data-onb-uilang="ko" class="medium-card">
+                <strong>한국어 (Korean)</strong>
+                <span>메뉴 및 레이블</span>
+                <span class="lang-status-badge">UI Only</span>
               </button>
             </div>
           </div>
 
           <div class="onb-section">
-            <div class="onb-label">Class / Exam Goal</div>
-            <div class="goal-group-label">School</div>
+            <div class="onb-label" data-i18n="onb.mediumLabel">Study Medium (Academic Tracks &amp; Exams)</div>
+            <div class="medium-grid">
+              <button type="button" data-onb-med="en" class="medium-card active">
+                <strong>English Medium</strong>
+                <span>NCERT, JEE, NEET, Govt</span>
+              </button>
+              <button type="button" data-onb-med="hi" class="medium-card">
+                <strong>हिंदी माध्यम (Hindi)</strong>
+                <span>NCERT, बोर्ड व परीक्षा</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="onb-section">
+            <div class="onb-label" data-i18n="onb.goalLabel">Class / Exam Goal</div>
+            <div class="goal-group-label" data-i18n="prof.goalSchool">School</div>
             <div class="goal-btn-grid">
               <button type="button" data-onb-goal="c68" class="goal-choice">Class 6–8</button>
               <button type="button" data-onb-goal="c910" class="goal-choice active">Class 9–10</button>
               <button type="button" data-onb-goal="c1112" class="goal-choice">Class 11–12</button>
             </div>
-            <div class="goal-group-label">Entrance Exams</div>
+            <div class="goal-group-label" data-i18n="prof.goalEntrance">Entrance Exams</div>
             <div class="goal-btn-grid">
               <button type="button" data-onb-goal="jee_main" class="goal-choice">JEE Main</button>
               <button type="button" data-onb-goal="jee_adv" class="goal-choice">JEE Advanced</button>
               <button type="button" data-onb-goal="neet" class="goal-choice">NEET</button>
             </div>
-            <div class="goal-group-label">Competitive &amp; Languages</div>
+            <div class="goal-group-label" data-i18n="prof.goalComp">Competitive &amp; Languages</div>
             <div class="goal-btn-grid">
               <button type="button" data-onb-goal="govt" class="goal-choice">Govt Exams (Reasoning)</button>
               <button type="button" data-onb-goal="lang" class="goal-choice">Learn Languages</button>
@@ -201,11 +220,11 @@
           </div>
 
           <div class="onb-foot">
-            <button id="onbBackBtn" type="button" class="btn btn-outline" style="flex-shrink:0;">
+            <button id="onbBackBtn" type="button" class="btn btn-outline" style="flex-shrink:0;" aria-label="Back">
               <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
             </button>
             <button id="onbDoneBtn" type="button" class="btn btn-primary btn-block btn-lg">
-              <span>Start Learning</span>
+              <span data-i18n="onb.start">Start Learning</span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </button>
           </div>
@@ -280,20 +299,19 @@
         </button>
 
         <nav class="desktop-nav" aria-label="Main navigation">
-          <button type="button" data-tab="home" class="desk-nav-item active">Learn</button>
-          <button type="button" data-tab="practice" class="desk-nav-item">Practice</button>
-          <button type="button" data-tab="hub" class="desk-nav-item">Hub</button>
-          <button type="button" data-tab="ai" class="desk-nav-item">AI Coach</button>
-          <button type="button" data-tab="rewards" class="desk-nav-item"><span>Rewards</span><span id="rewardsDeskDot" class="hidden desk-nav-dot"></span></button>
-          <button type="button" data-tab="profile" class="desk-nav-item">Profile</button>
-          <button id="adminDeskNavBtn" type="button" data-tab="admin" class="hidden desk-nav-item is-admin-nav">Admin</button>
+          <button type="button" data-tab="home" class="desk-nav-item active" aria-current="page" data-i18n="nav.home">Home</button>
+          <button type="button" data-tab="learn" class="desk-nav-item" data-i18n="nav.learn">Learn</button>
+          <button type="button" data-tab="ai" class="desk-nav-item" data-i18n="nav.ai">AI Tutor</button>
+          <button type="button" data-tab="progress" class="desk-nav-item"><span data-i18n="nav.progress">Progress</span><span id="rewardsDeskDot" class="hidden desk-nav-dot"></span></button>
+          <button type="button" data-tab="profile" class="desk-nav-item" data-i18n="nav.profile">Profile</button>
+          <button id="adminDeskNavBtn" type="button" data-tab="admin" class="hidden desk-nav-item is-admin-nav" data-i18n="nav.admin">Admin</button>
         </nav>
 
         <div class="header-pills">
           <button id="headerInstallBtn" type="button" class="hdr-install-btn" title="Install DimagRush App (1 MB)">
             <svg class="icon icon-xs"><use href="#i-download"/></svg>
-            <span class="hdr-install-label-full">Install App (1 MB)</span>
-            <span class="hdr-install-label-short">Install</span>
+            <span class="hdr-install-label-full" data-i18n="nav.installFull">Install App (1 MB)</span>
+            <span class="hdr-install-label-short" data-i18n="nav.installShort">Install</span>
           </button>
           <button id="openStreakBtn" type="button" class="stat-pill is-streak tabular" title="Streak">
             <svg class="icon icon-xs"><use href="#i-flame"/></svg>
@@ -306,6 +324,10 @@
           <button id="openHeartsBtn" type="button" class="stat-pill is-hearts tabular" title="Hearts &amp; Free Refill">
             <svg class="icon icon-xs icon-fill"><use href="#i-heart"/></svg>
             <span id="hdrHearts">5</span>
+          </button>
+          <button id="hdrNotifBtn" type="button" class="hdr-icon-btn" title="Notifications" aria-label="Notifications" data-i18n-aria-label="nav.notifications">
+            <svg class="icon icon-sm"><use href="#i-bell"/></svg>
+            <span id="hdrNotifDot" class="hidden notif-dot" aria-hidden="true"></span>
           </button>
           <button id="deskThemeToggleBtn" type="button" class="desk-theme-btn" title="Toggle Dark Mode" aria-label="Toggle dark mode">
             <svg class="icon icon-sm" id="deskThemeIconSvg"><use href="#i-moon"/></svg>
@@ -359,10 +381,165 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: LEARN (HOME)                                                 -->
+    <!-- TAB 1: HOME (PERSONALIZED STUDENT DASHBOARD)                        -->
     <!-- =================================================================== -->
     <main id="homeView" class="app-screen">
-      <!-- FULL-BLEED ATMOSPHERIC STUDY HERO (Visual Hierarchy #1 & Full-Bleed #4) -->
+      <div class="dash-shell">
+        <!-- A. WELCOME SECTION -->
+        <section class="dash-welcome" aria-label="Welcome">
+          <div class="dash-welcome-copy">
+            <h1 id="dashGreeting" class="dash-greeting">Welcome back, Learner</h1>
+            <div class="dash-meta-row">
+              <span id="dashTrackBadge" class="dash-track-pill">Class 9–10 · PCM · English Medium</span>
+              <span id="dashStreakPill" class="dash-streak-pill">
+                <svg class="icon icon-xs"><use href="#i-flame"/></svg>
+                <span id="dashStreakVal">0d</span>
+              </span>
+            </div>
+          </div>
+          <div class="dash-welcome-actions">
+            <button id="dashNotifBtn" type="button" class="hdr-icon-btn" aria-label="Notifications" data-i18n-aria-label="nav.notifications">
+              <svg class="icon icon-sm"><use href="#i-bell"/></svg>
+              <span id="dashNotifDot" class="hidden notif-dot" aria-hidden="true"></span>
+            </button>
+            <button id="dashProfileBtn" type="button" class="dash-avatar-btn" aria-label="Profile" data-i18n-aria-label="nav.profile">
+              <img id="dashAvatarImg" src="./icon.svg" alt="Profile" />
+            </button>
+          </div>
+        </section>
+
+        <!-- B. DAILY LEARNING GOAL & C. CONTINUE LEARNING -->
+        <div class="dash-top-grid">
+          <section class="dash-card" aria-labelledby="dashGoalTitle">
+            <div class="dash-card-head">
+              <h2 id="dashGoalTitle" class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-target"/></svg>
+                <span data-i18n="dash.dailyGoal">Daily Learning Goal</span>
+              </h2>
+              <button id="dashEditGoalBtn" type="button" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:0.72rem;" data-i18n="dash.qaPlanner">Study Planner</button>
+            </div>
+            <div class="dash-goal-nums">
+              <span id="dashGoalMain" class="dash-goal-main">0:00 / 15:00</span>
+              <span id="dashGoalPct" class="dash-meta mono tabular">0%</span>
+            </div>
+            <progress id="dashGoalBar" class="dash-progress-el" max="100" value="0">0%</progress>
+            <div class="dash-goal-foot">
+              <span id="dashGoalLeft">15 min left</span>
+              <span id="dashGoalTodayXp" class="mono tabular">0 XP today</span>
+            </div>
+          </section>
+
+          <section class="dash-card" aria-labelledby="dashContinueTitle">
+            <div class="dash-card-head">
+              <h2 id="dashContinueTitle" class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--accent-2);"><use href="#i-play"/></svg>
+                <span data-i18n="dash.continueTitle">Continue Learning</span>
+              </h2>
+              <span id="dashContinuePct" class="pill-soft is-brand mono tabular">0%</span>
+            </div>
+            <div>
+              <div id="dashContinueSub" class="dash-continue-sub">PCM Track · Stage 1</div>
+              <div id="dashContinueChapter" class="dash-continue-chapter">Level 1.1 · Ready to begin</div>
+            </div>
+            <progress id="dashContinueBar" class="dash-progress-el" max="100" value="0">0%</progress>
+            <div class="dash-continue-row">
+              <span id="dashContinueMeta" class="dash-meta mono tabular">0 / 10 cleared</span>
+              <button id="dashContinueBtn" type="button" class="btn btn-primary btn-sm">
+                <span data-i18n="dash.continueBtn">Continue Learning</span>
+                <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- F. QUICK ACTIONS (6 Real Working Shortcuts) -->
+        <section aria-labelledby="dashQaTitle">
+          <div class="dash-card-head" style="margin-bottom:8px;">
+            <h2 id="dashQaTitle" class="dash-card-title" data-i18n="dash.quickActions">Quick Actions</h2>
+          </div>
+          <div class="dash-qa-grid">
+            <button id="qaAiBtn" type="button" class="dash-qa-btn">
+              <span class="icon-tile is-sm is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
+              <span class="dash-qa-label" data-i18n="dash.qaAi">AI Tutor</span>
+            </button>
+            <button id="qaQuizBtn" type="button" class="dash-qa-btn">
+              <span class="icon-tile is-sm is-brand"><svg class="icon icon-sm"><use href="#i-compass"/></svg></span>
+              <span class="dash-qa-label" data-i18n="dash.qaQuiz">Practice Quiz</span>
+            </button>
+            <button id="qaPlannerBtn" type="button" class="dash-qa-btn">
+              <span class="icon-tile is-sm is-amber"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
+              <span class="dash-qa-label" data-i18n="dash.qaPlanner">Study Planner</span>
+            </button>
+            <button id="qaMistakesBtn" type="button" class="dash-qa-btn">
+              <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-bookmark"/></svg></span>
+              <span class="dash-qa-label" data-i18n="dash.qaMistakes">Mistake Notebook</span>
+            </button>
+            <button id="qaFormulasBtn" type="button" class="dash-qa-btn">
+              <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
+              <span class="dash-qa-label" data-i18n="dash.qaFormulas">Formula Library</span>
+            </button>
+            <button id="qaMockBtn" type="button" class="dash-qa-btn">
+              <span class="icon-tile is-sm is-brand"><svg class="icon icon-sm"><use href="#i-rocket"/></svg></span>
+              <span class="dash-qa-label" data-i18n="dash.qaMock">Mock Tests</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- D. TODAY'S REVISION & E. WEAK AREAS -->
+        <div class="dash-mid-grid">
+          <section class="dash-card" aria-labelledby="dashRevHeading">
+            <div class="dash-card-head">
+              <h2 id="dashRevHeading" class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--amber-bright);"><use href="#i-rotate"/></svg>
+                <span data-i18n="dash.revisionTitle">Today's Revision</span>
+              </h2>
+              <button id="dashOpenMistakesBtn" type="button" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:0.72rem;" data-i18n="dash.openMistakes">Open Notebook</button>
+            </div>
+            <div id="dashRevisionList" class="dash-list"></div>
+          </section>
+
+          <section class="dash-card" aria-labelledby="dashWeakHeading">
+            <div class="dash-card-head">
+              <h2 id="dashWeakHeading" class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--danger);"><use href="#i-brain"/></svg>
+                <span data-i18n="dash.weakTitle">Weak Areas</span>
+              </h2>
+            </div>
+            <div id="dashWeakList" class="dash-list"></div>
+          </section>
+        </div>
+
+        <!-- G. DAILY BRAIN OPENER (1 Maths + 1 Science + 1 Logic Inline) -->
+        <section id="dashDboCard" class="dash-card" aria-labelledby="dashDboHeading">
+          <div class="dash-card-head" style="flex-wrap:wrap;">
+            <div>
+              <h2 id="dashDboHeading" class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-zap"/></svg>
+                <span data-i18n="dash.brainOpenerTitle">Daily Brain Opener</span>
+              </h2>
+              <div class="dash-meta" data-i18n="dash.brainOpenerSub">3 curated daily questions: Maths, Science &amp; Logic</div>
+            </div>
+            <span id="dboStatusPill" class="pill-soft is-amber mono tabular">0 / 3</span>
+          </div>
+          <div class="dbo-tabs" role="tablist" aria-label="Daily Brain Opener questions">
+            <button type="button" data-dbo-idx="0" class="dbo-tab active" role="tab" aria-selected="true" data-i18n="dash.tabMath">Maths</button>
+            <button type="button" data-dbo-idx="1" class="dbo-tab" role="tab" aria-selected="false" data-i18n="dash.tabSci">Science</button>
+            <button type="button" data-dbo-idx="2" class="dbo-tab" role="tab" aria-selected="false" data-i18n="dash.tabLogic">Logic</button>
+          </div>
+          <div id="dboBody" class="stack-sm"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: LEARN (TRACK MAP + PRACTICE TOOLS)                           -->
+    <!-- =================================================================== -->
+    <section id="learnView" class="hidden app-screen">
+      <div class="screen-heading">
+        <h2 data-i18n="learn.title">Learn</h2>
+        <p data-i18n="learn.sub">Follow your track map or jump into targeted exam practice.</p>
+      </div>
+      <!-- FULL-BLEED ATMOSPHERIC STUDY HERO -->
       <section class="hero-card hero-atmospheric" aria-label="Daily study overview">
         <div class="hero-horizon-glow" aria-hidden="true"></div>
         <div class="hero-atmo-inner">
@@ -376,7 +553,7 @@
 
           <div class="hero-metric-band">
             <div class="hero-metric-primary">
-              <div class="hero-micro-label">DAILY STREAK</div>
+              <div class="hero-micro-label" data-i18n="home.dailyStreak">DAILY STREAK</div>
               <div class="hero-display-line">
                 <span id="heroStreakVal" class="hero-display-num mono tabular">0</span>
                 <span id="heroStreakUnit" class="hero-display-unit">days</span>
@@ -399,29 +576,29 @@
               </svg>
               <div class="hero-arc-center">
                 <span id="heroGoalPct" class="hero-arc-val mono tabular">0%</span>
-                <span class="hero-arc-cap">Goal</span>
+                <span class="hero-arc-cap" data-i18n="home.goal">Goal</span>
               </div>
             </div>
           </div>
 
           <div class="hero-stats-strip">
             <div class="hero-stat-cell">
-              <span class="hero-stat-label">Today XP</span>
+              <span class="hero-stat-label" data-i18n="home.todayXp">Today XP</span>
               <span id="heroTodayXp" class="hero-stat-val mono tabular">0</span>
             </div>
             <div class="hero-stat-cell">
-              <span class="hero-stat-label">Study Time</span>
+              <span class="hero-stat-label" data-i18n="home.studyTime">Study Time</span>
               <span id="heroStudyTime" class="hero-stat-val mono tabular">0:00</span>
             </div>
             <div class="hero-stat-cell">
-              <span class="hero-stat-label">Stage Done</span>
+              <span class="hero-stat-label" data-i18n="home.stageDone">Stage Done</span>
               <span id="heroStageDone" class="hero-stat-val mono tabular">0/10</span>
             </div>
           </div>
 
           <div class="hero-cta">
             <button id="quickPlayBtn" type="button" class="btn btn-hero btn-block btn-lg">
-              <span>Start Level <span id="quickPlayCode" class="mono tabular">1.1</span></span>
+              <span><span data-i18n="home.startLevel">Start Level</span> <span id="quickPlayCode" class="mono tabular">1.1</span></span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </button>
           </div>
@@ -453,17 +630,17 @@
       <div class="home-toolbar">
         <div class="home-toolbar-top">
           <div class="seg-control" role="tablist" aria-label="Study stream">
-            <button type="button" data-stream="pcm" class="stream-tab active">PCM</button>
-            <button type="button" data-stream="pcb" class="stream-tab">PCB</button>
-            <button type="button" data-stream="govt" class="stream-tab">Govt</button>
-            <button type="button" data-stream="languages" class="stream-tab">Lang</button>
+            <button type="button" data-stream="pcm" class="stream-tab active" data-i18n="home.stream.pcm">PCM</button>
+            <button type="button" data-stream="pcb" class="stream-tab" data-i18n="home.stream.pcb">PCB</button>
+            <button type="button" data-stream="govt" class="stream-tab" data-i18n="home.stream.govt">Govt</button>
+            <button type="button" data-stream="languages" class="stream-tab" data-i18n="home.stream.lang">Lang</button>
           </div>
           <div id="subFilterRow" class="chip-scroll no-scrollbar"></div>
         </div>
 
         <div id="langLevelRow" class="lang-level-box">
           <div class="lang-level-top">
-            <span class="lang-level-label">Proficiency</span>
+            <span class="lang-level-label" data-i18n="home.proficiency">Proficiency</span>
             <div class="chip-wrap">
               <button type="button" data-langlvl="beginner" class="chip-btn active">Beginner</button>
               <button type="button" data-langlvl="intermediate" class="chip-btn">Intermediate</button>
@@ -500,7 +677,7 @@
             <div class="daily-strip-left">
               <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-zap"/></svg></span>
               <div>
-                <div class="daily-strip-title">Daily Brain Opener</div>
+                <div class="daily-strip-title" data-i18n="home.dailyOpener">Daily Brain Opener</div>
                 <div id="dailySubTxt" class="daily-strip-sub">3 graded questions · Ready</div>
               </div>
             </div>
@@ -572,15 +749,11 @@
           <button type="button" data-policy="contact">Contact</button>
         </div>
       </footer>
-    </main>
-
-    <!-- =================================================================== -->
-    <!-- TAB 2: PRACTICE (QUICK DRILLS & NOTES)                              -->
-    <!-- =================================================================== -->
-    <section id="practiceView" class="hidden app-screen">
+      <!-- PRACTICE & EXAM PREP TOOLS (Merged cleanly inside Learn) -->
+      <div id="practiceView" class="learn-practice-wrap">
       <div class="screen-heading">
-        <h2>Practice</h2>
-        <p>Targeted drills, revision &amp; study shortcuts.</p>
+        <h2 data-i18n="learn.practiceSection">Practice &amp; Exam Prep</h2>
+        <p data-i18n="prac.sub">Targeted drills, revision &amp; study shortcuts.</p>
       </div>
       <div class="two-col-desk">
       <div class="two-col-desk-stack">
@@ -589,8 +762,8 @@
           <div class="list-row-left">
             <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-zap"/></svg></span>
             <div>
-              <div class="list-row-title">Daily Brain Opener</div>
-              <div class="list-row-sub">3 mixed HOTS questions for today</div>
+              <div class="list-row-title" data-i18n="home.dailyOpener">Daily Brain Opener</div>
+              <div class="list-row-sub" data-i18n="prac.dailySub">3 mixed HOTS questions for today</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -599,8 +772,8 @@
           <div class="list-row-left">
             <span class="icon-tile is-amber"><svg class="icon icon-sm"><use href="#i-vol"/></svg></span>
             <div>
-              <div class="list-row-title">10-Word Language Set</div>
-              <div class="list-row-sub">Audio Listen, Slow &amp; Speak practice</div>
+              <div class="list-row-title" data-i18n="prac.langTitle">10-Word Language Set</div>
+              <div class="list-row-sub" data-i18n="prac.langSub">Audio Listen, Slow &amp; Speak practice</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -609,8 +782,8 @@
           <div class="list-row-left">
             <span class="icon-tile is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
             <div>
-              <div class="list-row-title">AI Custom Chapter Quiz</div>
-              <div class="list-row-sub">Pick any topic &amp; difficulty level</div>
+              <div class="list-row-title" data-i18n="prac.aiTitle">Custom Chapter Quiz</div>
+              <div class="list-row-sub" data-i18n="prac.aiSub">Pick any topic &amp; difficulty level</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -619,13 +792,13 @@
 
       </div>
       <div class="two-col-desk-stack">
-      <div class="section-label" style="padding-top:0;">Revision Tools</div>
+      <div class="section-label" style="padding-top:0;" data-i18n="prac.revisionTools">Revision Tools</div>
       <div class="list-group">
         <button id="openMistakesBtn" type="button" class="list-row">
           <div class="list-row-left">
             <span class="icon-tile is-red"><svg class="icon icon-sm"><use href="#i-bookmark"/></svg></span>
             <div>
-              <div class="list-row-title">Mistake Notebook</div>
+              <div class="list-row-title" data-i18n="home.mistakeNotebook">Mistake Notebook</div>
               <div id="mistakeCountTxt" class="list-row-sub">0 saved questions</div>
             </div>
           </div>
@@ -635,8 +808,8 @@
           <div class="list-row-left">
             <span class="icon-tile is-muted"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
             <div>
-              <div class="list-row-title">Quick Formulas &amp; Notes</div>
-              <div class="list-row-sub">PCM, PCB &amp; mental math shortcuts</div>
+              <div class="list-row-title" data-i18n="prac.formulasTitle">Quick Formulas &amp; Notes</div>
+              <div class="list-row-sub" data-i18n="prac.formulasSub">PCM, PCB &amp; mental math shortcuts</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -645,8 +818,8 @@
           <div class="list-row-left">
             <span class="icon-tile is-amber"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></span>
             <div>
-              <div class="list-row-title">Mistake Notebook Re-Test <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-              <div class="list-row-sub">Focused re-quiz of all your saved mistakes</div>
+              <div class="list-row-title"><span data-i18n="prac.retestTitle">Mistake Notebook Re-Test</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+              <div class="list-row-sub" data-i18n="prac.retestSub">Focused re-quiz of all your saved mistakes</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -655,8 +828,8 @@
           <div class="list-row-left">
             <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
             <div>
-              <div class="list-row-title">Timed Exam Mock Tests <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-              <div class="list-row-sub">Full 20-question JEE / NEET / Govt mock mode</div>
+              <div class="list-row-title"><span data-i18n="prac.mockTitle">Timed Exam Mock Tests</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+              <div class="list-row-sub" data-i18n="prac.mockSub">Full 20-question JEE / NEET / Govt mock mode</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -665,41 +838,97 @@
           <div class="list-row-left">
             <span class="icon-tile is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
             <div>
-              <div class="list-row-title">AI Cheat Sheets <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-              <div class="list-row-sub">1-page rapid revision sheets before exams</div>
+              <div class="list-row-title"><span data-i18n="prac.sheetsTitle">Quick Revision Sheets</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+              <div class="list-row-sub" data-i18n="prac.sheetsSub">1-page rapid revision notes before exams</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
         </button>
       </div>
 
-      <div class="section-label">Study Subjects</div>
+      <div class="section-label" data-i18n="prac.subjectsLabel">Study Subjects</div>
       <div class="card card-pad">
-        <div style="font-size: 0.82rem; color: var(--muted); line-height: 1.55;">
-          Choose <strong>PCM + IQ</strong> for Maths, Physics, Chemistry &amp; reasoning; <strong>PCB + IQ</strong> for NCERT Biology &amp; NEET prep; or <strong>Languages</strong> for Korean, Japanese, German, French, Spanish, Hindi &amp; English.
+        <div style="font-size: 0.82rem; color: var(--muted); line-height: 1.55;" data-i18n="prac.subjectsDesc">
+          Choose PCM + IQ for Maths, Physics, Chemistry &amp; reasoning; PCB + IQ for NCERT Biology &amp; NEET prep; or Languages for Korean, Japanese, German, French, Spanish, Hindi &amp; English.
         </div>
+      </div>
       </div>
       </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB: HUB (LEADERBOARD + COMMUNITY — Two Separate Tabs)              -->
+    <!-- TAB 4: PROGRESS (OVERVIEW & PLANNER + REWARDS + COMMUNITY SUB-TABS) -->
     <!-- =================================================================== -->
-    <section id="hubView" class="hidden app-screen">
+    <section id="progressView" class="hidden app-screen is-progress-shell">
+      <div class="screen-heading">
+        <h2 data-i18n="prog.title">Progress</h2>
+        <p data-i18n="prog.sub">Real performance stats, study plan, rewards &amp; community.</p>
+      </div>
+      <div class="prog-subtabs" role="tablist" aria-label="Progress sections">
+        <button type="button" data-progtab="overview" class="prog-subtab active" role="tab" aria-selected="true" data-i18n="prog.tabOverview">Overview</button>
+        <button type="button" data-progtab="rewards" class="prog-subtab" role="tab" aria-selected="false" data-i18n="prog.tabRewards">Rewards</button>
+        <button type="button" data-progtab="community" class="prog-subtab" role="tab" aria-selected="false" data-i18n="prog.tabCommunity">Community</button>
+      </div>
+
+      <div id="progOverviewPane" class="stack-md">
+        <div id="progStatsGrid" class="prog-stat-grid"></div>
+
+        <div class="two-col-desk">
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <h3 class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-target"/></svg>
+                <span data-i18n="prog.subjectAccuracy">Subject Accuracy</span>
+              </h3>
+            </div>
+            <div id="progAccuracyList" class="dash-list"></div>
+          </div>
+
+          <div id="studyPlannerCard" class="dash-card">
+            <div>
+              <h3 class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--amber-bright);"><use href="#i-clock"/></svg>
+                <span data-i18n="prog.plannerTitle">Study Planner</span>
+              </h3>
+              <div class="dash-meta" data-i18n="prog.plannerSub">Set a realistic daily target and stay consistent.</div>
+            </div>
+            <div>
+              <div class="field-label" style="margin-bottom:6px;" data-i18n="prog.targetLabel">Daily study target</div>
+              <div class="planner-targets" role="group" aria-label="Daily target minutes">
+                <button type="button" data-plan-min="15" class="chip-btn active">15 min</button>
+                <button type="button" data-plan-min="30" class="chip-btn">30 min</button>
+                <button type="button" data-plan-min="45" class="chip-btn">45 min</button>
+                <button type="button" data-plan-min="60" class="chip-btn">60 min</button>
+              </div>
+            </div>
+            <div>
+              <label for="plannerFocusInput" class="field-label" data-i18n="prog.focusLabel">Today's focus note</label>
+              <input id="plannerFocusInput" type="text" maxlength="120" class="input" placeholder="e.g., Revise Electrostatics &amp; 10 IQ questions" data-i18n-placeholder="prog.focusPlaceholder" />
+            </div>
+            <button id="saveStudyPlanBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;" data-i18n="prog.savePlan">Save Plan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PROGRESS SUB-PANE: HUB (LEADERBOARD + COMMUNITY)                    -->
+    <!-- =================================================================== -->
+    <section id="hubView" class="hidden app-screen is-subpane">
       <div class="screen-heading hub-head-row">
         <div>
-          <h2>Hub</h2>
-          <p>Compete on live rankings &amp; learn with the study community.</p>
+          <h2 data-i18n="hub.title">Hub</h2>
+          <p data-i18n="hub.sub">Compete on live rankings &amp; learn with the study community.</p>
         </div>
         <div class="hub-main-tabs" role="tablist" aria-label="Hub sections">
           <button type="button" data-hubtab="leaderboard" class="hub-tab active" role="tab">
             <svg class="icon icon-xs"><use href="#i-trophy"/></svg>
-            <span>Leaderboard</span>
+            <span data-i18n="home.leaderboard">Leaderboard</span>
           </button>
           <button type="button" data-hubtab="community" class="hub-tab" role="tab">
             <svg class="icon icon-xs"><use href="#i-users"/></svg>
-            <span>Community</span>
+            <span data-i18n="hub.commTab">Community</span>
           </button>
         </div>
       </div>
@@ -708,10 +937,10 @@
       <div id="hubLeaderboardPane" class="stack-md">
         <div class="card card-pad stack-sm">
           <div class="row-between">
-            <span class="hub-section-label">Your 4-Bucket XP</span>
+            <span class="hub-section-label" data-i18n="hub.yourXp">Your 4-Bucket XP</span>
             <button id="lbRefreshBtn" type="button" class="btn btn-outline btn-sm">
               <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
-              <span>Refresh</span>
+              <span data-i18n="common.refresh">Refresh</span>
             </button>
           </div>
           <div id="lbMySummary" class="lb-xp-strip"></div>
@@ -719,9 +948,9 @@
 
         <div class="lb-subtabs-row">
           <div class="lb-subtabs" role="tablist" aria-label="Leaderboard period">
-            <button type="button" data-lb-bucket="daily" class="lb-subtab active">Daily</button>
-            <button type="button" data-lb-bucket="weekly" class="lb-subtab">Weekly</button>
-            <button type="button" data-lb-bucket="monthly" class="lb-subtab">Monthly</button>
+            <button type="button" data-lb-bucket="daily" class="lb-subtab active" data-i18n="hub.daily">Daily</button>
+            <button type="button" data-lb-bucket="weekly" class="lb-subtab" data-i18n="hub.weekly">Weekly</button>
+            <button type="button" data-lb-bucket="monthly" class="lb-subtab" data-i18n="hub.monthly">Monthly</button>
           </div>
           <div id="lbResetNote" class="lb-reset-note">Resets daily at midnight · Outdated scores show as 0 XP</div>
         </div>
@@ -740,18 +969,18 @@
             <div class="card card-pad">
               <div id="commAuthGate" class="comm-auth-gate">
                 <div>
-                  <div class="comm-gate-title">Join the Study Community</div>
-                  <div class="comm-gate-sub">Sign in to share doubts, tips, notes (images only, max 5 MB), react &amp; comment.</div>
+                  <div class="comm-gate-title" data-i18n="hub.commGateTitle">Join the Study Community</div>
+                  <div class="comm-gate-sub" data-i18n="hub.commGateSub">Sign in to share doubts, tips, notes (images only, max 5 MB), react &amp; comment.</div>
                 </div>
-                <button id="commSignInBtn" type="button" class="btn btn-primary btn-sm">Sign in to Post</button>
+                <button id="commSignInBtn" type="button" class="btn btn-primary btn-sm" data-i18n="hub.signInToPost">Sign in to Post</button>
               </div>
 
               <form id="commComposerForm" class="hidden comm-composer">
                 <div class="comm-composer-top">
                   <div id="commComposerAvatar" class="comm-avatar">L</div>
                   <div style="flex:1;min-width:0;">
-                    <textarea id="postTextInput" class="post-textarea" maxlength="300" rows="3" placeholder="Share a study tip, question, formula trick, or today's win..."></textarea>
-                    <div class="comm-policy-hint">Keep it respectful &amp; study-focused. Abusive content is automatically rejected.</div>
+                    <textarea id="postTextInput" class="post-textarea" maxlength="300" rows="3" placeholder="Share a study tip, question, formula trick, or today's win..." data-i18n-placeholder="hub.postPlaceholder"></textarea>
+                    <div class="comm-policy-hint" data-i18n="hub.postHint">Keep it respectful &amp; study-focused. Abusive content is automatically rejected.</div>
                   </div>
                 </div>
 
@@ -759,7 +988,7 @@
                   <img id="postImgPreview" alt="Selected preview" />
                   <div class="post-img-preview-foot">
                     <span id="postImgMeta">Image ready</span>
-                    <button id="removePostImgBtn" type="button" class="post-action-link is-danger">Remove</button>
+                    <button id="removePostImgBtn" type="button" class="post-action-link is-danger" data-i18n="hub.remove">Remove</button>
                   </div>
                 </div>
 
@@ -767,36 +996,36 @@
                   <div class="comm-composer-tools">
                     <label class="img-upload-btn" title="Upload image only (JPG/PNG/WebP, max 5 MB)">
                       <svg class="icon icon-xs"><use href="#i-image"/></svg>
-                      <span>Image</span>
+                      <span data-i18n="hub.imageBtn">Image</span>
                       <input id="postImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
                     </label>
                     <span class="img-rule-note">JPG/PNG/WebP · Max 5 MB · Auto-compressed</span>
                   </div>
                   <div class="comm-submit-group">
                     <span id="postCharCount" class="char-counter tabular">0 / 300</span>
-                    <button id="publishPostBtn" type="submit" class="btn btn-primary btn-sm">Post</button>
+                    <button id="publishPostBtn" type="submit" class="btn btn-primary btn-sm" data-i18n="hub.postBtn">Post</button>
                   </div>
                 </div>
               </form>
             </div>
 
             <div class="row-between">
-              <span class="hub-section-label">Recent Study Posts</span>
+              <span class="hub-section-label" data-i18n="hub.recentPosts">Recent Study Posts</span>
               <button id="commRefreshBtn" type="button" class="btn btn-outline btn-sm">
                 <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
-                <span>Refresh</span>
+                <span data-i18n="common.refresh">Refresh</span>
               </button>
             </div>
 
             <div id="commFeedList" class="comm-feed-list"></div>
             <div id="commLoadMoreWrap" class="hidden comm-load-more-wrap">
-              <button id="commLoadMoreBtn" type="button" class="btn btn-outline btn-block">Load More Posts</button>
+              <button id="commLoadMoreBtn" type="button" class="btn btn-outline btn-block" data-i18n="common.loadMore">Load More Posts</button>
             </div>
           </div>
 
           <aside class="comm-side">
             <div class="card card-pad stack-sm">
-              <div class="hub-section-label">Community Guidelines</div>
+              <div class="hub-section-label" data-i18n="hub.guidelines">Community Guidelines</div>
               <ul class="comm-rules-list">
                 <li>Max <strong>300 characters</strong> per post, <strong>200</strong> per comment.</li>
                 <li><strong>Images only</strong> (JPG/PNG/WebP, max 5 MB, auto-compressed). Videos are disabled.</li>
@@ -814,15 +1043,15 @@
     <!-- =================================================================== -->
     <section id="aiView" class="hidden app-screen">
       <div class="ai-hero-card">
-        <span class="hero-tag is-accent">Free 5/day · Pro up to 500/mo</span>
-        <h2>AI Study Coach</h2>
-        <p>Generate custom 5-question chapter sets or check which subject needs your focus today. Free users get <strong>5 AI credits/day</strong> — upgrade to Pro for up to <strong>500 AI credits/month</strong>, Photo Doubt Solver &amp; 100% ad-free study.</p>
+        <span class="hero-tag is-accent" data-i18n="ai.badge">Free 5/day · Pro up to 500/mo</span>
+        <h2 data-i18n="ai.title">AI Study Coach</h2>
+        <p data-i18n="ai.desc">Build custom 5-question chapter sets or check which subject needs your focus today. Free users get 5 live AI credits/day (for Photo Doubt Solver &amp; live explanations) — upgrade to Pro for up to 500/month &amp; ad-free study.</p>
       </div>
 
       <div class="two-col-desk">
       <div class="card card-pad stack-md">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          <h3 style="font-size: 0.96rem; font-weight: 800;">Custom Chapter Quiz</h3>
+          <h3 style="font-size: 0.96rem; font-weight: 800;" data-i18n="ai.customTitle">Custom Chapter Quiz</h3>
           <div class="ai-quota-actions">
             <span id="aiQuotaBadge" class="ai-credit-badge tabular">5/5 Free AI Credits left today</span>
             <button id="watchAdAiBtn" type="button" class="btn-watch-ad" data-watch-ad-ai title="Watch a 15s sponsored ad for +1 AI Credit">
@@ -832,19 +1061,19 @@
           </div>
         </div>
         <div id="aiLoginNote" class="hidden ai-limit-banner">
-          <span>Sign in required to claim your 5 free daily AI credits.</span>
-          <button id="aiSignInGateBtn" type="button" class="btn btn-primary btn-sm">Sign in</button>
+          <span data-i18n="ai.loginNote">Sign in required to claim your 5 free daily AI credits.</span>
+          <button id="aiSignInGateBtn" type="button" class="btn btn-primary btn-sm" data-i18n="common.signIn">Sign in</button>
         </div>
         <div id="aiLimitExhaustedBox" class="hidden ai-limit-banner is-err">
-          <span>You've used all your AI credits! Watch a quick ad for +1 credit or upgrade to Pro (from ₹49).</span>
+          <span data-i18n="ai.exhaustedNote">You have used all your AI credits! Watch a quick ad for +1 credit or upgrade to Pro (from ₹49).</span>
           <div class="ai-limit-btns">
             <button type="button" class="btn btn-outline btn-sm" data-watch-ad-ai>+1 Credit (15s Ad)</button>
-            <button type="button" class="btn btn-gold btn-sm" data-open-pro>Upgrade</button>
+            <button type="button" class="btn btn-gold btn-sm" data-open-pro data-i18n="common.upgrade">Upgrade</button>
           </div>
         </div>
         <div>
-          <label for="aiTopicInput" class="field-label">Topic or chapter</label>
-          <input id="aiTopicInput" type="text" class="input" placeholder="e.g., Laws of Motion, Genetics, Percentages..." />
+          <label for="aiTopicInput" class="field-label" data-i18n="ai.topicLabel">Topic or chapter</label>
+          <input id="aiTopicInput" type="text" class="input" placeholder="e.g., Laws of Motion, Genetics, Percentages..." data-i18n-placeholder="ai.topicPlaceholder" />
           <div class="chip-wrap" style="margin-top: 8px;">
             <button type="button" data-aitopic="Mental Speed Maths" class="chip-btn">Speed Maths</button>
             <button type="button" data-aitopic="Mechanics & Circuits" class="chip-btn">Physics</button>
@@ -854,29 +1083,30 @@
           </div>
         </div>
         <div class="row-between">
-          <span style="font-size: 0.8rem; font-weight: 700;">Difficulty</span>
+          <span style="font-size: 0.8rem; font-weight: 700;" data-i18n="ai.difficulty">Difficulty</span>
           <div class="chip-wrap">
-            <button type="button" data-aidiff="2" class="chip-btn">Easy</button>
-            <button type="button" data-aidiff="3" class="chip-btn active">Medium</button>
-            <button type="button" data-aidiff="5" class="chip-btn">HOTS</button>
+            <button type="button" data-aidiff="2" class="chip-btn" data-i18n="ai.easy">Easy</button>
+            <button type="button" data-aidiff="3" class="chip-btn active" data-i18n="ai.medium">Medium</button>
+            <button type="button" data-aidiff="5" class="chip-btn" data-i18n="ai.hots">HOTS</button>
           </div>
         </div>
-        <div id="aiGenStatus" class="hidden ai-status-box">
-          <span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span>
-          <span>Preparing 5 fresh questions...</span>
+        <div id="aiGenStatus" class="hidden ai-status-box" role="status" aria-live="polite">
+          <progress class="ui-spinner is-sm" aria-label="Loading"></progress>
+          <span data-i18n="ai.genStatus">Preparing 5 fresh questions...</span>
         </div>
         <button id="generateAiQuizBtn" type="button" class="btn btn-ai btn-block">
           <svg class="icon icon-sm"><use href="#i-sparkles"/></svg>
-          <span>Generate 5-Question Set</span>
+          <span data-i18n="ai.genBtn">Generate 5-Question Set</span>
         </button>
+        <p class="lang-coverage-note" style="margin-top:0;text-align:center;" data-i18n="ai.localQuizNote">Uses Adaptive Question Engine (0 AI credits used).</p>
 
         <div class="list-group" style="margin-top:2px;">
           <button id="proPhotoDoubtBtn" type="button" class="list-row">
             <div class="list-row-left">
               <span class="icon-tile is-sm is-amber"><svg class="icon icon-sm"><use href="#i-image"/></svg></span>
               <div>
-                <div class="list-row-title">Photo Doubt Solver <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-                <div class="list-row-sub">Snap any question photo for step-by-step AI solution</div>
+                <div class="list-row-title"><span data-i18n="ai.doubtTitle">Photo Doubt Solver</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
+                <div class="list-row-sub" data-i18n="ai.doubtSub">Snap any question photo for step-by-step AI solution</div>
               </div>
             </div>
             <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -886,12 +1116,12 @@
 
       <div class="card card-pad stack-md">
         <div class="row-between">
-          <h3 style="font-size: 0.96rem; font-weight: 800;">Weak Area Diagnostic</h3>
-          <span class="pill-soft">Live Stats</span>
+          <h3 style="font-size: 0.96rem; font-weight: 800;" data-i18n="ai.diagTitle">Weak Area Diagnostic</h3>
+          <span class="pill-soft" data-i18n="ai.liveStats">Live Stats</span>
         </div>
         <div id="aiInlineCoach"></div>
         <button id="coachPracticeWeakBtn" type="button" class="btn btn-ai-soft btn-block btn-sm">
-          <span>Practice Weak Area</span>
+          <span data-i18n="ai.practiceWeak">Practice Weak Area</span>
           <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
         </button>
       </div>
@@ -901,9 +1131,9 @@
     <!-- =================================================================== -->
     <!-- TAB 4: REWARDS (QUESTS, STREAKS, SHOP, BOOSTS)                      -->
     <!-- =================================================================== -->
-    <section id="rewardsView" class="hidden app-screen">
+    <section id="rewardsView" class="hidden app-screen is-subpane">
       <div class="screen-heading">
-        <h2>Rewards</h2>
+        <h2 data-i18n="rew.title">Rewards</h2>
         <p id="todayMinutesTxt" class="mono tabular">0:00 practiced today</p>
       </div>
       <div class="two-col-desk">
@@ -912,31 +1142,31 @@
         <button id="rewStreakBtn" type="button" class="card card-pad" style="border: 1px solid var(--amber-border); background: var(--amber-soft); text-align: left; cursor: pointer;">
           <div style="color: var(--amber); margin-bottom: 4px;"><svg class="icon icon-sm"><use href="#i-flame"/></svg></div>
           <div id="rewStreakNum" style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: var(--amber);" class="tabular">0 days</div>
-          <div style="font-size: 0.72rem; font-weight: 600; color: var(--muted);">Streak &amp; Stats</div>
+          <div style="font-size: 0.72rem; font-weight: 600; color: var(--muted);" data-i18n="rew.streakStats">Streak &amp; Stats</div>
         </button>
         <button id="rewShopBtn" type="button" class="card card-pad" style="border: 1px solid var(--brand-ring); background: var(--brand-soft); text-align: left; cursor: pointer;">
           <div style="color: var(--brand); margin-bottom: 4px;"><svg class="icon icon-sm"><use href="#i-gem"/></svg></div>
           <div id="rewGemsNum" style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: var(--brand);" class="tabular">60</div>
-          <div style="font-size: 0.72rem; font-weight: 600; color: var(--muted);">Open Gem Shop</div>
+          <div style="font-size: 0.72rem; font-weight: 600; color: var(--muted);" data-i18n="rew.openShop">Open Gem Shop</div>
         </button>
       </div>
 
-      <div class="section-label">Daily Quests</div>
+      <div class="section-label" data-i18n="rew.dailyQuests">Daily Quests</div>
       <div class="card" id="giftsContainer"></div>
 
       </div>
       <div class="two-col-desk-stack">
-      <div class="section-label" style="padding-top:0;">Free Power-ups</div>
+      <div class="section-label" style="padding-top:0;" data-i18n="rew.freePowerups">Free Power-ups</div>
       <div class="card card-pad stack-sm">
-        <div style="font-size: 0.8rem; color: var(--muted);">Watch a short sponsored clip to refill hearts or earn a +15s boost.</div>
+        <div style="font-size: 0.8rem; color: var(--muted);" data-i18n="rew.freePowerupsSub">Watch a short sponsored clip to refill hearts or earn a +15s boost.</div>
         <div class="btn-pair" style="margin-top: 4px;">
           <button id="adRefillHeartsBtn" type="button" class="btn btn-outline btn-sm">
             <svg class="icon icon-xs" style="color: var(--danger);"><use href="#i-heart"/></svg>
-            <span>+1 Heart</span>
+            <span data-i18n="rew.addHeart">+1 Heart</span>
           </button>
           <button id="adFreeBoostBtn" type="button" class="btn btn-primary btn-sm">
             <svg class="icon icon-xs"><use href="#i-clock"/></svg>
-            <span>+15s Boost</span>
+            <span data-i18n="rew.addBoost">+15s Boost</span>
           </button>
         </div>
       </div>
@@ -949,8 +1179,8 @@
     <!-- =================================================================== -->
     <section id="profileView" class="hidden app-screen">
       <div class="screen-heading">
-        <h2>Profile</h2>
-        <p>Preferences, cloud sync &amp; app settings.</p>
+        <h2 data-i18n="prof.title">Profile</h2>
+        <p data-i18n="prof.sub">Preferences, cloud sync &amp; app settings.</p>
       </div>
       <div class="two-col-desk">
       <div class="two-col-desk-stack">
@@ -967,7 +1197,7 @@
           </div>
           <div class="profile-actions">
             <button id="openAuthBtn" type="button" class="btn btn-dark btn-sm">Sign in</button>
-            <button id="profSignOutBtn" type="button" class="hidden btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);">Sign out</button>
+            <button id="profSignOutBtn" type="button" class="hidden btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);" data-i18n="common.signOut">Sign out</button>
           </div>
         </div>
 
@@ -976,66 +1206,87 @@
         <div class="profile-btn-row">
           <button id="openEditProfileBtn" type="button" class="btn btn-primary btn-sm">
             <svg class="icon icon-xs"><use href="#i-edit"/></svg>
-            <span>Edit Profile &amp; DP</span>
+            <span data-i18n="prof.editProfile">Edit Profile &amp; DP</span>
           </button>
           <button id="viewMyPublicBtn" type="button" class="btn btn-outline btn-sm">
             <svg class="icon icon-xs"><use href="#i-user"/></svg>
-            <span>Public View</span>
+            <span data-i18n="prof.publicView">Public View</span>
           </button>
         </div>
         <div class="privacy-mini-note">
           <svg class="icon icon-xs"><use href="#i-lock"/></svg>
-          <span>Private details (Mobile, Email, DOB, Class, Exam) are hidden from everyone except you.</span>
+          <span data-i18n="prof.privacyNote">Private details (Mobile, Email, DOB, Class, Exam) are hidden from everyone except you.</span>
         </div>
       </div>
 
       <div id="profProCtaCard" class="pro-cta-card">
         <div style="min-width:0;">
-          <div id="profProCtaTitle" class="pro-cta-title">Upgrade to DimagRush Pro</div>
-          <div id="profProCtaSub" class="pro-cta-sub">Starting at ₹49 · Up to 500 AI credits/mo, Photo Doubt Solver &amp; 100% Ad-Free.</div>
+          <div id="profProCtaTitle" class="pro-cta-title" data-i18n="prof.upgradeTitle">Upgrade to DimagRush Pro</div>
+          <div id="profProCtaSub" class="pro-cta-sub" data-i18n="prof.upgradeSub">Starting at ₹49 · Up to 500 AI credits/mo, Photo Doubt Solver &amp; 100% Ad-Free.</div>
         </div>
-        <button id="openProUpgradeBtn" type="button" class="btn btn-gold btn-sm" style="flex-shrink:0;" data-open-pro>View Plans</button>
+        <button id="openProUpgradeBtn" type="button" class="btn btn-gold btn-sm" style="flex-shrink:0;" data-open-pro data-i18n="common.viewPlans">View Plans</button>
       </div>
 
       <div id="adminProfileCard" class="hidden card card-pad admin-prof-card">
         <div class="row-between">
           <div>
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:var(--ink);">Super Admin Panel</div>
-            <div style="font-size:0.74rem;color:var(--muted);">Manage users, plans, moderation &amp; announcements.</div>
+            <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:var(--ink);" data-i18n="prof.adminTitle">Super Admin Panel</div>
+            <div style="font-size:0.74rem;color:var(--muted);" data-i18n="prof.adminSub">Manage users, plans, moderation &amp; announcements.</div>
           </div>
-          <button id="openAdminFromProfileBtn" type="button" class="btn btn-dark btn-sm">Open Admin</button>
+          <button id="openAdminFromProfileBtn" type="button" class="btn btn-dark btn-sm" data-i18n="prof.openAdmin">Open Admin</button>
         </div>
       </div>
 
-      <div class="section-label">Study Medium (भाषा)</div>
+      <div class="section-label" data-i18n="prof.uiLangSection">App Interface Language (Menus &amp; Buttons)</div>
+      <div class="card card-pad">
+        <div class="medium-grid is-3">
+          <button type="button" data-uilang="en" class="medium-card active">
+            <strong>English</strong>
+            <span>Menus &amp; Labels</span>
+          </button>
+          <button type="button" data-uilang="hi" class="medium-card">
+            <strong>हिंदी (Hindi)</strong>
+            <span>मेनू व लेबल</span>
+          </button>
+          <button type="button" data-uilang="ko" class="medium-card">
+            <strong>한국어 (Korean)</strong>
+            <span>메뉴 및 레이블</span>
+            <span class="lang-status-badge">UI Only</span>
+          </button>
+        </div>
+        <p class="lang-coverage-note" data-i18n="prof.langStatusNote">Korean changes app menus, buttons, and labels only. Academic tracks, quizzes, and AI Tutor explanations use English Medium or Hindi Medium.</p>
+      </div>
+
+      <div class="section-label" data-i18n="prof.studyMediumSection">Study Medium (Exams &amp; Quizzes)</div>
       <div class="card card-pad">
         <div class="medium-grid">
           <button type="button" data-medium="en" class="medium-card active">
             <strong>English Medium</strong>
-            <span>Default English</span>
+            <span>NCERT, JEE, NEET, Govt</span>
           </button>
           <button type="button" data-medium="hi" class="medium-card">
-            <strong>हिंदी माध्यम</strong>
-            <span>NCERT हिंदी</span>
+            <strong>हिंदी माध्यम (Hindi)</strong>
+            <span>NCERT, बोर्ड व परीक्षा</span>
           </button>
         </div>
+        <p class="lang-coverage-note" data-i18n="prof.studyMediumNote">Study Medium controls quizzes, notes, formulas &amp; AI Tutor explanations (English or Hindi only). App Interface Language changes menus &amp; buttons independently.</p>
       </div>
 
-      <div class="section-label">Class / Exam Goal</div>
+      <div class="section-label" data-i18n="prof.goalSection">Class / Exam Goal</div>
       <div class="card card-pad">
-        <div class="goal-group-label">School</div>
+        <div class="goal-group-label" data-i18n="prof.goalSchool">School</div>
         <div class="goal-btn-grid">
           <button type="button" data-goal="c68" class="goal-choice">Class 6–8</button>
           <button type="button" data-goal="c910" class="goal-choice active">Class 9–10</button>
           <button type="button" data-goal="c1112" class="goal-choice">Class 11–12</button>
         </div>
-        <div class="goal-group-label">Entrance Exams</div>
+        <div class="goal-group-label" data-i18n="prof.goalEntrance">Entrance Exams</div>
         <div class="goal-btn-grid">
           <button type="button" data-goal="jee_main" class="goal-choice">JEE Main</button>
           <button type="button" data-goal="jee_adv" class="goal-choice">JEE Advanced</button>
           <button type="button" data-goal="neet" class="goal-choice">NEET</button>
         </div>
-        <div class="goal-group-label">Competitive &amp; Languages</div>
+        <div class="goal-group-label" data-i18n="prof.goalComp">Competitive &amp; Languages</div>
         <div class="goal-btn-grid">
           <button type="button" data-goal="govt" class="goal-choice">Govt Exams</button>
           <button type="button" data-goal="lang" class="goal-choice">Learn Languages</button>
@@ -1045,14 +1296,14 @@
 
       </div>
       <div class="two-col-desk-stack">
-      <div class="section-label" style="padding-top:0;">App Preferences</div>
+      <div class="section-label" style="padding-top:0;" data-i18n="prof.prefsSection">App Preferences</div>
       <div class="list-group">
         <button id="themeToggleBtn" type="button" class="list-row toggle-row">
           <div class="list-row-left">
             <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-moon"/></svg></span>
             <div>
-              <div class="list-row-title">Dark Mode</div>
-              <div class="list-row-sub">Easier on eyes at night</div>
+              <div class="list-row-title" data-i18n="prof.darkMode">Dark Mode</div>
+              <div class="list-row-sub" data-i18n="prof.darkModeSub">Easier on eyes at night</div>
             </div>
           </div>
           <span id="themeSwitch" class="switch"></span>
@@ -1061,7 +1312,7 @@
           <div class="list-row-left">
             <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
             <div>
-              <div class="list-row-title">Quiz Timer</div>
+              <div class="list-row-title" data-i18n="prof.quizTimer">Quiz Timer</div>
               <div id="timerSwitchLabel" class="list-row-sub">Adaptive countdown ON</div>
             </div>
           </div>
@@ -1071,7 +1322,7 @@
           <div class="list-row-left">
             <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-vol"/></svg></span>
             <div>
-              <div class="list-row-title">Sound Effects</div>
+              <div class="list-row-title" data-i18n="prof.soundFx">Sound Effects</div>
               <div id="soundSwitchLabel" class="list-row-sub">ON</div>
             </div>
           </div>
@@ -1081,7 +1332,7 @@
           <div class="list-row-left">
             <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-bell"/></svg></span>
             <div>
-              <div class="list-row-title">Study Reminders</div>
+              <div class="list-row-title" data-i18n="prof.reminders">Study Reminders</div>
               <div id="reminderSwitchLabel" class="list-row-sub">Daily streak nudge &amp; Web Push</div>
             </div>
           </div>
@@ -1089,14 +1340,14 @@
         </button>
         <div id="reminderTestRow" class="reminder-test-row">
           <span id="reminderStatusText">Notifications not enabled yet</span>
-          <button id="reminderTestBtn" type="button" class="btn btn-outline btn-sm" style="padding:5px 10px;font-size:0.72rem;min-height:32px;">Send Test</button>
+          <button id="reminderTestBtn" type="button" class="btn btn-outline btn-sm" style="padding:5px 10px;font-size:0.72rem;min-height:32px;" data-i18n="prof.sendTest">Send Test</button>
         </div>
         <button id="resetBtn" type="button" class="list-row">
           <div class="list-row-left">
             <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></span>
             <div>
-              <div class="list-row-title" style="color: var(--danger);">Reset Progress</div>
-              <div class="list-row-sub">Clear levels, streaks &amp; saved mistakes</div>
+              <div class="list-row-title" style="color: var(--danger);" data-i18n="prof.resetProgress">Reset Progress</div>
+              <div class="list-row-sub" data-i18n="prof.resetProgressSub">Clear levels, streaks &amp; saved mistakes</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -1105,8 +1356,8 @@
           <div class="list-row-left">
             <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-x"/></svg></span>
             <div>
-              <div class="list-row-title" style="color: var(--danger);">Delete My Account</div>
-              <div class="list-row-sub">Permanently erase profile, cloud data &amp; login</div>
+              <div class="list-row-title" style="color: var(--danger);" data-i18n="prof.deleteAccount">Delete My Account</div>
+              <div class="list-row-sub" data-i18n="prof.deleteAccountSub">Permanently erase profile, cloud data &amp; login</div>
             </div>
           </div>
           <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
@@ -1115,13 +1366,13 @@
 
       <div class="install-tip">
         <svg class="icon icon-sm" style="color: var(--brand); margin-top: 2px;"><use href="#i-phone"/></svg>
-        <div><strong>Install as Phone App:</strong> On Android Chrome tap menu → <em>Add to Home screen</em>. On iPhone Safari tap Share → <em>Add to Home Screen</em> for fullscreen app mode.</div>
+        <div data-i18n="prof.installTip">Install as Phone App: On Android Chrome tap menu → Add to Home screen. On iPhone Safari tap Share → Add to Home Screen for fullscreen app mode.</div>
       </div>
 
       <div class="footer-links-mini">
-        <button type="button" data-policy="about">About</button>
-        <button type="button" data-policy="privacy">Privacy &amp; Terms</button>
-        <button type="button" data-policy="contact">Contact</button>
+        <button type="button" data-policy="about" data-i18n="home.about">About</button>
+        <button type="button" data-policy="privacy" data-i18n="home.privacyTerms">Privacy &amp; Terms</button>
+        <button type="button" data-policy="contact" data-i18n="home.contact">Contact</button>
       </div>
       </div>
       </div>
@@ -1134,12 +1385,12 @@
     <section id="adminView" class="hidden app-screen">
       <div class="screen-heading hub-head-row">
         <div>
-          <h2>Admin Panel</h2>
-          <p>Sole Super Admin · Users, moderation &amp; global banner.</p>
+          <h2 data-i18n="adm.title">Admin Panel</h2>
+          <p data-i18n="adm.sub">Sole Super Admin · Users, moderation &amp; global banner.</p>
         </div>
         <button id="adminRefreshBtn" type="button" class="btn btn-outline btn-sm">
           <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
-          <span>Refresh Data</span>
+          <span data-i18n="adm.refresh">Refresh Data</span>
         </button>
       </div>
 
@@ -1163,10 +1414,10 @@
       </div>
 
       <div class="lb-subtabs is-admin-4" role="tablist" aria-label="Admin sections">
-        <button type="button" data-admin-tab="users" class="lb-subtab active">Users &amp; Plans</button>
-        <button type="button" data-admin-tab="upgrades" class="lb-subtab">Upgrades</button>
-        <button type="button" data-admin-tab="moderation" class="lb-subtab">Moderation</button>
-        <button type="button" data-admin-tab="announce" class="lb-subtab">Banner</button>
+        <button type="button" data-admin-tab="users" class="lb-subtab active" data-i18n="adm.users">Users &amp; Plans</button>
+        <button type="button" data-admin-tab="upgrades" class="lb-subtab" data-i18n="adm.upgrades">Upgrades</button>
+        <button type="button" data-admin-tab="moderation" class="lb-subtab" data-i18n="adm.moderation">Moderation</button>
+        <button type="button" data-admin-tab="announce" class="lb-subtab" data-i18n="adm.banner">Banner</button>
       </div>
 
       <!-- Admin Tab 1: Users & Plans -->
@@ -1387,32 +1638,39 @@
     <!-- FIXED BOTTOM TAB NAVIGATION BAR (Native 5-Tab App Bar) -->
     <nav id="bottomNav" class="bottom-nav" aria-label="Primary app navigation">
       <div class="bottom-nav-inner">
-        <button type="button" data-tab="home" class="tab-item active">
+        <button type="button" data-tab="home" class="tab-item active" aria-current="page">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-home"/></svg></span>
-          <span>Learn</span>
+          <span data-i18n="nav.home">Home</span>
         </button>
-        <button type="button" data-tab="practice" class="tab-item">
+        <button type="button" data-tab="learn" class="tab-item">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-compass"/></svg></span>
-          <span>Practice</span>
-        </button>
-        <button type="button" data-tab="hub" class="tab-item">
-          <span class="tab-icon-wrap"><svg class="icon"><use href="#i-trophy"/></svg></span>
-          <span>Hub</span>
+          <span data-i18n="nav.learn">Learn</span>
         </button>
         <button type="button" data-tab="ai" class="tab-item">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-          <span>AI</span>
+          <span data-i18n="nav.aiShort">AI Tutor</span>
         </button>
-        <button type="button" data-tab="rewards" class="tab-item">
-          <span class="tab-icon-wrap"><svg class="icon"><use href="#i-gift"/></svg><span id="rewardsTabDot" class="hidden tab-dot"></span></span>
-          <span>Rewards</span>
+        <button type="button" data-tab="progress" class="tab-item">
+          <span class="tab-icon-wrap"><svg class="icon"><use href="#i-trophy"/></svg><span id="rewardsTabDot" class="hidden tab-dot"></span></span>
+          <span data-i18n="nav.progress">Progress</span>
         </button>
         <button type="button" data-tab="profile" class="tab-item">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-user"/></svg></span>
-          <span>Profile</span>
+          <span data-i18n="nav.profile">Profile</span>
         </button>
       </div>
     </nav>
+
+    <!-- Native Top-Layer Notifications Drawer -->
+    <dialog id="notifDrawer" class="notif-drawer" closedby="any" aria-labelledby="notifDrawerTitle">
+      <div class="notif-drawer-head">
+        <h2 id="notifDrawerTitle" data-i18n="dash.notifTitle">Notifications</h2>
+        <button id="closeNotifDrawerBtn" type="button" class="modal-close" aria-label="Close notifications">
+          <svg class="icon icon-sm"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div id="notifDrawerBody" class="notif-drawer-body"></div>
+    </dialog>
   </div>
 
   <!-- ===================================================================== -->
@@ -1837,7 +2095,7 @@
         <form id="proUpgradeForm" class="stack-sm" style="margin-top:14px;">
           <div>
             <label for="proUtrInput" class="field-label">UPI Transaction ID / UTR Number</label>
-            <input id="proUtrInput" type="text" required minlength="6" maxlength="40" class="input" placeholder="e.g., 435912847561 (after paying)" />
+            <input id="proUtrInput" type="text" required minlength="8" maxlength="40" class="input" placeholder="e.g., 435912847561 (8–40 chars after paying)" />
           </div>
           <div id="proUpgradeMsg" class="hidden auth-msg is-info"></div>
           <button id="proSubmitReqBtn" type="submit" class="btn btn-primary btn-block">Submit Upgrade Request</button>
@@ -2169,6 +2427,8 @@
   <!-- GLOBAL APP TOAST -->
   <div id="appToast" class="hidden app-toast" role="status" aria-live="polite"></div>
 
+  <script src="./i18n.js"></script>
+  <script src="./ui-state.js"></script>
   <script src="./banks.js"></script>
   <script src="./question-engine.js"></script>
   <script>
@@ -2194,11 +2454,11 @@
       dailyLimit: 5
     };
 
-    // Configurable Snapchat Promo / Follow Banner — replace `url` and `handle` with your Snapchat link
+    // Configurable Snapchat Promo / Follow Banner — set enabled: true after replacing `url` and `handle` with real details
     const SNAPCHAT_PROMO_CONFIG = {
-      enabled: true,
+      enabled: false,
       handle: '@dimagrush',
-      url: 'https://www.snapchat.com/add/your_snapchat_username',
+      url: '',
       title: 'Daily Tricks on Snapchat',
       subtitle: 'Quick 10-second JEE, NEET & IQ shortcuts every morning.',
       dailyGoalSeconds: 600 // 10 minutes daily study goal for hero progress arc
@@ -2388,6 +2648,7 @@
 
     function defSave() {
       return {
+        schemaVersion: 2,
         xp: 0,
         dailyXP: 0, lastDailyKey: todayISO(),
         weeklyXP: 0, lastWeeklyKey: weekKeyLocal(),
@@ -2398,7 +2659,8 @@
         diamondLog: [{ label: 'Welcome Bonus', delta: 60, date: todayISO() }],
         hearts: AD_CONFIG.MAX_HEARTS, freezes: 0, timeBoosts: 1, doubleXpUntil: 0,
         onboarded: false,
-        medium: 'en',      // 'en' = English Medium, 'hi' = हिंदी माध्यम
+        uiLang: 'en',      // App UI Language: 'en' | 'hi' | 'ko'
+        medium: 'en',      // Study / Academic Medium: 'en' | 'hi' ONLY (legacy 'ko' migrates to 'en')
         goal: 'c910',
         stream: 'pcm',
         activeLang: 'german',
@@ -2416,6 +2678,10 @@
         subjStats: {},     // { maths: { r: 0, t: 0 }, ... }
         aiHelpsUsed: 0, aiUsageCount: 0, lastAiUsageDate: todayISO(), plan: 'free',
         bonusAiCredits: 0, bonusAiDate: todayISO(), bonusAiMonth: monthKeyLocal(),
+        dailyGoalMin: 15,
+        lastOpened: null,
+        dailyOpenerState: {},
+        studyPlan: { targetMin: 15, focusNote: '' },
         aiLang: 'hinglish',
         demoUser: null,
         timerOn: true, muted: false
@@ -2423,6 +2689,19 @@
     }
     function normalizeLoadedSave(raw) {
       const s = raw ? { ...defSave(), ...raw } : defSave();
+      s.schemaVersion = 2;
+      const rawMed = raw ? raw.medium : s.medium;
+      // Separate UI Language (en|hi|ko) from Study Medium (en|hi only).
+      // Backward compatibility: legacy 'ko' saved as medium migrates UI to 'ko' and Study Medium to 'en'.
+      if (raw && ['en', 'hi', 'ko'].includes(raw.uiLang)) {
+        s.uiLang = raw.uiLang;
+      } else {
+        s.uiLang = rawMed === 'ko' ? 'ko' : (rawMed === 'hi' ? 'hi' : 'en');
+      }
+      s.medium = s.medium === 'hi' ? 'hi' : 'en';
+      if (s.aiLang !== 'english' && s.aiLang !== 'hinglish') {
+        s.aiLang = s.medium === 'hi' ? 'hinglish' : 'english';
+      }
       const t = todayISO();
       s.progressByTrack = {};
       if (raw && raw.progressByTrack && typeof raw.progressByTrack === 'object') {
@@ -2480,10 +2759,21 @@
         const s = normalizeLoadedSave(raw);
         if (!uid) {
           try {
+            const uiL = localStorage.getItem('dimagrush_ui_lang');
             const m = localStorage.getItem('dimagrush_medium');
-            if ((m === 'hi' || m === 'en') && !(raw && raw.medium)) s.medium = m;
+            if (['en', 'hi', 'ko'].includes(uiL) && !(raw && ['en', 'hi', 'ko'].includes(raw.uiLang))) {
+              s.uiLang = uiL;
+            } else if (m === 'ko' && !(raw && ['en', 'hi', 'ko'].includes(raw.uiLang))) {
+              s.uiLang = 'ko';
+            }
+            if ((m === 'en' || m === 'hi') && !(raw && (raw.medium === 'en' || raw.medium === 'hi'))) {
+              s.medium = m;
+            } else if (m === 'ko' && !(raw && raw.medium === 'hi')) {
+              s.medium = 'en';
+            }
           } catch (_) {}
         }
+        if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(s.uiLang);
         return s;
       } catch (_) { return defSave(); }
     }
@@ -2494,8 +2784,13 @@
           ? saveKeyFor(curU.uid)
           : (currentSaveKey || GUEST_KEY);
         currentSaveKey = activeKey;
+        const uiLang = ['en', 'hi', 'ko'].includes(save.uiLang) ? save.uiLang : 'en';
+        const studyMed = save.medium === 'hi' ? 'hi' : 'en';
+        save.uiLang = uiLang;
+        save.medium = studyMed;
         localStorage.setItem(activeKey, JSON.stringify(save));
-        localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
+        localStorage.setItem('dimagrush_ui_lang', uiLang);
+        localStorage.setItem('dimagrush_medium', studyMed);
       } catch (_) {}
       if (window.DimagRushFirebase && window.DimagRushFirebase.isAvailable && window.DimagRushFirebase.getCurrentUser()) {
         window.DimagRushFirebase.saveUserProgress(save, immediate);
@@ -3970,7 +4265,7 @@
       if (save.claimedGifts[claimKey]) return;
       save.claimedGifts[claimKey] = true;
       if (rw.d) addDiamonds(rw.d, `${rarity} Gift: ${title}`);
-      if (rw.x) save.xp += rw.x;
+      if (rw.x) awardXP(rw.x);
       if (rw.b) save.timeBoosts += rw.b;
       if (rw.f) save.freezes += rw.f;
       writeSave(); sfx.win(); burst(window.innerWidth / 2, window.innerHeight * 0.4, 32);
@@ -4401,7 +4696,8 @@
       document.querySelectorAll('.stream-tab').forEach(b => b.classList.toggle('active', b.dataset.stream === activeStream));
       document.querySelectorAll('[data-langlvl]').forEach(b => b.classList.toggle('active', b.dataset.langlvl === activeLangLvl));
       document.querySelectorAll('[data-goal]').forEach(b => b.classList.toggle('active', b.dataset.goal === save.goal));
-      document.querySelectorAll('[data-medium]').forEach(b => b.classList.toggle('active', b.dataset.medium === (save.medium || 'en')));
+      document.querySelectorAll('[data-uilang]').forEach(b => b.classList.toggle('active', b.dataset.uilang === (save.uiLang || 'en')));
+      document.querySelectorAll('[data-medium]').forEach(b => b.classList.toggle('active', b.dataset.medium === (save.medium === 'hi' ? 'hi' : 'en')));
 
       const trackId = getActiveTrackId();
       const tp = getTrackProgress(trackId);
@@ -4547,12 +4843,19 @@
       const dms = document.getElementById('deskMistakeSub');
       if (dms) dms.textContent = `${save.mistakes.length} saved ${save.mistakes.length === 1 ? 'question' : 'questions'}`;
       renderInlineCoach();
+      if (typeof renderHomeDashboard === 'function') renderHomeDashboard();
+      if (typeof renderProgressOverview === 'function' && activeViewName === 'progress' && activeProgTab === 'overview') renderProgressOverview();
     }
 
     function renderMistakes() {
       const box = document.getElementById('mistakeListBody');
       if (!save.mistakes.length) {
-        box.innerHTML = '<div style="text-align: center; padding: 32px 12px; color: var(--muted);">No mistakes saved yet — great work!</div>';
+        const msg = window.DimagRushI18n?.t('quiz.emptyMistakes', null, 'No mistakes saved yet — great work!') || 'No mistakes saved yet — great work!';
+        if (window.DimagRushUI?.renderState) {
+          window.DimagRushUI.renderState(box, 'empty', { icon: 'i-check', title: msg, message: 'Missed quiz questions will appear here for quick review and re-testing.' });
+        } else {
+          box.innerHTML = `<div style="text-align: center; padding: 32px 12px; color: var(--muted);">${escHtml(msg)}</div>`;
+        }
         return;
       }
       box.innerHTML = save.mistakes.map((m, idx) => `
@@ -4640,7 +4943,9 @@
     // =========================================================================
     const views = {
       home: document.getElementById('homeView'),
-      practice: document.getElementById('practiceView'),
+      learn: document.getElementById('learnView'),
+      practice: document.getElementById('learnView'),
+      progress: document.getElementById('progressView'),
       hub: document.getElementById('hubView'),
       ai: document.getElementById('aiView'),
       rewards: document.getElementById('rewardsView'),
@@ -4649,7 +4954,8 @@
       game: document.getElementById('gameView'),
       summary: document.getElementById('summaryView')
     };
-    const isTabView = (v) => ['home', 'practice', 'hub', 'ai', 'rewards', 'profile', 'admin'].includes(v);
+    const isTabView = (v) => ['home', 'learn', 'practice', 'progress', 'hub', 'ai', 'rewards', 'profile', 'admin'].includes(v);
+    let activeProgTab = 'overview';
     let run = null, tId = null, tLeft = 30, tMax = 30, lastShareMsg = '', adDoubledThisRun = false;
     let activeViewName = 'home';
     let adsterraScriptLoaded = false;
@@ -4685,26 +4991,77 @@
     }
     window.__dimagRushSyncAds = syncAdsterraBanner;
 
+    function setProgressSubTab(tab) {
+      activeProgTab = ['overview', 'rewards', 'community'].includes(tab) ? tab : 'overview';
+      document.querySelectorAll('[data-progtab]').forEach(btn => {
+        const active = btn.dataset.progtab === activeProgTab;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      const ov = document.getElementById('progOverviewPane');
+      const rw = document.getElementById('rewardsView');
+      const hb = document.getElementById('hubView');
+      if (ov) ov.classList.toggle('hidden', activeProgTab !== 'overview');
+      if (rw) rw.classList.toggle('hidden', activeProgTab !== 'rewards');
+      if (hb) hb.classList.toggle('hidden', activeProgTab !== 'community');
+      if (activeProgTab === 'overview' && typeof renderProgressOverview === 'function') renderProgressOverview();
+      if (activeProgTab === 'community' && typeof window.__dimagRushOnHubShown === 'function') window.__dimagRushOnHubShown();
+    }
+
     function show(v) {
       if (v === 'admin') {
         const api = fbApi();
         if (!api.isAdminUser || !api.isAdminUser(authUser)) v = 'home';
       }
+      // Backward-compatible route mapping into the 5-tab structure
+      let scrollTargetId = null;
+      if (v === 'practice') {
+        v = 'learn';
+        scrollTargetId = 'practiceView';
+      } else if (v === 'rewards') {
+        v = 'progress';
+        activeProgTab = 'rewards';
+      } else if (v === 'hub') {
+        v = 'progress';
+        activeProgTab = 'community';
+      } else if (v === 'planner') {
+        v = 'progress';
+        activeProgTab = 'overview';
+        scrollTargetId = 'studyPlannerCard';
+      }
       activeViewName = v;
       if (tId) { clearInterval(tId); tId = null; } stopSim();
       document.getElementById('resultCard').classList.add('hidden');
-      Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== v));
+      const uniquePanels = ['homeView', 'learnView', 'progressView', 'hubView', 'aiView', 'rewardsView', 'profileView', 'adminView', 'gameView', 'summaryView'];
+      uniquePanels.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      if (v === 'progress') {
+        document.getElementById('progressView')?.classList.remove('hidden');
+        setProgressSubTab(activeProgTab);
+      } else {
+        views[v]?.classList.remove('hidden');
+      }
       const inTab = isTabView(v);
       document.getElementById('appHeader').classList.toggle('hidden', !inTab);
       const annSlot = document.getElementById('announcementSlot');
       if (annSlot) annSlot.classList.toggle('hidden', !inTab);
       document.getElementById('bottomNav').classList.toggle('hidden', !inTab);
-      document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
+      document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => {
+        const active = b.dataset.tab === v;
+        b.classList.toggle('active', active);
+        if (active) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
       if (inTab) renderHome();
       syncAdsterraBanner();
-      if (v === 'hub' && typeof window.__dimagRushOnHubShown === 'function') window.__dimagRushOnHubShown();
       if (v === 'admin' && typeof window.__dimagRushOnAdminShown === 'function') window.__dimagRushOnAdminShown();
-      window.scrollTo({ top: 0 });
+      if (scrollTargetId) {
+        setTimeout(() => document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+      } else {
+        window.scrollTo({ top: 0 });
+      }
     }
     window.__dimagRushShowView = show;
 
@@ -4716,6 +5073,7 @@
       }
       const trackId = forcedTrackId || getActiveTrackId();
       const streamForRun = ['pcm', 'pcb', 'govt'].includes(trackId) ? trackId : 'languages';
+      save.lastOpened = { trackId, stream: streamForRun, stage: stageNum, sub, ts: Date.now() };
       const curve = buildCurve(stageNum, sub);
       run = {
         mode: 'level', trackId, stageNum, sub,
@@ -4768,19 +5126,20 @@
       const q = run.questions[run.idx]; run.answered = false; run.hintUsed = false;
       document.getElementById('hudHearts').textContent = isAdminNow() ? '∞' : save.hearts;
       document.getElementById('quizBar').style.width = `${(run.idx / run.questions.length) * 100}%`;
-      document.getElementById('hudSubCode').textContent = run.mode === 'daily' ? 'DAILY' : run.mode === 'practice' ? 'SET 10' : run.mode === 'ai' ? 'AI SET' : `${run.stageNum}.${run.sub}`;
+      document.getElementById('hudSubCode').textContent = run.mode === 'daily' ? 'DAILY' : run.mode === 'practice' ? 'SET 10' : run.mode === 'ai' ? 'AI SET' : run.mode === 'mock' ? 'MOCK 20' : run.mode === 'retest' ? 'RE-TEST' : `${run.stageNum}.${run.sub}`;
       const ds = DIFF_STYLE[q.lvl], dp = document.getElementById('hudDiffPill');
       dp.className = `diff-pill ${ds.cls}`; dp.textContent = q.superHots ? 'HOTS · 2m' : ds.label;
       document.getElementById('hudSubjPill').textContent = sLabel(q.cat);
-      document.getElementById('qMeta').textContent = `Question ${run.idx + 1} of ${run.questions.length}`;
+      const qOf = window.DimagRushI18n?.t('quiz.questionOf', { current: run.idx + 1, total: run.questions.length });
+      document.getElementById('qMeta').textContent = qOf || `Question ${run.idx + 1} of ${run.questions.length}`;
       document.getElementById('qTitle').textContent = q.prompt;
       document.getElementById('hintBox').classList.add('hidden');
       document.getElementById('hintTxt').textContent = q.hint;
       document.getElementById('hintBtn').disabled = false;
       const _useHi = isHiMode() && q.cat !== 'languages';
-      document.getElementById('hintBtn').textContent = _useHi ? 'संकेत' : 'Hint';
-      const _nq = document.querySelector('#nextQBtn span'); if (_nq) _nq.textContent = _useHi ? 'आगे बढ़ें' : 'Continue';
-      const _ai = document.querySelector('#askAiExplainBtn span'); if (_ai) _ai.textContent = _useHi ? 'AI से समझें' : 'AI Explain';
+      document.getElementById('hintBtn').textContent = window.DimagRushI18n?.t('ai.hint', null, _useHi ? 'संकेत' : 'Hint') || (_useHi ? 'संकेत' : 'Hint');
+      const _nq = document.querySelector('#nextQBtn span'); if (_nq) _nq.textContent = window.DimagRushI18n?.t('common.continue', null, _useHi ? 'आगे बढ़ें' : 'Continue') || (_useHi ? 'आगे बढ़ें' : 'Continue');
+      const _ai = document.querySelector('#askAiExplainBtn span'); if (_ai) _ai.textContent = window.DimagRushI18n?.t('ai.explain', null, _useHi ? 'AI से समझें' : 'AI Explain') || (_useHi ? 'AI से समझें' : 'AI Explain');
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('aiExplainDrawer').classList.add('hidden');
       document.getElementById('micFeedback').classList.add('hidden');
@@ -4796,10 +5155,10 @@
         curSim = q.sim; simProg = 0; simDone = false; requestAnimationFrame(() => sizePhys());
       } else {
         curSim = null; physCanvas.classList.add('hidden'); hv.classList.remove('hidden');
-        if (q.vis === 'eq') hv.innerHTML = `<div class="eq-display tabular">${escHtml(q.eq)}</div><div class="eq-sub">${escHtml(q.sub || '')}</div>`;
+        if (q.vis === 'eq') hv.innerHTML = `<div class="eq-display math-ltr tabular">${escHtml(q.eq)}</div><div class="eq-sub">${escHtml(q.sub || '')}</div>`;
         else {
           const tiles = q.seq.map(n => `<div class="seq-box tabular">${escHtml(n)}</div>`).join('<span class="seq-arrow">→</span>');
-          hv.innerHTML = `<div class="seq-row">${tiles}<span class="seq-arrow">→</span><div class="seq-box mystery">?</div></div>`;
+          hv.innerHTML = `<div class="seq-row math-ltr">${tiles}<span class="seq-arrow">→</span><div class="seq-box mystery">?</div></div>`;
         }
       }
 
@@ -4840,15 +5199,30 @@
         const gm = q.lvl >= 5 ? 8 : q.lvl >= 3 ? 5 : 3;
         run.xp += xp; run.gems += gm; awardXP(xp);
         addDiamonds(gm, `Right Answer (${SUBJ_LABEL[q.cat]})`);
-        rt.className = 'result-title is-ok'; rt.textContent = (isHiMode() && q.cat !== 'languages') ? `सही उत्तर · +${xp} XP · +${gm} जेम्स` : `Correct · +${xp} XP · +${gm} Gems`;
+        rt.className = 'result-title is-ok'; rt.textContent = (isHiMode() && q.cat !== 'languages') ? `सही उत्तर · +${xp} XP · +${gm} जेम्स` : `${window.DimagRushI18n?.t('quiz.correct', null, 'Correct') || 'Correct'} · +${xp} XP · +${gm} ${window.DimagRushI18n?.t('quiz.gems', null, 'Gems') || 'Gems'}`;
         if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 16); }
       } else {
         sfx.wrong();
         if (!isAdminNow()) save.hearts = Math.max(0, save.hearts - 1);
         document.getElementById('hudHearts').textContent = isAdminNow() ? '∞' : save.hearts;
         rt.className = 'result-title is-bad';
-        rt.textContent = (isHiMode() && q.cat !== 'languages') ? (timedOut ? `समय समाप्त — ${q.options[q.answerIdx]}` : `सही उत्तर: ${q.options[q.answerIdx]}`) : (timedOut ? `Time’s up — ${q.options[q.answerIdx]}` : `Answer: ${q.options[q.answerIdx]}`);
-        save.mistakes.unshift({ cat: sLabel(q.cat), prompt: q.prompt, answer: q.options[q.answerIdx], explain: q.explain, date: todayISO() });
+        rt.textContent = (isHiMode() && q.cat !== 'languages') ? (timedOut ? `समय समाप्त — ${q.options[q.answerIdx]}` : `सही उत्तर: ${q.options[q.answerIdx]}`) : (timedOut ? `${window.DimagRushI18n?.t('quiz.timesUp', null, 'Time’s up') || 'Time’s up'} — ${q.options[q.answerIdx]}` : `${window.DimagRushI18n?.t('quiz.answer', null, 'Answer') || 'Answer'}: ${q.options[q.answerIdx]}`);
+        // Store optional question metadata (backward-compatible) so Mistake Re-Test can replay missed items
+        save.mistakes.unshift({
+          cat: sLabel(q.cat),
+          catKey: q.cat,
+          prompt: q.prompt,
+          answer: q.options[q.answerIdx],
+          explain: q.explain,
+          hint: q.hint || '',
+          vis: q.vis || 'eq',
+          eq: q.eq || '',
+          sub: q.sub || '',
+          seq: Array.isArray(q.seq) ? q.seq.slice(0, 8) : undefined,
+          options: Array.isArray(q.options) ? q.options.slice(0, 4) : undefined,
+          answerIdx: Number.isInteger(q.answerIdx) ? q.answerIdx : undefined,
+          date: todayISO()
+        });
         if (save.mistakes.length > 25) save.mistakes.pop();
       }
       re.textContent = q.explain; rc.classList.remove('hidden');
@@ -4878,6 +5252,8 @@
       if (run.mode === 'daily') { bonus = save.dailyDoneDate !== t ? 25 : 5; xpBonus = save.dailyDoneDate !== t ? 30 : 10; save.dailyDoneDate = t; }
       else if (run.mode === 'practice') { bonus = stars >= 2 ? 25 : 10; xpBonus = stars >= 2 ? 25 : 10; }
       else if (run.mode === 'ai') { bonus = stars >= 2 ? 20 : 10; xpBonus = stars >= 2 ? 25 : 10; }
+      else if (run.mode === 'mock') { bonus = stars >= 2 ? 50 : 20; xpBonus = stars >= 2 ? 60 : 25; }
+      else if (run.mode === 'retest') { bonus = stars >= 2 ? 20 : 10; xpBonus = stars >= 2 ? 25 : 10; }
       else {
         bonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
         xpBonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
@@ -4895,11 +5271,11 @@
       run.gems += bonus;
       run.xp += xpBonus;
       awardXP(xpBonus);
-      addDiamonds(bonus, run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? 'Language Set' : run.mode === 'ai' ? `AI Set: ${run.topic || 'Custom'}` : `Level ${key} Completed (${trackId.toUpperCase()})`);
+      addDiamonds(bonus, run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? 'Language Set' : run.mode === 'ai' ? `AI Set: ${run.topic || 'Custom'}` : run.mode === 'mock' ? '20-Q Mock Test' : run.mode === 'retest' ? 'Mistake Re-Test' : `Level ${key} Completed (${trackId.toUpperCase()})`);
       writeSave(true); show('summary');
 
       document.getElementById('sumEmoji').innerHTML = svgIcon(stars === 3 ? 'i-trophy' : stars >= 1 ? 'i-sparkles' : 'i-target', 'icon icon-xl');
-      document.getElementById('sumHeading').textContent = run.mode === 'daily' ? 'Daily Challenge Done' : run.mode === 'practice' ? '10-Word Set Complete' : run.mode === 'ai' ? 'AI Set Complete' : (stars >= 1 ? `Level ${key} Cleared` : 'Good Practice');
+      document.getElementById('sumHeading').textContent = run.mode === 'daily' ? 'Daily Challenge Done' : run.mode === 'practice' ? '10-Word Set Complete' : run.mode === 'ai' ? 'Custom Set Complete' : run.mode === 'mock' ? 'Mock Test Complete' : run.mode === 'retest' ? 'Mistake Re-Test Done' : (stars >= 1 ? `Level ${key} Cleared` : 'Good Practice');
       document.getElementById('sumSub').textContent = `${trackId.toUpperCase()} · Stage ${tp.stage}.${tp.sub} · ${save.dailyStreak}-day streak`;
       document.getElementById('sumStars').innerHTML = Array.from({ length: 3 }, (_, i) => svgIcon('i-star', `icon ${i < stars ? 'star-on' : 'star-off'}`)).join('');
       document.getElementById('sumScore').textContent = `${run.right}/${total}`;
@@ -5044,9 +5420,16 @@
       const drawer = document.getElementById('aiExplainDrawer'), body = document.getElementById('aiExplainBody');
       const modeChip = document.getElementById('aiModeChip');
       drawer.classList.remove('hidden');
-      body.innerHTML = `<div class="ai-skeleton-wrap" role="status" aria-live="polite"><div class="ai-skeleton-head"><span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span><span>${lang === 'hinglish' ? 'आसान भाषा में समझा रहा हूँ...' : 'Preparing step-by-step...'}</span></div><div class="ai-skeleton-line" style="width:92%;"></div><div class="ai-skeleton-line" style="width:76%;"></div><div class="ai-skeleton-line" style="width:60%;"></div></div>`;
-      const ansText = q.options[q.answerIdx];
       const normLang = lang === 'english' ? 'english' : 'hinglish';
+      const loadingMsg = normLang === 'hinglish'
+        ? 'आसान भाषा में समझा रहा हूँ...'
+        : 'Preparing step-by-step...';
+      if (window.DimagRushUI?.renderState) {
+        window.DimagRushUI.renderState(body, 'loading', { variant: 'lines', message: loadingMsg });
+      } else {
+        body.innerHTML = `<div class="ai-skeleton-wrap" role="status" aria-live="polite"><div class="ai-skeleton-head"><span>${escHtml(loadingMsg)}</span></div></div>`;
+      }
+      const ansText = q.options[q.answerIdx];
       const cacheKey = buildAiCacheKey(q.prompt, ansText, normLang);
       const payload = { prompt: q.prompt, answer: ansText, explain: q.explain, hint: q.hint, cat: sLabel(q.cat), lang: normLang };
 
@@ -5055,7 +5438,8 @@
       if (localHit) {
         lastAiExplainText = localHit;
         if (modeChip) modeChip.textContent = 'Cached';
-        body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(localHit)}</div>`;
+        if (window.DimagRushUI?.renderState) window.DimagRushUI.renderState(body, 'success');
+        body.innerHTML = `<div class="math-ltr" style="white-space:pre-line;">${fmtAiText(localHit)}</div>`;
         renderMathSafe(body);
         return;
       }
@@ -5069,7 +5453,8 @@
             writeLocalAiCache(cacheKey, cachedDoc.explanation, cachedDoc.language || normLang);
             lastAiExplainText = cachedDoc.explanation;
             if (modeChip) modeChip.textContent = 'Cached';
-            body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(cachedDoc.explanation)}</div>`;
+            if (window.DimagRushUI?.renderState) window.DimagRushUI.renderState(body, 'success');
+            body.innerHTML = `<div class="math-ltr" style="white-space:pre-line;">${fmtAiText(cachedDoc.explanation)}</div>`;
             renderMathSafe(body);
             return;
           }
@@ -5093,7 +5478,8 @@
           if (res.ok && data && data.text) {
             lastAiExplainText = data.text;
             if (modeChip) modeChip.textContent = data.fallbackUsed ? 'Live AI (Fallback)' : 'Live Gemini';
-            body.innerHTML = `<div style="white-space:pre-line;">${fmtAiText(data.text)}</div>`;
+            if (window.DimagRushUI?.renderState) window.DimagRushUI.renderState(body, 'success');
+            body.innerHTML = `<div class="math-ltr" style="white-space:pre-line;">${fmtAiText(data.text)}</div>`;
             renderMathSafe(body);
             // Save to fast local cache + shared Firestore cache (non-blocking, fail-safe)
             writeLocalAiCache(cacheKey, data.text, normLang);
@@ -5102,52 +5488,63 @@
             }
             return;
           }
-          liveErrorMsg = data?.error || `Live AI unavailable (HTTP ${res.status}).`;
+          liveErrorMsg = data?.error || (window.DimagRushUI?.friendlyError
+            ? window.DimagRushUI.friendlyError({ status: res.status }, { context: 'ai_explain', fallbackKey: 'err.aiSolve' })
+            : 'We could not reach live AI right now.');
         } catch (err) {
-          liveErrorMsg = err?.name === 'AbortError'
-            ? 'AI Tutor timed out after 20 seconds. Tap Retry to try again.'
-            : 'Could not reach live AI right now.';
+          liveErrorMsg = window.DimagRushUI?.friendlyError
+            ? window.DimagRushUI.friendlyError(err, { context: 'ai_explain', fallbackKey: 'err.aiSolve' })
+            : 'We could not reach live AI right now.';
         }
       }
 
       // 4. Offline preview fallback (never pollute shared Firestore cache with local template!)
       setTimeout(() => {
+        if (window.DimagRushUI?.renderState) window.DimagRushUI.renderState(body, 'success');
         if (modeChip) modeChip.textContent = 'Preview';
         lastAiExplainText = `${q.hint ? 'Concept: ' + q.hint + '\n' : ''}Solution: ${q.explain}\nAnswer: ${ansText}`;
-        body.innerHTML = buildAiTutorHtml(payload, normLang);
+        body.innerHTML = `<div class="math-ltr">${buildAiTutorHtml(payload, normLang)}</div>`;
         if (liveErrorMsg) {
           const note = document.createElement('div');
           note.className = 'ai-retry-note';
           const txt = document.createElement('span');
-          txt.textContent = `${liveErrorMsg} Showing offline guide.`;
+          txt.textContent = `${liveErrorMsg} Showing built-in guide.`;
           const rBtn = document.createElement('button');
           rBtn.type = 'button';
           rBtn.className = 'btn btn-outline btn-sm';
           rBtn.style.padding = '3px 9px';
           rBtn.style.fontSize = '0.7rem';
-          rBtn.textContent = 'Retry';
-          rBtn.addEventListener('click', () => runGeminiExplain(q, normLang));
+          rBtn.textContent = window.DimagRushI18n?.t('common.retry', null, 'Retry') || 'Retry';
+          rBtn.addEventListener('click', () => runGeminiExplain(q, normLang, allowLive));
           note.appendChild(txt);
           note.appendChild(rBtn);
           body.appendChild(note);
+        } else if (!GEMINI_CONFIG.liveEnabled) {
+          const note = document.createElement('div');
+          note.className = 'ai-retry-note';
+          note.textContent = window.DimagRushI18n?.t('common.aiPreviewNotice', null, 'Showing built-in study guide (live AI is not active right now).') || 'Showing built-in study guide (live AI is not active right now).';
+          body.appendChild(note);
         }
         renderMathSafe(body);
-      }, 280);
+      }, 180);
     }
 
     const AI_LIMIT_MSG = "You've used all 5 free AI credits for today! Upgrade to DimagRush Pro (from ₹49) for up to 500 AI credits/month.";
     const AI_MONTHLY_LIMIT_MSG = "You've used all your monthly Pro AI credits! Upgrade to a higher tier or wait for next month's reset.";
     const PRO_UPI_ID = '7307475143-2@ibl';
-    const PRO_PLANS_UI = {
+    const PRO_PLANS_FALLBACK = {
       monthly:    { tier: 'monthly',    label: '1 Month Pro',  price: 49,  days: 30,  monthlyAiLimit: 150 },
       quarterly:  { tier: 'quarterly',  label: '3 Months Pro', price: 99,  days: 90,  monthlyAiLimit: 150 },
       halfyearly: { tier: 'halfyearly', label: '6 Months Pro', price: 149, days: 180, monthlyAiLimit: 250 },
       yearly:     { tier: 'yearly',     label: '1 Year Pro',   price: 249, days: 365, monthlyAiLimit: 500 }
     };
+    const getProPlans = () => (window.DimagRushFirebase?.PRO_PLANS || PRO_PLANS_FALLBACK);
+    const PRO_PLANS_UI = PRO_PLANS_FALLBACK;
     let selectedProTier = 'halfyearly';
 
     function buildClientUpiUri(amount) {
-      return `upi://pay?pa=${PRO_UPI_ID}&pn=DimagRush&am=${Number(amount || 49)}&cu=INR&tn=DimagRushPro`;
+      const upiId = fbApi().UPI_ID || PRO_UPI_ID;
+      return `upi://pay?pa=${upiId}&pn=DimagRush&am=${Number(amount || 49)}&cu=INR&tn=DimagRushPro`;
     }
 
     function getMyPlanState() {
@@ -5159,20 +5556,27 @@
         const info = api.getPlanInfo();
         if (info) return info;
       }
+      const plans = getProPlans();
       const p = String(save.plan || 'free').toLowerCase();
-      if (p === 'pro' || p === 'premium') {
-        const tier = PRO_PLANS_UI[save.planTier] || (p === 'premium' ? PRO_PLANS_UI.yearly : PRO_PLANS_UI.monthly);
-        return { plan: p, planTier: tier.tier, isPro: true, isAdmin: false, unlimited: false, period: 'month', limit: Number(save.monthlyAiLimit || tier.monthlyAiLimit), expiresAtMs: 0 };
+      const rawExp = save.planExpiresAt;
+      const expMs = typeof api.parsePlanExpiryMs === 'function'
+        ? api.parsePlanExpiryMs(rawExp)
+        : (typeof rawExp === 'number' ? rawExp : (rawExp ? Date.parse(rawExp) || 0 : 0));
+      const expired = expMs > 0 && Date.now() > expMs;
+      if ((p === 'pro' || p === 'premium') && !expired) {
+        const tier = plans[save.planTier] || (p === 'premium' ? plans.yearly : plans.monthly);
+        return { plan: p, planTier: tier.tier, isPro: true, isAdmin: false, unlimited: false, period: 'month', limit: Number(save.monthlyAiLimit || tier.monthlyAiLimit), expiresAtMs: expMs };
       }
-      return { plan: 'free', planTier: 'free', isPro: false, isAdmin: false, unlimited: false, period: 'day', limit: GEMINI_CONFIG.dailyLimit, expiresAtMs: 0 };
+      return { plan: 'free', planTier: 'free', isPro: false, isAdmin: false, unlimited: false, period: 'day', limit: GEMINI_CONFIG.dailyLimit, expiresAtMs: expMs };
     }
 
     const getPlanCap = () => getMyPlanState().limit;
 
     function selectProPlan(tierKey) {
-      const key = PRO_PLANS_UI[tierKey] ? tierKey : 'halfyearly';
+      const plans = getProPlans();
+      const key = plans[tierKey] ? tierKey : 'halfyearly';
       selectedProTier = key;
-      const meta = PRO_PLANS_UI[key];
+      const meta = plans[key];
       const upiUri = buildClientUpiUri(meta.price);
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(upiUri)}`;
 
@@ -5223,7 +5627,7 @@
         ctaSub.textContent = 'All Pro features unlocked · 100% Ad-Free · Unlimited AI credits.';
         ctaBtn.textContent = 'View Plans';
       } else if (info.isPro) {
-        const tierLabel = PRO_PLANS_UI[info.planTier]?.label || 'DimagRush Pro';
+        const tierLabel = getProPlans()[info.planTier]?.label || 'DimagRush Pro';
         const exp = info.expiresAtMs ? ` · Valid till ${new Date(info.expiresAtMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
         ctaTitle.textContent = `${tierLabel} Active`;
         ctaSub.textContent = `${info.limit} AI credits/month · Photo Doubt Solver & Ad-Free active${exp}.`;
@@ -5423,15 +5827,24 @@
       }
       writeSave(true); renderHome();
     }));
+    document.querySelectorAll('[data-uilang]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      const uiLang = ['en', 'hi', 'ko'].includes(b.dataset.uilang) ? b.dataset.uilang : 'en';
+      save.uiLang = uiLang;
+      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(uiLang);
+      writeSave(true); renderHome();
+    }));
     document.querySelectorAll('[data-medium]').forEach(b => b.addEventListener('click', () => {
       sfx.click();
-      save.medium = b.dataset.medium;
-      save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
+      const studyMed = b.dataset.medium === 'hi' ? 'hi' : 'en';
+      save.medium = studyMed;
+      save.aiLang = studyMed === 'hi' ? 'hinglish' : 'english';
       writeSave(true); renderHome();
     }));
 
     // 2-Step First-Time Onboarding Logic (no forced login)
-    let onbMed = save.medium || 'en';
+    let onbUiLang = save.uiLang || 'en';
+    let onbMed = save.medium === 'hi' ? 'hi' : 'en';
     let onbGoal = save.goal || 'c910';
     let onbAuthMode = 'signin';
     const onbEl = document.getElementById('onboardingOverlay');
@@ -5555,6 +5968,7 @@
     });
 
     function syncOnbUI() {
+      document.querySelectorAll('[data-onb-uilang]').forEach(b => b.classList.toggle('active', b.dataset.onbUilang === onbUiLang));
       document.querySelectorAll('[data-onb-med]').forEach(b => b.classList.toggle('active', b.dataset.onbMed === onbMed));
       document.querySelectorAll('[data-onb-goal]').forEach(b => b.classList.toggle('active', b.dataset.onbGoal === onbGoal));
     }
@@ -5566,7 +5980,8 @@
       syncOnbUI();
     }
     function openOnboarding() {
-      onbMed = save.medium || 'en';
+      onbUiLang = ['en', 'hi', 'ko'].includes(save.uiLang) ? save.uiLang : 'en';
+      onbMed = save.medium === 'hi' ? 'hi' : 'en';
       onbGoal = save.goal || 'c910';
       setOnbAuthMode('signin');
       applyLampUI();
@@ -5597,8 +6012,16 @@
       }
     });
     document.getElementById('onbBackBtn').addEventListener('click', () => { sfx.click(); showOnbStep(1); });
+    document.querySelectorAll('[data-onb-uilang]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      onbUiLang = ['en', 'hi', 'ko'].includes(b.dataset.onbUilang) ? b.dataset.onbUilang : 'en';
+      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(onbUiLang);
+      syncOnbUI();
+    }));
     document.querySelectorAll('[data-onb-med]').forEach(b => b.addEventListener('click', () => {
-      sfx.click(); onbMed = b.dataset.onbMed; syncOnbUI();
+      sfx.click();
+      onbMed = b.dataset.onbMed === 'hi' ? 'hi' : 'en';
+      syncOnbUI();
     }));
     document.querySelectorAll('[data-onb-goal]').forEach(b => b.addEventListener('click', () => {
       sfx.click(); onbGoal = b.dataset.onbGoal; syncOnbUI();
@@ -5606,8 +6029,10 @@
     document.getElementById('onbDoneBtn').addEventListener('click', () => {
       sfx.right();
       save.onboarded = true;
-      save.medium = onbMed;
-      save.aiLang = onbMed === 'hi' ? 'hinglish' : 'english';
+      save.uiLang = ['en', 'hi', 'ko'].includes(onbUiLang) ? onbUiLang : 'en';
+      save.medium = onbMed === 'hi' ? 'hi' : 'en';
+      save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
+      if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(save.uiLang);
       save.goal = onbGoal;
       activeStream = GOAL_TO_STREAM[onbGoal] || 'pcm';
       save.stream = activeStream;
@@ -5783,14 +6208,14 @@
     document.getElementById('askAiExplainBtn').addEventListener('click', async () => {
       if (!run) return; sfx.click();
       const drawer = document.getElementById('aiExplainDrawer');
-      let allowLive = true;
+      let allowLive = !!GEMINI_CONFIG.liveEnabled;
       if (drawer.classList.contains('hidden')) {
         if (!authUser) {
           if (typeof window.__dimagRushConsumeGuestTry === 'function' && !window.__dimagRushConsumeGuestTry('ai_explain')) {
             return;
           }
           allowLive = false;
-        } else {
+        } else if (allowLive) {
           const ok = await requireAiCredit();
           if (!ok) return;
           awardXP(5);
@@ -5799,11 +6224,13 @@
         allowLive = false;
       }
       updateAiLangButtons();
-      const _effAiLang = (isHiMode() && run.questions[run.idx].cat !== 'languages') ? 'hinglish' : (save.aiLang || 'hinglish');
+      const _effAiLang = (isHiMode() && run.questions[run.idx].cat !== 'languages')
+        ? 'hinglish'
+        : ((save.aiLang === 'english') ? 'english' : 'hinglish');
       runGeminiExplain(run.questions[run.idx], _effAiLang, allowLive);
     });
-    document.getElementById('aiLangHinglish').addEventListener('click', () => { save.aiLang = 'hinglish'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'hinglish', !!authUser); });
-    document.getElementById('aiLangEnglish').addEventListener('click', () => { save.aiLang = 'english'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'english', !!authUser); });
+    document.getElementById('aiLangHinglish').addEventListener('click', () => { save.aiLang = 'hinglish'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'hinglish', !!authUser && !!GEMINI_CONFIG.liveEnabled); });
+    document.getElementById('aiLangEnglish').addEventListener('click', () => { save.aiLang = 'english'; writeSave(); updateAiLangButtons(); if (run) runGeminiExplain(run.questions[run.idx], 'english', !!authUser && !!GEMINI_CONFIG.liveEnabled); });
     document.getElementById('copyAiExplainBtn')?.addEventListener('click', async () => {
       const txt = (lastAiExplainText || document.getElementById('aiExplainBody')?.innerText || '').trim();
       if (!txt) return;
@@ -5835,9 +6262,8 @@
           return;
         }
       } else {
-        const ok = await requireAiCredit();
-        if (!ok) return;
-        awardXP(10);
+        // Adaptive Question Engine runs locally with zero LLM call — do NOT deduct a live AI credit.
+        awardXP(5);
       }
       writeSave();
       const topic = (document.getElementById('aiTopicInput').value || '').trim() || (activeStream === 'pcb' ? 'Biology & NEET' : activeStream === 'languages' ? LANG_NAMES[activeLang] : 'PCM Speed & Logic');
@@ -5859,7 +6285,7 @@
         const tp = getTrackProgress(getActiveTrackId(fs, activeLang));
         run = { mode: 'ai', topic, trackId: getActiveTrackId(fs, activeLang), stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
         adDoubledThisRun = false; show('game'); renderQ();
-      }, 420);
+      }, 360);
     });
     document.getElementById('coachPracticeWeakBtn').addEventListener('click', () => {
       sfx.click();
@@ -5933,16 +6359,21 @@
     function mergeProgress(localRaw, cloudDoc) {
       const local = normalizeLoadedSave(localRaw);
       const cloudRaw = (cloudDoc && cloudDoc.dimagrush_v2) ? cloudDoc.dimagrush_v2 : null;
-      const cloudMed = (cloudDoc && (cloudDoc.dimagrush_medium === 'hi' || cloudDoc.dimagrush_medium === 'en'))
-        ? cloudDoc.dimagrush_medium
-        : (cloudRaw && cloudRaw.medium);
+      const validUiLangs = ['en', 'hi', 'ko'];
+      // Backward compatibility: if Firestore has 'ko' saved as study medium, safely default medium to 'en'
+      const rawCloudMed = (cloudDoc && cloudDoc.dimagrush_medium) || (cloudRaw && cloudRaw.medium) || 'en';
+      const cloudMed = rawCloudMed === 'hi' ? 'hi' : 'en';
+      const cloudUiLang = (cloudRaw && validUiLangs.includes(cloudRaw.uiLang))
+        ? cloudRaw.uiLang
+        : (rawCloudMed === 'ko' ? 'ko' : (rawCloudMed === 'hi' ? 'hi' : 'en'));
       if (!cloudRaw) {
         const merged = { ...local };
         delete merged.demoUser;
         return merged;
       }
       const cloud = normalizeLoadedSave(cloudRaw);
-      if (cloudMed) cloud.medium = cloudMed;
+      cloud.medium = cloudMed;
+      cloud.uiLang = cloudUiLang;
 
       const localPlayed = hasMeaningfulProgress(local);
       const cloudPlayed = hasMeaningfulProgress(cloud);
@@ -6026,7 +6457,12 @@
       const cMonthly = cloud.lastMonthlyKey === mKey ? Number(cloud.monthlyXP || 0) : 0;
       const cAiCount = (cloudDoc && cloudDoc.lastAiUsageDate === tKey) ? Number(cloudDoc.aiUsageCount || 0) : (cloud.lastAiUsageDate === tKey ? Number(cloud.aiUsageCount || 0) : 0);
       const lAiCount = local.lastAiUsageDate === tKey ? Number(local.aiUsageCount || 0) : 0;
-      const effPlan = String((cloudDoc && cloudDoc.plan) || cloud.plan || 'free').toLowerCase();
+      const cMonthlyAiCount = (cloudDoc && cloudDoc.lastAiUsageMonth === mKey) ? Number(cloudDoc.monthlyAiUsageCount || 0) : (cloud.lastAiUsageMonth === mKey ? Number(cloud.monthlyAiUsageCount || 0) : 0);
+      const lMonthlyAiCount = local.lastAiUsageMonth === mKey ? Number(local.monthlyAiUsageCount || 0) : 0;
+      const effPlan = String((cloudDoc && cloudDoc.plan) || 'free').toLowerCase();
+      const effPlanTier = String((cloudDoc && cloudDoc.planTier) || (effPlan === 'premium' ? 'yearly' : effPlan === 'pro' ? 'monthly' : 'free')).toLowerCase();
+      const effMonthlyLimit = Number((cloudDoc && cloudDoc.monthlyAiLimit) || 0);
+      const effExpiresAt = (cloudDoc && cloudDoc.planExpiresAt) || null;
       const isProPlan = effPlan === 'pro' || effPlan === 'premium';
       const lBonus = isProPlan ? (local.bonusAiMonth === mKey ? Number(local.bonusAiCredits || 0) : 0) : (local.bonusAiDate === tKey ? Number(local.bonusAiCredits || 0) : 0);
       const cBonus = isProPlan ? (cloud.bonusAiMonth === mKey ? Number(cloud.bonusAiCredits || 0) : 0) : (cloud.bonusAiDate === tKey ? Number(cloud.bonusAiCredits || 0) : 0);
@@ -6049,10 +6485,15 @@
         lastLoginXpDate: (local.lastLoginXpDate || '') >= (cloud.lastLoginXpDate || '') ? (local.lastLoginXpDate || '') : (cloud.lastLoginXpDate || ''),
         aiUsageCount: Math.max(lAiCount, cAiCount),
         lastAiUsageDate: tKey,
+        monthlyAiUsageCount: Math.max(lMonthlyAiCount, cMonthlyAiCount),
+        lastAiUsageMonth: mKey,
+        monthlyAiLimit: effMonthlyLimit,
         bonusAiCredits: Math.max(lBonus, cBonus),
         bonusAiDate: tKey,
         bonusAiMonth: mKey,
         plan: effPlan,
+        planTier: effPlanTier,
+        planExpiresAt: effExpiresAt,
         diamonds: Math.max(local.diamonds || 0, cloud.diamonds || 0),
         hearts: Math.max(local.hearts || 0, cloud.hearts || 0),
         freezes: Math.max(local.freezes || 0, cloud.freezes || 0),
@@ -6071,7 +6512,8 @@
         deckState: Object.keys(local.deckState || {}).length >= Object.keys(cloud.deckState || {}).length ? (local.deckState || {}) : (cloud.deckState || {}),
         claimedGifts: { ...(cloud.claimedGifts || {}), ...(local.claimedGifts || {}) },
         goal: local.onboarded ? (local.goal || cloud.goal || 'c910') : (cloud.goal || local.goal || 'c910'),
-        medium: local.onboarded ? (local.medium || cloud.medium || 'en') : (cloud.medium || local.medium || 'en'),
+        medium: (local.onboarded ? (local.medium || cloud.medium) : (cloud.medium || local.medium)) === 'hi' ? 'hi' : 'en',
+        uiLang: validUiLangs.includes(local.uiLang) ? local.uiLang : (validUiLangs.includes(cloud.uiLang) ? cloud.uiLang : 'en'),
         stream: local.onboarded ? (local.stream || cloud.stream || 'pcm') : (cloud.stream || local.stream || 'pcm'),
         onboarded: !!(local.onboarded || cloud.onboarded)
       };
@@ -6156,9 +6598,14 @@
       if (cloudRaw) {
         // Existing cloud account -> load ONLY its own Firestore progress!
         save = normalizeLoadedSave(cloudRaw);
-        if (cloudData.dimagrush_medium === 'hi' || cloudData.dimagrush_medium === 'en') {
-          save.medium = cloudData.dimagrush_medium;
-        }
+        const validUiLangs = ['en', 'hi', 'ko'];
+        const rawCloudMed = cloudData.dimagrush_medium || cloudRaw.medium || 'en';
+        // Study Medium strictly en/hi — safely default legacy 'ko' to 'en' without breaking profile/progress
+        save.medium = rawCloudMed === 'hi' ? 'hi' : 'en';
+        save.uiLang = validUiLangs.includes(cloudRaw.uiLang)
+          ? cloudRaw.uiLang
+          : (rawCloudMed === 'ko' ? 'ko' : save.medium);
+        save.aiLang = save.aiLang === 'english' ? 'english' : (save.medium === 'hi' ? 'hinglish' : 'english');
         if (cloudData.plan) save.plan = String(cloudData.plan).toLowerCase();
         if (cloudData.planTier) save.planTier = String(cloudData.planTier).toLowerCase();
         if (cloudData.monthlyAiLimit !== undefined) save.monthlyAiLimit = Number(cloudData.monthlyAiLimit || 0);
@@ -6193,7 +6640,8 @@
           save.xp = save.totalXP;
         }
         if (onbGoogleClicked) {
-          save.medium = onbMed || 'en';
+          save.medium = onbMed === 'hi' ? 'hi' : 'en';
+          save.uiLang = ['en', 'hi', 'ko'].includes(onbUiLang) ? onbUiLang : save.medium;
           save.aiLang = save.medium === 'hi' ? 'hinglish' : 'english';
         }
       }
@@ -6211,15 +6659,21 @@
       save.stream = activeStream;
       activeFocus = 'mix';
       try {
+        const studyMed = save.medium === 'hi' ? 'hi' : 'en';
+        const uiLang = ['en', 'hi', 'ko'].includes(save.uiLang) ? save.uiLang : 'en';
+        save.medium = studyMed;
+        save.uiLang = uiLang;
         localStorage.setItem(currentSaveKey, JSON.stringify(save));
-        localStorage.setItem('dimagrush_medium', save.medium === 'hi' ? 'hi' : 'en');
+        localStorage.setItem('dimagrush_medium', studyMed);
+        localStorage.setItem('dimagrush_ui_lang', uiLang);
+        if (window.DimagRushI18n?.setLang) window.DimagRushI18n.setLang(uiLang);
       } catch (_) {}
 
       // Persist ONLY this account's own clean save back to Firestore (skip if initial cloud read failed!)
       if (fbApi().isAvailable && !loadFailed) {
         await fbApi().saveUserProgress(save, true);
       } else if (loadFailed && window.DimagRushToast) {
-        window.DimagRushToast('Offline right now — showing cached progress without overwriting cloud save.', 'warn');
+        window.DimagRushToast(window.DimagRushI18n?.t('err.loadProgress', null, 'We could not load your progress. Please check your connection and try again.') || 'We could not load your progress. Please check your connection and try again.', 'warn');
       }
 
       if (onbGoogleClicked) {
@@ -6545,7 +6999,7 @@
       try {
         await api.submitUpgradeRequest({ planTier: selectedProTier, utr });
         document.getElementById('proUpgradeForm').reset();
-        const meta = PRO_PLANS_UI[selectedProTier];
+        const meta = getProPlans()[selectedProTier] || PRO_PLANS_FALLBACK[selectedProTier];
         setMsg(`Request submitted for ${meta.label} (₹${meta.price})! Admin will verify & activate shortly.`, 'is-ok');
         if (window.DimagRushToast) window.DimagRushToast('Upgrade request sent to Admin for verification!', 'ok');
       } catch (err) {
@@ -6803,38 +7257,33 @@
 
         // Deduct 1 AI credit only AFTER a successful live solution (Admin stays ∞ Unlimited)
         if (!info.unlimited) {
-          await requireAiCredit();
+          const creditOk = await requireAiCredit();
+          if (!creditOk) {
+            if (window.DimagRushUI?.setInlineAlert) {
+              window.DimagRushUI.setInlineAlert(document.getElementById('doubtErrorBox'), 'Could not record credit for this session. Please check your account quota.', 'is-info');
+            }
+          }
         }
         syncDoubtQuotaChip();
 
         lastDoubtText = data.text;
         if (modelChip && data.model) modelChip.textContent = data.model;
         if (solBody) {
-          solBody.innerHTML = fmtAiText(data.text);
+          solBody.innerHTML = `<div class="math-ltr">${fmtAiText(data.text)}</div>`;
           renderMathSafe(solBody);
         }
         if (solWrap) solWrap.classList.remove('hidden');
         sfx.right();
       } catch (err) {
         const errBox = document.getElementById('doubtErrorBox');
-        const msg = err?.name === 'AbortError'
-          ? 'AI Tutor timed out after 20 seconds. Please check your internet connection and tap Retry.'
-          : (err?.message || 'Could not reach Gemini Vision API. Please check your connection and try again.');
-        if (errBox) {
-          errBox.innerHTML = '';
-          const span = document.createElement('span');
-          span.textContent = msg;
-          const retryBtn = document.createElement('button');
-          retryBtn.type = 'button';
-          retryBtn.className = 'btn btn-outline btn-sm';
-          retryBtn.style.marginLeft = '8px';
-          retryBtn.style.padding = '3px 10px';
-          retryBtn.style.fontSize = '0.72rem';
-          retryBtn.textContent = 'Retry';
-          retryBtn.addEventListener('click', () => document.getElementById('solveDoubtBtn')?.click());
-          errBox.appendChild(span);
-          errBox.appendChild(retryBtn);
-          errBox.classList.remove('hidden');
+        const msg = window.DimagRushUI?.friendlyError
+          ? window.DimagRushUI.friendlyError(err, { context: 'photo_doubt', fallbackKey: 'err.aiSolve' })
+          : 'We could not solve this question right now. Please check your connection and tap Retry.';
+        if (errBox && window.DimagRushUI?.setInlineAlert) {
+          window.DimagRushUI.setInlineAlert(errBox, msg, 'is-err', {
+            retryLabel: window.DimagRushI18n?.t('common.retry', null, 'Retry') || 'Retry',
+            onRetry: () => document.getElementById('solveDoubtBtn')?.click()
+          });
         } else {
           setDoubtError(msg);
         }
@@ -6858,18 +7307,50 @@
           if (window.DimagRushToast) window.DimagRushToast('No saved mistakes yet! Play a quiz first.', 'info');
           return;
         }
+        const retestable = save.mistakes.filter(m => Array.isArray(m.options) && m.options.length >= 2 && Number.isInteger(m.answerIdx));
+        if (retestable.length >= 1) {
+          const qs = retestable.slice(0, 10).map((m) => ({
+            cat: m.catKey || 'iq',
+            lvl: 3,
+            prompt: m.prompt,
+            vis: m.vis || 'eq',
+            eq: m.eq || 'Mistake Re-Test',
+            sub: m.sub || 'Saved from Mistake Notebook',
+            seq: Array.isArray(m.seq) ? m.seq : ['?', '?', '?'],
+            options: m.options.slice(),
+            answerIdx: m.answerIdx,
+            hint: m.hint || '',
+            explain: m.explain || '',
+            timeLimit: getTime(3, false)
+          }));
+          const tid = getActiveTrackId();
+          const tp = getTrackProgress(tid);
+          run = { mode: 'retest', trackId: tid, stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+          adDoubledThisRun = false; show('game'); renderQ();
+          return;
+        }
+        if (window.DimagRushToast) window.DimagRushToast('Older saved mistakes open in review mode. New mistakes support full re-testing!', 'info');
         renderMistakes();
         document.getElementById('mistakeModal').classList.remove('hidden');
       });
     });
     document.getElementById('proMockTestBtn')?.addEventListener('click', () => {
       gateProFeature('Timed Exam Mock Tests', () => {
-        const tp = getTrackProgress();
-        startLesson(tp.stage || 1, 5, getActiveTrackId());
+        if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
+          openHeartsModal(true);
+          return;
+        }
+        const tid = getActiveTrackId();
+        const streamForRun = ['pcm', 'pcb', 'govt'].includes(tid) ? tid : 'languages';
+        const tp = getTrackProgress(tid);
+        const mockLvls = Array.from({ length: 20 }, (_, i) => i < 5 ? 2 : i < 12 ? 3 : i < 17 ? 4 : 5);
+        const qs = mockLvls.map((lvl, i) => makeQuestion(lvl, i >= 18, i, streamForRun));
+        run = { mode: 'mock', topic: '20-Question Mock Test', trackId: tid, stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+        writeSave(); adDoubledThisRun = false; show('game'); renderQ();
       });
     });
     document.getElementById('proCheatSheetsBtn')?.addEventListener('click', () => {
-      gateProFeature('AI Cheat Sheets', () => {
+      gateProFeature('Quick Revision Sheets', () => {
         document.getElementById('tricksModal').classList.remove('hidden');
       });
     });
@@ -7423,6 +7904,541 @@
         document.getElementById('reminderPromptCard')?.classList.add('hidden');
         try { localStorage.setItem(REMINDER_DISMISS_KEY, '1'); } catch (_) {}
         syncAnnouncementSlotVisibility();
+      });
+    }
+
+    // =========================================================================
+    // STAGE 2: PERSONALIZED HOME DASHBOARD, PROGRESS/PLANNER & DAILY OPENER
+    // =========================================================================
+    let dboActiveIdx = 0;
+    let dboCacheDate = '';
+    let dboCacheMed = '';
+    let dboCacheItems = [];
+
+    function tDash(key, fallback, vars = {}) {
+      if (window.DimagRushI18n?.t) {
+        const res = window.DimagRushI18n.t(key, vars);
+        if (res && res !== key) return res;
+      }
+      return String(fallback || key).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ''));
+    }
+
+    function daySeed(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function seededShuffle(arr, seed) {
+      const out = arr.map((val, idx) => ({ val, origIdx: idx }));
+      let s = (seed || 1) % 2147483647;
+      for (let i = out.length - 1; i > 0; i--) {
+        s = (s * 48271) % 2147483647;
+        const j = s % (i + 1);
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return {
+        options: out.map(x => x.val),
+        answerIdx: out.findIndex(x => x.origIdx === 0)
+      };
+    }
+
+    function getDailyOpenerItems() {
+      const dateStr = todayISO();
+      const hi = save.medium === 'hi';
+      const med = hi ? 'hi' : 'en';
+      if (dboCacheDate === dateStr && dboCacheMed === med && dboCacheItems.length === 3) {
+        return dboCacheItems;
+      }
+      const B = window.DIMAGRUSH_BANKS || {};
+      const seed = daySeed(`dimagrush-dbo-${dateStr}`);
+
+      const pickItem = (pools, salt) => {
+        const merged = [];
+        pools.forEach(p => { if (Array.isArray(p)) merged.push(...p); });
+        if (!merged.length) return null;
+        return merged[(seed + salt) % merged.length];
+      };
+
+      const rawMath = pickItem([B.JEE_MAIN?.maths, B.JEE_ADV?.maths], 7) || {
+        q: 'If 2x + 5 = 17, what is the value of x?', eq: '2x + 5 = 17', o: ['6', '5', '7', '11'], e: 'Subtract 5 from both sides: 2x = 12 ⇒ x = 6.',
+        q_hi: 'यदि 2x + 5 = 17 हो, तो x का मान क्या है?', eq_hi: '2x + 5 = 17', o_hi: ['6', '5', '7', '11'], e_hi: 'दोनों ओर से 5 घटाएँ: 2x = 12 ⇒ x = 6।'
+      };
+      const rawSci = pickItem(
+        activeStream === 'pcb' || save.goal === 'neet'
+          ? [B.NEET?.biology, B.NEET?.physics, B.JEE_MAIN?.chemistry]
+          : [B.JEE_MAIN?.physics, B.JEE_MAIN?.chemistry, B.NEET?.biology],
+        19
+      ) || {
+        q: 'What is the SI unit of electric current?', eq: 'I = Q / t', o: ['Ampere (A)', 'Volt (V)', 'Ohm (Ω)', 'Watt (W)'], e: 'Charge per second (C/s) is called 1 Ampere (A).',
+        q_hi: 'विद्युत धारा का SI मात्रक क्या है?', eq_hi: 'I = Q / t', o_hi: ['एम्पियर (A)', 'वोल्ट (V)', 'ओम (Ω)', 'वाट (W)'], e_hi: 'प्रति सेकंड आवेश (C/s) को 1 एम्पियर कहते हैं।'
+      };
+      const rawLogic = pickItem([B.GOVT?.series, B.GOVT?.coding, B.GOVT?.analogy, B.GOVT?.direction], 31) || {
+        q: 'Complete the series:', eq: '3, 6, 11, 18, 27, ?', o: ['38', '36', '40', '35'], e: 'Differences increase by 2 each step (+3, +5, +7, +9, +11) ⇒ 27 + 11 = 38.',
+        q_hi: 'शृंखला पूरी करें:', eq_hi: '3, 6, 11, 18, 27, ?', o_hi: ['38', '36', '40', '35'], e_hi: 'अंतर क्रमशः +3, +5, +7, +9, +11 है ⇒ 27 + 11 = 38।'
+      };
+
+      const buildEntry = (raw, labelKey, fallbackLabel, salt) => {
+        const opts = (hi && Array.isArray(raw.o_hi) && raw.o_hi.length === 4) ? raw.o_hi : raw.o;
+        const shuf = seededShuffle(opts, seed + salt);
+        return {
+          labelKey,
+          fallbackLabel,
+          q: (hi && raw.q_hi) ? raw.q_hi : raw.q,
+          eq: (hi && raw.eq_hi) ? raw.eq_hi : (raw.eq || ''),
+          e: (hi && raw.e_hi) ? raw.e_hi : (raw.e || raw.h || ''),
+          options: shuf.options,
+          answerIdx: shuf.answerIdx
+        };
+      };
+
+      dboCacheDate = dateStr;
+      dboCacheMed = med;
+      dboCacheItems = [
+        buildEntry(rawMath, 'dash.tabMath', 'Maths', 101),
+        buildEntry(rawSci, 'dash.tabSci', 'Science', 202),
+        buildEntry(rawLogic, 'dash.tabLogic', 'Logic', 303)
+      ];
+      return dboCacheItems;
+    }
+
+    function getTodayDboState() {
+      const today = todayISO();
+      if (!save.dailyOpenerState || typeof save.dailyOpenerState !== 'object') save.dailyOpenerState = {};
+      if (!save.dailyOpenerState[today]) {
+        save.dailyOpenerState = { [today]: {} };
+      }
+      return save.dailyOpenerState[today];
+    }
+
+    function renderDailyOpenerCard() {
+      const body = document.getElementById('dboBody');
+      if (!body) return;
+      const items = getDailyOpenerItems();
+      const st = getTodayDboState();
+      const doneCount = [0, 1, 2].filter(i => st[i] && typeof st[i].picked === 'number').length;
+
+      const pill = document.getElementById('dboStatusPill');
+      if (pill) {
+        pill.textContent = doneCount === 3 ? tDash('dash.allDone', 'Daily 3/3 completed!') : `${doneCount} / 3`;
+        pill.classList.toggle('is-brand', doneCount === 3);
+        pill.classList.toggle('is-amber', doneCount < 3);
+      }
+
+      document.querySelectorAll('[data-dbo-idx]').forEach(btn => {
+        const i = Number(btn.dataset.dboIdx);
+        const isActive = i === dboActiveIdx;
+        const isDone = !!(st[i] && typeof st[i].picked === 'number');
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('is-done', isDone);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      const item = items[dboActiveIdx] || items[0];
+      const rec = st[dboActiveIdx] || null;
+      const answered = !!(rec && typeof rec.picked === 'number');
+
+      body.innerHTML = `
+        <div>
+          <div class="dbo-q-text">${escHtml(item.q)}</div>
+          ${item.eq ? `<div class="dbo-q-eq math-ltr">${escHtml(item.eq)}</div>` : ''}
+        </div>
+        <div class="dbo-opts">
+          ${item.options.map((opt, idx) => {
+            let cls = 'dbo-opt';
+            if (answered) {
+              if (idx === item.answerIdx) cls += ' is-right';
+              else if (idx === rec.picked) cls += ' is-wrong';
+            }
+            return `<button type="button" class="${cls}" data-dbo-opt="${idx}" ${answered ? 'disabled' : ''}><span class="math-ltr">${escHtml(opt)}</span></button>`;
+          }).join('')}
+        </div>
+        ${answered ? `
+          <div class="dbo-explain ${rec.correct ? 'is-right' : 'is-wrong'}">
+            <div class="dbo-explain-title">${escHtml(rec.correct ? tDash('dash.correct', 'Correct! +10 XP') : tDash('dash.incorrect', 'Review the explanation below'))} · ${escHtml(tDash('dash.stepExplain', 'Step-by-Step Explanation'))}</div>
+            <div class="math-ltr">${escHtml(item.e || '')}</div>
+          </div>
+        ` : ''}
+      `;
+
+      body.querySelectorAll('[data-dbo-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = Number(btn.dataset.dboOpt);
+          const todayState = getTodayDboState();
+          if (todayState[dboActiveIdx]) return;
+          const correct = picked === item.answerIdx;
+          todayState[dboActiveIdx] = { picked, correct };
+          if (correct) {
+            sfx.right();
+            awardXP(10);
+          } else {
+            sfx.wrong();
+          }
+          const newDone = [0, 1, 2].filter(i => todayState[i] && typeof todayState[i].picked === 'number').length;
+          if (newDone === 3) save.dailyDoneDate = todayISO();
+          writeSave();
+          renderDailyOpenerCard();
+          renderHomeDashboard();
+        });
+      });
+    }
+
+    function getNotificationItems() {
+      const items = [];
+      const annEl = document.getElementById('globalAnnouncementBar');
+      if (annEl && !annEl.classList.contains('hidden') && annEl.textContent.trim()) {
+        items.push({
+          title: 'Official Announcement',
+          sub: annEl.textContent.trim().slice(0, 140),
+          icon: 'i-bell',
+          action: () => document.getElementById('notifDrawer')?.close()
+        });
+      }
+      const targetMin = Math.max(5, Number(save.dailyGoalMin || save.studyPlan?.targetMin || 15));
+      const secToday = Math.max(0, Math.floor(save.secondsToday || 0));
+      if (secToday < targetMin * 60) {
+        const remMin = Math.max(1, Math.ceil((targetMin * 60 - secToday) / 60));
+        items.push({
+          title: tDash('dash.dailyGoal', 'Daily Learning Goal'),
+          sub: `${remMin} min left to reach your ${targetMin}-minute target today.`,
+          icon: 'i-target',
+          action: () => { document.getElementById('notifDrawer')?.close(); show('learn'); }
+        });
+      }
+      if (Array.isArray(save.mistakes) && save.mistakes.length > 0) {
+        items.push({
+          title: `${save.mistakes.length} ${save.mistakes.length === 1 ? 'question' : 'questions'} due for revision`,
+          sub: 'Open your Mistake Notebook to review and lock them in.',
+          icon: 'i-bookmark',
+          action: () => { document.getElementById('notifDrawer')?.close(); renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); }
+        });
+      }
+      const st = getTodayDboState();
+      const dboDone = [0, 1, 2].filter(i => st[i] && typeof st[i].picked === 'number').length;
+      if (dboDone < 3) {
+        items.push({
+          title: tDash('dash.brainOpenerTitle', 'Daily Brain Opener'),
+          sub: `${3 - dboDone} quick daily ${3 - dboDone === 1 ? 'question' : 'questions'} waiting on Home.`,
+          icon: 'i-zap',
+          action: () => {
+            document.getElementById('notifDrawer')?.close();
+            show('home');
+            setTimeout(() => document.getElementById('dashDboCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+          }
+        });
+      }
+      return items;
+    }
+
+    function renderNotificationsDrawer() {
+      const items = getNotificationItems();
+      const hasAny = items.length > 0;
+      document.getElementById('hdrNotifDot')?.classList.toggle('hidden', !hasAny);
+      document.getElementById('dashNotifDot')?.classList.toggle('hidden', !hasAny);
+
+      const body = document.getElementById('notifDrawerBody');
+      if (!body) return;
+      if (!hasAny) {
+        if (window.DimagRushUI?.renderState) {
+          window.DimagRushUI.renderState(body, 'empty', {
+            icon: 'i-bell',
+            title: tDash('dash.notifEmpty', 'No new notifications right now.'),
+            message: tDash('dash.notifEmptySub', 'Admin announcements, daily reminders, and revision alerts will appear here.')
+          });
+        } else {
+          body.innerHTML = `<div class="dash-meta">${escHtml(tDash('dash.notifEmpty', 'No new notifications right now.'))}</div>`;
+        }
+        return;
+      }
+      body.innerHTML = items.map((it, idx) => `
+        <button type="button" class="notif-item" data-notif-idx="${idx}">
+          <span class="icon-tile is-sm is-brand" style="flex-shrink:0;">${svgIcon(it.icon, 'icon icon-sm')}</span>
+          <div style="min-width:0;">
+            <div class="notif-item-title">${escHtml(it.title)}</div>
+            <div class="notif-item-sub">${escHtml(it.sub)}</div>
+          </div>
+        </button>
+      `).join('');
+      body.querySelectorAll('[data-notif-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          const fn = items[Number(btn.dataset.notifIdx)]?.action;
+          if (typeof fn === 'function') fn();
+        });
+      });
+    }
+
+    function openNotifDrawer() {
+      sfx.click();
+      renderNotificationsDrawer();
+      const dlg = document.getElementById('notifDrawer');
+      if (!dlg) return;
+      if (typeof dlg.showModal === 'function') {
+        if (!dlg.open) dlg.showModal();
+      } else {
+        dlg.setAttribute('open', '');
+      }
+    }
+
+    function renderHomeDashboard() {
+      const hr = new Date().getHours();
+      const greetWord = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+      const uName = (typeof authUser !== 'undefined' && authUser && (authUser.displayName || '').trim())
+        ? authUser.displayName.trim().split(/\s+/)[0]
+        : 'Learner';
+      const greetEl = document.getElementById('dashGreeting');
+      if (greetEl) greetEl.textContent = `${greetWord}, ${uName}`;
+
+      const avatarImg = document.getElementById('dashAvatarImg');
+      if (avatarImg) {
+        const pub = window.DimagRushFirebase?.getCachedPublicProfile ? window.DimagRushFirebase.getCachedPublicProfile() : null;
+        const src = pub?.photoURL || (typeof authUser !== 'undefined' && authUser?.photoURL) || './icon.svg';
+        if (avatarImg.getAttribute('src') !== src) avatarImg.setAttribute('src', src);
+      }
+
+      const medLabel = save.medium === 'hi' ? 'Hindi Medium' : 'English Medium';
+      const trackBadge = document.getElementById('dashTrackBadge');
+      const streamShort = activeStream === 'languages' ? (LANG_NAMES[activeLang]?.split(' ')[0] || 'Languages') : activeStream.toUpperCase();
+      if (trackBadge) trackBadge.textContent = `${gLabel(save.goal)} · ${streamShort} · ${medLabel}`;
+
+      const streakVal = document.getElementById('dashStreakVal');
+      if (streakVal) streakVal.textContent = `${save.dailyStreak || 0}d`;
+
+      // B. Daily Learning Goal
+      const targetMin = Math.max(5, Number(save.dailyGoalMin || save.studyPlan?.targetMin || 15));
+      const targetSec = targetMin * 60;
+      const secToday = Math.max(0, Math.floor(save.secondsToday || 0));
+      const gPct = Math.min(100, Math.round((secToday / targetSec) * 100));
+      const remMin = Math.ceil(Math.max(0, targetSec - secToday) / 60);
+      const gm = document.getElementById('dashGoalMain');
+      if (gm) gm.textContent = `${fmtMMSS(secToday)} / ${targetMin}:00`;
+      const gp = document.getElementById('dashGoalPct');
+      if (gp) gp.textContent = `${gPct}%`;
+      const gb = document.getElementById('dashGoalBar');
+      if (gb) { gb.value = gPct; gb.textContent = `${gPct}%`; }
+      const gl = document.getElementById('dashGoalLeft');
+      if (gl) gl.textContent = secToday >= targetSec ? tDash('dash.goalMet', 'Target completed today') : tDash('dash.remaining', '{min} left', { min: `${remMin} min` });
+      const gx = document.getElementById('dashGoalTodayXp');
+      if (gx) gx.textContent = `${save.dailyXP || 0} XP today`;
+
+      // C. Continue Learning (real lastOpened or active track)
+      const lo = save.lastOpened && save.lastOpened.trackId ? save.lastOpened : null;
+      const contTrackId = lo ? lo.trackId : getActiveTrackId();
+      const contStream = lo ? lo.stream : activeStream;
+      const contTp = getTrackProgress(contTrackId);
+      const contStage = lo?.stage || contTp.stage;
+      const contSub = lo?.sub || contTp.sub;
+      let contCleared = 0;
+      for (let s = 1; s <= 10; s++) if ((contTp.completed[`${contStage}.${s}`] || 0) > 0) contCleared++;
+      const contPct = Math.round((contCleared / 10) * 100);
+      const contLabel = contStream === 'languages'
+        ? (LANG_NAMES[contTrackId] || 'Languages')
+        : contStream === 'govt' ? 'Govt Exams' : contStream === 'pcb' ? 'PCB Track' : 'PCM Track';
+      const cs = document.getElementById('dashContinueSub');
+      if (cs) cs.textContent = `${contLabel} · Stage ${contStage}`;
+      const cc = document.getElementById('dashContinueChapter');
+      if (cc) cc.textContent = `Level ${contStage}.${contSub} · ${contSub === 10 ? 'Boss Milestone' : contSub === 5 ? 'Bonus Chest' : 'Next chapter'}`;
+      const cp = document.getElementById('dashContinuePct');
+      if (cp) cp.textContent = `${contPct}%`;
+      const cb = document.getElementById('dashContinueBar');
+      if (cb) { cb.value = contPct; cb.textContent = `${contPct}%`; }
+      const cm = document.getElementById('dashContinueMeta');
+      if (cm) cm.textContent = `${contCleared} / 10 cleared`;
+
+      // D. Today's Revision (real Mistake Notebook items)
+      const revBox = document.getElementById('dashRevisionList');
+      if (revBox) {
+        const mistakes = Array.isArray(save.mistakes) ? save.mistakes : [];
+        if (!mistakes.length) {
+          if (window.DimagRushUI?.renderState) {
+            window.DimagRushUI.renderState(revBox, 'empty', {
+              icon: 'i-check',
+              title: tDash('dash.noRevision', 'All caught up for today'),
+              message: tDash('dash.noRevisionSub', 'Any missed quiz questions will appear here automatically for quick daily revision.')
+            });
+          } else {
+            revBox.innerHTML = `<div class="dash-meta">${escHtml(tDash('dash.noRevision', 'All caught up for today'))}</div>`;
+          }
+        } else {
+          revBox.innerHTML = mistakes.slice(0, 3).map(m => `
+            <div class="dash-list-item">
+              <div class="dash-list-item-text">
+                <div class="dash-list-item-title">${escHtml(m.q || m.prompt || 'Saved question')}</div>
+                <div class="dash-list-item-sub">${escHtml(m.cat || 'Revision')} · ${escHtml(m.date || todayISO())}</div>
+              </div>
+              <span class="pill-soft is-amber" style="flex-shrink:0;">Review</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // E. Weak Areas (real subjStats only — NEVER fake data)
+      const weakBox = document.getElementById('dashWeakList');
+      if (weakBox) {
+        const entries = Object.entries(save.subjStats || {}).filter(([, v]) => v && v.t > 0);
+        if (!entries.length) {
+          if (window.DimagRushUI?.renderState) {
+            window.DimagRushUI.renderState(weakBox, 'empty', {
+              icon: 'i-brain',
+              title: tDash('dash.noWeak', 'No weak areas yet'),
+              message: tDash('dash.noWeakSub', 'Attempt your first quiz and we will pinpoint the exact subjects needing focus.'),
+              actionLabel: tDash('dash.startFirstQuiz', 'Start First Quiz'),
+              onAction: () => { const tp = getTrackProgress(); startLesson(tp.stage, tp.sub, getActiveTrackId()); }
+            });
+          } else {
+            weakBox.innerHTML = `<div class="dash-meta">${escHtml(tDash('dash.noWeak', 'No weak areas yet'))}</div>`;
+          }
+        } else {
+          entries.sort((a, b) => (a[1].r / a[1].t) - (b[1].r / b[1].t));
+          weakBox.innerHTML = entries.slice(0, 3).map(([k, v]) => {
+            const pct = Math.round((v.r / v.t) * 100);
+            const cls = pct < 60 ? 'is-weak' : pct < 80 ? 'is-mid' : '';
+            const label = SUBJ_LABEL[k] || k;
+            return `
+              <div class="acc-row">
+                <div class="acc-row-top">
+                  <span>${escHtml(label)} <span class="dash-meta">(${v.r}/${v.t})</span></span>
+                  <span class="mono tabular">${pct}%</span>
+                </div>
+                <div class="acc-bar-track"><div class="acc-bar-fill ${cls}" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      renderDailyOpenerCard();
+      renderNotificationsDrawer();
+    }
+
+    function renderProgressOverview() {
+      syncXpBuckets(save);
+      const grid = document.getElementById('progStatsGrid');
+      if (grid) {
+        grid.innerHTML = `
+          <div class="prog-stat-tile"><div class="prog-stat-val">${save.dailyXP || 0}</div><div class="prog-stat-label">Today XP</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val">${save.weeklyXP || 0}</div><div class="prog-stat-label">Week XP</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val">${save.totalXP || 0}</div><div class="prog-stat-label">Total XP</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val">${save.bestStreak || save.dailyStreak || 0}d</div><div class="prog-stat-label">Best Streak</div></div>
+        `;
+      }
+      const accBox = document.getElementById('progAccuracyList');
+      if (accBox) {
+        const entries = Object.entries(save.subjStats || {}).filter(([, v]) => v && v.t > 0);
+        if (!entries.length) {
+          if (window.DimagRushUI?.renderState) {
+            window.DimagRushUI.renderState(accBox, 'empty', {
+              icon: 'i-target',
+              title: tDash('dash.noWeak', 'No quiz data yet'),
+              message: tDash('prog.noStats', 'Complete a quiz to see real accuracy bars across your subjects.')
+            });
+          } else {
+            accBox.innerHTML = `<div class="dash-meta">${escHtml(tDash('prog.noStats', 'Complete a quiz to see real accuracy bars across your subjects.'))}</div>`;
+          }
+        } else {
+          entries.sort((a, b) => (a[1].r / a[1].t) - (b[1].r / b[1].t));
+          accBox.innerHTML = entries.map(([k, v]) => {
+            const pct = Math.round((v.r / v.t) * 100);
+            const cls = pct < 60 ? 'is-weak' : pct < 80 ? 'is-mid' : '';
+            return `
+              <div class="acc-row">
+                <div class="acc-row-top">
+                  <span>${escHtml(SUBJ_LABEL[k] || k)} <span class="dash-meta">(${v.r}/${v.t})</span></span>
+                  <span class="mono tabular">${pct}%</span>
+                </div>
+                <div class="acc-bar-track"><div class="acc-bar-fill ${cls}" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      const curMin = Number(save.studyPlan?.targetMin || save.dailyGoalMin || 15);
+      document.querySelectorAll('[data-plan-min]').forEach(b => b.classList.toggle('active', Number(b.dataset.planMin) === curMin));
+      const fInput = document.getElementById('plannerFocusInput');
+      if (fInput && document.activeElement !== fInput) fInput.value = save.studyPlan?.focusNote || '';
+    }
+
+    // Wire Stage 2 Listeners
+    document.getElementById('hdrNotifBtn')?.addEventListener('click', openNotifDrawer);
+    document.getElementById('dashNotifBtn')?.addEventListener('click', openNotifDrawer);
+    document.getElementById('closeNotifDrawerBtn')?.addEventListener('click', () => document.getElementById('notifDrawer')?.close());
+    // Light-dismiss fallback for browsers without <dialog closedby="any">
+    const notifDlg = document.getElementById('notifDrawer');
+    if (notifDlg && !('closedBy' in HTMLDialogElement.prototype)) {
+      let pressedOut = false;
+      const isOut = (e) => {
+        const r = notifDlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      notifDlg.addEventListener('pointerdown', (e) => { pressedOut = isOut(e); });
+      notifDlg.addEventListener('pointerup', (e) => { if (pressedOut && isOut(e)) notifDlg.close(); });
+    }
+
+    document.getElementById('dashProfileBtn')?.addEventListener('click', () => { sfx.click(); show('profile'); });
+    document.getElementById('dashEditGoalBtn')?.addEventListener('click', () => { sfx.click(); show('planner'); });
+    document.getElementById('dashOpenMistakesBtn')?.addEventListener('click', () => { sfx.click(); renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); });
+    document.getElementById('dashContinueBtn')?.addEventListener('click', () => {
+      const lo = save.lastOpened && save.lastOpened.trackId ? save.lastOpened : null;
+      const tid = lo ? lo.trackId : getActiveTrackId();
+      const tp = getTrackProgress(tid);
+      startLesson(lo?.stage || tp.stage, lo?.sub || tp.sub, tid);
+    });
+
+    // Quick Actions (all 6 route to real working features)
+    document.getElementById('qaAiBtn')?.addEventListener('click', () => { sfx.click(); show('ai'); });
+    document.getElementById('qaQuizBtn')?.addEventListener('click', () => { sfx.click(); show('practice'); });
+    document.getElementById('qaPlannerBtn')?.addEventListener('click', () => { sfx.click(); show('planner'); });
+    document.getElementById('qaMistakesBtn')?.addEventListener('click', () => { sfx.click(); renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); });
+    document.getElementById('qaFormulasBtn')?.addEventListener('click', () => { sfx.click(); document.getElementById('tricksModal')?.classList.remove('hidden'); });
+    document.getElementById('qaMockBtn')?.addEventListener('click', () => { document.getElementById('proMockTestBtn')?.click(); });
+
+    // Daily Brain Opener tabs
+    document.querySelectorAll('[data-dbo-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        dboActiveIdx = Number(btn.dataset.dboIdx) || 0;
+        renderDailyOpenerCard();
+      });
+    });
+
+    // Progress sub-tabs
+    document.querySelectorAll('[data-progtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        setProgressSubTab(btn.dataset.progtab);
+      });
+    });
+
+    // Study Planner controls
+    let pendingPlanMin = null;
+    document.querySelectorAll('[data-plan-min]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        pendingPlanMin = Math.max(5, Number(btn.dataset.planMin) || 15);
+        document.querySelectorAll('[data-plan-min]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.getElementById('saveStudyPlanBtn')?.addEventListener('click', () => {
+      sfx.right();
+      const targetMin = pendingPlanMin || Number(save.studyPlan?.targetMin || save.dailyGoalMin || 15);
+      const focusNote = (document.getElementById('plannerFocusInput')?.value || '').trim().slice(0, 120);
+      save.dailyGoalMin = targetMin;
+      save.studyPlan = { targetMin, focusNote };
+      pendingPlanMin = null;
+      writeSave(true);
+      renderHomeDashboard();
+      renderProgressOverview();
+      if (window.DimagRushToast) window.DimagRushToast(`Study plan saved (${targetMin} min/day).`, 'ok');
+    });
+
+    if (window.DimagRushI18n?.onChange) {
+      window.DimagRushI18n.onChange(() => {
+        dboCacheDate = '';
+        renderHomeDashboard();
+        if (activeViewName === 'progress' && activeProgTab === 'overview') renderProgressOverview();
       });
     }
 

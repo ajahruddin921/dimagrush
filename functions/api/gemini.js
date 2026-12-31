@@ -14,6 +14,7 @@ const sessionHits = new Map();
 const EXACT_ALLOWED_ORIGINS = new Set([
   "https://dimagrush.pages.dev",
   "https://dimagrush.workers.dev",
+  "https://dimagrushai.ajahruddinbhai3.workers.dev",
   "https://dimagrush.in",
   "https://www.dimagrush.in"
 ]);
@@ -441,11 +442,16 @@ Short Explanation: ${explain}
 
       if (!res.ok) {
         lastStatus = res.status >= 400 && res.status < 600 ? res.status : 502;
-        lastError = data?.error?.message || `AI service request failed (HTTP ${res.status}).`;
+        console.error("[gemini] Upstream error", { model, status: res.status, detail: String(data?.error?.message || "").slice(0, 160) });
+        lastError = res.status === 429
+          ? "AI service is busy right now. Please wait a moment and tap Retry."
+          : res.status === 503
+            ? "AI service is temporarily unavailable. Please try again shortly."
+            : "We could not generate an AI explanation right now. Please tap Retry.";
         if (RETRYABLE_STATUSES.has(res.status) && i < modelChain.length - 1) {
           continue;
         }
-        return jsonResponse({ error: lastError, status: res.status, model, triedModels }, lastStatus, corsHeaders);
+        return jsonResponse({ error: lastError, status: res.status }, lastStatus, corsHeaders);
       }
 
       const outParts = data?.candidates?.[0]?.content?.parts || [];
@@ -453,12 +459,12 @@ Short Explanation: ${explain}
 
       if (!text) {
         const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
+        console.warn("[gemini] Empty response", { model, reason });
         return jsonResponse(
           {
             error: reason
-              ? `Could not solve this request (${reason}). Please try a clearer, cropped question.`
-              : "No response text received from AI service. Please try again.",
-            model
+              ? "Could not generate a solution for this question. Please try a clearer, cropped photo or rephrase."
+              : "No response received from AI service. Please tap Retry."
           },
           502,
           corsHeaders
@@ -468,7 +474,7 @@ Short Explanation: ${explain}
       return jsonResponse({ text, model, fallbackUsed: i > 0 }, 200, corsHeaders);
     }
 
-    return jsonResponse({ error: lastError, status: lastStatus, triedModels }, lastStatus, corsHeaders);
+    return jsonResponse({ error: lastError, status: lastStatus }, lastStatus, corsHeaders);
   } catch (_) {
     return jsonResponse({ error: "Internal server error while processing AI request." }, 500, corsHeaders);
   }

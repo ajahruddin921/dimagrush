@@ -3,7 +3,7 @@
    - Strict Public vs. Private profile separation (publicProfiles / privateProfiles)
    - Unique username registry (usernames/{username}) via transaction
    - 4-Bucket XP system (daily / weekly Mon-reset / monthly / total)
-   - Plan-modular daily AI usage limits (default: 10/day for "free")
+   - Plan-modular daily AI usage limits (default: 5/day for "free")
    - Community Feed (posts, reactions, comments, reports) + image-only upload
    - Guest mode stays 100% functional offline even if Firebase CDN is unavailable.
    ============================================================================ */
@@ -607,7 +607,13 @@ async function flushSaveNow(user, data) {
   setSyncState('syncing');
   try {
     const clean = cleanProgress(data);
-    const medium = clean.medium === 'hi' ? 'hi' : 'en';
+    const studyMedium = clean.medium === 'hi' ? 'hi' : 'en';
+    const uiLang = ['en', 'hi', 'ko'].includes(clean.uiLang)
+      ? clean.uiLang
+      : (clean.medium === 'ko' ? 'ko' : studyMedium);
+    clean.medium = studyMedium;
+    clean.uiLang = uiLang;
+    clean.aiLang = clean.aiLang === 'english' ? 'english' : (studyMedium === 'hi' ? 'hinglish' : 'english');
     const today = getDailyKey();
     const aiDate = clean.lastAiUsageDate || today;
     const localAiCount = aiDate === today ? Math.max(0, Number(clean.aiUsageCount || 0)) : 0;
@@ -617,7 +623,7 @@ async function flushSaveNow(user, data) {
     // Note: Do NOT overwrite server-managed `plan` from client! Only set on initial creation via merge-safe omission when already loaded.
     const userPayload = {
       dimagrush_v2: clean,
-      dimagrush_medium: medium,
+      dimagrush_medium: studyMedium,
       email: String(user.email || '').slice(0, 120),
       displayName: String(cachedPublicProfile?.displayName || user.displayName || '').slice(0, 60),
       photoURL: cachedPublicProfile?.photoURL || user.photoURL || '',
@@ -901,7 +907,7 @@ async function saveFullProfile({ publicData, privateData, avatarFile }) {
 }
 
 /* ============================================================================
-   AI Usage Quota Enforcement (10/day for "free", modular for future plans)
+   AI Usage Quota Enforcement (5/day for "free", modular for Pro plans)
    ============================================================================ */
 async function getAiQuotaStatus(forceRefresh = false) {
   const today = getDailyKey();
@@ -1526,7 +1532,7 @@ async function adminFetchOverview() {
     usersSnap.forEach(d => {
       const u = d.data() || {};
       const pub = pubMap[d.id] || {};
-      const isAdm = (u.email && String(u.email).trim().toLowerCase() === ADMIN_EMAIL) || pub.role === 'admin';
+      const isAdm = (d.id === currentUser.uid && isAdminUser(currentUser)) || pub.role === 'admin';
       const info = getEffectivePlanInfo(u, isAdm ? { email: ADMIN_EMAIL } : null);
       const dailyUsed = u.lastAiUsageDate === today ? Math.max(0, Number(u.aiUsageCount || 0)) : 0;
       const monthlyUsed = u.lastAiUsageMonth === thisMonth ? Math.max(0, Number(u.monthlyAiUsageCount || 0)) : 0;
