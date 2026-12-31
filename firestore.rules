@@ -78,6 +78,32 @@ service cloud.firestore {
   }
   function cCr(d){return d.keys().hasOnly(['authorUid','authorName','authorUsername','authorPhoto','text','createdAt'])&&authOk(d)&&sNe(d.text,200)&&d.createdAt==request.time;}
   function rCr(d,u){return d.keys().hasOnly(['reporterUid','reason','createdAt'])&&d.reporterUid==u&&sNe(d.reason,120)&&d.createdAt==request.time;}
+  // Stage 4 Study Suite (owner-only subcollections)
+  function isoD(v){return v is string&&v.matches('^\\d{4}-\\d{2}-\\d{2}$');}
+  function mkOk(d){
+   return d.keys().hasOnly(['id','cat','catKey','chapter','topic','prompt','selectedAnswer','answer','correctAnswer','explain','category','date','lastAttemptDate','failCount','srsStep','intervalDays','nextReviewDate','status','revisedCount','userCategorized','updatedAt'])
+    &&sM(d,'id',64)&&sM(d,'cat',40)&&sM(d,'catKey',40)&&sM(d,'chapter',80)&&sM(d,'topic',80)
+    &&sOk(d.prompt,600)&&sM(d,'selectedAnswer',300)&&sM(d,'answer',300)&&sM(d,'correctAnswer',300)&&sM(d,'explain',1500)
+    &&d.category in ['conceptual','calculation','formula','careless','misunderstood']
+    &&d.status in ['due','revised']
+    &&d.srsStep is int&&d.srsStep>=0&&d.srsStep<=4
+    &&d.failCount is int&&d.failCount>=1&&d.failCount<=1000
+    &&(!('intervalDays' in d)||(d.intervalDays is int&&d.intervalDays in [1,3,7,14,30]))
+    &&(!('revisedCount' in d)||(nnI(d.revisedCount)&&d.revisedCount<=10000))
+    &&(!('userCategorized' in d)||d.userCategorized is bool)
+    &&(!('date' in d)||isoD(d.date))&&(!('lastAttemptDate' in d)||isoD(d.lastAttemptDate))&&(!('nextReviewDate' in d)||isoD(d.nextReviewDate))
+    &&uAt(d.updatedAt);
+  }
+  function tpOk(d){
+   return d.keys().hasOnly(['id','title','subject','chapter','durationMin','dueDate','done','source','updatedAt'])
+    &&sM(d,'id',64)&&sNe(d.title,120)&&sM(d,'subject',40)&&sM(d,'chapter',80)
+    &&d.durationMin is int&&d.durationMin>=5&&d.durationMin<=240
+    &&isoD(d.dueDate)&&d.done is bool&&d.source=='user'&&uAt(d.updatedAt);
+  }
+  function fbOk(d,fid){
+   return d.keys().hasOnly(['id','formulaId','subject','createdAt'])
+    &&sM(d,'id',64)&&sNe(d.formulaId,64)&&d.formulaId==fid&&sM(d,'subject',40)&&uAt(d.createdAt);
+  }
 
   // 0. App config
   match /appConfig/{docId} { allow read: if true; allow write: if adm(); }
@@ -87,6 +113,19 @@ service cloud.firestore {
    allow create: if adm()||(own(uid)&&uCr(request.resource.data));
    allow update: if adm()||(own(uid)&&uUp(request.resource.data,resource.data));
    allow delete: if adm()||(own(uid)&&nb());
+   // 1b. Stage 4 owner-only subcollections
+   match /mistakes/{mistakeId} {
+    allow read, delete: if own(uid)||adm();
+    allow create, update: if adm()||(own(uid)&&nb()&&mkOk(request.resource.data));
+   }
+   match /plannerTasks/{taskId} {
+    allow read, delete: if own(uid)||adm();
+    allow create, update: if adm()||(own(uid)&&nb()&&tpOk(request.resource.data));
+   }
+   match /formulaBookmarks/{formulaId} {
+    allow read, delete: if own(uid)||adm();
+    allow create, update: if adm()||(own(uid)&&nb()&&fbOk(request.resource.data,formulaId));
+   }
   }
   // 2. Private profiles (owner PII only)
   match /privateProfiles/{uid} {

@@ -866,6 +866,65 @@
       </div>
       </div>
       </div>
+
+      <div id="mockCenterWrap" class="dash-card stack-md" style="margin-top:16px;">
+        <div>
+          <h3 class="dash-card-title">
+            <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-clock"/></svg>
+            <span data-i18n="exam.mockTitle">Mock Test Center</span>
+          </h3>
+          <div class="dash-meta" data-i18n="exam.mockSub">Choose a structured test format with exam-accurate timing and marking.</div>
+        </div>
+        <div id="mockFormatsGrid" class="mock-format-grid"></div>
+      </div>
+
+      <div id="pyqLibraryWrap" class="dash-card stack-md" style="margin-top:16px;">
+        <div>
+          <h3 class="dash-card-title">
+            <svg class="icon icon-sm" style="color:var(--ai);"><use href="#i-book"/></svg>
+            <span data-i18n="exam.pyqTitle">PYQ Library</span>
+          </h3>
+          <div class="dash-meta" data-i18n="exam.pyqSub">Strictly sourced official previous-year questions only.</div>
+        </div>
+        <div class="pyq-filters">
+          <select id="pyqExamSel" class="pyq-select" aria-label="Filter by exam">
+            <option value="all">All Exams</option>
+            <option value="cbse">CBSE Boards</option>
+            <option value="jee_main">JEE Main</option>
+            <option value="jee_adv">JEE Advanced</option>
+            <option value="neet">NEET</option>
+            <option value="govt">Govt Exams</option>
+          </select>
+          <select id="pyqYearSel" class="pyq-select" aria-label="Filter by year">
+            <option value="all">All Years</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+          </select>
+          <select id="pyqClassSel" class="pyq-select" aria-label="Filter by class">
+            <option value="all">All Classes</option>
+            <option value="c910">Class 9–10</option>
+            <option value="c1112">Class 11–12</option>
+          </select>
+          <select id="pyqSubjectSel" class="pyq-select" aria-label="Filter by subject">
+            <option value="all">All Subjects</option>
+            <option value="physics">Physics</option>
+            <option value="chemistry">Chemistry</option>
+            <option value="maths">Maths</option>
+            <option value="biology">Biology</option>
+            <option value="iq">Reasoning</option>
+          </select>
+          <select id="pyqDiffSel" class="pyq-select" aria-label="Filter by difficulty">
+            <option value="all">All Levels</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <input id="pyqChapterInput" type="search" class="pyq-select" placeholder="Chapter / Topic..." aria-label="Filter by chapter or topic" />
+        </div>
+        <div id="pyqResultsBox"></div>
+      </div>
       </div>
     </section>
 
@@ -884,7 +943,7 @@
       </div>
 
       <div id="progOverviewPane" class="stack-md">
-        <div id="progStatsGrid" class="prog-stat-grid"></div>
+        <div id="progStatsGrid" class="prog-summary-6"></div>
 
         <div class="two-col-desk">
           <div class="dash-card">
@@ -897,7 +956,41 @@
             <div id="progAccuracyList" class="dash-list"></div>
           </div>
 
-          <div id="studyPlannerCard" class="dash-card">
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <h3 class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--ai);"><use href="#i-sparkles"/></svg>
+                <span data-i18n="prog.weeklyTitle">Weekly Report</span>
+              </h3>
+            </div>
+            <div id="progWeeklyGrid" class="weekly-grid"></div>
+          </div>
+        </div>
+
+        <div class="two-col-desk">
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <h3 class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-book"/></svg>
+                <span data-i18n="prog.masteryTitle">Chapter Mastery</span>
+              </h3>
+            </div>
+            <div id="progMasteryList" class="mastery-list"></div>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <h3 class="dash-card-title">
+                <svg class="icon icon-sm" style="color:var(--amber-bright);"><use href="#i-zap"/></svg>
+                <span data-i18n="prog.recsTitle">Recommended Next Steps</span>
+              </h3>
+            </div>
+            <div id="progRecsList" class="dash-list"></div>
+          </div>
+        </div>
+
+        <div id="studyPlannerCard" class="dash-card stack-md">
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
             <div>
               <h3 class="dash-card-title">
                 <svg class="icon icon-sm" style="color:var(--amber-bright);"><use href="#i-clock"/></svg>
@@ -905,20 +998,43 @@
               </h3>
               <div class="dash-meta" data-i18n="prog.plannerSub">Set a realistic daily target and stay consistent.</div>
             </div>
-            <div>
-              <div class="field-label" style="margin-bottom:6px;" data-i18n="prog.targetLabel">Daily study target</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <label for="plannerWeeklyTargetInput" class="dash-meta" data-i18n="prog.weeklyTarget">Weekly target (min)</label>
+              <input id="plannerWeeklyTargetInput" type="number" min="30" max="2000" step="15" class="input" style="width:82px;min-height:36px;padding:4px 8px;" />
+              <button id="saveWeeklyTargetBtn" type="button" class="btn btn-outline btn-sm">Set</button>
+            </div>
+          </div>
+          <div class="two-col-desk">
+            <div class="stack-sm">
+              <div class="field-label" data-i18n="prog.targetLabel">Daily study target</div>
               <div class="planner-targets" role="group" aria-label="Daily target minutes">
                 <button type="button" data-plan-min="15" class="chip-btn active">15 min</button>
                 <button type="button" data-plan-min="30" class="chip-btn">30 min</button>
                 <button type="button" data-plan-min="45" class="chip-btn">45 min</button>
                 <button type="button" data-plan-min="60" class="chip-btn">60 min</button>
               </div>
+              <div>
+                <label for="plannerFocusInput" class="field-label" data-i18n="prog.focusLabel">Today's focus note</label>
+                <input id="plannerFocusInput" type="text" maxlength="120" class="input" placeholder="e.g., Revise Electrostatics &amp; 10 IQ questions" data-i18n-placeholder="prog.focusPlaceholder" />
+              </div>
+              <button id="saveStudyPlanBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;" data-i18n="prog.savePlan">Save Plan</button>
             </div>
-            <div>
-              <label for="plannerFocusInput" class="field-label" data-i18n="prog.focusLabel">Today's focus note</label>
-              <input id="plannerFocusInput" type="text" maxlength="120" class="input" placeholder="e.g., Revise Electrostatics &amp; 10 IQ questions" data-i18n-placeholder="prog.focusPlaceholder" />
+
+            <div class="stack-sm">
+              <div class="field-label" data-i18n="prog.calTitle">Revision Calendar (7 Days)</div>
+              <div id="plannerCalGrid" class="cal-grid"></div>
             </div>
-            <button id="saveStudyPlanBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;" data-i18n="prog.savePlan">Save Plan</button>
+          </div>
+
+          <div class="stack-sm">
+            <div class="field-label" data-i18n="prog.todayTasks">Today’s Tasks</div>
+            <div class="planner-add-row">
+              <input id="planTaskTitleInput" type="text" maxlength="120" class="input" placeholder="e.g., Laws of Motion numericals" data-i18n-placeholder="prog.taskTitlePh" />
+              <input id="planTaskSubjectInput" type="text" maxlength="40" class="input" placeholder="Subject" data-i18n-placeholder="prog.taskSubjectPh" />
+              <input id="planTaskDurInput" type="number" min="5" max="240" value="30" class="input" aria-label="Duration minutes" placeholder="Min" data-i18n-placeholder="prog.taskDurPh" />
+              <button id="addPlanTaskBtn" type="button" class="btn btn-primary btn-sm" data-i18n="prog.addTask">Add Study Task</button>
+            </div>
+            <div id="plannerTasksList" class="dash-list"></div>
           </div>
         </div>
       </div>
@@ -1660,6 +1776,7 @@
         </div>
         <h2 id="sumHeading" class="sum-heading">Level Complete</h2>
         <p id="sumSub" class="sum-sub"></p>
+        <div id="sumPenaltyNote" class="hidden doubt-warn-banner" style="margin:8px 0 0;text-align:center;"></div>
         <div id="sumStars" class="sum-stars"></div>
 
         <div class="sum-metrics">
@@ -1854,14 +1971,21 @@
       <div class="sheet-handle"></div>
       <div class="modal-head">
         <div>
-          <h3>Mistake Notebook</h3>
-          <p>Review missed questions fast.</p>
+          <h3 data-i18n="mn.title">Mistake Notebook</h3>
+          <p data-i18n="mn.sub">Spaced-repetition review (+1, +3, +7, +14, +30 days).</p>
         </div>
         <button id="closeMistakeBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
       </div>
+      <div class="mn-tabs" role="tablist" aria-label="Mistake filters">
+        <button type="button" class="mn-tab active" data-mn-tab="due" data-i18n="mn.tabDue">Due Today</button>
+        <button type="button" class="mn-tab" data-mn-tab="overdue" data-i18n="mn.tabOverdue">Overdue</button>
+        <button type="button" class="mn-tab" data-mn-tab="frequent" data-i18n="mn.tabFrequent">Frequently Wrong</button>
+        <button type="button" class="mn-tab" data-mn-tab="revised" data-i18n="mn.tabRevised">Revised</button>
+        <button type="button" class="mn-tab" data-mn-tab="all" data-i18n="mn.tabAll">All</button>
+      </div>
       <div id="mistakeListBody" class="modal-body"></div>
       <div class="modal-foot is-end">
-        <button id="clearMistakesBtn" type="button" class="btn btn-outline btn-sm">Clear All</button>
+        <button id="clearMistakesBtn" type="button" class="btn btn-outline btn-sm" data-i18n="mn.clearAll">Clear All</button>
       </div>
     </div>
   </div>
@@ -1941,17 +2065,23 @@
       <div class="sheet-handle"></div>
       <div class="modal-head">
         <div>
-          <h3>Quick Formulas</h3>
-          <p>High-yield study shortcuts.</p>
+          <h3 data-i18n="fml.title">Formula Library &amp; Quick Notes</h3>
+          <p data-i18n="fml.sub">Structured formulas with symbols, units, examples &amp; bookmarks.</p>
         </div>
         <button id="closeTricksBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
       </div>
-      <div class="modal-body notes-grid">
-        <div class="note-card"><strong>Maths (PCM)</strong>×5 → (×10)÷2 · ×9 → (×10)−n · ×11 → (×10)+n · a²−b² = (a−b)(a+b) · km/h × 5/18 = m/s</div>
-        <div class="note-card"><strong>Biology (PCB)</strong>Mitochondria = ATP · Ribosome = Protein · Xylem = Water · Phloem = Food · Chargaff: A=T, G=C</div>
-        <div class="note-card"><strong>Physics</strong>d = v×t · F = m×a · W₁d₁ = W₂d₂ · V = I×R · KE = ½mv² · P = 1/f (m) · v = fλ</div>
-        <div class="note-card"><strong>Chemistry</strong>pH &lt;7 Acid, =7 Neutral, &gt;7 Base · H₂O=18, CO₂=44, Glucose=180 g/mol · PV = nRT</div>
+      <div class="fml-toolbar">
+        <input id="fmlSearchInput" type="search" class="input" placeholder="Search formulas, chapters, symbols..." data-i18n-placeholder="fml.searchPh" />
+        <div class="chip-wrap">
+          <button type="button" class="chip-btn active" data-fml-subj="all" data-i18n="fml.allSubjects">All</button>
+          <button type="button" class="chip-btn" data-fml-subj="physics">Physics</button>
+          <button type="button" class="chip-btn" data-fml-subj="maths">Maths</button>
+          <button type="button" class="chip-btn" data-fml-subj="chemistry">Chemistry</button>
+          <button type="button" class="chip-btn" data-fml-subj="biology">Biology</button>
+          <button id="fmlBookmarkFilterBtn" type="button" class="chip-btn" data-i18n="fml.bookmarked">Saved</button>
+        </div>
       </div>
+      <div id="fmlLibraryBody" class="modal-body fml-list"></div>
     </div>
   </div>
 
@@ -2572,6 +2702,7 @@
   <script src="./i18n.js"></script>
   <script src="./ui-state.js"></script>
   <script src="./learning-center.js"></script>
+  <script src="./study-suite.js"></script>
   <script src="./banks.js"></script>
   <script src="./question-engine.js"></script>
   <script>
@@ -2814,6 +2945,10 @@
         todayDate: todayISO(), gamesToday: 0, secondsToday: 0, dailyDoneDate: '',
         claimedGifts: {}, ownedFrames: ['default'], activeFrame: 'default',
         mistakes: [],
+        plannerTasks: [],
+        weeklyTargetMin: 120,
+        formulaBookmarks: [],
+        weeklyHistory: {},
         langCursor: {},
         deckState: {},     // Cross-level non-repeating shuffled decks per bank!
         seenFps: {},       // Strict no-repeat question fingerprint tracker per user & subject!
@@ -2881,6 +3016,13 @@
       s.trackMigrated = true;
 
       if (!s.chapterStats || typeof s.chapterStats !== 'object') s.chapterStats = {};
+      if (!Array.isArray(s.plannerTasks)) s.plannerTasks = [];
+      if (!Array.isArray(s.formulaBookmarks)) s.formulaBookmarks = [];
+      if (!s.weeklyHistory || typeof s.weeklyHistory !== 'object') s.weeklyHistory = {};
+      s.weeklyTargetMin = Math.max(30, Math.min(2000, Number(s.weeklyTargetMin) || 120));
+      if (window.DimagRushStudy?.normalizeMistake && Array.isArray(s.mistakes)) {
+        s.mistakes = s.mistakes.map(m => window.DimagRushStudy.normalizeMistake(m, t));
+      }
       s.mistakesRevisedToday = Math.max(0, Number(s.mistakesRevisedToday) || 0);
       if (!s.activeLang || typeof s.activeLang !== 'string') s.activeLang = 'german';
       if (s.todayDate !== t) {
@@ -5006,27 +5148,108 @@
 
     function renderMistakes() {
       const box = document.getElementById('mistakeListBody');
-      if (!save.mistakes.length) {
-        const msg = window.DimagRushI18n?.t('quiz.emptyMistakes', null, 'No mistakes saved yet — great work!') || 'No mistakes saved yet — great work!';
+      if (!box) return;
+      const st = window.DimagRushStudy;
+      const today = todayISO();
+      const tab = (typeof activeMistakeTab !== 'undefined' ? activeMistakeTab : 'due');
+      const allNorm = st ? (save.mistakes || []).map(m => st.normalizeMistake(m, today)) : (save.mistakes || []);
+      save.mistakes = allNorm;
+      const items = st ? st.filterMistakes(allNorm, tab, today) : allNorm;
+
+      document.querySelectorAll('[data-mn-tab]').forEach(b => b.classList.toggle('active', b.dataset.mnTab === tab));
+      if (!items.length) {
+        const title = window.DimagRushI18n?.t('mn.emptyTitle', null, 'Nothing in this tab yet') || 'Nothing in this tab yet';
+        const msg = window.DimagRushI18n?.t('mn.emptySub', null, 'Missed quiz questions are captured automatically with spaced-repetition scheduling.') || '';
         if (window.DimagRushUI?.renderState) {
-          window.DimagRushUI.renderState(box, 'empty', { icon: 'i-check', title: msg, message: 'Missed quiz questions will appear here for quick review and re-testing.' });
+          window.DimagRushUI.renderState(box, 'empty', { icon: 'i-check', title, message: msg });
         } else {
-          box.innerHTML = `<div style="text-align: center; padding: 32px 12px; color: var(--muted);">${escHtml(msg)}</div>`;
+          box.innerHTML = `<div style="text-align: center; padding: 32px 12px; color: var(--muted);">${escHtml(title)}</div>`;
         }
         return;
       }
-      box.innerHTML = save.mistakes.map((m, idx) => `
+
+      const cats = st ? st.MISTAKE_CATEGORIES : [{ key: 'conceptual', label: 'Conceptual' }];
+      box.innerHTML = items.map((m) => {
+        const realIdx = save.mistakes.findIndex(x => (x.id && m.id && x.id === m.id) || x.prompt === m.prompt);
+        const isOverdue = m.status !== 'revised' && m.nextReviewDate < today;
+        const statusTone = m.status === 'revised' ? 'is-ok' : isOverdue ? 'is-err' : 'is-amber';
+        const statusTxt = m.status === 'revised' ? 'Revised' : isOverdue ? 'Overdue' : 'Due';
+        const optsHtml = cats.map(c => `<option value="${escHtml(c.key)}" ${m.category === c.key ? 'selected' : ''}>${escHtml(c.label)}</option>`).join('');
+        const canRetry = Array.isArray(m.options) && m.options.length >= 2 && Number.isInteger(m.answerIdx);
+        return `
         <div class="mistake-card">
-          <div class="mistake-meta"><span>${escHtml(m.cat)}</span><span>${escHtml(m.date)}</span></div>
-          <div class="mistake-q">${escHtml(m.prompt)}</div>
-          <div class="mistake-row">
-            <div class="mistake-ans">Answer: ${escHtml(m.answer)}</div>
-            <button type="button" data-aimistake="${idx}" class="btn btn-ai-soft btn-sm">${svgIcon('i-sparkles', 'icon icon-xs')}<span>AI Explain</span></button>
+          <div class="mn-card-top">
+            <span class="dash-meta">${escHtml(m.cat)}${m.chapter ? ' · ' + escHtml(m.chapter) : ''}</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <span class="pill-soft ${statusTone}">${statusTxt}</span>
+              <span class="pill-soft tabular">Fails: ${m.failCount || 1}</span>
+              <span class="pill-soft tabular">+${m.intervalDays || 1}d (${escHtml(m.nextReviewDate || today)})</span>
+            </div>
           </div>
-          <div class="mistake-exp">${escHtml(m.explain)}</div>
-          <div id="mistakeAiOut_${idx}" class="hidden mistake-ai-out"></div>
-        </div>
-      `).join('');
+          <div class="mistake-q">${escHtml(m.prompt)}</div>
+          <div class="mn-ans-grid">
+            <div class="mn-ans-box is-wrong"><strong>Your answer:</strong> ${escHtml(m.selectedAnswer || 'Not recorded')}</div>
+            <div class="mn-ans-box is-right"><strong>Correct answer:</strong> ${escHtml(m.answer)}</div>
+          </div>
+          <div class="mistake-exp" style="margin-top:4px;">${escHtml(m.explain)}</div>
+          <div class="mn-controls">
+            <select class="mn-cat-select" data-mncat="${realIdx}" aria-label="Mistake category">${optsHtml}</select>
+            ${canRetry ? `<button type="button" data-mnretry="${realIdx}" class="btn btn-outline btn-sm">${escHtml(window.DimagRushI18n?.t('mn.retry', null, 'Retry Question') || 'Retry Question')}</button>` : ''}
+            <button type="button" data-aimistake="${realIdx}" class="btn btn-ai-soft btn-sm">${svgIcon('i-sparkles', 'icon icon-xs')}<span>AI Explain</span></button>
+          </div>
+          <div id="mistakeRetryOut_${realIdx}" class="hidden mn-retry-box"></div>
+          <div id="mistakeAiOut_${realIdx}" class="hidden mistake-ai-out"></div>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-mncat]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const i = Number(sel.dataset.mncat);
+          if (!save.mistakes[i]) return;
+          save.mistakes[i].category = sel.value;
+          save.mistakes[i].userCategorized = true;
+          writeSave(true);
+          renderHomeDashboard();
+        });
+      });
+
+      box.querySelectorAll('[data-mnretry]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          const i = Number(btn.dataset.mnretry);
+          const m = save.mistakes[i];
+          const rBox = document.getElementById(`mistakeRetryOut_${i}`);
+          if (!m || !rBox) return;
+          rBox.classList.remove('hidden');
+          rBox.innerHTML = `<div class="dash-meta" style="font-weight:700;">Pick the correct answer (original explanation stays visible above):</div>` +
+            m.options.map((opt, oi) => `<button type="button" class="mn-retry-opt" data-mnopt="${oi}">${escHtml(opt)}</button>`).join('') +
+            `<div id="mnRetryMsg_${i}" class="dash-meta"></div>`;
+          rBox.querySelectorAll('[data-mnopt]').forEach(ob => {
+            ob.addEventListener('click', () => {
+              const chosen = Number(ob.dataset.mnopt);
+              const isRight = chosen === m.answerIdx;
+              rBox.querySelectorAll('[data-mnopt]').forEach((b, bi) => {
+                b.disabled = true;
+                if (bi === m.answerIdx) b.classList.add('is-right');
+                else if (bi === chosen && !isRight) b.classList.add('is-wrong');
+              });
+              if (st) save.mistakes[i] = st.recordMistakeReview(save.mistakes[i], isRight, today);
+              if (isRight) {
+                sfx.right();
+                save.mistakesRevisedToday = (Number(save.mistakesRevisedToday) || 0) + 1;
+              } else sfx.wrong();
+              const msgEl = document.getElementById(`mnRetryMsg_${i}`);
+              const updated = save.mistakes[i];
+              if (msgEl) msgEl.textContent = isRight
+                ? `Correct! Next scheduled review: ${updated.nextReviewDate} (+${updated.intervalDays}d).`
+                : `Missed again — interval reset to +1 day (${updated.nextReviewDate}).`;
+              writeSave(true);
+              renderHomeDashboard();
+            });
+          });
+        });
+      });
+
       box.querySelectorAll('[data-aimistake]').forEach(btn => {
         btn.addEventListener('click', () => {
           const i = Number(btn.dataset.aimistake), m = save.mistakes[i], out = document.getElementById(`mistakeAiOut_${i}`);
@@ -5228,6 +5451,8 @@
       return {
         mode: opts.mode || 'level',
         examMode: !!opts.examMode,
+        marking: opts.marking || null,
+        customDurationSec: Number(opts.customDurationSec) || 0,
         chapterId: opts.chapterId || null,
         chapterTitle: opts.chapterTitle || '',
         topic: opts.topic || '',
@@ -5404,7 +5629,7 @@
       renderQuizPalette();
       if (q.speakText) setTimeout(() => speakText(q.speakText, q.langKey, 0.95), 250);
       if (!run.examMode && !run.answered) startTimer(q.timeLimit || 45);
-      else if (run.examMode && !tId && save.timerOn) startTimer(Math.max(120, run.questions.length * 45));
+      else if (run.examMode && !tId && save.timerOn) startTimer(run.customDurationSec || Math.max(120, run.questions.length * 45));
     }
 
     function pickAns(idx, btn, timedOut) {
@@ -5464,13 +5689,18 @@
         // No heart penalty in educational practice! Unlimited mistake-friendly learning.
         rt.className = 'result-title is-bad';
         rt.textContent = (isHiMode() && q.cat !== 'languages') ? (timedOut ? `समय समाप्त — ${q.options[q.answerIdx]}` : `सही उत्तर: ${q.options[q.answerIdx]}`) : (timedOut ? `${window.DimagRushI18n?.t('quiz.timesUp', null, 'Time’s up') || 'Time’s up'} — ${q.options[q.answerIdx]}` : `${window.DimagRushI18n?.t('quiz.answer', null, 'Answer') || 'Answer'}: ${q.options[q.answerIdx]}`);
-        save.mistakes.unshift({
+        const rawEntry = {
           cat: sLabel(q.cat),
           catKey: q.cat,
+          chapter: run.chapterTitle || q.chapter || '',
+          topic: q.topic || q.sub || '',
           prompt: q.prompt,
+          selectedAnswer: timedOut ? 'Time expired' : (q.options[idx] ?? 'Not answered'),
           answer: q.options[q.answerIdx],
+          correctAnswer: q.options[q.answerIdx],
           explain: q.explain,
           hint: q.hint || '',
+          formula: q.formula || '',
           vis: q.vis || 'eq',
           eq: q.eq || '',
           sub: q.sub || '',
@@ -5478,9 +5708,12 @@
           options: Array.isArray(q.options) ? q.options.slice(0, 4) : undefined,
           answerIdx: Number.isInteger(q.answerIdx) ? q.answerIdx : undefined,
           date: todayISO()
-        });
-        if (save.mistakes.length > 50) save.mistakes.pop();
+        };
+        save.mistakes = window.DimagRushStudy?.upsertMistake
+          ? window.DimagRushStudy.upsertMistake(save.mistakes, rawEntry, todayISO())
+          : [rawEntry, ...(save.mistakes || [])].slice(0, 80);
       }
+      if (typeof recordWeeklyDelta === 'function') recordWeeklyDelta(1, ok ? 1 : 0, 0);
       const extraMeta = [
         q.concept && q.concept !== q.hint ? `Concept: ${q.concept}` : '',
         q.formula && q.formula !== q.eq ? `Formula: ${q.formula}` : ''
@@ -5521,15 +5754,24 @@
           save.subjStats[q.cat].t += 1;
           if (picked === q.answerIdx) save.subjStats[q.cat].r += 1;
           else {
-            save.mistakes.unshift({
-              cat: sLabel(q.cat), catKey: q.cat, prompt: q.prompt, answer: q.options[q.answerIdx],
-              explain: q.explain, vis: q.vis, eq: q.eq, sub: q.sub,
+            const rawEx = {
+              cat: sLabel(q.cat), catKey: q.cat, chapter: run.chapterTitle || q.chapter || '', topic: q.topic || q.sub || '',
+              prompt: q.prompt, selectedAnswer: q.options[picked] ?? 'Not answered',
+              answer: q.options[q.answerIdx], correctAnswer: q.options[q.answerIdx],
+              explain: q.explain, vis: q.vis, eq: q.eq, sub: q.sub, formula: q.formula || '',
               options: q.options.slice(), answerIdx: q.answerIdx, hint: q.hint || '', date: todayISO()
-            });
+            };
+            save.mistakes = window.DimagRushStudy?.upsertMistake
+              ? window.DimagRushStudy.upsertMistake(save.mistakes, rawEx, todayISO())
+              : [rawEx, ...(save.mistakes || [])].slice(0, 80);
           }
         }
       });
-      if (save.mistakes.length > 50) save.mistakes.length = 50;
+      if (run.examMode && typeof recordWeeklyDelta === 'function') {
+        recordWeeklyDelta(rightCount + wrongCount, rightCount, elapsedSec);
+      } else if (typeof recordWeeklyDelta === 'function') {
+        recordWeeklyDelta(0, 0, elapsedSec);
+      }
       run.right = rightCount;
 
       const pct = total > 0 ? Math.round((rightCount / total) * 100) : 0;
@@ -5561,7 +5803,7 @@
       let bonus = 10, xpBonus = 15;
       if (run.mode === 'daily') { bonus = save.dailyDoneDate !== t ? 25 : 0; xpBonus = save.dailyDoneDate !== t ? 30 : 10; save.dailyDoneDate = t; }
       else if (run.mode === 'practice') { bonus = stars >= 2 ? 20 : 5; xpBonus = stars >= 2 ? 25 : 10; }
-      else if (run.mode === 'ai' || run.mode === 'chapter') { bonus = stars >= 2 ? 20 : 5; xpBonus = stars >= 2 ? 30 : 15; }
+      else if (run.mode === 'ai' || run.mode === 'chapter' || run.mode === 'chapter_test') { bonus = stars >= 2 ? 20 : 5; xpBonus = stars >= 2 ? 30 : 15; }
       else if (run.mode === 'mock') { bonus = stars >= 2 ? 40 : 10; xpBonus = stars >= 2 ? 60 : 25; }
       else if (run.mode === 'retest') { bonus = stars >= 2 ? 20 : 5; xpBonus = stars >= 2 ? 25 : 10; }
       else {
@@ -5584,11 +5826,24 @@
       if (bonus > 0) addDiamonds(bonus, `Cosmetic Reward: ${run.mode === 'chapter' ? run.chapterTitle : run.mode}`);
       writeSave(true); show('summary');
 
+      const examScore = run.marking && window.DimagRushStudy?.scoreExamResult
+        ? window.DimagRushStudy.scoreExamResult(run.questions, run.answers, run.marking)
+        : null;
       document.getElementById('sumEmoji').innerHTML = svgIcon(stars === 3 ? 'i-trophy' : stars >= 1 ? 'i-sparkles' : 'i-target', 'icon icon-xl');
       document.getElementById('sumHeading').textContent = run.examMode ? 'Exam Simulation Results' : run.mode === 'daily' ? 'Daily Challenge Done' : run.mode === 'practice' ? '10-Word Set Complete' : run.mode === 'ai' ? 'Verified Quiz Complete' : run.mode === 'chapter' ? (run.chapterTitle || 'Chapter Complete') : run.mode === 'mock' ? 'Mock Test Complete' : run.mode === 'retest' ? 'Mistake Re-Test Done' : (stars >= 1 ? `Level ${key} Cleared` : 'Good Practice');
-      document.getElementById('sumSub').textContent = `${trackId.toUpperCase()} · ${pct}% accuracy · ${fmtMMSS(elapsedSec)} taken`;
+      document.getElementById('sumSub').textContent = `${trackId.toUpperCase()} · ${pct}% accuracy · ${fmtMMSS(elapsedSec)} taken${run.marking ? ' · ' + run.marking.label : ''}`;
       document.getElementById('sumStars').innerHTML = Array.from({ length: 3 }, (_, i) => svgIcon('i-star', `icon ${i < stars ? 'star-on' : 'star-off'}`)).join('');
-      document.getElementById('sumScore').textContent = `${rightCount}/${total}`;
+      document.getElementById('sumScore').textContent = examScore ? `${examScore.totalScore}/${examScore.maxScore}` : `${rightCount}/${total}`;
+      const penEl = document.getElementById('sumPenaltyNote');
+      if (penEl) {
+        if (examScore && examScore.penalty > 0) {
+          penEl.classList.remove('hidden');
+          penEl.textContent = `Negative marking applied: −${examScore.penalty} marks (${wrongCount} incorrect)`;
+        } else {
+          penEl.classList.add('hidden');
+          penEl.textContent = '';
+        }
+      }
       const accEl = document.getElementById('sumAccuracy'); if (accEl) accEl.textContent = `${pct}%`;
       document.getElementById('sumGems').textContent = `+${run.gems}`;
       document.getElementById('sumXp').textContent = `+${run.xp}`;
@@ -8730,11 +8985,15 @@
       const cm = document.getElementById('dashContinueMeta');
       if (cm) cm.textContent = `${contCleared} / 10 cleared`;
 
-      // D. Today's Revision (real Mistake Notebook items)
+      // D. Today's Revision (synced directly with Mistake Notebook SRS due today + Today's Planner Tasks)
       const revBox = document.getElementById('dashRevisionList');
       if (revBox) {
-        const mistakes = Array.isArray(save.mistakes) ? save.mistakes : [];
-        if (!mistakes.length) {
+        const st = window.DimagRushStudy;
+        const today = todayISO();
+        const dueMistakes = st ? st.filterMistakes(save.mistakes || [], 'due', today) : (Array.isArray(save.mistakes) ? save.mistakes : []);
+        const overdueCount = st ? st.filterMistakes(save.mistakes || [], 'overdue', today).length : 0;
+        const todayTasks = (Array.isArray(save.plannerTasks) ? save.plannerTasks : []).filter(t => !t.done && t.dueDate === today);
+        if (!dueMistakes.length && !todayTasks.length) {
           if (window.DimagRushUI?.renderState) {
             window.DimagRushUI.renderState(revBox, 'empty', {
               icon: 'i-check',
@@ -8745,15 +9004,28 @@
             revBox.innerHTML = `<div class="dash-meta">${escHtml(tDash('dash.noRevision', 'All caught up for today'))}</div>`;
           }
         } else {
-          revBox.innerHTML = mistakes.slice(0, 3).map(m => `
+          const mistakeRows = dueMistakes.slice(0, 3).map(m => {
+            const isOverdue = m.nextReviewDate && m.nextReviewDate < today;
+            const catLbl = getMistakeCatLabel ? getMistakeCatLabel(m.category) : (m.category || 'Review');
+            return `
             <div class="dash-list-item">
               <div class="dash-list-item-text">
                 <div class="dash-list-item-title">${escHtml(m.q || m.prompt || 'Saved question')}</div>
-                <div class="dash-list-item-sub">${escHtml(m.cat || 'Revision')} · ${escHtml(m.date || todayISO())}</div>
+                <div class="dash-list-item-sub">${escHtml(m.cat || 'Revision')} · ${escHtml(catLbl)} · Next +${m.intervalDays || 1}d</div>
               </div>
-              <span class="pill-soft is-amber" style="flex-shrink:0;">Review</span>
+              <span class="pill-soft ${isOverdue ? 'is-err' : 'is-amber'}" style="flex-shrink:0;">${isOverdue ? 'Overdue' : 'Due'}</span>
+            </div>`;
+          });
+          const taskRows = todayTasks.slice(0, 2).map(tk => `
+            <div class="dash-list-item">
+              <div class="dash-list-item-text">
+                <div class="dash-list-item-title">${escHtml(tk.title)}</div>
+                <div class="dash-list-item-sub">${escHtml(tk.subject || 'Planner')} · ${Number(tk.durationMin) || 30} min</div>
+              </div>
+              <span class="pill-soft is-brand" style="flex-shrink:0;">Task</span>
             </div>
-          `).join('');
+          `);
+          revBox.innerHTML = (overdueCount > 0 ? `<div class="dash-meta" style="color:var(--danger);font-weight:700;margin-bottom:4px;">${overdueCount} overdue revision ${overdueCount === 1 ? 'item' : 'items'} waiting</div>` : '') + mistakeRows.concat(taskRows).join('');
         }
       }
 
@@ -8798,19 +9070,36 @@
 
     function renderProgressOverview() {
       syncXpBuckets(save);
+      const st = window.DimagRushStudy;
+      const lc = window.DimagRushLearning;
+      const today = todayISO();
+      const relChapters = lc ? lc.getRelevantChapters(save.goal, activeStream) : [];
+      const rep = st ? st.computeWeeklyReport(save, relChapters, today) : { overallAccuracy: 0, totalAttempted: 0, totalCorrect: 0, chaptersMastered: 0, studySecThisWeek: 0, hasData: false, accuracyChange: null, chaptersImproved: 0, weakestSubject: null };
+
+      // 1. Overall 6-metric Performance Summary
       const grid = document.getElementById('progStatsGrid');
       if (grid) {
+        const minsTotal = Math.round((rep.studySecThisWeek || Math.floor(save.secondsToday || 0)) / 60);
         grid.innerHTML = `
-          <div class="prog-stat-tile"><div class="prog-stat-val">${save.dailyXP || 0}</div><div class="prog-stat-label">Today XP</div></div>
-          <div class="prog-stat-tile"><div class="prog-stat-val">${save.weeklyXP || 0}</div><div class="prog-stat-label">Week XP</div></div>
-          <div class="prog-stat-tile"><div class="prog-stat-val">${save.totalXP || 0}</div><div class="prog-stat-label">Total XP</div></div>
-          <div class="prog-stat-tile"><div class="prog-stat-val">${save.bestStreak || save.dailyStreak || 0}d</div><div class="prog-stat-label">Best Streak</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val tabular">${rep.totalAttempted ? rep.overallAccuracy + '%' : '—'}</div><div class="prog-stat-label">Accuracy</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val tabular">${rep.totalAttempted}</div><div class="prog-stat-label">Attempted</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val tabular">${rep.totalCorrect}</div><div class="prog-stat-label">Correct</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val tabular">${rep.chaptersMastered}/${relChapters.length || 0}</div><div class="prog-stat-label">Mastered</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val tabular">${save.dailyStreak || 0}d</div><div class="prog-stat-label">Streak</div></div>
+          <div class="prog-stat-tile"><div class="prog-stat-val tabular">${minsTotal}m</div><div class="prog-stat-label">Study Time</div></div>
         `;
       }
+
+      // 2. Subject Performance Cards (ONLY subjects relevant to student's class/stream)
       const accBox = document.getElementById('progAccuracyList');
       if (accBox) {
-        const entries = Object.entries(save.subjStats || {}).filter(([, v]) => v && v.t > 0);
-        if (!entries.length) {
+        const relSubjs = st ? st.getRelevantSubjects(save.goal, activeStream) : Object.keys(SUBJ_LABEL);
+        const cards = relSubjs.map(k => {
+          const v = save.subjStats?.[k] || { r: 0, t: 0 };
+          return { k, v };
+        });
+        const anyAttempt = cards.some(c => c.v.t > 0);
+        if (!anyAttempt) {
           if (window.DimagRushUI?.renderState) {
             window.DimagRushUI.renderState(accBox, 'empty', {
               icon: 'i-target',
@@ -8821,26 +9110,110 @@
             accBox.innerHTML = `<div class="dash-meta">${escHtml(tDash('prog.noStats', 'Complete a quiz to see real accuracy bars across your subjects.'))}</div>`;
           }
         } else {
-          entries.sort((a, b) => (a[1].r / a[1].t) - (b[1].r / b[1].t));
-          accBox.innerHTML = entries.map(([k, v]) => {
-            const pct = Math.round((v.r / v.t) * 100);
-            const cls = pct < 60 ? 'is-weak' : pct < 80 ? 'is-mid' : '';
+          accBox.innerHTML = cards.map(({ k, v }) => {
+            const pct = v.t > 0 ? Math.round((v.r / v.t) * 100) : 0;
+            const cls = v.t === 0 ? '' : (pct < 60 ? 'is-weak' : pct < 80 ? 'is-mid' : '');
             return `
               <div class="acc-row">
                 <div class="acc-row-top">
                   <span>${escHtml(SUBJ_LABEL[k] || k)} <span class="dash-meta">(${v.r}/${v.t})</span></span>
-                  <span class="mono tabular">${pct}%</span>
+                  <span class="mono tabular">${v.t > 0 ? pct + '%' : '—'}</span>
                 </div>
-                <div class="acc-bar-track"><div class="acc-bar-fill ${cls}" style="width:${pct}%"></div></div>
+                <div class="acc-bar-track"><div class="acc-bar-fill ${cls}" style="width:${v.t > 0 ? pct : 0}%"></div></div>
               </div>
             `;
           }).join('');
         }
       }
+
+      // 3. Evidence-Based Chapter Mastery (5 states)
+      const mastBox = document.getElementById('progMasteryList');
+      if (mastBox && lc && st) {
+        const med = save.medium === 'hi' ? 'hi' : 'en';
+        mastBox.innerHTML = relChapters.map(ch => {
+          const m = lc.getChapterMetrics(ch, save);
+          const state = st.getChapterMasteryState(m);
+          const title = med === 'hi' && ch.title_hi ? ch.title_hi : ch.title;
+          const stLabel = med === 'hi' ? state.label_hi : state.label;
+          return `<div class="mastery-row">
+            <div style="min-width:0;">
+              <div style="font-size:0.84rem;font-weight:700;color:var(--ink);">${escHtml(title)}</div>
+              <div class="dash-meta tabular">${escHtml(lc.getSubjectLabel(ch.subject, med))} · ${m.attempted}/${m.totalQ} Q · ${m.attempted > 0 ? m.accuracy + '%' : 'No attempts'}</div>
+            </div>
+            <span class="pill-soft ${state.tone}" style="flex-shrink:0;">${escHtml(stLabel)}</span>
+          </div>`;
+        }).join('');
+      }
+
+      // 4. Weekly Report (100% real data)
+      const wkBox = document.getElementById('progWeeklyGrid');
+      if (wkBox) {
+        if (!rep.hasData) {
+          if (window.DimagRushUI?.renderState) {
+            window.DimagRushUI.renderState(wkBox, 'empty', {
+              icon: 'i-clock',
+              title: 'No weekly activity yet',
+              message: 'Study time, accuracy trends, and weekly progress appear automatically after your first session.'
+            });
+          } else {
+            wkBox.innerHTML = '<div class="dash-meta">No weekly activity yet.</div>';
+          }
+        } else {
+          const wkMins = Math.round((rep.studySecThisWeek || 0) / 60);
+          const wTarget = Number(save.weeklyTargetMin) || 120;
+          const deltaTxt = rep.accuracyChange === null ? '—' : `${rep.accuracyChange >= 0 ? '+' : ''}${rep.accuracyChange}%`;
+          const weakTxt = rep.weakestSubject ? `${SUBJ_LABEL[rep.weakestSubject.key] || rep.weakestSubject.key} (${rep.weakestSubject.accuracy}%)` : '—';
+          wkBox.innerHTML = `
+            <div class="weekly-cell"><strong>${wkMins} / ${wTarget}m</strong><span>Study time this week</span></div>
+            <div class="weekly-cell"><strong>${rep.questionsAttempted}</strong><span>Questions attempted</span></div>
+            <div class="weekly-cell"><strong>${deltaTxt}</strong><span>Accuracy change</span></div>
+            <div class="weekly-cell"><strong>${rep.chaptersImproved}</strong><span>Chapters active</span></div>
+            <div class="weekly-cell" style="grid-column:1 / -1;"><strong>${escHtml(weakTxt)}</strong><span>Weakest subject (real attempts)</span></div>
+          `;
+        }
+      }
+
+      // 5. Personalized Recommendation Engine
+      const recBox = document.getElementById('progRecsList');
+      if (recBox && st) {
+        const recs = st.buildRecommendations(save, relChapters, (k) => SUBJ_LABEL[k] || k, today);
+        if (!recs.length) {
+          if (window.DimagRushUI?.renderState) {
+            window.DimagRushUI.renderState(recBox, 'empty', {
+              icon: 'i-sparkles',
+              title: window.DimagRushI18n?.t('prog.noRecs', null, 'Keep practicing to unlock personalized recommendations.') || 'Keep practicing!',
+              message: window.DimagRushI18n?.t('prog.noRecsSub', null, 'Attempt a few quizzes so we can identify real weak spots and suggest your next revision.') || ''
+            });
+          } else {
+            recBox.innerHTML = '<div class="dash-meta">Attempt quizzes to unlock personalized recommendations.</div>';
+          }
+        } else {
+          recBox.innerHTML = recs.map(r => `
+            <div class="rec-item">
+              <div style="min-width:0;">
+                <div class="rec-item-title">${escHtml(r.title)}</div>
+                <div class="rec-item-sub">${escHtml(r.action)}</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-rec-go="${escHtml(r.target)}" style="flex-shrink:0;">Go</button>
+            </div>
+          `).join('');
+          recBox.querySelectorAll('[data-rec-go]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              sfx.click();
+              const tg = btn.dataset.recGo || '';
+              if (tg === 'mistakes') { renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); }
+              else if (tg === 'practice') show('practice');
+              else if (tg.startsWith('chapter:')) openChapterModal(tg.slice(8));
+            });
+          });
+        }
+      }
+
       const curMin = Number(save.studyPlan?.targetMin || save.dailyGoalMin || 15);
       document.querySelectorAll('[data-plan-min]').forEach(b => b.classList.toggle('active', Number(b.dataset.planMin) === curMin));
       const fInput = document.getElementById('plannerFocusInput');
       if (fInput && document.activeElement !== fInput) fInput.value = save.studyPlan?.focusNote || '';
+      if (typeof renderStudyPlanner === 'function') renderStudyPlanner();
     }
 
     // Wire Stage 2 Listeners
@@ -9306,11 +9679,351 @@
       if (btn) btn.disabled = false;
     });
 
+    // =========================================================================
+    // STAGE 4: PYQ LIBRARY, MOCK TEST CENTER, STUDY PLANNER & FORMULA LIBRARY
+    // =========================================================================
+    let activeMistakeTab = 'due';
+    let activeFmlSubj = 'all';
+    let activeFmlBookmarked = false;
+    let activeFmlSearch = '';
+
+    function recordWeeklyDelta(attempted = 0, correct = 0, addSec = 0) {
+      if (!save.weeklyHistory || typeof save.weeklyHistory !== 'object') save.weeklyHistory = {};
+      const k = todayISO();
+      if (!save.weeklyHistory[k]) save.weeklyHistory[k] = { sec: 0, attempted: 0, correct: 0 };
+      save.weeklyHistory[k].attempted += Math.max(0, Number(attempted) || 0);
+      save.weeklyHistory[k].correct += Math.max(0, Number(correct) || 0);
+      save.weeklyHistory[k].sec = Math.max(Number(save.weeklyHistory[k].sec) || 0, Math.floor(Number(save.secondsToday) || 0)) + Math.max(0, Number(addSec) || 0);
+    }
+
+    function getMistakeCatLabel(catKey) {
+      const i18n = window.DimagRushI18n;
+      const map = {
+        conceptual: ['mn.catConceptual', 'Conceptual'],
+        calculation: ['mn.catCalculation', 'Calculation'],
+        formula: ['mn.catFormula', 'Formula'],
+        careless: ['mn.catCareless', 'Careless'],
+        misunderstood: ['mn.catMisunderstood', 'Misunderstood']
+      };
+      const pair = map[catKey] || map.conceptual;
+      return i18n?.t(pair[0], null, pair[1]) || pair[1];
+    }
+
+    function renderExamCenter() {
+      const st = window.DimagRushStudy;
+      if (!st) return;
+      // 1. Mock Test Center (4 structured formats)
+      const mockGrid = document.getElementById('mockFormatsGrid');
+      if (mockGrid) {
+        const med = save.medium === 'hi' ? 'hi' : 'en';
+        const t = (k, f) => window.DimagRushI18n?.t(k, null, f) || f;
+        mockGrid.innerHTML = st.MOCK_FORMATS.map(fmt => {
+          const mk = st.getMarkingScheme(save.goal, fmt.id);
+          const mins = Math.round(fmt.durationSec / 60);
+          const title = med === 'hi' && fmt.title_hi ? fmt.title_hi : fmt.title;
+          return `<div class="mock-format-card">
+            <div>
+              <div class="mock-format-title">${escHtml(title)}</div>
+              <div class="dash-meta" style="margin-top:3px;">${escHtml(fmt.desc)}</div>
+              <div class="mock-format-meta" style="margin-top:8px;">
+                <span class="pill-soft">${fmt.questions} Q</span>
+                <span class="pill-soft">${mins} min</span>
+                <span class="pill-soft ${mk.wrong < 0 ? 'is-amber' : 'is-ok'}">${escHtml(mk.label)}</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-launch-mock="${escHtml(fmt.id)}">${escHtml(t('exam.startTest', 'Start Test'))}</button>
+          </div>`;
+        }).join('');
+        mockGrid.querySelectorAll('[data-launch-mock]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.click();
+            const fmt = st.MOCK_FORMATS.find(f => f.id === btn.dataset.launchMock);
+            if (!fmt) return;
+            const tid = getActiveTrackId();
+            const streamForRun = ['pcm', 'pcb', 'govt'].includes(tid) ? tid : 'languages';
+            const tp = getTrackProgress(tid);
+            const mk = st.getMarkingScheme(save.goal, fmt.id);
+            const qs = Array.from({ length: fmt.questions }, (_, i) => {
+              const lvl = fmt.id === 'quick' ? Math.min(4, 2 + Math.floor(i / 2)) : (i < fmt.questions * 0.3 ? 2 : i < fmt.questions * 0.7 ? 3 : 4);
+              const q = makeQuestion(lvl, i === fmt.questions - 1 && fmt.questions >= 10, i, streamForRun);
+              if (q) {
+                q.examCategory = fmt.title;
+                q.source = 'Adaptive Mock Engine';
+              }
+              return q;
+            }).filter(Boolean);
+            run = makeRunState({
+              mode: fmt.id === 'chapter' ? 'chapter_test' : 'mock',
+              examMode: fmt.examMode,
+              marking: mk,
+              customDurationSec: fmt.durationSec,
+              topic: `${fmt.title} (${gLabel(save.goal)})`,
+              trackId: tid,
+              stageNum: tp.stage,
+              sub: tp.sub,
+              questions: qs
+            });
+            writeSave(); adDoubledThisRun = false; show('game'); renderQ();
+          });
+        });
+      }
+
+      // 2. PYQ Library (honest zero-fabrication filter engine)
+      const pyqResults = document.getElementById('pyqResultsBox');
+      if (pyqResults) {
+        const filters = {
+          exam: document.getElementById('pyqExamSel')?.value || 'all',
+          year: document.getElementById('pyqYearSel')?.value || 'all',
+          classLevel: document.getElementById('pyqClassSel')?.value || 'all',
+          subject: document.getElementById('pyqSubjectSel')?.value || 'all',
+          difficulty: document.getElementById('pyqDiffSel')?.value || 'all',
+          chapter: (document.getElementById('pyqChapterInput')?.value || '').trim()
+        };
+        const matches = st.filterPyqs(st.PYQ_CATALOG, filters);
+        if (!matches.length) {
+          const msg = window.DimagRushI18n?.t('exam.pyqHonest', null, 'No verified official PYQ papers are loaded yet for these filters. DimagRush never fabricates previous-year questions or labels AI questions as PYQs.') || '';
+          if (window.DimagRushUI?.renderState) {
+            window.DimagRushUI.renderState(pyqResults, 'empty', {
+              icon: 'i-book',
+              title: 'Official PYQ Source Verification Pending',
+              message: msg,
+              actionLabel: 'Practice NCERT Chapters',
+              onAction: () => document.getElementById('ncertCenterWrap')?.scrollIntoView({ behavior: 'smooth' })
+            });
+          } else {
+            pyqResults.innerHTML = `<div class="dash-meta">${escHtml(msg)}</div>`;
+          }
+        }
+      }
+    }
+
+    function renderStudyPlanner() {
+      const st = window.DimagRushStudy;
+      if (!st) return;
+      const today = todayISO();
+      const lc = window.DimagRushLearning;
+      const relCh = lc ? lc.getRelevantChapters(save.goal, activeStream) : [];
+      const userTasks = Array.isArray(save.plannerTasks) ? save.plannerTasks.map(t => st.normalizePlannerTask(t, today)) : [];
+      const autoTasks = st.buildAutoRevisionTasks(save, relCh, today);
+      save.plannerTasks = userTasks;
+
+      const wInput = document.getElementById('plannerWeeklyTargetInput');
+      if (wInput && document.activeElement !== wInput) wInput.value = String(Number(save.weeklyTargetMin) || 120);
+
+      // 7-day rolling calendar
+      const calGrid = document.getElementById('plannerCalGrid');
+      if (calGrid) {
+        const days = st.buildCalendarDays(userTasks, autoTasks, 7, today);
+        calGrid.innerHTML = days.map(d => `
+          <div class="cal-day ${d.isToday ? 'is-today' : ''}">
+            <div>${escHtml(d.dayName)}</div>
+            <strong>${d.dayNum}</strong>
+            ${d.count > 0 ? `<span class="cal-dot">${d.doneCount}/${d.count}</span>` : '<span>·</span>'}
+          </div>
+        `).join('');
+      }
+
+      // Today's Tasks + upcoming
+      const listBox = document.getElementById('plannerTasksList');
+      if (listBox) {
+        const combined = [...autoTasks, ...userTasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        if (!combined.length) {
+          if (window.DimagRushUI?.renderState) {
+            window.DimagRushUI.renderState(listBox, 'empty', {
+              icon: 'i-clock',
+              title: 'No study tasks scheduled',
+              message: 'Add a focused chapter task above. Due mistakes & weak chapters also appear here automatically.'
+            });
+          } else {
+            listBox.innerHTML = '<div class="dash-meta">No tasks scheduled yet.</div>';
+          }
+          return;
+        }
+        listBox.innerHTML = combined.map(task => {
+          const isAuto = task.source === 'auto';
+          const subTxt = [task.subject, task.chapter, `${task.durationMin} min`, task.dueDate === today ? 'Today' : task.dueDate].filter(Boolean).join(' · ');
+          return `<div class="planner-task-item ${task.done ? 'is-done' : ''}">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              ${isAuto
+                ? '<span class="pill-soft is-amber" style="flex-shrink:0;">Auto</span>'
+                : `<input type="checkbox" data-toggle-task="${escHtml(task.id)}" ${task.done ? 'checked' : ''} aria-label="Mark task complete" />`}
+              <div style="min-width:0;">
+                <div class="planner-task-title" style="font-size:0.84rem;font-weight:700;color:var(--ink);">${escHtml(task.title)}</div>
+                <div class="dash-meta">${escHtml(subTxt)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              ${isAuto
+                ? `<button type="button" class="btn btn-outline btn-sm" data-auto-action="${escHtml(task.action || 'mistakes')}">Open</button>`
+                : `<button type="button" class="btn btn-outline btn-sm" data-resched-task="${escHtml(task.id)}">+1d</button>
+                   <button type="button" class="btn btn-outline btn-sm" data-del-task="${escHtml(task.id)}" aria-label="Delete task">×</button>`}
+            </div>
+          </div>`;
+        }).join('');
+        listBox.querySelectorAll('[data-toggle-task]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const tObj = save.plannerTasks.find(x => x.id === cb.dataset.toggleTask);
+            if (tObj) { tObj.done = cb.checked; writeSave(true); renderStudyPlanner(); renderHomeDashboard(); }
+          });
+        });
+        listBox.querySelectorAll('[data-resched-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.click();
+            const tObj = save.plannerTasks.find(x => x.id === btn.dataset.reschedTask);
+            if (tObj) { tObj.dueDate = st.addDaysISO(tObj.dueDate, 1); writeSave(true); renderStudyPlanner(); renderHomeDashboard(); }
+          });
+        });
+        listBox.querySelectorAll('[data-del-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.click();
+            save.plannerTasks = save.plannerTasks.filter(x => x.id !== btn.dataset.delTask);
+            writeSave(true); renderStudyPlanner(); renderHomeDashboard();
+          });
+        });
+        listBox.querySelectorAll('[data-auto-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.click();
+            const act = btn.dataset.autoAction || '';
+            if (act === 'mistakes') { renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); }
+            else if (act.startsWith('chapter:')) openChapterModal(act.slice(8));
+          });
+        });
+      }
+    }
+
+    function renderFormulaLibrary() {
+      const st = window.DimagRushStudy;
+      const body = document.getElementById('fmlLibraryBody');
+      if (!st || !body) return;
+      const bm = Array.isArray(save.formulaBookmarks) ? save.formulaBookmarks : [];
+      const items = st.filterFormulas({
+        subject: activeFmlSubj,
+        bookmarkedOnly: activeFmlBookmarked,
+        search: activeFmlSearch
+      }, bm);
+      if (!items.length) {
+        const t = (k, f) => window.DimagRushI18n?.t(k, null, f) || f;
+        if (window.DimagRushUI?.renderState) {
+          window.DimagRushUI.renderState(body, 'empty', { icon: 'i-book', title: t('fml.emptyTitle', 'No formulas match your filter'), message: t('fml.emptySub', 'Try clearing the search box or switching subject filter.') });
+        } else {
+          body.innerHTML = '<div class="dash-meta">No formulas found.</div>';
+        }
+        return;
+      }
+      body.innerHTML = items.map(f => {
+        const isSaved = bm.includes(f.id);
+        return `<div class="formula-card">
+          <div class="formula-card-head">
+            <div style="min-width:0;">
+              <div class="formula-name">${escHtml(f.name)}</div>
+              <div class="dash-meta">${escHtml(f.subject.toUpperCase())} · ${escHtml(f.chapter)} · ${escHtml(f.topic)}</div>
+            </div>
+            <button type="button" class="fml-bm-btn ${isSaved ? 'is-saved' : ''}" data-bm-fml="${escHtml(f.id)}">${isSaved ? 'Saved ★' : 'Save ☆'}</button>
+          </div>
+          <div class="formula-expr math-ltr">${escHtml(f.expr)}</div>
+          <div class="formula-meta-grid">
+            <div><strong>Symbols:</strong> ${escHtml(f.symbols)}</div>
+            <div><strong>SI Units:</strong> ${escHtml(f.units)}</div>
+            <div><strong>When valid:</strong> ${escHtml(f.conditions)}</div>
+            <div><strong>Worked example:</strong> ${escHtml(f.example)}</div>
+            <div><strong>Common mistake:</strong> ${escHtml(f.commonMistake)}</div>
+            <div><strong>Quick note:</strong> ${escHtml(f.note)}</div>
+          </div>
+        </div>`;
+      }).join('');
+      renderMathSafe(body);
+      body.querySelectorAll('[data-bm-fml]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          const fid = btn.dataset.bmFml;
+          if (!Array.isArray(save.formulaBookmarks)) save.formulaBookmarks = [];
+          if (save.formulaBookmarks.includes(fid)) save.formulaBookmarks = save.formulaBookmarks.filter(x => x !== fid);
+          else save.formulaBookmarks.push(fid);
+          writeSave(true);
+          renderFormulaLibrary();
+        });
+      });
+    }
+
+    // Wire Stage 4 Mistake Notebook Tabs
+    document.querySelectorAll('[data-mn-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        activeMistakeTab = btn.dataset.mnTab || 'due';
+        document.querySelectorAll('[data-mn-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        renderMistakes();
+      });
+    });
+
+    // Wire Stage 4 Formula Library Toolbar
+    document.getElementById('openTricksBtn')?.addEventListener('click', () => { renderFormulaLibrary(); });
+    document.getElementById('qaFormulasBtn')?.addEventListener('click', () => { renderFormulaLibrary(); });
+    document.getElementById('proCheatSheetsBtn')?.addEventListener('click', () => { renderFormulaLibrary(); });
+    document.getElementById('fmlSearchInput')?.addEventListener('input', (e) => {
+      activeFmlSearch = e.target.value || '';
+      renderFormulaLibrary();
+    });
+    document.querySelectorAll('[data-fml-subj]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        activeFmlSubj = btn.dataset.fmlSubj || 'all';
+        activeFmlBookmarked = false;
+        document.querySelectorAll('[data-fml-subj]').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('fmlBookmarkFilterBtn')?.classList.remove('active');
+        renderFormulaLibrary();
+      });
+    });
+    document.getElementById('fmlBookmarkFilterBtn')?.addEventListener('click', (e) => {
+      sfx.click();
+      activeFmlBookmarked = !activeFmlBookmarked;
+      e.currentTarget.classList.toggle('active', activeFmlBookmarked);
+      renderFormulaLibrary();
+    });
+
+    // Wire Stage 4 Study Planner controls
+    document.getElementById('addPlanTaskBtn')?.addEventListener('click', () => {
+      const titleEl = document.getElementById('planTaskTitleInput');
+      const subjEl = document.getElementById('planTaskSubjectInput');
+      const durEl = document.getElementById('planTaskDurInput');
+      const title = (titleEl?.value || '').trim();
+      if (!title) {
+        if (window.DimagRushToast) window.DimagRushToast('Enter a task or chapter name first.', 'info');
+        return;
+      }
+      sfx.right();
+      if (!Array.isArray(save.plannerTasks)) save.plannerTasks = [];
+      save.plannerTasks.unshift(window.DimagRushStudy.normalizePlannerTask({
+        title,
+        subject: (subjEl?.value || '').trim(),
+        durationMin: Number(durEl?.value) || 30,
+        dueDate: todayISO()
+      }, todayISO()));
+      if (titleEl) titleEl.value = '';
+      if (subjEl) subjEl.value = '';
+      writeSave(true);
+      renderStudyPlanner();
+      renderHomeDashboard();
+    });
+    document.getElementById('saveWeeklyTargetBtn')?.addEventListener('click', () => {
+      const wInput = document.getElementById('plannerWeeklyTargetInput');
+      const val = Math.max(30, Math.min(2000, Number(wInput?.value) || 120));
+      save.weeklyTargetMin = val;
+      writeSave(true);
+      if (window.DimagRushToast) window.DimagRushToast(`Weekly target updated to ${val} min.`, 'ok');
+    });
+
+    // Wire Stage 4 PYQ Library multi-facet filters
+    ['pyqExamSel', 'pyqYearSel', 'pyqClassSel', 'pyqSubjectSel', 'pyqDiffSel'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', renderExamCenter);
+    });
+    document.getElementById('pyqChapterInput')?.addEventListener('input', renderExamCenter);
+
     if (window.DimagRushI18n?.onChange) {
       window.DimagRushI18n.onChange(() => {
         dboCacheDate = '';
         renderHomeDashboard();
         renderNcertCenter();
+        renderExamCenter();
         if (activeViewName === 'progress' && activeProgTab === 'overview') renderProgressOverview();
       });
     }
@@ -9325,6 +10038,8 @@
       if (dt) dt.setAttribute('href', isDark() ? '#i-sun' : '#i-moon');
       resizeFx();
       renderHome();
+      renderExamCenter();
+      renderFormulaLibrary();
       initRetentionFeatures();
 
       const fbReady = window.DimagRushFirebase && window.DimagRushFirebase.isAuthHydrated && window.DimagRushFirebase.isAuthHydrated();
