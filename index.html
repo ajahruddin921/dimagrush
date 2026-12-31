@@ -510,10 +510,10 @@
         </div>
       </header>
       <div class="d3-hub-tabs" role="tablist" aria-label="Chapter sections">
-        <button type="button" role="tab" data-ch-tab="notes" class="d3-hub-tab active">Short Notes</button>
+        <button type="button" role="tab" data-ch-tab="notes" class="d3-hub-tab active">Notes</button>
         <button type="button" role="tab" data-ch-tab="formulas" class="d3-hub-tab">Formulas</button>
         <button type="button" role="tab" data-ch-tab="practice" class="d3-hub-tab">Practice</button>
-        <button type="button" role="tab" data-ch-tab="test" class="d3-hub-tab">Test &amp; PYQs</button>
+        <button type="button" role="tab" data-ch-tab="test" class="d3-hub-tab">Test</button>
       </div>
       <div id="d3HubBody" class="d3-fs-body"></div>
       <footer class="d3-fs-footer">
@@ -587,12 +587,12 @@
     <section id="aiView" class="hidden app-screen d3-ai-screen">
       <div class="d3-ai-topbar">
         <div style="min-width:0;">
-          <h2 class="d3-screen-title" style="font-size:1.25rem;">AI Tutor</h2>
-          <div id="d3AiContext" class="d3-muted">Class 10 • English Medium</div>
+          <h2 class="d3-screen-title">AI Study Tutor</h2>
+          <div id="d3AiContext" class="d3-ai-ctx-pill">Class 10 • English</div>
         </div>
         <button id="d3AiPhotoBtn" type="button" class="btn btn-outline btn-sm d3-photo-btn">
           <svg class="icon icon-xs"><use href="#i-image"/></svg>
-          <span>Photo Doubt</span>
+          <span>Scan Doubt</span>
         </button>
       </div>
 
@@ -600,8 +600,11 @@
 
       <div class="d3-ai-composer">
         <div id="d3AiModePills" class="d3-ai-pills-row" role="radiogroup" aria-label="AI Tutor modes"></div>
-        <div class="d3-ai-input-row">
-          <textarea id="d3AiInput" rows="1" maxlength="700" class="d3-ai-textarea" placeholder="Ask any chapter question or doubt..."></textarea>
+        <div class="d3-ai-input-pill">
+          <button id="d3AiCamInlineBtn" type="button" class="d3-ai-cam-btn" aria-label="Upload doubt photo">
+            <svg class="icon icon-sm"><use href="#i-image"/></svg>
+          </button>
+          <textarea id="d3AiInput" rows="1" maxlength="700" class="d3-ai-textarea" placeholder="Ask any chapter doubt..."></textarea>
           <button id="d3AiSendBtn" type="button" class="btn btn-primary d3-ai-send" aria-label="Send question">
             <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
           </button>
@@ -611,202 +614,179 @@
 
     <!-- <!-- TAB 5: PROFILE & SETTINGS                                           -->
     <!-- =================================================================== -->
-    <section id="profileView" class="hidden app-screen">
-      <div class="screen-heading">
-        <h2 data-i18n="prof.title">Profile</h2>
-        <p data-i18n="prof.sub">Preferences, cloud sync &amp; app settings.</p>
-      </div>
-      <div class="two-col-desk">
-      <div class="two-col-desk-stack">
-      <div id="profHeroCard" class="card profile-card-v2">
-        <div class="profile-card-top">
-          <div class="profile-left">
-            <div id="profAvatar" class="profile-avatar frame-default"><img src="./icon.svg" alt="DimagRush" class="brand-logo-img" /></div>
-            <div style="min-width:0;">
-              <div id="profName" class="profile-name">Guest Learner</div>
-              <div id="profUsername" class="profile-handle hidden">@learner</div>
-              <div id="profSub" class="profile-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Saved locally on this device</div>
-              <span id="profSyncBadge" class="hidden sync-badge is-synced">Synced</span>
-            </div>
-          </div>
-          <div class="profile-actions">
-            <button id="openAuthBtn" type="button" class="btn btn-dark btn-sm">Sign in</button>
-            <button id="profSignOutBtn" type="button" class="hidden btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);" data-i18n="common.signOut">Sign out</button>
+    <section id="profileView" class="hidden app-screen d3-profile-screen">
+      <!-- 1. CLEAN PROFILE HEADER (Directly on canvas, zero heavy outer box) -->
+      <div id="profHeroCard" class="d3-flat-prof-head">
+        <div class="d3-flat-prof-left">
+          <div id="profAvatar" class="profile-avatar frame-default"><img src="./icon.svg" alt="DimagRush" class="brand-logo-img" /></div>
+          <div style="min-width:0;">
+            <div id="profName" class="d3-flat-prof-name">Guest Learner</div>
+            <div id="profUsername" class="profile-handle hidden">@learner</div>
+            <div id="profSub" class="d3-flat-prof-sub">Saved locally on this device</div>
+            <span id="profSyncBadge" class="hidden sync-badge is-synced">Synced</span>
           </div>
         </div>
-
-        <div id="profXpStrip" class="lb-xp-strip" style="margin-top:14px;"></div>
-
-        <div class="profile-btn-row">
-          <button id="openEditProfileBtn" type="button" class="btn btn-primary btn-sm">
-            <svg class="icon icon-xs"><use href="#i-edit"/></svg>
-            <span data-i18n="prof.editProfile">Edit Profile &amp; DP</span>
-          </button>
-        </div>
-        <div class="privacy-mini-note">
-          <svg class="icon icon-xs"><use href="#i-lock"/></svg>
-          <span data-i18n="prof.privacyNote">Private details (Mobile, Email, DOB, Class, Exam) are hidden from everyone except you.</span>
+        <div class="d3-flat-prof-actions">
+          <button id="openEditProfileBtn" type="button" class="d3-flat-pill-btn">Edit Profile</button>
+          <button id="openAuthBtn" type="button" class="btn btn-primary btn-sm">Sign in</button>
         </div>
       </div>
 
-      <div id="profProCtaCard" class="pro-cta-card">
+      <!-- 2. SLEEK HORIZONTAL PRO MEMBERSHIP BANNER -->
+      <div id="profProCtaCard" class="d3-pro-banner">
         <div style="min-width:0;">
-          <div id="profProCtaTitle" class="pro-cta-title" data-i18n="prof.upgradeTitle">Upgrade to DimagRush Pro</div>
-          <div id="profProCtaSub" class="pro-cta-sub" data-i18n="prof.upgradeSub">Starting at ₹49 · Up to 500 AI credits/mo, Photo Doubt Solver &amp; 100% Ad-Free.</div>
+          <div id="profProCtaTitle" class="d3-pro-title">Upgrade to DimagRush Pro</div>
+          <div id="profProCtaSub" class="d3-pro-sub">From ₹49 · Photo Doubt Solver &amp; ad-free study</div>
         </div>
-        <button id="openProUpgradeBtn" type="button" class="btn btn-gold btn-sm" style="flex-shrink:0;" data-open-pro data-i18n="common.viewPlans">View Plans</button>
+        <button id="openProUpgradeBtn" type="button" class="d3-pro-btn" data-open-pro>View Plans</button>
       </div>
 
-      <div id="adminProfileCard" class="hidden card card-pad admin-prof-card">
-        <div class="row-between">
+      <!-- ADMIN ACCESS ROW (Verified super admin only) -->
+      <div id="adminProfileCard" class="hidden d3-admin-banner">
+        <div>
+          <div class="d3-row-title">Super Admin Panel</div>
+          <div class="d3-row-sub">Manage users, upgrades &amp; banners</div>
+        </div>
+        <button id="openAdminFromProfileBtn" type="button" class="btn btn-dark btn-sm">Open Admin</button>
+      </div>
+
+      <!-- 3. STRAIGHT LINEAR STUDY PREFERENCES -->
+      <div class="d3-flat-group-label">Study Preferences</div>
+      <div class="d3-flat-list">
+        <div class="d3-flat-row is-between">
           <div>
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:var(--ink);" data-i18n="prof.adminTitle">Super Admin Panel</div>
-            <div style="font-size:0.74rem;color:var(--muted);" data-i18n="prof.adminSub">Manage users, plans, moderation &amp; announcements.</div>
+            <div class="d3-row-title">Active Learning Setup</div>
+            <div id="profActiveSetupTxt" class="d3-row-sub">Class 10 • English • Board Exam</div>
           </div>
-          <button id="openAdminFromProfileBtn" type="button" class="btn btn-dark btn-sm" data-i18n="prof.openAdmin">Open Admin</button>
+          <button id="openSetupWizardBtn" type="button" class="d3-flat-pill-btn">3-Step Wizard</button>
+        </div>
+        <div class="d3-flat-row is-stacked">
+          <div class="d3-row-title">Medium</div>
+          <div class="d3-flat-chip-row">
+            <button type="button" data-d3-prof-med="en" class="d3-flat-chip active">English Medium</button>
+            <button type="button" data-d3-prof-med="hi" class="d3-flat-chip">हिंदी माध्यम</button>
+          </div>
+        </div>
+        <div class="d3-flat-row is-stacked">
+          <div class="d3-row-title">Class (6–12)</div>
+          <div class="d3-flat-chip-row is-wrap">
+            <button type="button" data-d3-prof-class="c6" class="d3-flat-chip">6</button>
+            <button type="button" data-d3-prof-class="c7" class="d3-flat-chip">7</button>
+            <button type="button" data-d3-prof-class="c8" class="d3-flat-chip">8</button>
+            <button type="button" data-d3-prof-class="c9" class="d3-flat-chip">9</button>
+            <button type="button" data-d3-prof-class="c10" class="d3-flat-chip active">10</button>
+            <button type="button" data-d3-prof-class="c11" class="d3-flat-chip">11</button>
+            <button type="button" data-d3-prof-class="c12" class="d3-flat-chip">12</button>
+          </div>
+        </div>
+        <div id="d3ProfStreamSection" class="hidden d3-flat-row is-stacked">
+          <div class="d3-row-title">Stream (Class 11 / 12)</div>
+          <div class="d3-flat-chip-row">
+            <button type="button" data-d3-prof-stream="pcm" class="d3-flat-chip active">PCM</button>
+            <button type="button" data-d3-prof-stream="pcb" class="d3-flat-chip">PCB</button>
+          </div>
+        </div>
+        <div class="d3-flat-row is-stacked">
+          <div class="d3-row-title">Target Exam</div>
+          <div id="d3ProfExamGrid" class="d3-flat-chip-row is-wrap"></div>
         </div>
       </div>
 
-      <div class="section-label">Study Preferences</div>
-      <div class="card card-pad stack-md neo-prof-prefs-card">
-        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          <div>
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.95rem;color:var(--ink);">Active Learning Setup</div>
-            <div id="profActiveSetupTxt" class="dash-meta" style="margin-top:2px;">Class 10 • English Medium • Board Exam</div>
-          </div>
-          <button id="openSetupWizardBtn" type="button" class="btn btn-primary btn-sm">Open 3-Step Wizard</button>
-        </div>
-
-        <div>
-          <div class="goal-group-label">Medium (App &amp; Study)</div>
-          <div class="medium-grid">
-            <button type="button" data-d3-prof-med="en" class="medium-card active">
-              <strong>English Medium</strong>
-              <span>Notes, Quizzes &amp; AI Tutor</span>
-            </button>
-            <button type="button" data-d3-prof-med="hi" class="medium-card">
-              <strong>हिंदी माध्यम (Hindi)</strong>
-              <span>नोट्स, क्विज़ व AI ट्यूटर</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <div class="goal-group-label">Class (6–12)</div>
-          <div class="neo-wiz-class-grid">
-            <button type="button" data-d3-prof-class="c6" class="goal-choice">Class 6</button>
-            <button type="button" data-d3-prof-class="c7" class="goal-choice">Class 7</button>
-            <button type="button" data-d3-prof-class="c8" class="goal-choice">Class 8</button>
-            <button type="button" data-d3-prof-class="c9" class="goal-choice">Class 9</button>
-            <button type="button" data-d3-prof-class="c10" class="goal-choice active">Class 10</button>
-            <button type="button" data-d3-prof-class="c11" class="goal-choice">Class 11</button>
-            <button type="button" data-d3-prof-class="c12" class="goal-choice">Class 12</button>
-          </div>
-        </div>
-
-        <div id="d3ProfStreamSection" class="hidden">
-          <div class="goal-group-label">Stream (Class 11 / 12)</div>
-          <div class="medium-grid">
-            <button type="button" data-d3-prof-stream="pcm" class="medium-card active">
-              <strong>PCM</strong>
-              <span>Physics, Chemistry &amp; Maths</span>
-            </button>
-            <button type="button" data-d3-prof-stream="pcb" class="medium-card">
-              <strong>PCB</strong>
-              <span>Physics, Chemistry &amp; Biology</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <div class="goal-group-label">Target Exam</div>
-          <div id="d3ProfExamGrid" class="goal-btn-grid"></div>
-        </div>
-      </div>
-
-      </div>
-      <div class="two-col-desk-stack">
-      <div class="section-label" style="padding-top:0;" data-i18n="prof.prefsSection">App Preferences</div>
-      <div class="list-group">
-        <button id="themeToggleBtn" type="button" class="list-row toggle-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-moon"/></svg></span>
+      <!-- 4. STRAIGHT LINEAR APP SETTINGS -->
+      <div class="d3-flat-group-label">App Settings</div>
+      <div class="d3-flat-list">
+        <button id="themeToggleBtn" type="button" class="d3-flat-row is-btn">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm"><use href="#i-moon"/></svg>
             <div>
-              <div class="list-row-title" data-i18n="prof.darkMode">Dark Mode</div>
-              <div class="list-row-sub" data-i18n="prof.darkModeSub">Easier on eyes at night</div>
+              <div class="d3-row-title">Dark Mode</div>
+              <div class="d3-row-sub">Easier on eyes at night</div>
             </div>
           </div>
           <span id="themeSwitch" class="switch"></span>
         </button>
-        <button id="timerSwitchBtn" type="button" class="list-row toggle-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
+        <button id="timerSwitchBtn" type="button" class="d3-flat-row is-btn">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm"><use href="#i-clock"/></svg>
             <div>
-              <div class="list-row-title" data-i18n="prof.quizTimer">Quiz Timer</div>
-              <div id="timerSwitchLabel" class="list-row-sub">Adaptive countdown ON</div>
+              <div class="d3-row-title">Quiz Timer</div>
+              <div id="timerSwitchLabel" class="d3-row-sub">Adaptive countdown ON</div>
             </div>
           </div>
           <span id="timerSwitch" class="switch is-on"></span>
         </button>
-        <button id="soundToggleBtn" type="button" class="list-row toggle-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-vol"/></svg></span>
+        <button id="soundToggleBtn" type="button" class="d3-flat-row is-btn">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm"><use href="#i-vol"/></svg>
             <div>
-              <div class="list-row-title" data-i18n="prof.soundFx">Sound Effects</div>
-              <div id="soundSwitchLabel" class="list-row-sub">ON</div>
+              <div class="d3-row-title">Sound Effects</div>
+              <div id="soundSwitchLabel" class="d3-row-sub">ON</div>
             </div>
           </div>
           <span id="soundSwitch" class="switch is-on"></span>
         </button>
-        <button id="reminderToggleBtn" type="button" class="list-row toggle-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-bell"/></svg></span>
+        <button id="reminderToggleBtn" type="button" class="d3-flat-row is-btn">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm"><use href="#i-bell"/></svg>
             <div>
-              <div class="list-row-title" data-i18n="prof.reminders">Study Reminders</div>
-              <div id="reminderSwitchLabel" class="list-row-sub">Daily streak nudge &amp; Web Push</div>
+              <div class="d3-row-title">Study Reminders</div>
+              <div id="reminderSwitchLabel" class="d3-row-sub">Daily streak nudge</div>
             </div>
           </div>
           <span id="reminderSwitch" class="switch"></span>
         </button>
-        <div id="reminderTestRow" class="reminder-test-row">
-          <span id="reminderStatusText">Notifications not enabled yet</span>
-          <button id="reminderTestBtn" type="button" class="btn btn-outline btn-sm" style="padding:5px 10px;font-size:0.72rem;min-height:32px;" data-i18n="prof.sendTest">Send Test</button>
+        <div id="reminderTestRow" class="d3-flat-row is-between">
+          <span id="reminderStatusText" class="d3-row-sub">Notifications not enabled yet</span>
+          <button id="reminderTestBtn" type="button" class="d3-flat-pill-btn">Send Test</button>
         </div>
-        <button id="resetBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></span>
+        <button id="profInstallRowBtn" type="button" class="d3-flat-row is-btn" onclick="document.getElementById('headerInstallBtn')?.click()">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm"><use href="#i-download"/></svg>
             <div>
-              <div class="list-row-title" style="color: var(--danger);" data-i18n="prof.resetProgress">Reset Progress</div>
-              <div class="list-row-sub" data-i18n="prof.resetProgressSub">Clear levels, streaks &amp; saved mistakes</div>
+              <div class="d3-row-title">Install App</div>
+              <div class="d3-row-sub">Add DimagRush to your home screen</div>
             </div>
           </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+          <svg class="icon icon-xs d3-chev"><use href="#i-chevron-right"/></svg>
         </button>
-        <button id="deleteAccountBtn" type="button" class="hidden list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-x"/></svg></span>
+        <button id="resetBtn" type="button" class="d3-flat-row is-btn">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm" style="color:var(--danger);"><use href="#i-rotate"/></svg>
             <div>
-              <div class="list-row-title" style="color: var(--danger);" data-i18n="prof.deleteAccount">Delete My Account</div>
-              <div class="list-row-sub" data-i18n="prof.deleteAccountSub">Permanently erase profile, cloud data &amp; login</div>
+              <div class="d3-row-title is-danger">Reset Progress</div>
+              <div class="d3-row-sub">Clear attempts, streaks &amp; saved mistakes</div>
             </div>
           </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
+          <svg class="icon icon-xs d3-chev"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button id="deleteAccountBtn" type="button" class="hidden d3-flat-row is-btn">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm" style="color:var(--danger);"><use href="#i-x"/></svg>
+            <div>
+              <div class="d3-row-title is-danger">Delete Account</div>
+              <div class="d3-row-sub">Permanently erase profile &amp; cloud data</div>
+            </div>
+          </div>
+          <svg class="icon icon-xs d3-chev"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button id="profSignOutBtn" type="button" class="hidden d3-flat-row is-btn">
+          <div class="d3-flat-row-left">
+            <svg class="icon icon-sm" style="color:var(--danger);"><use href="#i-arrow-left"/></svg>
+            <div>
+              <div class="d3-row-title is-danger">Sign Out</div>
+              <div class="d3-row-sub">Switch or exit your account</div>
+            </div>
+          </div>
+          <svg class="icon icon-xs d3-chev"><use href="#i-chevron-right"/></svg>
         </button>
       </div>
 
-      <div class="install-tip">
-        <svg class="icon icon-sm" style="color: var(--brand); margin-top: 2px;"><use href="#i-phone"/></svg>
-        <div data-i18n="prof.installTip">Install as Phone App: On Android Chrome tap menu → Add to Home screen. On iPhone Safari tap Share → Add to Home Screen for fullscreen app mode.</div>
+      <div class="d3-flat-footer-links">
+        <button type="button" data-policy="about">About</button>
+        <button type="button" data-policy="privacy">Privacy &amp; Terms</button>
+        <button type="button" data-policy="contact">Contact</button>
+        <span>© <span id="yrNow">2026</span> DimagRush</span>
       </div>
-
-      <div class="footer-links-mini">
-        <button type="button" data-policy="about" data-i18n="home.about">About</button>
-        <button type="button" data-policy="privacy" data-i18n="home.privacyTerms">Privacy &amp; Terms</button>
-        <button type="button" data-policy="contact" data-i18n="home.contact">Contact</button>
-      </div>
-      </div>
-      </div>
-      <div class="footer-copy">© <span id="yrNow">2026</span> DimagRush</div>
     </section>
 
     <!-- =================================================================== -->
@@ -4050,7 +4030,7 @@
       av.innerHTML = `<img src="./icon.svg" alt="DimagRush" class="brand-logo-img" />`;
 
       const pCard = document.getElementById('profHeroCard');
-      if (pCard) pCard.className = `card profile-card-v2 ${tierCard}`.trim();
+      if (pCard) pCard.className = `d3-flat-prof-head ${tierCard}`.trim();
 
       const pa = document.getElementById('profAvatar');
       if (pa) {

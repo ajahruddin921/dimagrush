@@ -1,11 +1,12 @@
 /* ============================================================================
-   DimagRush 3.0 — Chapter-Wise NCERT Learning & Full-Screen Study Controller
-   - Preserves Firebase Auth, Firestore save limits (save.studyPlan & save.chapterStats),
-     Cloudflare /api/gemini endpoint, Photo Doubt Solver, Pro/UPI & Admin access.
-   - Zero fake metrics, zero hearts/gems/quests/community/ad bloat.
-   - Full-Screen (100dvh) Chapter Hub (Notes, Formulas, Practice, Test & PYQs)
-     and Full-Screen Mistake Revision.
-   - Streamlined 3-Step Onboarding Wizard (Medium -> Class [& Stream 11-12] -> Exam).
+   DimagRush 3.1 — Chapter-Wise NCERT Study Controller
+   - Full-Screen Chapter Hub (Notes, Formulas, Practice, Test) with rich
+     structured topic notes, non-wrapping formula cards, worked examples,
+     broad Chapter Test & PYQ center with question palette + mark-for-review.
+   - Eye-contact 1-tap "Practice" button on every chapter row in Learn.
+   - Home 3-card daily launchpad with accurate active-class mistake context.
+   - Balanced 3-mode AI Study Tutor with welcoming starter prompts.
+   - Streamlined 3-Step Onboarding Wizard & flat class-aware Profile prefs.
    ============================================================================ */
 (function () {
   'use strict';
@@ -22,7 +23,7 @@
   let activeAiMode = 'simple';
   let aiChatHistory = [];
 
-  // Inline full-screen quiz state inside Chapter Hub
+  // Inline full-screen quiz / test state inside Chapter Hub
   let chQuizState = null;
   let chTestTimerId = null;
 
@@ -30,15 +31,13 @@
   let warmupState = { date: '', idx: 0, answers: {}, items: [] };
 
   // Full-screen Mistake Revision state
-  let mistakeFilter = 'due'; // 'due' | 'all' | 'revised'
+  let mistakeFilter = 'due';
   let mistakeQuiz = null;
 
   // 3-step onboarding draft
   let wizStep = 1;
   let wizDraft = { medium: 'en', classLevel: 'c10', stream: 'pcm', exam: 'board' };
   let wizReturnToApp = false;
-
-  // Track which fullscreen overlay was opened from
   let returnView = 'learn';
 
   function esc(v) {
@@ -94,10 +93,7 @@
     const s = getSave();
     const l = lc();
     const med = (s?.medium === 'hi') ? 'hi' : 'en';
-    const rawGoal = String(s?.goal || 'c10').toLowerCase();
-    const validClass = ['c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'].includes(rawGoal)
-      ? rawGoal
-      : (rawGoal === 'c68' ? 'c8' : (rawGoal === 'c910' ? 'c10' : (['c1112', 'jee_main', 'jee_adv', 'neet'].includes(rawGoal) ? 'c11' : 'c10')));
+    const validClass = l?.normalizeClassId ? l.normalizeClassId(s?.goal) : (['c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'].includes(String(s?.goal || '')) ? s.goal : 'c10');
     const isSenior = l ? l.isSeniorClass(validClass) : ['c11', 'c12'].includes(validClass);
     const stream = isSenior ? (s?.stream === 'pcb' ? 'pcb' : 'pcm') : 'pcm';
     const validExams = l ? l.getExamOptionsForClass(validClass, stream).map(e => e.id) : ['board', 'none'];
@@ -142,6 +138,21 @@
     return (med === 'hi' && ch.summary_hi) ? ch.summary_hi : ch.summary;
   }
 
+  function examLabel(examId) {
+    const p = getPrefs();
+    const list = lc()?.getExamOptionsForClass(p.classLevel, p.stream) || [];
+    const found = list.find(e => e.id === examId);
+    if (!found) return p.isSenior ? 'Board Exam' : 'School Exam';
+    return p.medium === 'hi' ? (found.label_hi || found.label) : found.label;
+  }
+
+  function getMarkingScheme(prefs) {
+    if (prefs.isSenior && (prefs.exam === 'jee' || prefs.exam === 'neet')) {
+      return { plus: 4, minus: 1, label: '+4 / −1' };
+    }
+    return { plus: 1, minus: 0, label: '+1 / 0' };
+  }
+
   function touchStreak(s) {
     if (!s) return;
     const today = todayISO();
@@ -163,7 +174,7 @@
     if (!s || !ch) return;
     if (!s.chapterStats || typeof s.chapterStats !== 'object') s.chapterStats = {};
     if (!s.chapterStats[ch.id]) {
-      s.chapterStats[ch.id] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0 };
+      s.chapterStats[ch.id] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0, bestScorePct: 0 };
     }
     const cs = s.chapterStats[ch.id];
     cs.attempted = Math.max(0, Number(cs.attempted) || 0) + 1;
@@ -212,21 +223,25 @@
     persist(false);
   }
 
-  function formatSubLabel(subj) {
+  // Filter mistakes strictly to active class subjects (hides stale legacy 'Languages' etc.)
+  function getActiveClassMistakes(mistakes) {
+    const l = lc();
     const p = getPrefs();
-    return lc()?.getSubjectLabel(subj, p.medium, true) || subj;
-  }
-
-  function examLabel(examId) {
-    const p = getPrefs();
-    const list = lc()?.getExamOptionsForClass(p.classLevel, p.stream) || [];
-    const found = list.find(e => e.id === examId);
-    if (!found) return p.isSenior ? 'Board Exam' : 'School Exam';
-    return p.medium === 'hi' ? (found.label_hi || found.label) : found.label;
+    const allowedSubjects = new Set(l ? l.getSubjectsForClass(p.classLevel, p.stream).filter(x => x !== 'pcm_all' && x !== 'pcb_all') : ['maths', 'science', 'sst', 'english', 'iq']);
+    const list = Array.isArray(mistakes) ? mistakes : [];
+    return list.filter(m => {
+      if (m.chapterId && l?.getChapterById) {
+        const ch = l.getChapterById(m.chapterId);
+        if (ch) return ch.classLevel === p.classLevel;
+      }
+      const k = String(m.catKey || '').toLowerCase();
+      if (k === 'languages' || k === 'german' || k === 'korean') return false;
+      return !k || allowedSubjects.has(k);
+    });
   }
 
   // =========================================================================
-  // 1. HEADER & PROFILE SYNC
+  // 1. HEADER SYNC
   // =========================================================================
   function renderHeaderMeta() {
     const s = getSave();
@@ -242,7 +257,7 @@
   }
 
   // =========================================================================
-  // 2. HOME TAB — STRICTLY 3 CORE CARDS
+  // 2. HOME TAB — STRICTLY 3 CORE CARDS + TIGHT TOP SPACING
   // =========================================================================
   function buildDailyWarmupItems() {
     const l = lc();
@@ -272,14 +287,13 @@
     const p = getPrefs();
     const hi = p.medium === 'hi';
 
-    // Greeting header
     const greetNameEl = document.getElementById('d3GreetName');
     const greetBadgeEl = document.getElementById('d3ClassBadge');
     const greetStreakEl = document.getElementById('d3StreakVal');
     if (greetNameEl) greetNameEl.textContent = hi ? `नमस्ते, ${getDisplayName()}` : `Hi, ${getDisplayName()}`;
     if (greetBadgeEl) {
       greetBadgeEl.textContent = p.isSenior
-        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'हिंदी माध्यम' : 'English Medium'}`
+        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'हिंदी' : 'English Medium'}`
         : `${p.classLabel} • ${hi ? 'हिंदी माध्यम' : 'English Medium'}`;
     }
     const streak = Math.max(0, Number(s.dailyStreak) || 0);
@@ -288,32 +302,29 @@
     // Card 1: Continue Chapter
     const relevant = l.getRelevantChapters(p.classLevel, p.stream);
     const lastId = s.studyPlan?.lastChapterId || '';
-    let contCh = relevant.find(c => c.id === lastId) || relevant[0] || null;
-    const contTitleEl = document.getElementById('d3ContinueTitle');
-    const contSubEl = document.getElementById('d3ContinueSub');
-    const contPctEl = document.getElementById('d3ContinuePct');
-    const contBarEl = document.getElementById('d3ContinueBar');
-    const contBtnEl = document.getElementById('d3ContinueBtn');
-    const contTagEl = document.getElementById('d3ContinueTag');
+    const contCh = relevant.find(c => c.id === lastId) || relevant[0] || null;
     if (contCh) {
       const m = l.getChapterMetrics(contCh, s);
       const isNew = m.attempted === 0 && !m.conceptRead;
-      if (contTagEl) contTagEl.textContent = isNew ? (hi ? 'शुरू करें' : 'Start Here') : (hi ? 'जारी रखें' : 'In Progress');
-      if (contTitleEl) contTitleEl.textContent = getChapterTitle(contCh, p.medium);
-      if (contSubEl) contSubEl.textContent = `${l.getSubjectLabel(contCh.subject, p.medium, false)} • Ch ${contCh.chapterNo}`;
-      if (contPctEl) contPctEl.textContent = `${m.pct}%`;
-      if (contBarEl) contBarEl.style.width = `${Math.max(isNew ? 0 : 4, m.pct)}%`;
-      if (contBtnEl) {
-        contBtnEl.textContent = isNew ? (hi ? 'अध्याय 1 शुरू करें' : 'Start Chapter 1') : (hi ? 'अध्याय जारी रखें' : 'Continue Chapter');
-        contBtnEl.dataset.chId = contCh.id;
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('d3ContinueTag', isNew ? (hi ? 'शुरू करें' : 'Start Here') : (hi ? 'जारी रखें' : 'In Progress'));
+      setT('d3ContinueTitle', getChapterTitle(contCh, p.medium));
+      setT('d3ContinueSub', `${l.getSubjectLabel(contCh.subject, p.medium, false)} • Ch ${contCh.chapterNo}`);
+      setT('d3ContinuePct', `${m.pct}%`);
+      const bar = document.getElementById('d3ContinueBar');
+      if (bar) bar.style.width = `${Math.max(isNew ? 0 : 4, m.pct)}%`;
+      const btn = document.getElementById('d3ContinueBtn');
+      if (btn) {
+        btn.textContent = isNew ? (hi ? 'अध्याय 1 शुरू करें' : 'Start Chapter 1') : (hi ? 'अध्याय जारी रखें' : 'Continue Chapter');
+        btn.dataset.chId = contCh.id;
       }
     }
 
-    // Card 2: Mistake Revision
-    const mistakes = Array.isArray(s.mistakes) ? s.mistakes : [];
+    // Card 2: Mistake Revision (strictly scoped to active class subjects)
+    const activeMistakes = getActiveClassMistakes(s.mistakes);
     const st = study();
     const today = todayISO();
-    const dueList = st?.filterMistakes ? st.filterMistakes(mistakes, 'due', today) : mistakes.filter(m => !m.revised);
+    const dueList = st?.filterMistakes ? st.filterMistakes(activeMistakes, 'due', today) : activeMistakes.filter(m => !m.revised);
     const dueCount = dueList.length;
     const misBadgeEl = document.getElementById('d3MistakeBadge');
     const misValEl = document.getElementById('d3MistakeCount');
@@ -322,20 +333,22 @@
     if (misBadgeEl) {
       misBadgeEl.textContent = dueCount > 0 ? `${dueCount} Due` : (hi ? 'सभी पूर्ण' : 'All Clear');
       misBadgeEl.classList.toggle('is-mint', dueCount === 0);
+      misBadgeEl.classList.toggle('is-amber', dueCount > 0);
     }
     if (misValEl) {
       misValEl.textContent = dueCount > 0
-        ? `${dueCount} ${dueCount === 1 ? 'Question' : 'Questions'} to Revise`
-        : `${mistakes.length} Saved`;
+        ? `${dueCount} ${dueCount === 1 ? 'Question' : 'Questions'} Due`
+        : `${activeMistakes.length} Saved (${p.classLabel})`;
     }
     if (misSubEl) {
       if (dueCount > 0) {
-        const chNames = [...new Set(dueList.map(m => m.chapter || m.sub || m.cat).filter(Boolean))].slice(0, 2);
-        misSubEl.textContent = chNames.length ? chNames.join(' • ') : (hi ? 'गलतियों को दोबारा हल करें' : 'Review wrong questions from recent quizzes');
-      } else if (mistakes.length > 0) {
-        misSubEl.textContent = hi ? 'सभी सहेजी गई गलतियाँ दोहरा ली गईं।' : 'Great job — no pending mistakes due right now.';
+        const chNames = [...new Set(dueList.map(m => m.chapter || m.sub || l.getSubjectLabel(m.catKey, p.medium, true)).filter(Boolean))].slice(0, 2);
+        misSubEl.textContent = chNames.join(' • ');
+      } else if (activeMistakes.length > 0) {
+        const chNames = [...new Set(activeMistakes.map(m => m.chapter || l.getSubjectLabel(m.catKey, p.medium, true)).filter(Boolean))].slice(0, 2);
+        misSubEl.textContent = `${chNames.join(' • ')} • ${hi ? 'कल दोहराएँ' : 'Scheduled for spaced review'}`;
       } else {
-        misSubEl.textContent = hi ? 'अभ्यास के गलत प्रश्न अपने आप यहाँ जुड़ जाएँगे।' : 'Wrong quiz answers auto-save here for revision.';
+        misSubEl.textContent = hi ? 'गलत उत्तर यहाँ अपने आप सहेजे जाएँगे।' : `Incorrect ${p.classLabel} quiz answers auto-save here.`;
       }
     }
     if (misBtnEl) {
@@ -358,7 +371,7 @@
     const hi = p.medium === 'hi';
     const items = warmupState.items || [];
     if (!items.length) {
-      body.innerHTML = `<div class="d3-empty-mini">Practice a chapter in Learn to unlock daily warmup questions.</div>`;
+      body.innerHTML = `<div class="d3-muted">Open a chapter in Learn to unlock daily warmup questions.</div>`;
       return;
     }
     const doneCount = Object.keys(warmupState.answers).length;
@@ -370,7 +383,7 @@
         <div class="d3-warmup-done">
           <div class="d3-warmup-score mono tabular">${right} / ${items.length}</div>
           <div class="d3-warmup-done-title">${hi ? 'आज का वार्मअप पूरा!' : 'Daily Warmup Complete'}</div>
-          <p class="d3-muted">${hi ? 'गलत उत्तर अपने आप Mistake Revision में सहेज दिए गए हैं।' : 'Any incorrect answers were saved automatically to Mistake Revision.'}</p>
+          <p class="d3-muted">${hi ? 'गलत उत्तर अपने आप Mistake Revision में सहेज दिए गए हैं।' : 'Incorrect answers were saved automatically to Mistake Revision.'}</p>
           <button type="button" id="d3WarmupRedoBtn" class="btn btn-outline btn-sm">${hi ? 'फिर से देखें' : 'Review Answers'}</button>
         </div>
       `;
@@ -422,8 +435,7 @@
         if (warmupState.answers[warmupState.idx] !== undefined) return;
         const chosen = Number(btn.dataset.wuOpt);
         warmupState.answers[warmupState.idx] = chosen;
-        const isCorrect = chosen === q.answerIdx;
-        if (q.chRef) recordChapterAttempt(q.chRef, q, chosen, isCorrect, false);
+        if (q.chRef) recordChapterAttempt(q.chRef, q, chosen, chosen === q.answerIdx, false);
         renderHeaderMeta();
         renderWarmupCard();
       });
@@ -439,7 +451,7 @@
   }
 
   // =========================================================================
-  // 3. LEARN TAB — SCHOOL-ACCURATE SUBJECT RAIL & ORDERED CHAPTER LIST
+  // 3. LEARN TAB — FULL NCERT CHAPTER LIST + EYE-CONTACT "PRACTICE" BUTTON
   // =========================================================================
   function getActiveSubject() {
     const s = getSave();
@@ -461,15 +473,14 @@
     let subj = getActiveSubject();
     if (!subjects.includes(subj)) subj = subjects[0];
 
-    // Context badge
     const ctxEl = document.getElementById('d3LearnContext');
     if (ctxEl) {
+      const chCount = l.getChaptersForSubject(p.classLevel, p.stream, subj, 'all').length;
       ctxEl.textContent = p.isSenior
-        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${examLabel(p.exam)}`
-        : `${p.classLabel} • ${examLabel(p.exam)}`;
+        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${examLabel(p.exam)} • ${chCount} Chapters`
+        : `${p.classLabel} • ${examLabel(p.exam)} • ${chCount} NCERT Chapters`;
     }
 
-    // Subject rail
     const rail = document.getElementById('d3SubjectRail');
     if (rail) {
       rail.innerHTML = subjects.map(sub => {
@@ -483,8 +494,7 @@
       }).join('');
       rail.querySelectorAll('[data-d3-subj]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const plan = ensurePlan(s);
-          plan.activeSubject = btn.dataset.d3Subj;
+          ensurePlan(s).activeSubject = btn.dataset.d3Subj;
           activeSciTag = 'all';
           persist(false);
           renderLearn();
@@ -492,9 +502,8 @@
       });
     }
 
-    // Optional Science sub-tag filter ONLY for Class 9–10 Science
     const sciWrap = document.getElementById('d3SciTagRow');
-    const showSciTags = !p.isSenior && l.classBucket(p.classLevel) === 'c910' && subj === 'science';
+    const showSciTags = !p.isSenior && (p.classLevel === 'c9' || p.classLevel === 'c10') && subj === 'science';
     if (sciWrap) {
       sciWrap.classList.toggle('hidden', !showSciTags);
       if (showSciTags) {
@@ -514,12 +523,11 @@
       }
     }
 
-    // Ordered Chapter List
     const listEl = document.getElementById('d3ChapterList');
     if (!listEl) return;
     const chapters = l.getChaptersForSubject(p.classLevel, p.stream, subj, showSciTags ? activeSciTag : 'all');
     if (!chapters.length) {
-      listEl.innerHTML = `<div class="d3-empty-card">${hi ? 'इस विषय के लिए कोई अध्याय नहीं मिला।' : 'No chapters found for this filter.'}</div>`;
+      listEl.innerHTML = `<div class="d3-panel-card">${hi ? 'इस विषय के लिए कोई अध्याय नहीं मिला।' : 'No chapters found for this filter.'}</div>`;
       return;
     }
 
@@ -531,28 +539,50 @@
         ? `<span class="d3-ch-scitag">${esc(l.getSubjectLabel(ch.subject, p.medium, true))}</span>`
         : '';
       return `
-        <button type="button" class="d3-chapter-card" data-open-ch="${esc(ch.id)}">
-          <div class="d3-ch-top">
-            <span class="d3-ch-num mono tabular">Ch ${ch.chapterNo}</span>
-            <div class="d3-ch-badges">${subjTag}${sciChip}<span class="d3-status-pill ${statusCls}">${esc(m.status)}</span></div>
+        <article class="d3-chapter-card" data-open-ch="${esc(ch.id)}" role="button" tabindex="0">
+          <div class="d3-ch-top-row">
+            <div class="d3-ch-head-left">
+              <div class="d3-ch-meta-line">
+                <span class="d3-ch-num mono tabular">Ch ${ch.chapterNo}</span>
+                ${subjTag}${sciChip}
+                <span class="d3-status-pill ${statusCls}">${esc(m.status)}</span>
+              </div>
+              <h3 class="d3-ch-title">${esc(getChapterTitle(ch, p.medium))}</h3>
+            </div>
+            <button type="button" class="d3-quick-prac-btn" data-quick-prac="${esc(ch.id)}">${hi ? 'अभ्यास' : 'Practice'}</button>
           </div>
-          <div class="d3-ch-title">${esc(getChapterTitle(ch, p.medium))}</div>
-          <div class="d3-ch-summary">${esc(getChapterSummary(ch, p.medium))}</div>
+          <p class="d3-ch-summary">${esc(getChapterSummary(ch, p.medium))}</p>
           <div class="d3-ch-foot">
             <div class="d3-ch-bar"><span style="width:${m.pct}%"></span></div>
-            <span class="d3-ch-cta">${hi ? 'खोलें' : 'Open Hub'} <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg></span>
+            <span class="d3-ch-cta">${hi ? 'नोट्स व सूत्र' : 'Notes & Formulas'} <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg></span>
           </div>
-        </button>
+        </article>
       `;
     }).join('');
 
-    listEl.querySelectorAll('[data-open-ch]').forEach(btn => {
-      btn.addEventListener('click', () => openChapterHub(btn.dataset.openCh, 'notes', 'learn'));
+    listEl.querySelectorAll('[data-open-ch]').forEach(card => {
+      const open = () => openChapterHub(card.dataset.openCh, 'notes', 'learn');
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-quick-prac]')) return;
+        open();
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+    listEl.querySelectorAll('[data-quick-prac]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openChapterHub(btn.dataset.quickPrac, 'practice', 'learn');
+      });
     });
   }
 
   // =========================================================================
-  // 4. FULL-SCREEN CHAPTER HUB (100dvh, 4 Segmented Tabs)
+  // 4. FULL-SCREEN CHAPTER HUB (Notes | Formulas | Practice | Test)
   // =========================================================================
   function stopChTimer() {
     if (chTestTimerId) {
@@ -591,6 +621,86 @@
     }
   }
 
+  function renderStructuredNotes(ch, s, hi) {
+    const m = lc().getChapterMetrics(ch, s);
+    const roadmap = Array.isArray(ch.roadmap) && ch.roadmap.length ? ch.roadmap : (ch.concepts || []);
+    const topics = Array.isArray(ch.topics) && ch.topics.length
+      ? ch.topics
+      : [{ title: `Topic 1: ${ch.title}`, summary: ch.intro || ch.summary, points: ch.notes || [], rule: (ch.concepts && ch.concepts[0]) || '' }];
+    const takeaways = Array.isArray(ch.examPoints) ? ch.examPoints : [];
+    const mistakes = Array.isArray(ch.commonMistakes) ? ch.commonMistakes : [];
+
+    return `
+      <div class="d3-fs-card d3-note-section">
+        <div class="d3-note-step">1</div>
+        <h3 class="d3-sec-heading">${hi ? 'अध्याय रोडमैप एवं उद्देश्य' : 'Chapter Roadmap & Learning Objectives'}</h3>
+        <p class="d3-body-text">${esc(ch.intro || ch.summary)}</p>
+        ${roadmap.length ? `<ul class="d3-clean-list">${roadmap.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      </div>
+
+      <div class="d3-section-eyebrow" style="margin:6px 2px 0;">2. ${hi ? 'विषय-वार विस्तृत नोट्स' : 'Topic-by-Topic Detailed Notes'}</div>
+      ${topics.map(t => `
+        <div class="d3-fs-card d3-topic-card">
+          <h4 class="d3-topic-title">${esc(t.title)}</h4>
+          <p class="d3-body-text">${esc(t.summary || '')}</p>
+          ${Array.isArray(t.points) && t.points.length ? `<ul class="d3-clean-list">${t.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+          ${t.rule ? `<div class="d3-rule-callout"><strong>${hi ? 'मुख्य नियम:' : 'Key Rule:'}</strong> ${esc(t.rule)}</div>` : ''}
+        </div>
+      `).join('')}
+
+      ${(takeaways.length || mistakes.length) ? `
+        <div class="d3-fs-card is-highlight">
+          <h3 class="d3-sec-heading">3. ${hi ? 'परीक्षा मुख्य बिंदु एवं सामान्य गलतियाँ' : 'NCERT Exam Takeaways & Common Mistakes'}</h3>
+          ${takeaways.length ? `<div class="d3-sub-label">${hi ? 'याद रखने योग्य बिंदु' : 'Important Takeaways'}</div><ul class="d3-clean-list">${takeaways.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+          ${mistakes.length ? `<div class="d3-sub-label" style="margin-top:10px;color:#A13232;">${hi ? 'इन गलतियों से बचें' : 'Common Mistakes to Avoid'}</div><ul class="d3-clean-list is-warn">${mistakes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        </div>
+      ` : ''}
+
+      <button type="button" id="d3MarkReadBtn" class="btn ${m.conceptRead ? 'btn-outline' : 'btn-primary'} btn-block">
+        ${m.conceptRead ? (hi ? 'नोट्स पूर्ण चिह्नित ✓' : 'Notes Marked as Read ✓') : (hi ? 'नोट्स पूर्ण चिह्नित करें' : 'Mark Notes as Read')}
+      </button>
+    `;
+  }
+
+  function renderStructuredFormulas(ch, hi) {
+    const formulas = Array.isArray(ch.formulas) ? ch.formulas : [];
+    if (!formulas.length) {
+      return `<div class="d3-fs-card">${hi ? 'इस अध्याय के लिए कोई सूत्र सूचीबद्ध नहीं है।' : 'No formula cards are listed for this chapter.'}</div>`;
+    }
+    return formulas.map((f, i) => {
+      const symRows = Array.isArray(f.symbols)
+        ? f.symbols
+        : (f.symbols ? [{ sym: 'Notation', desc: String(f.symbols) }] : []);
+      const ex = f.example && typeof f.example === 'object' ? f.example : (f.example ? { given: '', formula: f.expr, steps: [String(f.example)], answer: '' } : null);
+      return `
+        <div class="d3-formula-card">
+          <div class="d3-formula-head">
+            <h3 class="d3-formula-name">${esc(f.name || `Formula ${i + 1}`)}</h3>
+            <span class="d3-tag-ice">${esc(f.topicTag || f.units || 'Key Formula')}</span>
+          </div>
+          <div class="d3-formula-scroll">
+            <div class="d3-formula-expr mono">${esc(f.expr || '')}</div>
+          </div>
+          ${symRows.length ? `
+            <div class="d3-sym-table">
+              ${symRows.map(r => `<div class="d3-sym-row"><span class="d3-sym-key mono">${esc(r.sym)}</span><span class="d3-sym-desc">${esc(r.desc)}</span></div>`).join('')}
+            </div>
+          ` : ''}
+          ${f.units ? `<div class="d3-formula-unit"><strong>${hi ? 'इकाई / शर्त:' : 'Units / Validity:'}</strong> ${esc(f.units)}</div>` : ''}
+          ${ex ? `
+            <div class="d3-worked-box">
+              <div class="d3-sub-label">${hi ? 'हल किया गया उदाहरण' : 'Step-by-Step Worked Example'}</div>
+              ${ex.given ? `<div class="d3-ex-line"><strong>${hi ? 'दिया है:' : 'Given:'}</strong> ${esc(ex.given)}</div>` : ''}
+              ${ex.formula ? `<div class="d3-ex-line"><strong>${hi ? 'सूत्र:' : 'Formula:'}</strong> <span class="mono">${esc(ex.formula)}</span></div>` : ''}
+              ${Array.isArray(ex.steps) && ex.steps.length ? `<ol class="d3-ex-steps">${ex.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol>` : ''}
+              ${ex.answer ? `<div class="d3-ex-ans"><strong>${hi ? 'अंतिम उत्तर:' : 'Final Answer:'}</strong> ${esc(ex.answer)}</div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderChapterHub() {
     const l = lc();
     const s = getSave();
@@ -615,126 +725,93 @@
     if (!body) return;
 
     if (activeChapterTab === 'notes') {
-      const m = l.getChapterMetrics(ch, s);
-      body.innerHTML = `
-        <div class="d3-fs-card">
-          <div class="d3-section-eyebrow">${hi ? 'अध्याय परिचय' : 'Overview'}</div>
-          <p class="d3-body-text">${esc(ch.intro || getChapterSummary(ch, p.medium))}</p>
-        </div>
-        ${Array.isArray(ch.concepts) && ch.concepts.length ? `
-          <div class="d3-fs-card">
-            <div class="d3-section-eyebrow">${hi ? 'मुख्य अवधारणाएँ' : 'Core Concepts'}</div>
-            <ul class="d3-clean-list">
-              ${ch.concepts.map(item => `<li>${esc(item)}</li>`).join('')}
-            </ul>
-          </div>
-        ` : ''}
-        ${Array.isArray(ch.notes) && ch.notes.length ? `
-          <div class="d3-fs-card">
-            <div class="d3-section-eyebrow">${hi ? 'त्वरित नोट्स' : 'Short Notes'}</div>
-            <ul class="d3-clean-list">
-              ${ch.notes.map(item => `<li>${esc(item)}</li>`).join('')}
-            </ul>
-          </div>
-        ` : ''}
-        ${Array.isArray(ch.examPoints) && ch.examPoints.length ? `
-          <div class="d3-fs-card is-highlight">
-            <div class="d3-section-eyebrow">${hi ? 'परीक्षा मुख्य बिंदु' : 'Exam Points to Remember'}</div>
-            <ul class="d3-clean-list">
-              ${ch.examPoints.map(item => `<li>${esc(item)}</li>`).join('')}
-            </ul>
-          </div>
-        ` : ''}
-        <div class="d3-inline-action">
-          <button type="button" id="d3MarkReadBtn" class="btn ${m.conceptRead ? 'btn-outline' : 'btn-primary'} btn-block">
-            ${m.conceptRead ? (hi ? 'नोट्स पूर्ण चिह्नित' : 'Notes Marked as Read') : (hi ? 'नोट्स पूर्ण चिह्नित करें' : 'Mark Notes as Read')}
-          </button>
-        </div>
-      `;
+      body.innerHTML = renderStructuredNotes(ch, s, hi);
       document.getElementById('d3MarkReadBtn')?.addEventListener('click', () => {
         if (!s.chapterStats) s.chapterStats = {};
-        if (!s.chapterStats[ch.id]) s.chapterStats[ch.id] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0 };
+        if (!s.chapterStats[ch.id]) s.chapterStats[ch.id] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0, bestScorePct: 0 };
         s.chapterStats[ch.id].conceptRead = true;
         touchStreak(s);
         persist(false);
-        toast(hi ? 'नोट्स प्रगति सहेजी गई।' : 'Notes marked as read.', 'ok');
+        toast(hi ? 'नोट्स पूर्ण चिह्नित।' : 'Notes marked as read.', 'ok');
         renderChapterHub();
       });
       if (nextActionBtn) {
-        nextActionBtn.textContent = hi ? 'सूत्र देखें' : 'Formula Sheet';
+        nextActionBtn.textContent = hi ? 'सूत्र देखें' : 'Formulas';
+        nextActionBtn.disabled = false;
         nextActionBtn.onclick = () => { activeChapterTab = 'formulas'; renderChapterHub(); };
       }
     } else if (activeChapterTab === 'formulas') {
-      const formulas = Array.isArray(ch.formulas) ? ch.formulas : [];
-      if (!formulas.length) {
-        body.innerHTML = `<div class="d3-fs-card">${hi ? 'इस अध्याय के लिए कोई सूत्र सूचीबद्ध नहीं है।' : 'No formula cards are listed for this chapter.'}</div>`;
-      } else {
-        body.innerHTML = formulas.map((f, i) => `
-          <div class="d3-formula-card">
-            <div class="d3-formula-head">
-              <span class="d3-formula-name">${esc(f.name || `Formula ${i + 1}`)}</span>
-              ${f.units ? `<span class="d3-tag-amber">${esc(f.units)}</span>` : ''}
-            </div>
-            <div class="d3-formula-expr mono">${esc(f.expr || '')}</div>
-            ${f.symbols ? `<div class="d3-formula-meta"><strong>${hi ? 'प्रतीक:' : 'Symbols:'}</strong> ${esc(f.symbols)}</div>` : ''}
-            ${f.example ? `<div class="d3-formula-example"><strong>${hi ? 'उदाहरण:' : 'Worked Example:'}</strong> ${esc(f.example)}</div>` : ''}
-          </div>
-        `).join('');
-      }
+      body.innerHTML = renderStructuredFormulas(ch, hi);
       if (nextActionBtn) {
-        nextActionBtn.textContent = hi ? 'अभ्यास प्रश्न' : 'Practice Quiz';
+        nextActionBtn.textContent = hi ? 'अभ्यास शुरू' : 'Start Practice';
+        nextActionBtn.disabled = false;
         nextActionBtn.onclick = () => { activeChapterTab = 'practice'; stopChTimer(); chQuizState = null; renderChapterHub(); };
       }
     } else if (activeChapterTab === 'practice') {
       if (!chQuizState || chQuizState.mode !== 'practice' || chQuizState.chapterId !== ch.id) {
         startChapterQuiz(ch, 'practice');
       } else {
-        renderChapterQuizUI(ch, body);
-      }
-      if (nextActionBtn) {
-        nextActionBtn.textContent = hi ? 'अध्याय टेस्ट' : 'Chapter Test';
-        nextActionBtn.onclick = () => { activeChapterTab = 'test'; stopChTimer(); chQuizState = null; renderChapterHub(); };
+        renderChapterQuizUI(ch, body, nextActionBtn);
       }
     } else if (activeChapterTab === 'test') {
       if (!chQuizState || chQuizState.mode !== 'test' || chQuizState.chapterId !== ch.id) {
-        renderChapterTestIntro(ch, body);
+        renderChapterTestCenter(ch, body, nextActionBtn);
       } else {
-        renderChapterQuizUI(ch, body);
-      }
-      if (nextActionBtn) {
-        nextActionBtn.textContent = hi ? 'सभी अध्याय' : 'All Chapters';
-        nextActionBtn.onclick = () => closeChapterHub();
+        renderChapterQuizUI(ch, body, nextActionBtn);
       }
     }
     renderMath(body);
     body.scrollTop = 0;
   }
 
-  function renderChapterTestIntro(ch, body) {
+  function renderChapterTestCenter(ch, body, nextActionBtn) {
     const p = getPrefs();
+    const s = getSave();
     const hi = p.medium === 'hi';
+    const m = lc().getChapterMetrics(ch, s);
+    const scheme = getMarkingScheme(p);
     const allQs = Array.isArray(ch.questions) ? ch.questions : [];
-    const pyqCount = allQs.filter(q => q.isPyq).length;
-    const totalSec = Math.max(90, allQs.length * 45);
-    const mins = Math.ceil(totalSec / 60);
+    const pyqs = allQs.filter(q => q.isPyq);
+    const mins = Math.max(2, Math.ceil((allQs.length * 45) / 60));
+
     body.innerHTML = `
-      <div class="d3-fs-card d3-test-intro">
-        <span class="d3-status-pill is-amber">${pyqCount > 0 ? `${pyqCount} PYQ / Board Tagged` : 'Timed Chapter Check'}</span>
-        <h3 class="d3-card-title" style="margin-top:10px;">${esc(getChapterTitle(ch, p.medium))} — ${hi ? 'अध्याय टेस्ट' : 'Chapter Test'}</h3>
-        <p class="d3-body-text">${hi ? 'समय-सीमा के साथ सभी प्रश्न हल करें और अंत में सटीक विश्लेषण देखें।' : 'Solve all chapter questions under a calm timer and get an accuracy breakdown at the end. Unlimited retries.'}</p>
-        <div class="d3-kpi-mini-row">
-          <div><strong class="mono tabular">${allQs.length}</strong><span>${hi ? 'प्रश्न' : 'Questions'}</span></div>
-          <div><strong class="mono tabular">${mins} min</strong><span>${hi ? 'समय' : 'Timer'}</span></div>
-          <div><strong class="mono tabular">${pyqCount}</strong><span>PYQ / Core</span></div>
+      <div class="d3-test-summary-strip">
+        <div class="d3-test-stat"><span>${hi ? 'कुल प्रश्न' : 'Questions'}</span><strong class="mono tabular">${allQs.length}</strong></div>
+        <div class="d3-test-stat"><span>${hi ? 'समय' : 'Duration'}</span><strong class="mono tabular">${mins} min</strong></div>
+        <div class="d3-test-stat"><span>${hi ? 'अंक प्रणाली' : 'Marking'}</span><strong class="mono tabular">${scheme.label}</strong></div>
+        <div class="d3-test-stat"><span>${hi ? 'सर्वश्रेष्ठ' : 'Best Score'}</span><strong class="mono tabular">${m.bestScorePct > 0 ? `${m.bestScorePct}%` : '—'}</strong></div>
+      </div>
+
+      <div class="d3-fs-card d3-test-launcher">
+        <h3 class="d3-sec-heading">${esc(getChapterTitle(ch, p.medium))} — ${hi ? 'अध्याय टेस्ट एवं PYQ' : 'Chapter Test & PYQ Center'}</h3>
+        <p class="d3-body-text">${hi ? 'टाइमर, प्रश्न पैलेट और मार्क-फॉर-रिव्यू के साथ वास्तविक परीक्षा अभ्यास करें। असीमित प्रयास।' : 'Full-screen exam interface with countdown timer, question number palette, mark-for-review, and detailed post-test scorecard. Unlimited retries.'}</p>
+        <div class="d3-test-btn-row">
+          <button type="button" id="d3StartTimedTestBtn" class="btn btn-primary btn-block">${hi ? 'टाइम्ड टेस्ट शुरू करें' : 'Start Timed Chapter Test'}</button>
+          ${pyqs.length > 0 ? `<button type="button" id="d3StartPyqOnlyBtn" class="btn btn-outline btn-block">${hi ? `बोर्ड / PYQ अभ्यास (${pyqs.length})` : `Practice Board / Exam PYQs (${pyqs.length})`}</button>` : ''}
         </div>
-        <div class="d3-btn-stack" style="margin-top:16px;">
-          <button type="button" id="d3StartTimedTestBtn" class="btn btn-primary btn-block btn-lg">${hi ? 'टाइम्ड टेस्ट शुरू करें' : 'Start Timed Chapter Test'}</button>
-          ${pyqCount > 0 ? `<button type="button" id="d3StartPyqOnlyBtn" class="btn btn-outline btn-block">${hi ? `केवल PYQ प्रश्न (${pyqCount})` : `Practice PYQ / Board Tagged (${pyqCount})`}</button>` : ''}
-        </div>
+      </div>
+
+      <div class="d3-section-eyebrow" style="margin:6px 2px 0;">${hi ? 'महत्वपूर्ण PYQ और परीक्षा पैटर्न झलक' : 'Important Chapter PYQs & Exam Pattern Preview'}</div>
+      <div class="d3-pyq-preview-list">
+        ${(pyqs.length ? pyqs : allQs.slice(0, 3)).map((q, i) => `
+          <div class="d3-fs-card d3-pyq-card">
+            <div class="d3-ch-meta-line" style="margin-bottom:6px;">
+              <span class="d3-tag-amber">${esc(q.pyqTag || 'Core Exam Pattern')}</span>
+              <span class="d3-muted mono tabular">PYQ #${i + 1}</span>
+            </div>
+            <div class="d3-quiz-prompt" style="margin-bottom:4px;">${esc(q.prompt)}</div>
+            <div class="d3-muted">${hi ? 'हल देखने के लिए ऊपर टेस्ट शुरू करें।' : 'Launch the test or PYQ drill above to attempt and see full explanation.'}</div>
+          </div>
+        `).join('')}
       </div>
     `;
     document.getElementById('d3StartTimedTestBtn')?.addEventListener('click', () => startChapterQuiz(ch, 'test', false));
     document.getElementById('d3StartPyqOnlyBtn')?.addEventListener('click', () => startChapterQuiz(ch, 'test', true));
+    if (nextActionBtn) {
+      nextActionBtn.textContent = hi ? 'सभी अध्याय' : 'All Chapters';
+      nextActionBtn.disabled = false;
+      nextActionBtn.onclick = () => closeChapterHub();
+    }
   }
 
   function startChapterQuiz(ch, mode = 'practice', pyqOnly = false) {
@@ -750,6 +827,7 @@
       questions: pool,
       idx: 0,
       answers: {},
+      marked: {},
       submitted: false,
       remainingSec: totalSec,
       pyqOnly
@@ -764,13 +842,12 @@
           const ss = String(chQuizState.remainingSec % 60).padStart(2, '0');
           chip.textContent = `${mm}:${ss}`;
         }
-        if (chQuizState.remainingSec === 0) {
-          finishChapterTest(ch);
-        }
+        if (chQuizState.remainingSec === 0) finishChapterTest(ch);
       }, 1000);
     }
     const body = document.getElementById('d3HubBody');
-    if (body) renderChapterQuizUI(ch, body);
+    const nextActionBtn = document.getElementById('d3HubNextBtn');
+    if (body) renderChapterQuizUI(ch, body, nextActionBtn);
   }
 
   function finishChapterTest(ch) {
@@ -778,53 +855,59 @@
     stopChTimer();
     chQuizState.submitted = true;
     const s = getSave();
+    const qs = chQuizState.questions;
+    const right = qs.reduce((a, q, i) => a + (chQuizState.answers[i] === q.answerIdx ? 1 : 0), 0);
+    const pct = qs.length ? Math.round((right / qs.length) * 100) : 0;
     if (s) {
       if (!s.chapterStats) s.chapterStats = {};
-      if (!s.chapterStats[ch.id]) s.chapterStats[ch.id] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0 };
+      if (!s.chapterStats[ch.id]) s.chapterStats[ch.id] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0, bestScorePct: 0 };
       s.chapterStats[ch.id].testsDone = (Number(s.chapterStats[ch.id].testsDone) || 0) + 1;
-      chQuizState.questions.forEach((q, i) => {
+      s.chapterStats[ch.id].bestScorePct = Math.max(Number(s.chapterStats[ch.id].bestScorePct) || 0, pct);
+      qs.forEach((q, i) => {
         const picked = chQuizState.answers[i];
-        const isRight = picked === q.answerIdx;
-        recordChapterAttempt(ch, q, picked !== undefined ? picked : -1, isRight, true);
+        recordChapterAttempt(ch, q, picked !== undefined ? picked : -1, picked === q.answerIdx, true);
       });
       persist(false);
     }
     const body = document.getElementById('d3HubBody');
-    if (body) renderChapterQuizUI(ch, body);
+    const nextActionBtn = document.getElementById('d3HubNextBtn');
+    if (body) renderChapterQuizUI(ch, body, nextActionBtn);
   }
 
-  function renderChapterQuizUI(ch, body) {
+  function renderChapterQuizUI(ch, body, nextActionBtn) {
     const p = getPrefs();
     const hi = p.medium === 'hi';
+    const scheme = getMarkingScheme(p);
     const qs = chQuizState.questions;
     if (!qs.length) {
       body.innerHTML = `<div class="d3-fs-card">No questions available for this chapter yet.</div>`;
       return;
     }
 
-    // Completed view
     if (chQuizState.submitted || (chQuizState.mode === 'practice' && chQuizState.idx >= qs.length)) {
       const right = qs.reduce((acc, q, i) => acc + (chQuizState.answers[i] === q.answerIdx ? 1 : 0), 0);
       const answeredCount = Object.keys(chQuizState.answers).length;
       const wrong = answeredCount - right;
       const skipped = qs.length - answeredCount;
       const accPct = qs.length ? Math.round((right / qs.length) * 100) : 0;
+      const rawScore = (right * scheme.plus) - (wrong * scheme.minus);
+      const maxScore = qs.length * scheme.plus;
       body.innerHTML = `
         <div class="d3-fs-card d3-result-hero">
           <div class="d3-result-pct mono tabular">${accPct}%</div>
-          <div class="d3-card-title">${chQuizState.mode === 'test' ? (hi ? 'अध्याय टेस्ट परिणाम' : 'Chapter Test Complete') : (hi ? 'अभ्यास पूर्ण' : 'Practice Complete')}</div>
-          <p class="d3-muted">${hi ? 'गलत उत्तर आपके Mistake Revision में स्वतः जुड़ गए हैं।' : 'Incorrect answers were saved automatically to Mistake Revision for spaced review.'}</p>
+          <h3 class="d3-sec-heading">${chQuizState.mode === 'test' ? (hi ? 'अध्याय टेस्ट स्कोरकार्ड' : 'Chapter Test Scorecard') : (hi ? 'अभ्यास पूर्ण' : 'Practice Complete')}</h3>
+          <p class="d3-muted">${hi ? `अंक: ${rawScore} / ${maxScore} (${scheme.label}) • गलत उत्तर Mistake Revision में सहेजे गए।` : `Score: ${rawScore} / ${maxScore} (${scheme.label}) • Wrong answers auto-saved to Mistake Revision.`}</p>
           <div class="d3-kpi-mini-row">
-            <div><strong class="mono tabular">${right}</strong><span>${hi ? 'सही' : 'Correct'}</span></div>
-            <div><strong class="mono tabular">${wrong}</strong><span>${hi ? 'गलत' : 'Wrong'}</span></div>
-            <div><strong class="mono tabular">${skipped}</strong><span>${hi ? 'छोड़े गए' : 'Skipped'}</span></div>
+            <div><strong class="mono tabular" style="color:#137A52;">${right}</strong><span>${hi ? 'सही' : 'Correct'}</span></div>
+            <div><strong class="mono tabular" style="color:#D94848;">${wrong}</strong><span>${hi ? 'गलत' : 'Wrong'}</span></div>
+            <div><strong class="mono tabular">${skipped}</strong><span>${hi ? 'छोड़े' : 'Skipped'}</span></div>
           </div>
-          <div class="d3-btn-stack" style="margin-top:16px;">
-            <button type="button" id="d3RetryQuizBtn" class="btn btn-primary btn-block">${hi ? 'दोबारा अभ्यास करें' : 'Retry Chapter Quiz'}</button>
+          <div class="d3-test-btn-row" style="margin-top:14px;">
+            <button type="button" id="d3RetryQuizBtn" class="btn btn-primary btn-block">${hi ? 'दोबारा हल करें' : 'Retry Quiz'}</button>
             <button type="button" id="d3OpenMistakesFromChBtn" class="btn btn-outline btn-block">${hi ? 'Mistake Revision खोलें' : 'Open Mistake Revision'}</button>
           </div>
         </div>
-        <div class="d3-section-eyebrow" style="margin:14px 4px 8px;">${hi ? 'समाधान समीक्षा' : 'Answer Review'}</div>
+        <div class="d3-section-eyebrow" style="margin:6px 2px 0;">${hi ? 'विस्तृत उत्तर समीक्षा' : 'Answer Review'}</div>
         ${qs.map((q, i) => {
           const picked = chQuizState.answers[i];
           const ok = picked === q.answerIdx;
@@ -837,6 +920,11 @@
       `;
       document.getElementById('d3RetryQuizBtn')?.addEventListener('click', () => startChapterQuiz(ch, chQuizState.mode, chQuizState.pyqOnly));
       document.getElementById('d3OpenMistakesFromChBtn')?.addEventListener('click', () => openMistakeView('learn'));
+      if (nextActionBtn) {
+        nextActionBtn.textContent = hi ? 'सभी अध्याय' : 'All Chapters';
+        nextActionBtn.disabled = false;
+        nextActionBtn.onclick = () => closeChapterHub();
+      }
       renderMath(body);
       return;
     }
@@ -844,6 +932,7 @@
     const q = qs[chQuizState.idx];
     const picked = chQuizState.answers[chQuizState.idx];
     const showInstant = chQuizState.mode === 'practice' && picked !== undefined;
+    const isMarked = !!chQuizState.marked[chQuizState.idx];
     const mm = String(Math.floor(chQuizState.remainingSec / 60)).padStart(2, '0');
     const ss = String(chQuizState.remainingSec % 60).padStart(2, '0');
 
@@ -852,13 +941,29 @@
         <span class="mono tabular d3-muted">Q${chQuizState.idx + 1} / ${qs.length}</span>
         <div style="display:flex;gap:8px;align-items:center;">
           ${q.isPyq ? `<span class="d3-tag-amber">${esc(q.pyqTag || 'PYQ')}</span>` : ''}
+          ${chQuizState.mode === 'test' ? `<button type="button" id="d3MarkQBtn" class="d3-flag-btn ${isMarked ? 'is-marked' : ''}">${isMarked ? (hi ? 'चिह्नित ★' : 'Marked ★') : (hi ? 'रिव्यू हेतु चिह्नित' : 'Mark Review')}</button>` : ''}
           ${chQuizState.mode === 'test' ? `<span id="d3TestTimerChip" class="d3-timer-pill mono tabular">${mm}:${ss}</span>` : ''}
         </div>
       </div>
       <div class="d3-quiz-bar"><span style="width:${Math.round(((chQuizState.idx + 1) / qs.length) * 100)}%"></span></div>
+
+      ${chQuizState.mode === 'test' ? `
+        <div class="d3-q-palette" role="group" aria-label="Question palette">
+          ${qs.map((_, pi) => {
+            const cls = [
+              'd3-pal-dot',
+              pi === chQuizState.idx ? 'is-curr' : '',
+              chQuizState.answers[pi] !== undefined ? 'is-ans' : '',
+              chQuizState.marked[pi] ? 'is-mark' : ''
+            ].filter(Boolean).join(' ');
+            return `<button type="button" class="${cls}" data-pal-idx="${pi}">${pi + 1}</button>`;
+          }).join('')}
+        </div>
+      ` : ''}
+
       <div class="d3-fs-card">
         <div class="d3-quiz-prompt">${esc(q.prompt)}</div>
-        ${q.eq ? `<div class="d3-eq-chip mono">${esc(q.eq)}</div>` : ''}
+        ${q.eq ? `<div class="d3-formula-scroll" style="margin-bottom:12px;"><div class="d3-eq-chip mono">${esc(q.eq)}</div></div>` : ''}
         <div class="d3-opts-stack">
           ${q.options.map((opt, oi) => {
             let cls = 'd3-opt-btn';
@@ -882,13 +987,27 @@
           </div>
         ` : ''}
       </div>
+
       <div class="d3-quiz-nav">
         <button type="button" id="d3CqPrevBtn" class="btn btn-outline btn-sm" ${chQuizState.idx === 0 ? 'disabled' : ''}>${hi ? 'पिछला' : 'Previous'}</button>
-        ${chQuizState.mode === 'test' && chQuizState.idx === qs.length - 1
-          ? `<button type="button" id="d3CqSubmitBtn" class="btn btn-primary btn-sm">${hi ? 'टेस्ट सबमिट करें' : 'Submit Test'}</button>`
-          : `<button type="button" id="d3CqNextBtn" class="btn btn-primary btn-sm">${chQuizState.idx === qs.length - 1 ? (hi ? 'परिणाम देखें' : 'Finish') : (hi ? 'अगला' : 'Next')}</button>`}
+        ${chQuizState.mode === 'test' ? `<button type="button" id="d3CqSubmitBtn" class="btn btn-outline btn-sm">${hi ? 'सबमिट करें' : 'Submit Test'}</button>` : '<span></span>'}
       </div>
     `;
+
+    // Wire sticky bottom primary CTA cleanly to Next Question / Finish / Submit
+    if (nextActionBtn) {
+      nextActionBtn.disabled = false;
+      if (chQuizState.mode === 'test' && chQuizState.idx === qs.length - 1) {
+        nextActionBtn.textContent = hi ? 'टेस्ट सबमिट करें' : 'Submit Test';
+        nextActionBtn.onclick = () => finishChapterTest(ch);
+      } else {
+        nextActionBtn.textContent = chQuizState.idx === qs.length - 1 ? (hi ? 'परिणाम देखें' : 'Finish Quiz') : (hi ? 'अगला प्रश्न' : 'Next Question');
+        nextActionBtn.onclick = () => {
+          chQuizState.idx += 1;
+          renderChapterQuizUI(ch, body, nextActionBtn);
+        };
+      }
+    }
 
     body.querySelectorAll('[data-cq-opt]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -901,16 +1020,22 @@
         } else {
           chQuizState.answers[chQuizState.idx] = chosen;
         }
-        renderChapterQuizUI(ch, body);
+        renderChapterQuizUI(ch, body, nextActionBtn);
       });
+    });
+    body.querySelectorAll('[data-pal-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chQuizState.idx = Number(btn.dataset.palIdx);
+        renderChapterQuizUI(ch, body, nextActionBtn);
+      });
+    });
+    document.getElementById('d3MarkQBtn')?.addEventListener('click', () => {
+      chQuizState.marked[chQuizState.idx] = !chQuizState.marked[chQuizState.idx];
+      renderChapterQuizUI(ch, body, nextActionBtn);
     });
     document.getElementById('d3CqPrevBtn')?.addEventListener('click', () => {
       chQuizState.idx = Math.max(0, chQuizState.idx - 1);
-      renderChapterQuizUI(ch, body);
-    });
-    document.getElementById('d3CqNextBtn')?.addEventListener('click', () => {
-      chQuizState.idx += 1;
-      renderChapterQuizUI(ch, body);
+      renderChapterQuizUI(ch, body, nextActionBtn);
     });
     document.getElementById('d3CqSubmitBtn')?.addEventListener('click', () => finishChapterTest(ch));
     renderMath(body);
@@ -922,9 +1047,7 @@
   function openMistakeView(fromView = 'home') {
     returnView = fromView || 'home';
     mistakeQuiz = null;
-    if (typeof window.__dimagRushShowView === 'function') {
-      window.__dimagRushShowView('mistake');
-    }
+    if (typeof window.__dimagRushShowView === 'function') window.__dimagRushShowView('mistake');
     renderMistakeView();
   }
 
@@ -938,10 +1061,12 @@
     const st = study();
     const today = todayISO();
     const all = Array.isArray(s.mistakes) ? s.mistakes : [];
+    const scoped = getActiveClassMistakes(all);
 
     if (mistakeQuiz) {
       renderMistakeQuizUI(body);
       if (actionBtn) {
+        actionBtn.disabled = false;
         actionBtn.textContent = hi ? 'सूची पर लौटें' : 'Back to List';
         actionBtn.onclick = () => { mistakeQuiz = null; renderMistakeView(); };
       }
@@ -949,28 +1074,28 @@
     }
 
     const filtered = st?.filterMistakes
-      ? st.filterMistakes(all, mistakeFilter, today)
-      : (mistakeFilter === 'revised' ? all.filter(m => m.revised) : (mistakeFilter === 'due' ? all.filter(m => !m.revised) : all));
+      ? st.filterMistakes(scoped, mistakeFilter, today)
+      : (mistakeFilter === 'revised' ? scoped.filter(m => m.revised) : (mistakeFilter === 'due' ? scoped.filter(m => !m.revised) : scoped));
     const retestable = filtered.filter(m => Array.isArray(m.options) && m.options.length >= 2 && Number.isInteger(m.answerIdx));
 
     body.innerHTML = `
       <div class="d3-seg-bar">
         ${['due', 'all', 'revised'].map(f => {
-          const cnt = st?.filterMistakes ? st.filterMistakes(all, f, today).length : all.length;
+          const cnt = st?.filterMistakes ? st.filterMistakes(scoped, f, today).length : scoped.length;
           const lbl = f === 'due' ? (hi ? 'बाकी' : 'Due') : f === 'revised' ? (hi ? 'पूर्ण' : 'Revised') : (hi ? 'सभी' : 'All');
           return `<button type="button" class="d3-seg-btn ${mistakeFilter === f ? 'active' : ''}" data-m-filter="${f}">${lbl} (${cnt})</button>`;
         }).join('')}
       </div>
       ${filtered.length === 0 ? `
-        <div class="d3-fs-card d3-empty-card" style="text-align:center;">
-          <div class="d3-card-title">${mistakeFilter === 'due' ? (hi ? 'कोई बकाया गलती नहीं!' : 'All Caught Up') : (hi ? 'अभी कोई प्रश्न नहीं' : 'No Saved Mistakes Yet')}</div>
-          <p class="d3-muted">${hi ? 'अध्याय अभ्यास में कोई भी प्रश्न गलत होने पर यहाँ अपने आप दिखेगा।' : 'Whenever you miss a question in a chapter quiz or warmup, it appears here automatically.'}</p>
-          <button type="button" id="d3GoLearnFromMistakes" class="btn btn-primary btn-sm" style="margin-top:10px;">${hi ? 'अध्याय अभ्यास खोलें' : 'Go to Learn'}</button>
+        <div class="d3-fs-card" style="text-align:center;">
+          <h3 class="d3-sec-heading">${mistakeFilter === 'due' ? (hi ? 'कोई बकाया गलती नहीं!' : 'All Caught Up') : (hi ? 'अभी कोई प्रश्न नहीं' : 'No Saved Mistakes Yet')}</h3>
+          <p class="d3-muted">${hi ? `${p.classLabel} के अभ्यास में गलत प्रश्न अपने आप यहाँ दिखेंगे।` : `Any incorrect answer in ${p.classLabel} quizzes will appear here automatically.`}</p>
+          <button type="button" id="d3GoLearnFromMistakes" class="btn btn-primary btn-sm" style="margin-top:10px;">${hi ? 'अध्याय अभ्यास खोलें' : 'Go to Chapters'}</button>
         </div>
       ` : filtered.map((m, i) => `
         <div class="d3-mistake-item">
-          <div class="d3-ch-top">
-            <span class="d3-tag-ice">${esc(m.chapter || m.sub || m.cat || 'Practice')}</span>
+          <div class="d3-ch-meta-line" style="justify-content:space-between;">
+            <span class="d3-tag-ice">${esc(m.chapter || m.sub || m.cat || p.classLabel)}</span>
             <span class="d3-status-pill ${m.revised ? 'is-mint' : 'is-amber'}">${m.revised ? (hi ? 'पूर्ण' : 'Revised') : (hi ? 'बाकी' : 'Due')}</span>
           </div>
           <div class="d3-mistake-q">${esc(m.prompt)}</div>
@@ -984,10 +1109,7 @@
     `;
 
     body.querySelectorAll('[data-m-filter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        mistakeFilter = btn.dataset.mFilter;
-        renderMistakeView();
-      });
+      btn.addEventListener('click', () => { mistakeFilter = btn.dataset.mFilter; renderMistakeView(); });
     });
     document.getElementById('d3GoLearnFromMistakes')?.addEventListener('click', () => {
       if (typeof window.__dimagRushShowView === 'function') window.__dimagRushShowView('learn');
@@ -995,14 +1117,10 @@
     body.querySelectorAll('[data-m-mark]').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = filtered[Number(btn.dataset.mMark)];
-        if (!target) return;
         const idxInAll = all.indexOf(target);
         if (idxInAll >= 0) {
-          if (st?.recordMistakeReview && !target.revised) {
-            all[idxInAll] = st.recordMistakeReview(target, true, today);
-          } else {
-            all[idxInAll].revised = !all[idxInAll].revised;
-          }
+          if (st?.recordMistakeReview && !target.revised) all[idxInAll] = st.recordMistakeReview(target, true, today);
+          else all[idxInAll].revised = !all[idxInAll].revised;
           persist(false);
           renderMistakeView();
         }
@@ -1032,15 +1150,12 @@
       body.innerHTML = `
         <div class="d3-fs-card d3-result-hero">
           <div class="d3-result-pct mono tabular">${Math.round((right / Math.max(1, items.length)) * 100)}%</div>
-          <div class="d3-card-title">${hi ? 'रिवीज़न सत्र पूर्ण' : 'Revision Session Complete'}</div>
+          <h3 class="d3-sec-heading">${hi ? 'रिवीज़न सत्र पूर्ण' : 'Revision Complete'}</h3>
           <p class="d3-muted">${right} / ${items.length} ${hi ? 'सही दोहराए गए।' : 'revised correctly.'}</p>
           <button type="button" id="d3MistakeDoneBtn" class="btn btn-primary btn-block">${hi ? 'हो गया' : 'Done'}</button>
         </div>
       `;
-      document.getElementById('d3MistakeDoneBtn')?.addEventListener('click', () => {
-        mistakeQuiz = null;
-        renderMistakeView();
-      });
+      document.getElementById('d3MistakeDoneBtn')?.addEventListener('click', () => { mistakeQuiz = null; renderMistakeView(); });
       return;
     }
     const m = items[mistakeQuiz.idx];
@@ -1068,38 +1183,34 @@
         </div>
         ${answered ? `
           <div class="d3-explain-box ${picked === m.answerIdx ? 'is-right' : 'is-wrong'}">
-            <strong>${picked === m.answerIdx ? (hi ? 'बढ़िया! सही दोहराया।' : 'Mastered!') : (hi ? 'सही उत्तर:' : 'Correct:')}</strong>
+            <strong>${picked === m.answerIdx ? (hi ? 'बढ़िया!' : 'Mastered!') : (hi ? 'सही उत्तर:' : 'Correct:')}</strong>
             <span> ${esc(m.explain || m.options[m.answerIdx])}</span>
           </div>
         ` : ''}
       </div>
-      ${answered ? `<div class="d3-quiz-nav"><span></span><button type="button" id="d3MqNext" class="btn btn-primary btn-sm">${mistakeQuiz.idx === items.length - 1 ? (hi ? 'परिणाम देखें' : 'Finish') : (hi ? 'अगला' : 'Next')}</button></div>` : ''}
+      ${answered ? `<div class="d3-quiz-nav"><span></span><button type="button" id="d3MqNext" class="btn btn-primary btn-sm">${mistakeQuiz.idx === items.length - 1 ? (hi ? 'परिणाम देखें' : 'Finish') : (hi ? 'अगला प्रश्न' : 'Next Question')}</button></div>` : ''}
     `;
     body.querySelectorAll('[data-mq-opt]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (mistakeQuiz.answers[mistakeQuiz.idx] !== undefined) return;
         const chosen = Number(btn.dataset.mqOpt);
         mistakeQuiz.answers[mistakeQuiz.idx] = chosen;
-        const isRight = chosen === m.answerIdx;
         const idxInAll = s.mistakes.indexOf(m);
         if (idxInAll >= 0) {
-          if (st?.recordMistakeReview) s.mistakes[idxInAll] = st.recordMistakeReview(m, isRight, today);
-          else if (isRight) s.mistakes[idxInAll].revised = true;
+          if (st?.recordMistakeReview) s.mistakes[idxInAll] = st.recordMistakeReview(m, chosen === m.answerIdx, today);
+          else if (chosen === m.answerIdx) s.mistakes[idxInAll].revised = true;
           touchStreak(s);
           persist(false);
         }
         renderMistakeQuizUI(body);
       });
     });
-    document.getElementById('d3MqNext')?.addEventListener('click', () => {
-      mistakeQuiz.idx += 1;
-      renderMistakeView();
-    });
+    document.getElementById('d3MqNext')?.addEventListener('click', () => { mistakeQuiz.idx += 1; renderMistakeView(); });
     renderMath(body);
   }
 
   // =========================================================================
-  // 6. FULL-SCREEN AI TUTOR — ONLY 3 QUICK ACTION PILLS
+  // 6. BALANCED AI STUDY TUTOR (3 Mode Pills + Unified Pill Input Bar)
   // =========================================================================
   function renderAiTutor() {
     const p = getPrefs();
@@ -1108,7 +1219,7 @@
     if (ctxEl) {
       ctxEl.textContent = p.isSenior
         ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'हिंदी' : 'English'}`
-        : `${p.classLabel} • ${hi ? 'हिंदी माध्यम' : 'English Medium'}`;
+        : `${p.classLabel} • ${hi ? 'हिंदी' : 'English'}`;
     }
 
     const pillsWrap = document.getElementById('d3AiModePills');
@@ -1119,24 +1230,34 @@
         </button>
       `).join('');
       pillsWrap.querySelectorAll('[data-d3-aimode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeAiMode = btn.dataset.d3Aimode;
-          renderAiTutor();
-        });
+        btn.addEventListener('click', () => { activeAiMode = btn.dataset.d3Aimode; renderAiTutor(); });
       });
     }
 
     const stream = document.getElementById('d3AiChatStream');
     if (!stream) return;
     if (!aiChatHistory.length) {
+      const sample1 = p.isSenior ? 'Explain Newton’s laws with an example' : (p.classLevel === 'c10' ? 'Explain Ohm’s Law with formula' : 'How to find HCF and LCM?');
+      const sample2 = p.isSenior ? 'Solve a kinematics projectile question' : (p.classLevel === 'c10' ? 'Nature of roots of quadratic equation' : 'Difference between speed and velocity');
+      const sample3 = p.isSenior ? 'Quiz me on Unit & Dimensions' : 'Quiz me on today’s chapter';
       stream.innerHTML = `
-        <div class="d3-ai-bubble is-bot">
-          <div class="d3-ai-role">DimagRush AI Tutor</div>
-          <div>${hi
-            ? `नमस्ते! मैं <strong>${esc(p.classLabel)}</strong> के लिए आपका AI ट्यूटर हूँ। नीचे कोई भी प्रश्न लिखें या ऊपर <strong>Photo Doubt Solver</strong> से फोटो अपलोड करें।`
-            : `Hi! I am synced to <strong>${esc(p.classLabel)}${p.isSenior ? ` (${p.stream.toUpperCase()})` : ''} • ${p.medium === 'hi' ? 'Hindi' : 'English'} Medium</strong>. Type any chapter doubt below or tap <strong>Photo Doubt Solver</strong> above.`}</div>
+        <div class="d3-ai-welcome">
+          <div class="d3-icon-well is-teal" style="margin:0 auto 10px;"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></div>
+          <h3 class="d3-sec-heading" style="text-align:center;">${hi ? 'आपका AI स्टडी ट्यूटर तैयार है' : 'Ask any chapter doubt'}</h3>
+          <p class="d3-muted" style="text-align:center;margin:4px 0 14px;">${hi ? `${p.classLabel} के लिए त्वरित, चरण-दर-चरण उत्तर।` : `Synced to ${p.classLabel}${p.isSenior ? ` (${p.stream.toUpperCase()})` : ''} • ${p.medium === 'hi' ? 'Hindi' : 'English'} Medium.`}</p>
+          <div class="d3-starter-list">
+            <button type="button" class="d3-starter-btn" data-ai-starter="${esc(sample1)}">${esc(sample1)}</button>
+            <button type="button" class="d3-starter-btn" data-ai-starter="${esc(sample2)}">${esc(sample2)}</button>
+            <button type="button" class="d3-starter-btn" data-ai-starter="${esc(sample3)}">${esc(sample3)}</button>
+          </div>
         </div>
       `;
+      stream.querySelectorAll('[data-ai-starter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('d3AiInput');
+          if (inp) { inp.value = btn.dataset.aiStarter; sendAiDoubt(); }
+        });
+      });
     } else {
       stream.innerHTML = aiChatHistory.map(msg => `
         <div class="d3-ai-bubble ${msg.role === 'user' ? 'is-user' : 'is-bot'}">
@@ -1170,32 +1291,30 @@
     if (modeId === 'step') {
       if (match) {
         const f = match.formulas?.[0];
-        return `Step-by-Step Guide (${match.title}):\n1. Identify the given quantities and units.\n2. Core rule: ${match.concepts?.[0] || match.summary}${f ? `\n3. Formula: ${f.expr} (${f.symbols || ''}).` : ''}\n4. Check your sign and SI units before writing the final answer.${f?.example ? `\nWorked example: ${f.example}` : ''}`;
+        const ex = f?.example && typeof f.example === 'object' ? f.example : null;
+        return `Step-by-Step Guide — ${match.title}\n1. Identify given values and check units.\n2. Rule: ${match.concepts?.[0] || match.summary}\n${f ? `3. Formula: ${f.expr}\n` : ''}${ex?.answer ? `4. Example Answer: ${ex.answer}` : '4. Substitute cleanly and verify sign/unit.'}`;
       }
-      return `Step-by-Step Approach (${prefs.classLabel}):\n1. Write down what is given and what is asked.\n2. Match the NCERT chapter formula or definition.\n3. Substitute values carefully with units.\n4. Double-check the final answer and sign.`;
+      return `Step-by-Step Guide (${prefs.classLabel}):\n1. List given quantities.\n2. Recall the NCERT formula/definition.\n3. Substitute step-by-step and double-check units.`;
     }
     if (modeId === 'quiz') {
       if (match && match.questions?.length) {
         const sample = match.questions[0];
-        return `Let's test your understanding of ${match.title}:\nQ: ${sample.prompt}\nOptions: ${sample.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('  |  ')}\n\nCheck Yourself: ${sample.options[sample.answerIdx]} — ${sample.explain}`;
+        return `Quick Check — ${match.title}\nQ: ${sample.prompt}\nOptions: ${sample.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('  |  ')}\n\nAnswer: ${sample.options[sample.answerIdx]} — ${sample.explain}`;
       }
-      return `Quick Check (${prefs.classLabel}):\n1. In your own words, what is the main rule behind "${question.slice(0, 60)}"?\n2. What happens if one input value doubles? Try solving it step by step!`;
+      return `Quick Check (${prefs.classLabel}):\nState the main rule behind "${question.slice(0, 60)}" in your own words and solve one numerical example.`;
     }
-    // simple
     if (match) {
-      return `Simple Explanation (${match.title}):\n${match.intro}\n\nKey takeaway: ${match.notes?.[0] || match.concepts?.[0] || match.summary}\nTip: Open "${match.title}" in Learn to view the full Short Notes & Formula Sheet.`;
+      const f = match.formulas?.[0];
+      return `${match.title}\n${match.intro}\n\nKey Formula: ${f?.expr || match.concepts?.[0] || match.summary}\nTip: Open "${match.title}" in Learn for full topic-by-topic Notes, Formulas & Practice.`;
     }
-    return `Simple Explanation (${prefs.classLabel}):\nFocus on the core definition in your NCERT chapter first, then connect it to one everyday example. For live Gemini AI solutions right now, ensure you are signed in and online (or try Photo Doubt Solver above).`;
+    return `Simple Explanation (${prefs.classLabel}):\nBreak down the definition from your NCERT chapter first, connect it to one worked example, and use the camera button for textbook photo doubts.`;
   }
 
   async function sendAiDoubt() {
     const input = document.getElementById('d3AiInput');
     const sendBtn = document.getElementById('d3AiSendBtn');
     const text = (input?.value || '').trim();
-    if (!text) {
-      toast('Type a question first.', 'warn');
-      return;
-    }
+    if (!text) { toast('Type a question first.', 'warn'); return; }
     const p = getPrefs();
     const modeObj = AI_PILLS.find(m => m.id === activeAiMode) || AI_PILLS[0];
     const tutorMode = activeAiMode === 'step' ? 'step_by_step' : (activeAiMode === 'quiz' ? 'check_understanding' : (p.medium === 'hi' ? 'hindi' : 'simple_en'));
@@ -1205,7 +1324,7 @@
     renderAiTutor();
 
     if (sendBtn) sendBtn.disabled = true;
-    aiChatHistory.push({ role: 'bot', text: p.medium === 'hi' ? 'सोच रहा हूँ...' : 'Thinking...', meta: 'DimagRush AI' });
+    aiChatHistory.push({ role: 'bot', text: p.medium === 'hi' ? 'सोच रहा हूँ...' : 'Thinking...', meta: 'AI Tutor' });
     renderAiTutor();
 
     let reply = '';
@@ -1226,18 +1345,12 @@
         });
         if (res.ok) {
           const data = await res.json();
-          if (data?.text) {
-            reply = String(data.text).trim();
-            meta = `${modeObj.label} • Live AI`;
-          }
+          if (data?.text) { reply = String(data.text).trim(); meta = `${modeObj.label} • Live AI`; }
         }
       }
     } catch (_) {}
 
-    if (!reply) {
-      reply = buildOfflineTutorReply(text, activeAiMode, p);
-    }
-
+    if (!reply) reply = buildOfflineTutorReply(text, activeAiMode, p);
     aiChatHistory.pop();
     aiChatHistory.push({ role: 'bot', text: reply, meta });
     if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
@@ -1246,7 +1359,7 @@
   }
 
   // =========================================================================
-  // 7. PROGRESS TAB — REAL METRICS & SUBJECT CHAPTER COMPLETION
+  // 7. PROGRESS TAB — REAL METRICS & SUBJECT COMPLETION
   // =========================================================================
   function renderProgress() {
     const s = getSave();
@@ -1257,9 +1370,7 @@
     const subjects = l.getSubjectsForClass(p.classLevel, p.stream).filter(sub => sub !== 'pcm_all' && sub !== 'pcb_all');
     const allChapters = l.getRelevantChapters(p.classLevel, p.stream);
 
-    let totalAttempted = 0;
-    let totalCorrect = 0;
-    let completedCount = 0;
+    let totalAttempted = 0, totalCorrect = 0, completedCount = 0;
     const needsRevision = [];
 
     allChapters.forEach(ch => {
@@ -1277,14 +1388,11 @@
     setTxt('d3ProgPracticed', String(totalAttempted));
     setTxt('d3ProgStreak', `${Math.max(0, Number(s.dailyStreak) || 0)}d`);
 
-    // Subject mastery bars
     const subjWrap = document.getElementById('d3ProgSubjBars');
     if (subjWrap) {
       subjWrap.innerHTML = subjects.map(sub => {
         const chs = l.getChaptersForSubject(p.classLevel, p.stream, sub, 'all');
-        const avgPct = chs.length
-          ? Math.round(chs.reduce((a, c) => a + l.getChapterMetrics(c, s).pct, 0) / chs.length)
-          : 0;
+        const avgPct = chs.length ? Math.round(chs.reduce((a, c) => a + l.getChapterMetrics(c, s).pct, 0) / chs.length) : 0;
         const done = chs.filter(c => l.getChapterMetrics(c, s).statusKey === 'mastered').length;
         return `
           <div class="d3-subj-bar-row">
@@ -1298,17 +1406,16 @@
       }).join('');
     }
 
-    // Chapters Needing Revision
     const revWrap = document.getElementById('d3ProgRevisionList');
     if (revWrap) {
       if (!needsRevision.length) {
-        revWrap.innerHTML = `<div class="d3-muted" style="font-size:0.86rem;">${hi ? 'अभी कोई कमज़ोर अध्याय नहीं है। अभ्यास जारी रखें!' : 'No weak chapters flagged yet. Complete chapter quizzes to track revision needs.'}</div>`;
+        revWrap.innerHTML = `<div class="d3-muted">${hi ? 'अभी कोई कमज़ोर अध्याय नहीं है। अभ्यास जारी रखें!' : 'No weak chapters flagged yet. Complete chapter quizzes to track revision needs.'}</div>`;
       } else {
         revWrap.innerHTML = needsRevision.sort((a, b) => a.m.accuracy - b.m.accuracy).map(({ ch, m }) => `
           <div class="d3-rev-item">
             <div style="min-width:0;">
               <div class="d3-rev-title">${esc(getChapterTitle(ch, p.medium))}</div>
-              <div class="d3-muted" style="font-size:0.78rem;">${esc(l.getSubjectLabel(ch.subject, p.medium, true))} • ${m.accuracy}% ${hi ? 'सटीकता' : 'accuracy'}</div>
+              <div class="d3-muted">${esc(l.getSubjectLabel(ch.subject, p.medium, true))} • ${m.accuracy}% ${hi ? 'सटीकता' : 'accuracy'}</div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" data-rev-ch="${esc(ch.id)}">${hi ? 'अभ्यास' : 'Practice'}</button>
           </div>
@@ -1321,7 +1428,7 @@
   }
 
   // =========================================================================
-  // 8. PROFILE STUDY PREFERENCES (CLASS-AWARE, HIDE STREAM FOR 6–10)
+  // 8. FLAT PROFILE STUDY PREFERENCES
   // =========================================================================
   function renderProfilePrefs() {
     const l = lc();
@@ -1330,8 +1437,8 @@
     const setupTxt = document.getElementById('profActiveSetupTxt');
     if (setupTxt) {
       setupTxt.textContent = p.isSenior
-        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'Hindi' : 'English'} Medium • ${examLabel(p.exam)}`
-        : `${p.classLabel} • ${hi ? 'Hindi' : 'English'} Medium • ${examLabel(p.exam)}`;
+        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'Hindi' : 'English'} • ${examLabel(p.exam)}`
+        : `${p.classLabel} • ${hi ? 'Hindi' : 'English'} • ${examLabel(p.exam)}`;
     }
     const streamSection = document.getElementById('d3ProfStreamSection');
     if (streamSection) streamSection.classList.toggle('hidden', !p.isSenior);
@@ -1344,10 +1451,10 @@
     if (examGrid && l) {
       const opts = l.getExamOptionsForClass(p.classLevel, p.stream);
       examGrid.innerHTML = opts.map(o => `
-        <button type="button" class="goal-choice ${p.exam === o.id ? 'active' : ''}" data-d3-prof-exam="${esc(o.id)}">${esc(hi ? (o.label_hi || o.label) : o.label)}</button>
+        <button type="button" class="d3-flat-chip ${p.exam === o.id ? 'active' : ''}" data-d3-prof-exam="${esc(o.id)}">${esc(hi ? (o.label_hi || o.label) : o.label)}</button>
       `).join('');
       examGrid.querySelectorAll('[data-d3-prof-exam]').forEach(btn => {
-        btn.addEventListener('click', () => updatePrefs({ exam: btn.dataset.d3ProfExam }, `Target exam updated.`));
+        btn.addEventListener('click', () => updatePrefs({ exam: btn.dataset.d3ProfExam }, 'Target exam updated.'));
       });
     }
   }
@@ -1408,7 +1515,6 @@
     document.querySelectorAll('[data-onb-stream]').forEach(b => b.classList.toggle('active', b.dataset.onbStream === wizDraft.stream));
     document.getElementById('onbStreamWrap')?.classList.toggle('hidden', !senior);
 
-    // Step 3 exam list dynamically scoped to chosen class & stream
     const examBox = document.getElementById('onbExamOptions');
     if (examBox && l) {
       const opts = l.getExamOptionsForClass(wizDraft.classLevel, wizDraft.stream);
@@ -1423,13 +1529,9 @@
         </button>
       `).join('');
       examBox.querySelectorAll('[data-onb-exam]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          wizDraft.exam = btn.dataset.onbExam;
-          renderWizard();
-        });
+        btn.addEventListener('click', () => { wizDraft.exam = btn.dataset.onbExam; renderWizard(); });
       });
     }
-
     document.getElementById('onbNextBtn')?.classList.toggle('hidden', wizStep >= 3);
     document.getElementById('onbDoneBtn')?.classList.toggle('hidden', wizStep < 3);
   }
@@ -1454,8 +1556,12 @@
     renderProfilePrefs();
   }
 
+  function openPhotoDoubt() {
+    if (typeof window.__dimagRushOpenPhotoDoubt === 'function') window.__dimagRushOpenPhotoDoubt();
+    else document.getElementById('photoDoubtModal')?.classList.remove('hidden');
+  }
+
   function bindEvents() {
-    // Home 3 cards
     document.getElementById('d3ContinueBtn')?.addEventListener('click', (e) => {
       const id = e.currentTarget.dataset.chId;
       if (id) openChapterHub(id, 'notes', 'home');
@@ -1467,7 +1573,6 @@
       openMistakeView('home');
     });
 
-    // Full-screen Chapter Hub controls
     document.getElementById('d3HubBackBtn')?.addEventListener('click', closeChapterHub);
     document.querySelectorAll('[data-ch-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1488,26 +1593,18 @@
       }
     });
 
-    // Full-screen Mistake Revision controls
     document.getElementById('d3MistakeBackBtn')?.addEventListener('click', () => {
       mistakeQuiz = null;
       if (typeof window.__dimagRushShowView === 'function') window.__dimagRushShowView(returnView || 'home');
     });
 
-    // AI Tutor controls
     document.getElementById('d3AiSendBtn')?.addEventListener('click', sendAiDoubt);
     document.getElementById('d3AiInput')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendAiDoubt();
-      }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAiDoubt(); }
     });
-    document.getElementById('d3AiPhotoBtn')?.addEventListener('click', () => {
-      if (typeof window.__dimagRushOpenPhotoDoubt === 'function') window.__dimagRushOpenPhotoDoubt();
-      else document.getElementById('photoDoubtModal')?.classList.remove('hidden');
-    });
+    document.getElementById('d3AiPhotoBtn')?.addEventListener('click', openPhotoDoubt);
+    document.getElementById('d3AiCamInlineBtn')?.addEventListener('click', openPhotoDoubt);
 
-    // Profile preferences controls
     document.getElementById('openSetupWizardBtn')?.addEventListener('click', () => openWizard(1, true));
     document.querySelectorAll('[data-d3-prof-med]').forEach(b => b.addEventListener('click', () => {
       updatePrefs({ medium: b.dataset.d3ProfMed }, b.dataset.d3ProfMed === 'hi' ? 'हिंदी माध्यम सक्रिय' : 'English Medium active');
@@ -1519,7 +1616,6 @@
       updatePrefs({ stream: b.dataset.d3ProfStream, clearLastChapter: true }, `Stream set to ${b.dataset.d3ProfStream.toUpperCase()}.`);
     }));
 
-    // 3-Step Onboarding Wizard controls
     document.getElementById('onbGuestBtn')?.addEventListener('click', () => openWizard(1, false));
     document.querySelectorAll('[data-onb-med]').forEach(b => b.addEventListener('click', () => {
       wizDraft.medium = b.dataset.onbMed === 'hi' ? 'hi' : 'en';
@@ -1535,21 +1631,15 @@
       renderWizard();
     }));
     document.getElementById('onbBackBtn')?.addEventListener('click', () => {
-      if (wizStep > 1) {
-        wizStep -= 1;
-        renderWizard();
-      } else if (wizReturnToApp) {
-        document.getElementById('onboardingOverlay')?.classList.add('hidden');
-      } else {
+      if (wizStep > 1) { wizStep -= 1; renderWizard(); }
+      else if (wizReturnToApp) document.getElementById('onboardingOverlay')?.classList.add('hidden');
+      else {
         document.getElementById('onbStep2')?.classList.add('hidden');
         document.getElementById('onbStep1')?.classList.remove('hidden');
       }
     });
     document.getElementById('onbNextBtn')?.addEventListener('click', () => {
-      if (wizStep < 3) {
-        wizStep += 1;
-        renderWizard();
-      }
+      if (wizStep < 3) { wizStep += 1; renderWizard(); }
     });
     document.getElementById('onbDoneBtn')?.addEventListener('click', () => {
       const s = getSave();

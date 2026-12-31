@@ -12584,3 +12584,824 @@ body {
     transition: none !important;
   }
 }
+
+
+/* ============================================================================
+   STAGE 9 — DIMAGRUSH 3.1
+   Unified Medium Typography, Tight Home Spacing, Eye-Contact Practice,
+   Structured Notes/Formulas, Broad Test Center, Pill AI Bar & Flat Profile
+   ============================================================================ */
+
+/* 1. Unified Medium Typography System */
+body,
+button,
+input,
+textarea,
+select {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+}
+
+.d3-screen-title,
+.d3-greet-title {
+  font-size: 1.1875rem !important; /* 19px */
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.02em;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.d3-fs-title {
+  font-size: 1.0625rem !important; /* 17px */
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.d3-hero-title {
+  font-size: 1.125rem !important; /* 18px */
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+}
+
+.d3-sec-heading,
+.d3-card-title,
+.d3-ch-title,
+.d3-topic-title,
+.d3-formula-name {
+  font-size: 0.96875rem !important; /* 15.5px */
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.01em;
+}
+
+.d3-body-text,
+.d3-clean-list,
+.d3-warmup-q,
+.d3-quiz-prompt,
+.d3-mistake-q,
+.d3-ai-bubble,
+.d3-formula-meta,
+.d3-formula-example,
+.d3-ex-line,
+.d3-ex-steps,
+.d3-ex-ans {
+  font-size: 0.875rem !important; /* 14px */
+  line-height: 1.6 !important;
+}
+
+.d3-hub-tab,
+.d3-status-pill,
+.d3-tag-ice,
+.d3-tag-amber,
+.d3-ch-scitag,
+.d3-ai-pill,
+.d3-class-badge,
+.d3-muted {
+  font-size: 0.75rem !important; /* 12px */
+  line-height: 1.25 !important;
+}
+
+/* All 4 Chapter Hub tabs ("Notes", "Formulas", "Practice", "Test") fit cleanly on 360px+ */
+.d3-hub-tab {
+  font-weight: 600 !important;
+  padding: 0 4px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* 2. Remove Excessive Top Whitespace on Home & Safe Bottom Clearance */
+.announcement-slot.is-empty,
+.announcement-slot.hidden {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 767px) {
+  #homeView.app-screen,
+  .app-shell:has(#announcementSlot.is-empty) #homeView.app-screen {
+    padding-top: calc(16px + env(safe-area-inset-top)) !important;
+    padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important;
+  }
+  .d3-learn-screen,
+  .d3-progress-screen,
+  .d3-profile-screen {
+    padding-top: calc(16px + env(safe-area-inset-top)) !important;
+    padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important;
+  }
+  .d3-ai-screen {
+    height: 100dvh !important;
+    padding-top: calc(12px + env(safe-area-inset-top)) !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  #homeView.app-screen,
+  .d3-learn-screen,
+  .d3-progress-screen,
+  .d3-profile-screen {
+    max-width: 860px !important;
+    margin: 0 auto !important;
+    padding-top: calc(20px + 60px) !important;
+    padding-bottom: 56px !important;
+  }
+  .d3-ai-screen {
+    max-width: 860px !important;
+    margin: 0 auto !important;
+    height: 100dvh !important;
+    padding-top: 76px !important;
+    padding-bottom: 24px !important;
+  }
+}
+
+/* 3. Eye-Contact Chapter Row & Quick-Start "Practice" Button */
+.d3-ch-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.d3-ch-head-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.d3-ch-meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.d3-chapter-card h3.d3-ch-title {
+  margin: 0;
+  color: #0E2433;
+}
+
+.d3-quick-prac-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: #0F4C66;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 76, 102, 0.2);
+  transition: transform 120ms ease, background-color 140ms ease;
+}
+
+.d3-quick-prac-btn:active {
+  transform: scale(0.96);
+}
+
+.d3-ch-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #5C7282;
+  line-height: 1.45;
+}
+
+/* 4. Structured Full-Screen Notes */
+.d3-note-section {
+  position: relative;
+}
+
+.d3-note-step {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #E6F1F6;
+  color: #0F4C66;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.d3-sec-heading {
+  margin: 0 0 6px;
+  color: #0E2433;
+}
+
+.d3-topic-card {
+  border-left: 3.5px solid #0F4C66;
+}
+
+.d3-topic-title {
+  margin: 0 0 6px;
+  color: #0F4C66;
+}
+
+.d3-rule-callout {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #E6F1F6;
+  color: #0E2433;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  border-left: 3px solid #0F4C66;
+}
+
+.d3-sub-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0F4C66;
+  margin-bottom: 4px;
+}
+
+.d3-clean-list.is-warn {
+  color: #7D2626;
+}
+
+/* 5. Clean Non-Wrapping Formula Cards & Worked Examples */
+.d3-formula-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.d3-formula-expr {
+  display: inline-block;
+  min-width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap !important;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #E6F1F6;
+  color: #0F4C66;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.d3-sym-table {
+  margin-top: 10px;
+  border-top: 1px solid rgba(15, 76, 102, 0.08);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.d3-sym-row {
+  display: grid;
+  grid-template-columns: minmax(64px, auto) 1fr;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.82rem;
+}
+
+.d3-sym-key {
+  font-weight: 700;
+  color: #0F4C66;
+  white-space: nowrap;
+}
+
+.d3-sym-desc {
+  color: #465D6D;
+  line-height: 1.45;
+}
+
+.d3-formula-unit {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #5C7282;
+}
+
+.d3-worked-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #F6FAFC;
+  border: 1px solid rgba(15, 76, 102, 0.08);
+}
+
+.d3-ex-steps {
+  margin: 4px 0 6px;
+  padding-left: 18px;
+  color: #0E2433;
+}
+
+.d3-ex-ans {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #E6F7F0;
+  color: #0F5E3F;
+  font-weight: 600;
+}
+
+/* 6. Broad Chapter Test & PYQ Center */
+.d3-test-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.d3-test-stat {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 76, 102, 0.07);
+  border-radius: 14px;
+  padding: 10px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 4px 14px rgba(15, 76, 102, 0.04);
+}
+
+.d3-test-stat span {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #5C7282;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.d3-test-stat strong {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0F4C66;
+}
+
+.d3-test-btn-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.d3-pyq-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.d3-q-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.d3-pal-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(15, 76, 102, 0.16);
+  background: #FFFFFF;
+  color: #5C7282;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.d3-pal-dot.is-ans {
+  background: #E6F7F0;
+  border-color: #137A52;
+  color: #0F5E3F;
+}
+
+.d3-pal-dot.is-mark {
+  background: #FFF5E4;
+  border-color: #B87A1E;
+  color: #8C5B0D;
+}
+
+.d3-pal-dot.is-curr {
+  background: #0F4C66;
+  border-color: #0F4C66;
+  color: #FFFFFF;
+}
+
+.d3-flag-btn {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 122, 30, 0.35);
+  background: #FFF9EE;
+  color: #9A630F;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.d3-flag-btn.is-marked {
+  background: #B87A1E;
+  color: #FFFFFF;
+  border-color: #B87A1E;
+}
+
+/* 7. Balanced AI Study Tutor + Unified Pill Input Bar */
+.d3-ai-ctx-pill {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #E6F1F6;
+  color: #0F4C66;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.d3-ai-welcome {
+  margin: auto 0;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 76, 102, 0.07);
+  border-radius: 20px;
+  padding: 20px 18px;
+  box-shadow: 0 8px 24px rgba(15, 76, 102, 0.05);
+}
+
+.d3-starter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.d3-starter-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 76, 102, 0.12);
+  background: #F6FAFC;
+  color: #0E2433;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.d3-starter-btn:active {
+  background: #E6F1F6;
+}
+
+.d3-ai-input-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  padding: 6px 6px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 76, 102, 0.14);
+  box-shadow: 0 8px 24px rgba(15, 76, 102, 0.08);
+}
+
+.d3-ai-cam-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border: none;
+  border-radius: 999px;
+  background: #E6F1F6;
+  color: #0F4C66;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.d3-ai-input-pill .d3-ai-textarea {
+  min-height: 36px;
+  padding: 8px 6px;
+  line-height: 1.35;
+}
+
+.d3-ai-input-pill .d3-ai-send {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 999px;
+}
+
+/* 8. Flat, Linear, Premium Profile Section (Zero Nested Boxes) */
+.d3-profile-screen {
+  padding: 16px 20px calc(120px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.d3-flat-prof-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 2px 2px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.d3-flat-prof-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.d3-flat-prof-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0E2433;
+  line-height: 1.25;
+}
+
+.d3-flat-prof-sub {
+  font-size: 0.78rem;
+  color: #5C7282;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.d3-flat-prof-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.d3-flat-pill-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 76, 102, 0.16);
+  background: #FFFFFF;
+  color: #0F4C66;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.d3-pro-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0F4C66 0%, #176887 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(15, 76, 102, 0.14);
+}
+
+.d3-pro-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.d3-pro-sub {
+  font-size: 0.75rem;
+  opacity: 0.86;
+  margin-top: 2px;
+}
+
+.d3-pro-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0F4C66;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.d3-admin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #FFF5E4;
+  border: 1px solid rgba(184, 122, 30, 0.25);
+}
+
+.d3-flat-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5C7282;
+  padding: 4px 4px 0;
+  margin-bottom: -8px;
+}
+
+.d3-flat-list {
+  background: #FFFFFF;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 76, 102, 0.07);
+}
+
+.d3-flat-row {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-bottom: 1px solid rgba(15, 76, 102, 0.07);
+  background: transparent;
+  text-align: left;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.d3-flat-row:last-child {
+  border-bottom: none;
+}
+
+.d3-flat-row.is-btn,
+.d3-flat-row.is-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.d3-flat-row.is-btn {
+  cursor: pointer;
+}
+
+.d3-flat-row.is-btn:active {
+  background: #F3F7FA;
+}
+
+.d3-flat-row.is-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.d3-flat-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: #0F4C66;
+}
+
+.d3-row-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0E2433;
+  line-height: 1.3;
+}
+
+.d3-row-title.is-danger {
+  color: #C93B3B;
+}
+
+.d3-row-sub {
+  font-size: 0.76rem;
+  color: #5C7282;
+  margin-top: 1px;
+}
+
+.d3-chev {
+  color: #8CA0AF;
+  flex-shrink: 0;
+}
+
+.d3-flat-chip-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.d3-flat-chip-row.is-wrap {
+  flex-wrap: wrap;
+}
+
+.d3-flat-chip {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 76, 102, 0.14);
+  background: #F6FAFC;
+  color: #0E2433;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.d3-flat-chip.active {
+  background: #0F4C66;
+  border-color: #0F4C66;
+  color: #FFFFFF;
+}
+
+.d3-flat-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 4px 0 8px;
+  font-size: 0.75rem;
+  color: #5C7282;
+}
+
+.d3-flat-footer-links button {
+  background: none;
+  border: none;
+  color: #0F4C66;
+  font-weight: 600;
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Dark Theme Parity for 3.1 */
+[data-theme="dark"] .d3-flat-list,
+[data-theme="dark"] .d3-test-stat,
+[data-theme="dark"] .d3-ai-welcome,
+[data-theme="dark"] .d3-ai-input-pill,
+[data-theme="dark"] .d3-worked-box,
+[data-theme="dark"] .d3-pal-dot {
+  background: #122532;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .d3-chapter-card h3.d3-ch-title,
+[data-theme="dark"] .d3-sec-heading,
+[data-theme="dark"] .d3-row-title,
+[data-theme="dark"] .d3-flat-prof-name,
+[data-theme="dark"] .d3-ex-steps,
+[data-theme="dark"] .d3-starter-btn {
+  color: #F2F7FA;
+}
+
+[data-theme="dark"] .d3-flat-chip,
+[data-theme="dark"] .d3-starter-btn,
+[data-theme="dark"] .d3-flat-pill-btn {
+  background: #162C3B;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #E6F1F6;
+}
+
+[data-theme="dark"] .d3-flat-chip.active,
+[data-theme="dark"] .d3-quick-prac-btn {
+  background: #1E7598;
+  border-color: #1E7598;
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .d3-formula-expr,
+[data-theme="dark"] .d3-rule-callout {
+  background: #162C3B;
+  color: #E6F1F6;
+}
+
+/* Ensure all 3 AI Tutor quick-action pills fit cleanly inside 360px-390px screens with zero right-edge clipping */
+.d3-ai-pills-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: visible !important;
+}
+
+.d3-ai-pill {
+  padding: 6px 5px !important;
+  min-height: 36px !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  line-height: 1.18 !important;
+  white-space: normal !important;
+  text-align: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
