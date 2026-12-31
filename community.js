@@ -249,15 +249,25 @@
 
     if (!rows.length) {
       podiumEl.innerHTML = '';
-      const period = bucket === 'daily'
-        ? tr('hub.periodToday', 'today')
-        : bucket === 'weekly'
-          ? tr('hub.periodWeek', 'this week')
-          : tr('hub.periodMonth', 'this month');
-      const title = tr('hub.noRankings', `No rankings yet for ${period}`, { period });
-      const message = (fb().getCurrentUser && fb().getCurrentUser())
-        ? tr('hub.noRankingsSignedIn', 'Finish a quiz or daily opener to claim the #1 spot!')
-        : tr('hub.noRankingsGuest', 'Sign in and earn XP to appear on the live leaderboard.');
+      const period = bucket === 'consistency'
+        ? tr('hub.modeConsistency', 'consistency streak')
+        : bucket === 'classwise'
+          ? tr('hub.modeClass', 'your class')
+          : bucket === 'friends'
+            ? tr('hub.modeFriends', 'friends')
+            : bucket === 'daily'
+              ? tr('hub.periodToday', 'today')
+              : bucket === 'weekly'
+                ? tr('hub.periodWeek', 'this week')
+                : tr('hub.periodMonth', 'this month');
+      const title = bucket === 'friends'
+        ? tr('hub.noFriends', 'No friends on the board yet')
+        : tr('hub.noRankings', `No rankings yet for ${period}`, { period });
+      const message = bucket === 'friends'
+        ? tr('hub.noFriendsSub', 'Practice with classmates and share your public learner handle to compare progress privately.')
+        : (fb().getCurrentUser && fb().getCurrentUser())
+          ? tr('hub.noRankingsSignedIn', 'Finish a chapter quiz or daily opener to appear here!')
+          : tr('hub.noRankingsGuest', 'Sign in and complete study goals to appear on the optional leaderboard.');
       if (ui()?.renderState) {
         ui().renderState(listEl, 'empty', { icon: 'i-trophy', title, message });
       } else {
@@ -275,6 +285,7 @@
     // Podium (Top 3 — order: 2nd, 1st, 3rd on visual display)
     const top3 = rows.slice(0, 3);
     const podOrder = [1, 0, 2].filter(i => top3[i]);
+    const metricText = (u) => bucket === 'consistency' ? `${u.streak || 0}d streak` : `${(u.xp || 0).toLocaleString()} XP`;
     podiumEl.innerHTML = podOrder.map(idx => {
       const u = top3[idx];
       const rank = idx + 1;
@@ -284,12 +295,12 @@
       const rowCls = tApi.rowClass(tier);
       const badge = tApi.badgeHtml(tier, { compact: true });
       return `<button type="button" class="lb-pod lb-pod-${rank} ${rowCls} ${isMe ? 'is-me' : ''}" data-open-pub="${esc(u.uid)}" data-pub-name="${esc(u.displayName)}" data-pub-user="${esc(u.username)}" data-pub-photo="${esc(u.photoURL)}" data-pub-xp="${u.totalXP}" data-pub-streak="${u.streak}" data-pub-plan="${esc(u.plan || 'free')}" data-pub-role="${esc(u.role || 'user')}">
-        <span class="lb-pod-crown">${rank === 1 ? '👑' : rank === 2 ? '🥈' : '🥉'}</span>
+        <span class="lb-pod-crown">${rank === 1 ? '1st' : rank === 2 ? '2nd' : '3rd'}</span>
         ${avatarHtml(u.photoURL, u.displayName, `lb-pod-avatar ${ringCls}`.trim())}
         <div class="lb-pod-name tier-name-wrap"><span>${esc(u.displayName)}</span>${badge}</div>
         <div class="lb-pod-user">${u.username ? '@' + esc(u.username) : esc(tr('hub.learner', 'Learner'))}</div>
-        <div class="lb-pod-xp tabular">${u.xp.toLocaleString()} XP</div>
-        <div class="lb-pod-streak tabular">🔥 ${u.streak}</div>
+        <div class="lb-pod-xp tabular">${esc(metricText(u))}</div>
+        <div class="lb-pod-streak tabular">${u.streak}d</div>
       </button>`;
     }).join('');
 
@@ -308,8 +319,8 @@
           <div class="lb-username">${u.username ? '@' + esc(u.username) : esc(tr('hub.learner', 'Learner'))}</div>
         </div>
         <div class="lb-stats">
-          <span class="lb-xp tabular">${u.xp.toLocaleString()} XP</span>
-          <span class="lb-streak tabular">🔥 ${u.streak}</span>
+          <span class="lb-xp tabular">${esc(metricText(u))}</span>
+          <span class="lb-streak tabular">${u.streak}d</span>
         </div>
       </button>`;
     }).join('');
@@ -332,7 +343,7 @@
     });
   }
 
-  async function loadLeaderboard(bucket = 'daily', force = false) {
+  async function loadLeaderboard(bucket = 'weekly', force = false) {
     activeLbBucket = bucket;
     renderMyXpSummary();
     document.querySelectorAll('[data-lb-bucket]').forEach(btn => {
@@ -341,26 +352,40 @@
 
     const resetNote = document.getElementById('lbResetNote');
     if (resetNote) {
-      resetNote.textContent = bucket === 'daily'
-        ? tr('hub.resetDaily', 'Resets daily at midnight · Outdated scores show as 0 XP')
-        : bucket === 'weekly'
-          ? tr('hub.resetWeekly', 'Resets every Monday (ISO Week) · Lifetime Total XP unaffected')
-          : tr('hub.resetMonthly', 'Resets on the 1st of every month · Lifetime Total XP unaffected');
+      resetNote.textContent = bucket === 'consistency'
+        ? tr('hub.noteConsistency', 'Ranked by daily study consistency (streak days). No private info shared.')
+        : bucket === 'classwise'
+          ? tr('hub.noteClass', 'Compare progress with learners in your study track (public name only).')
+          : bucket === 'friends'
+            ? tr('hub.noteFriends', 'Optional friends leaderboard — add classmates by handle when connected.')
+            : bucket === 'daily'
+              ? tr('hub.resetDaily', 'Resets daily at midnight · Outdated scores show as 0 XP')
+              : bucket === 'weekly'
+                ? tr('hub.resetWeekly', 'Weekly improvement resets every Monday · Lifetime XP unaffected')
+                : tr('hub.resetMonthly', 'Resets on the 1st of every month · Lifetime Total XP unaffected');
     }
 
     const listEl = document.getElementById('lbList');
     const api = fb();
+    if (bucket === 'friends') {
+      renderLeaderboardRows([], bucket);
+      return;
+    }
     if (!api.isAvailable || !api.fetchLeaderboard) {
       renderLeaderboardRows([], bucket);
       return;
     }
+    const apiBucket = (bucket === 'consistency' || bucket === 'classwise') ? 'weekly' : bucket;
     if (!force && lbCache[bucket] && (Date.now() - lbCache[bucket].ts < 20000)) {
       renderLeaderboardRows(lbCache[bucket].rows, bucket);
       return;
     }
     renderLeaderboardSkeleton();
     try {
-      const rows = await api.fetchLeaderboard(bucket, 50);
+      let rows = await api.fetchLeaderboard(apiBucket, 50);
+      if (bucket === 'consistency') {
+        rows = rows.slice().sort((a, b) => (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0));
+      }
       lbCache[bucket] = { rows, ts: Date.now() };
       renderLeaderboardRows(rows, bucket);
     } catch (err) {

@@ -1,10 +1,11 @@
-const CACHE_NAME = 'dimagrush-shell-v20';
+const CACHE_NAME = 'dimagrush-shell-v21';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './i18n.js',
   './ui-state.js',
+  './learning-center.js',
   './banks.js',
   './question-engine.js',
   './firebase-sync.js',

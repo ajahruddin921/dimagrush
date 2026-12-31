@@ -749,6 +749,18 @@
           <button type="button" data-policy="contact">Contact</button>
         </div>
       </footer>
+      <!-- STRUCTURED NCERT CHAPTER CENTER (Personalized by Class & Stream) -->
+      <section id="ncertCenterWrap" class="learn-practice-wrap" aria-labelledby="lcHeading">
+        <div class="lc-header-row" style="margin-bottom:12px;">
+          <div>
+            <h2 id="lcHeading" style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin:0;" data-i18n="lc.title">NCERT Chapter Center</h2>
+            <p style="font-size:0.82rem;color:var(--muted);margin:4px 0 0;" data-i18n="lc.sub">Structured chapters, notes, formulas, practice &amp; chapter tests tailored to your track.</p>
+          </div>
+          <button id="lcToggleAllBtn" type="button" class="btn btn-outline btn-sm" data-i18n="lc.showAll">Show all tracks</button>
+        </div>
+        <div id="lcChapterGrid" class="lc-grid"></div>
+      </section>
+
       <!-- PRACTICE & EXAM PREP TOOLS (Merged cleanly inside Learn) -->
       <div id="practiceView" class="learn-practice-wrap">
       <div class="screen-heading">
@@ -947,10 +959,11 @@
         </div>
 
         <div class="lb-subtabs-row">
-          <div class="lb-subtabs" role="tablist" aria-label="Leaderboard period">
-            <button type="button" data-lb-bucket="daily" class="lb-subtab active" data-i18n="hub.daily">Daily</button>
-            <button type="button" data-lb-bucket="weekly" class="lb-subtab" data-i18n="hub.weekly">Weekly</button>
-            <button type="button" data-lb-bucket="monthly" class="lb-subtab" data-i18n="hub.monthly">Monthly</button>
+          <div class="lb-subtabs" role="tablist" aria-label="Leaderboard mode">
+            <button type="button" data-lb-bucket="weekly" class="lb-subtab active" data-i18n="hub.modeWeekly">Weekly</button>
+            <button type="button" data-lb-bucket="consistency" class="lb-subtab" data-i18n="hub.modeConsistency">Consistency</button>
+            <button type="button" data-lb-bucket="classwise" class="lb-subtab" data-i18n="hub.modeClass">Class-Wise</button>
+            <button type="button" data-lb-bucket="friends" class="lb-subtab" data-i18n="hub.modeFriends">Friends</button>
           </div>
           <div id="lbResetNote" class="lb-reset-note">Resets daily at midnight · Outdated scores show as 0 XP</div>
         </div>
@@ -1048,10 +1061,42 @@
         <p data-i18n="ai.desc">Build custom 5-question chapter sets or check which subject needs your focus today. Free users get 5 live AI credits/day (for Photo Doubt Solver &amp; live explanations) — upgrade to Pro for up to 500/month &amp; ad-free study.</p>
       </div>
 
+      <div class="card card-pad stack-md" style="margin-bottom:16px;">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 style="font-size: 0.98rem; font-weight: 800; margin:0;" data-i18n="ai.tutorStudio">11-Mode AI Tutor</h3>
+            <div class="dash-meta" data-i18n="ai.tutorDesc">Ask any doubt and choose how you want to learn. Works locally offline when live AI is paused.</div>
+          </div>
+          <span id="aiTutorModePill" class="pill-soft is-brand">Hinglish</span>
+        </div>
+        <div id="aiTutorModesGrid" class="ai-modes-grid" role="radiogroup" aria-label="AI Tutor modes">
+          <button type="button" class="ai-mode-pill" data-tutor-mode="beginner">Beginner</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="simple_en">Simple English</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="hindi">Hindi</button>
+          <button type="button" class="ai-mode-pill active" data-tutor-mode="hinglish">Hinglish</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="step_by_step">Step by Step</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="examples">Give Examples</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="formulas">Explain Formulas</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="practice_q">Practice Questions</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="check_understanding">Check Understanding</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="short_notes">Short Notes</button>
+          <button type="button" class="ai-mode-pill" data-tutor-mode="explain_mistakes">Explain Mistake</button>
+        </div>
+        <div>
+          <label for="aiTutorInput" class="field-label" data-i18n="ai.tutorInputLabel">Your question or doubt</label>
+          <textarea id="aiTutorInput" rows="2" maxlength="700" class="post-textarea" placeholder="e.g., Why does current stay same in series circuits?" data-i18n-placeholder="ai.tutorPlaceholder"></textarea>
+        </div>
+        <button id="askTutorStudioBtn" type="button" class="btn btn-primary btn-block">
+          <svg class="icon icon-sm"><use href="#i-sparkles"/></svg>
+          <span data-i18n="ai.askTutorBtn">Ask AI Tutor</span>
+        </button>
+        <div id="aiTutorStudioOut" class="hidden"></div>
+      </div>
+
       <div class="two-col-desk">
       <div class="card card-pad stack-md">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          <h3 style="font-size: 0.96rem; font-weight: 800;" data-i18n="ai.customTitle">Custom Chapter Quiz</h3>
+          <h3 style="font-size: 0.96rem; font-weight: 800;" data-i18n="ai.quizGenTitle">Verified Quiz Generator</h3>
           <div class="ai-quota-actions">
             <span id="aiQuotaBadge" class="ai-credit-badge tabular">5/5 Free AI Credits left today</span>
             <button id="watchAdAiBtn" type="button" class="btn-watch-ad" data-watch-ad-ai title="Watch a 15s sponsored ad for +1 AI Credit">
@@ -1082,21 +1127,44 @@
             <button type="button" data-aitopic="Logical IQ Traps" class="chip-btn">IQ Traps</button>
           </div>
         </div>
-        <div class="row-between">
+        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
           <span style="font-size: 0.8rem; font-weight: 700;" data-i18n="ai.difficulty">Difficulty</span>
           <div class="chip-wrap">
             <button type="button" data-aidiff="2" class="chip-btn" data-i18n="ai.easy">Easy</button>
             <button type="button" data-aidiff="3" class="chip-btn active" data-i18n="ai.medium">Medium</button>
-            <button type="button" data-aidiff="5" class="chip-btn" data-i18n="ai.hots">HOTS</button>
+            <button type="button" data-aidiff="5" class="chip-btn" data-i18n="ai.hots">Hard</button>
+          </div>
+        </div>
+        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+          <span style="font-size: 0.8rem; font-weight: 700;" data-i18n="ai.countLabel">Questions</span>
+          <div class="chip-wrap">
+            <button type="button" data-aicount="3" class="chip-btn">3</button>
+            <button type="button" data-aicount="5" class="chip-btn active">5</button>
+            <button type="button" data-aicount="10" class="chip-btn">10</button>
+          </div>
+        </div>
+        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+          <span style="font-size: 0.8rem; font-weight: 700;" data-i18n="ai.formatLabel">Format</span>
+          <div class="chip-wrap">
+            <button type="button" data-aiformat="mcq" class="chip-btn active">MCQ</button>
+            <button type="button" data-aiformat="conceptual" class="chip-btn">Conceptual</button>
+            <button type="button" data-aiformat="numerical" class="chip-btn">Numerical</button>
+          </div>
+        </div>
+        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+          <span style="font-size: 0.8rem; font-weight: 700;">Mode</span>
+          <div class="chip-wrap">
+            <button type="button" data-aiexam="practice" class="chip-btn active" data-i18n="lc.practiceMode">Practice Mode</button>
+            <button type="button" data-aiexam="exam" class="chip-btn" data-i18n="lc.examMode">Exam Simulation</button>
           </div>
         </div>
         <div id="aiGenStatus" class="hidden ai-status-box" role="status" aria-live="polite">
           <progress class="ui-spinner is-sm" aria-label="Loading"></progress>
-          <span data-i18n="ai.genStatus">Preparing 5 fresh questions...</span>
+          <span data-i18n="ai.genStatus">Preparing fresh validated questions...</span>
         </div>
         <button id="generateAiQuizBtn" type="button" class="btn btn-ai btn-block">
           <svg class="icon icon-sm"><use href="#i-sparkles"/></svg>
-          <span data-i18n="ai.genBtn">Generate 5-Question Set</span>
+          <span data-i18n="ai.genBtn">Generate Verified Question Set</span>
         </button>
         <p class="lang-coverage-note" style="margin-top:0;text-align:center;" data-i18n="ai.localQuizNote">Uses Adaptive Question Engine (0 AI credits used).</p>
 
@@ -1481,8 +1549,10 @@
           <span id="hudSubCode" class="quiz-code-badge tabular">1.1</span>
           <span id="hudDiffPill" class="diff-pill diff-1">Easy · 30s</span>
           <span id="hudSubjPill" class="pill-soft">Maths</span>
+          <span id="hudSourcePill" class="quiz-source-pill">Curated Bank</span>
         </div>
         <div class="quiz-timer-group">
+          <button id="quizTimerToggleBtn" type="button" class="btn btn-outline btn-sm" style="min-height: 28px; padding: 4px 9px; font-size: 0.7rem;" data-i18n="quiz.timerOn">Timer On</button>
           <button id="useBoostBtn" type="button" class="hidden btn btn-primary btn-sm" style="min-height: 28px; padding: 4px 9px; font-size: 0.72rem;"><span>+15s (<span id="quizBoosts" class="tabular">0</span>)</span></button>
           <div class="timer-chip tabular">
             <svg class="icon icon-xs" style="color: var(--muted);"><use href="#i-clock"/></svg>
@@ -1490,6 +1560,8 @@
           </div>
         </div>
       </div>
+
+      <div id="examModeBanner" class="hidden quiz-exam-banner" data-i18n="quiz.examHiddenNote">Exam Simulation: Answers are revealed after final submission.</div>
 
       <div class="bar-track is-thin">
         <div id="timerBar" class="bar-fill" style="width: 100%"></div>
@@ -1501,7 +1573,10 @@
             <div id="qMeta" class="quiz-q-meta">Question 1 of 6</div>
             <h2 id="qTitle" class="quiz-q-title">Loading...</h2>
           </div>
-          <button id="hintBtn" type="button" class="btn btn-outline btn-sm">Hint</button>
+          <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+            <button id="markReviewBtn" type="button" class="btn btn-outline btn-sm quiz-flag-btn" data-i18n="quiz.markReview">Mark for Review</button>
+            <button id="hintBtn" type="button" class="btn btn-outline btn-sm">Hint</button>
+          </div>
         </div>
 
         <div class="quiz-stage-box">
@@ -1527,6 +1602,15 @@
       </section>
 
       <div id="choicesGrid" class="choices-grid"></div>
+
+      <div id="quizNavBar" class="quiz-nav-bar">
+        <button id="quizPrevBtn" type="button" class="btn btn-outline btn-sm" data-i18n="quiz.prev">Previous</button>
+        <div id="quizPalette" class="quiz-palette" aria-label="Question navigator"></div>
+        <button id="quizNextNavBtn" type="button" class="btn btn-primary btn-sm" data-i18n="quiz.next">Next</button>
+      </div>
+      <div id="submitExamWrap" class="hidden" style="margin-top:8px;">
+        <button id="submitExamBtn" type="button" class="btn btn-primary btn-block" data-i18n="quiz.submitExam">Submit Exam</button>
+      </div>
     </section>
 
     <!-- DOCKED BOTTOM QUIZ FEEDBACK SHEET -->
@@ -1584,13 +1668,31 @@
             <div id="sumScore" class="sum-metric-val tabular">0/6</div>
           </div>
           <div class="sum-metric is-gems">
-            <div class="sum-metric-label">Gems</div>
-            <div id="sumGems" class="sum-metric-val tabular">+0</div>
+            <div class="sum-metric-label">Accuracy</div>
+            <div id="sumAccuracy" class="sum-metric-val tabular">0%</div>
           </div>
           <div class="sum-metric is-xp">
             <div class="sum-metric-label">XP</div>
             <div id="sumXp" class="sum-metric-val tabular">+0</div>
           </div>
+        </div>
+        <span id="sumGems" class="hidden">+0</span>
+
+        <div class="sum-breakdown-grid" id="sumBreakdownGrid">
+          <div class="sum-bk-cell"><strong id="sumRightCount">0</strong><span data-i18n="sum.correct">Correct</span></div>
+          <div class="sum-bk-cell"><strong id="sumWrongCount">0</strong><span data-i18n="sum.incorrect">Incorrect</span></div>
+          <div class="sum-bk-cell"><strong id="sumSkipCount">0</strong><span data-i18n="sum.unattempted">Unattempted</span></div>
+          <div class="sum-bk-cell"><strong id="sumTimeTaken">0:00</strong><span data-i18n="sum.timeTaken">Time Taken</span></div>
+        </div>
+
+        <div id="sumSubjectPerfWrap" class="hidden stack-sm" style="margin-top:14px;">
+          <div class="field-label" style="margin:0;" data-i18n="sum.subjectPerf">Subject Performance</div>
+          <div id="sumSubjectPerfList" class="dash-list"></div>
+        </div>
+
+        <div id="sumWeakConceptsWrap" class="hidden stack-sm" style="margin-top:12px;">
+          <div class="field-label" style="margin:0;" data-i18n="sum.weakConcepts">Concepts to Revise</div>
+          <div id="sumWeakConceptsList" class="dash-list"></div>
         </div>
 
         <button id="adDoubleGemBtn" type="button" class="btn btn-ai-soft btn-block btn-sm">
@@ -2140,9 +2242,29 @@
 
         <div id="doubtPreviewWrap" class="hidden doubt-preview-wrap">
           <img id="doubtPreviewImg" src="" alt="Uploaded question preview" />
-          <div class="doubt-preview-bar">
-            <span id="doubtMetaBadge" class="tabular">Ready to solve</span>
-            <button id="doubtClearImgBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.72rem;">Change Photo</button>
+          <div class="doubt-preview-bar" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span id="doubtMetaBadge" class="tabular">Ready to solve</span>
+              <button id="doubtClearImgBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.72rem;">Change Photo</button>
+            </div>
+            <div class="doubt-crop-bar" aria-label="Crop question area">
+              <span class="dash-meta" data-i18n="ai.doubtCropTitle">Crop Question Area</span>
+              <button type="button" class="chip-btn active" data-doubt-crop="full">Full</button>
+              <button type="button" class="chip-btn" data-doubt-crop="top">Top</button>
+              <button type="button" class="chip-btn" data-doubt-crop="mid">Middle</button>
+              <button type="button" class="chip-btn" data-doubt-crop="bottom">Bottom</button>
+              <button type="button" class="chip-btn" id="doubtRotateBtn">Rotate 90°</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+          <span style="font-size:0.8rem;font-weight:700;">Content Type</span>
+          <div class="chip-wrap">
+            <button type="button" class="chip-btn active" data-doubt-type="printed">Printed</button>
+            <button type="button" class="chip-btn" data-doubt-type="handwritten">Handwritten</button>
+            <button type="button" class="chip-btn" data-doubt-type="diagram">Diagram</button>
+            <button type="button" class="chip-btn" data-doubt-type="graph">Graph</button>
           </div>
         </div>
 
@@ -2176,6 +2298,8 @@
           <span>Solve Now</span>
         </button>
 
+        <div id="doubtLowConfWarn" class="hidden doubt-warn-banner" role="alert" data-i18n="ai.doubtLowConf">Low Recognition Confidence: This photo may be blurry, rotated, or unclear. Please verify the identified question or re-crop closer.</div>
+
         <div id="doubtSolutionWrap" class="hidden doubt-solution-card">
           <div class="doubt-solution-head">
             <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-display);font-weight:800;font-size:0.9rem;">
@@ -2185,7 +2309,11 @@
             </span>
             <button id="copyDoubtSolutionBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.72rem;">Copy</button>
           </div>
-          <div id="doubtSolutionBody" class="doubt-solution-body"></div>
+          <div id="doubtSolutionBody" class="doubt-solution-body math-ltr"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <input id="doubtFollowUpInput" type="text" maxlength="300" class="input" style="flex:1;min-width:180px;" placeholder="Ask a follow-up question about this solution..." data-i18n-placeholder="ai.followUpPlaceholder" />
+            <button id="doubtFollowUpBtn" type="button" class="btn btn-outline btn-sm" data-i18n="ai.followUpBtn">Ask Follow-Up</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2427,8 +2555,23 @@
   <!-- GLOBAL APP TOAST -->
   <div id="appToast" class="hidden app-toast" role="status" aria-live="polite"></div>
 
+  <!-- Native NCERT Chapter Detail Dialog (10-section structured learning view) -->
+  <dialog id="chapterModal" class="notif-drawer" closedby="any" style="width:min(100vw,560px);" aria-labelledby="chModalTitle">
+    <div class="notif-drawer-head">
+      <div style="min-width:0;">
+        <div id="chModalMeta" class="dash-meta">NCERT Chapter</div>
+        <h2 id="chModalTitle" style="font-size:1.05rem;">Chapter Title</h2>
+      </div>
+      <button id="closeChapterModalBtn" type="button" class="modal-close" aria-label="Close chapter">
+        <svg class="icon icon-sm"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div id="chModalBody" class="notif-drawer-body" style="gap:12px;"></div>
+  </dialog>
+
   <script src="./i18n.js"></script>
   <script src="./ui-state.js"></script>
+  <script src="./learning-center.js"></script>
   <script src="./banks.js"></script>
   <script src="./question-engine.js"></script>
   <script>
@@ -2676,6 +2819,8 @@
         seenFps: {},       // Strict no-repeat question fingerprint tracker per user & subject!
         recentDyn: [],     // Prevents recent dynamic question repeats across levels!
         subjStats: {},     // { maths: { r: 0, t: 0 }, ... }
+        chapterStats: {},  // { [chapterId]: { attempted, correct, conceptRead, testsDone } }
+        mistakesRevisedToday: 0,
         aiHelpsUsed: 0, aiUsageCount: 0, lastAiUsageDate: todayISO(), plan: 'free',
         bonusAiCredits: 0, bonusAiDate: todayISO(), bonusAiMonth: monthKeyLocal(),
         dailyGoalMin: 15,
@@ -2735,10 +2880,12 @@
       s.completed = {};
       s.trackMigrated = true;
 
+      if (!s.chapterStats || typeof s.chapterStats !== 'object') s.chapterStats = {};
+      s.mistakesRevisedToday = Math.max(0, Number(s.mistakesRevisedToday) || 0);
       if (!s.activeLang || typeof s.activeLang !== 'string') s.activeLang = 'german';
       if (s.todayDate !== t) {
-        s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0;
-        if (s.claimedGifts) { delete s.claimedGifts.q1; delete s.claimedGifts.q3; delete s.claimedGifts.q10m; }
+        s.todayDate = t; s.gamesToday = 0; s.secondsToday = 0; s.aiHelpsUsed = 0; s.mistakesRevisedToday = 0;
+        if (s.claimedGifts) { delete s.claimedGifts.q1; delete s.claimedGifts.q3; delete s.claimedGifts.q10m; delete s.claimedGifts.qRev5; delete s.claimedGifts.q30m; delete s.claimedGifts.qDaily; }
       }
       if (s.lastAiUsageDate !== t) {
         s.lastAiUsageDate = t; s.aiUsageCount = 0;
@@ -4254,10 +4401,13 @@
     ];
 
     function getQuests() {
+      const revToday = Math.min(5, Number(save.mistakesRevisedToday || 0));
+      const dailyDone = save.dailyDoneDate === todayISO() ? 1 : 0;
       return [
-        { id: 'q1', rarity: 'Normal', icon: 'i-check', title: 'Complete 1st Quiz', cur: Math.min(1, save.gamesToday), max: 1, rTxt: '+20 Gems', rw: { d: 20, x: 25 } },
-        { id: 'q3', rarity: 'Rare', icon: 'i-gift', title: 'Complete 3 Quizzes', cur: Math.min(3, save.gamesToday), max: 3, rTxt: '+50 Gems · +15s', rw: { d: 50, x: 60, b: 1 } },
-        { id: 'q10m', rarity: 'Mega', icon: 'i-crown', title: 'Practice 10 Min', cur: Math.min(600, Math.floor(save.secondsToday)), max: 600, time: true, rTxt: '+120 Gems · Freeze', rw: { d: 120, x: 150, b: 1, f: 1 } }
+        { id: 'q1', rarity: 'Core', icon: 'i-check', title: 'Complete one chapter quiz', cur: Math.min(1, save.gamesToday || 0), max: 1, rTxt: 'Cosmetic +20 Gems', rw: { d: 20, x: 25 } },
+        { id: 'qRev5', rarity: 'Mastery', icon: 'i-bookmark', title: 'Revise 5 incorrect questions', cur: revToday, max: 5, rTxt: 'Cosmetic +35 Gems', rw: { d: 35, x: 40 } },
+        { id: 'q30m', rarity: 'Focus', icon: 'i-clock', title: 'Study for 30 minutes', cur: Math.min(1800, Math.floor(save.secondsToday || 0)), max: 1800, time: true, rTxt: 'Cosmetic +60 Gems · Freeze', rw: { d: 60, x: 80, f: 1 } },
+        { id: 'qDaily', rarity: 'Habit', icon: 'i-zap', title: "Complete today's revision", cur: dailyDone, max: 1, rTxt: 'Cosmetic +25 Gems', rw: { d: 25, x: 30 } }
       ];
     }
 
@@ -4797,24 +4947,31 @@
       const mot = document.getElementById('journeyMotivationPill');
       mot.textContent = tp.sub < 5 ? `${5 - tp.sub} to Chest` : tp.sub === 5 ? 'Chest ready' : tp.sub < 10 ? `${10 - tp.sub} to Boss` : 'Boss ready';
 
+      const lcApi = window.DimagRushLearning;
       for (let s = 1; s <= 10; s++) {
         const key = `${tp.stage}.${s}`, stars = tp.completed[key] || 0;
         const isCurr = s === tp.sub, isBoss = s === 10, isChest = s === 5;
+        const unlocked = lcApi?.isLevelUnlocked ? lcApi.isLevelUnlocked(tp.stage, s, tp) : true;
+        const meta = lcApi?.getLevelMeta ? lcApi.getLevelMeta(tp.stage, s, trackId, hi ? 'hi' : 'en') : { subjLabel: '', diff: 'medium', desc: '' };
         const btn = document.createElement('button'); btn.type = 'button';
-        btn.className = `level-tile ${isCurr ? 'is-current' : stars ? 'is-done' : (isBoss || isChest) ? 'is-milestone' : ''}`;
+        btn.className = `level-tile ${isCurr ? 'is-current' : stars ? 'is-done' : !unlocked ? 'is-locked' : (isBoss || isChest) ? 'is-milestone' : ''}`;
+        btn.disabled = !unlocked;
+        btn.title = unlocked ? meta.desc : 'Clear previous level (≥50% accuracy) to unlock';
         let iconHtml = s;
-        if (isBoss) iconHtml = svgIcon('i-crown', 'icon icon-sm');
+        if (!unlocked) iconHtml = svgIcon('i-lock', 'icon icon-sm');
+        else if (isBoss) iconHtml = svgIcon('i-crown', 'icon icon-sm');
         else if (isChest) iconHtml = svgIcon('i-gift', 'icon icon-sm');
         else if (stars) iconHtml = svgIcon('i-check', 'icon icon-sm');
         else if (isCurr) iconHtml = svgIcon('i-play', 'icon icon-sm');
-        const label = isBoss ? 'Final Boss' : isChest ? 'Bonus Chest' : isCurr ? 'Continue' : stars ? 'Cleared' : `Level ${s}`;
+        const label = isBoss ? 'Final Milestone' : isChest ? 'Concept Check' : isCurr ? 'Continue' : stars ? 'Revisit' : !unlocked ? 'Locked' : `Level ${s}`;
         const subHtml = stars
           ? Array.from({ length: 3 }, (_, i) => svgIcon('i-star', `icon icon-xs icon-fill ${i < stars ? 'star-on' : 'star-off'}`)).join('')
-          : isBoss ? '+40 Gems' : isChest ? '+25 Gems' : isCurr ? 'Tap to play' : '6 questions';
-        btn.innerHTML = `<div class="level-tile-top"><span class="level-node-icon">${iconHtml}</span><span class="level-code tabular">${key}</span></div><div><div class="level-label">${label}</div><div class="level-stars">${subHtml}</div></div>`;
-        btn.addEventListener('click', () => startLesson(tp.stage, s, trackId));
+          : !unlocked ? 'Clear prev ≥50%' : escHtml(meta.subjLabel || '6 questions');
+        btn.innerHTML = `<div class="level-tile-top"><span class="level-node-icon">${iconHtml}</span><span class="level-code tabular">${key}</span></div><div><div class="level-label">${label}</div><div class="level-stars">${subHtml}</div><div class="level-meta-tags"><span class="level-diff-chip is-${meta.diff}">${meta.diff}</span></div></div>`;
+        if (unlocked) btn.addEventListener('click', () => startLesson(tp.stage, s, trackId));
         board.appendChild(btn);
       }
+      if (typeof renderNcertCenter === 'function') renderNcertCenter();
 
       const gc = document.getElementById('giftsContainer'); gc.innerHTML = '';
       let hasClaimable = false;
@@ -5065,44 +5222,57 @@
     }
     window.__dimagRushShowView = show;
 
+    function makeRunState(opts) {
+      const lc = window.DimagRushLearning;
+      const qs = (opts.questions || []).map(q => lc?.normalizeQuestionMeta ? lc.normalizeQuestionMeta(q, { subject: q.cat, classLevel: save.goal, chapter: opts.chapterTitle || '', source: q.source || (opts.mode === 'ai' ? 'AI Generated Practice' : 'Curated Bank') }) : q);
+      return {
+        mode: opts.mode || 'level',
+        examMode: !!opts.examMode,
+        chapterId: opts.chapterId || null,
+        chapterTitle: opts.chapterTitle || '',
+        topic: opts.topic || '',
+        trackId: opts.trackId || getActiveTrackId(),
+        stageNum: opts.stageNum || 1,
+        sub: opts.sub || 1,
+        questions: qs,
+        answers: {},
+        marked: {},
+        startedAt: Date.now(),
+        idx: 0,
+        right: 0,
+        xp: 0,
+        gems: 0,
+        answered: false,
+        hintUsed: false
+      };
+    }
+
     function startLesson(stageNum, sub, forcedTrackId = null) {
       sfx.click();
-      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
-        openHeartsModal(true);
-        return;
-      }
+      // Heart-free unlimited educational practice
       const trackId = forcedTrackId || getActiveTrackId();
       const streamForRun = ['pcm', 'pcb', 'govt'].includes(trackId) ? trackId : 'languages';
       save.lastOpened = { trackId, stream: streamForRun, stage: stageNum, sub, ts: Date.now() };
       const curve = buildCurve(stageNum, sub);
-      run = {
+      run = makeRunState({
         mode: 'level', trackId, stageNum, sub,
-        questions: curve.map((lvl, i) => makeQuestion(lvl, (sub === 10 || (stageNum >= 3 && save.goal === 'c1112')) && i === curve.length - 1, i, streamForRun)),
-        idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false
-      };
+        questions: curve.map((lvl, i) => makeQuestion(lvl, (sub === 10 || (stageNum >= 3 && save.goal === 'c1112')) && i === curve.length - 1, i, streamForRun))
+      });
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
     function startDailyChallenge() {
       sfx.click();
-      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
-        openHeartsModal(true);
-        return;
-      }
       const trackId = getActiveTrackId();
       const tp = getTrackProgress(trackId);
       const dLvls = save.goal === 'c68' ? [1, 2, 3] : (save.goal === 'c1112' || save.goal === 'jee_main' || save.goal === 'neet') ? [3, 4, 5] : save.goal === 'jee_adv' ? [3, 4, 5] : [2, 3, 4];
-      run = { mode: 'daily', trackId, stageNum: tp.stage, sub: tp.sub, questions: dLvls.map((lvl, i) => makeQuestion(lvl, i === 2 && save.goal === 'c1112', i)), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+      run = makeRunState({ mode: 'daily', trackId, stageNum: tp.stage, sub: tp.sub, questions: dLvls.map((lvl, i) => makeQuestion(lvl, i === 2 && save.goal === 'c1112', i)) });
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
     function startLangPracticeSet() {
       sfx.click();
-      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
-        openHeartsModal(true);
-        return;
-      }
       const trackId = getActiveTrackId('languages', activeLang);
       const tp = getTrackProgress(trackId);
-      run = { mode: 'practice', trackId, stageNum: tp.stage, sub: tp.sub, questions: Array.from({ length: 10 }, (_, i) => makeQuestion(2, false, i, 'languages')), idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+      run = makeRunState({ mode: 'practice', trackId, stageNum: tp.stage, sub: tp.sub, questions: Array.from({ length: 10 }, (_, i) => makeQuestion(2, false, i, 'languages')) });
       writeSave(); adDoubledThisRun = false; show('game'); renderQ();
     }
 
@@ -5110,32 +5280,86 @@
       if (tId) { clearInterval(tId); tId = null; }
       tMax = sec; tLeft = sec;
       const txt = document.getElementById('timerTxt'), bar = document.getElementById('timerBar');
+      const tt = document.getElementById('quizTimerToggleBtn');
+      if (tt) tt.textContent = save.timerOn ? (window.DimagRushI18n?.t('quiz.timerOn') || 'Timer On') : (window.DimagRushI18n?.t('quiz.timerOff') || 'No Timer');
       if (!save.timerOn) { txt.textContent = '∞'; bar.style.width = '100%'; bar.style.backgroundColor = 'var(--brand)'; return; }
       txt.textContent = fmtClock(tLeft); bar.style.width = '100%'; bar.style.backgroundColor = 'var(--brand)';
       tId = setInterval(() => {
-        if (!run || run.answered) { clearInterval(tId); tId = null; return; }
+        if (!run || (!run.examMode && run.answered)) { clearInterval(tId); tId = null; return; }
         tLeft = Math.max(0, tLeft - 0.1); save.secondsToday += 0.1;
         const pct = (tLeft / tMax) * 100; bar.style.width = `${Math.min(100, pct)}%`; txt.textContent = fmtClock(tLeft);
         bar.style.backgroundColor = tLeft <= 8 ? 'var(--danger)' : pct <= 45 ? 'var(--amber-bright)' : 'var(--brand)';
-        if (tLeft <= 0) { clearInterval(tId); tId = null; pickAns(-1, null, true); }
+        if (tLeft <= 0) {
+          clearInterval(tId); tId = null;
+          if (!run.examMode) pickAns(-1, null, true);
+          else finishRun();
+        }
       }, 100);
+    }
+
+    function renderQuizPalette() {
+      const pal = document.getElementById('quizPalette');
+      if (!pal || !run) return;
+      pal.innerHTML = run.questions.map((_, i) => {
+        let cls = 'quiz-pal-btn';
+        if (i === run.idx) cls += ' is-current';
+        if (run.marked && run.marked[i]) cls += ' is-marked';
+        else if (run.answers && typeof run.answers[i] === 'number') cls += ' is-answered';
+        return `<button type="button" class="${cls}" data-pal-idx="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
+      }).join('');
+      pal.querySelectorAll('[data-pal-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          run.idx = Number(btn.dataset.palIdx);
+          renderQ();
+        });
+      });
     }
 
     function renderQ() {
       stopSim();
-      const q = run.questions[run.idx]; run.answered = false; run.hintUsed = false;
-      document.getElementById('hudHearts').textContent = isAdminNow() ? '∞' : save.hearts;
-      document.getElementById('quizBar').style.width = `${(run.idx / run.questions.length) * 100}%`;
-      document.getElementById('hudSubCode').textContent = run.mode === 'daily' ? 'DAILY' : run.mode === 'practice' ? 'SET 10' : run.mode === 'ai' ? 'AI SET' : run.mode === 'mock' ? 'MOCK 20' : run.mode === 'retest' ? 'RE-TEST' : `${run.stageNum}.${run.sub}`;
-      const ds = DIFF_STYLE[q.lvl], dp = document.getElementById('hudDiffPill');
+      if (!run || !run.questions.length) return;
+      const q = run.questions[run.idx];
+      if (!run.answers) run.answers = {};
+      if (!run.marked) run.marked = {};
+      const priorPick = run.answers[run.idx];
+      run.answered = !run.examMode && typeof priorPick === 'number';
+      run.hintUsed = false;
+
+      document.getElementById('hudHearts').textContent = '∞';
+      document.getElementById('quizBar').style.width = `${((run.idx + 1) / run.questions.length) * 100}%`;
+      document.getElementById('hudSubCode').textContent = run.examMode ? 'EXAM' : run.mode === 'daily' ? 'DAILY' : run.mode === 'practice' ? 'SET 10' : run.mode === 'ai' ? 'AI SET' : run.mode === 'mock' ? 'MOCK 20' : run.mode === 'retest' ? 'RE-TEST' : run.mode === 'chapter' ? 'CHAPTER' : `${run.stageNum}.${run.sub}`;
+      const ds = DIFF_STYLE[q.lvl] || DIFF_STYLE[3], dp = document.getElementById('hudDiffPill');
       dp.className = `diff-pill ${ds.cls}`; dp.textContent = q.superHots ? 'HOTS · 2m' : ds.label;
       document.getElementById('hudSubjPill').textContent = sLabel(q.cat);
+
+      const srcEl = document.getElementById('hudSourcePill');
+      if (srcEl) {
+        const src = q.source || 'Curated Bank';
+        srcEl.textContent = src;
+        srcEl.classList.toggle('is-ai', /ai/i.test(src));
+      }
+      document.getElementById('examModeBanner')?.classList.toggle('hidden', !run.examMode);
+      document.getElementById('submitExamWrap')?.classList.toggle('hidden', !run.examMode);
+
+      const flagBtn = document.getElementById('markReviewBtn');
+      if (flagBtn) {
+        const isMarked = !!run.marked[run.idx];
+        flagBtn.classList.toggle('is-marked', isMarked);
+        flagBtn.textContent = isMarked ? (window.DimagRushI18n?.t('quiz.marked') || 'Marked') : (window.DimagRushI18n?.t('quiz.markReview') || 'Mark for Review');
+      }
+
+      const prevBtn = document.getElementById('quizPrevBtn');
+      const nextNavBtn = document.getElementById('quizNextNavBtn');
+      if (prevBtn) prevBtn.disabled = run.idx <= 0;
+      if (nextNavBtn) nextNavBtn.textContent = run.idx >= run.questions.length - 1 ? (run.examMode ? 'Review' : 'Finish') : (window.DimagRushI18n?.t('quiz.next') || 'Next');
+
       const qOf = window.DimagRushI18n?.t('quiz.questionOf', { current: run.idx + 1, total: run.questions.length });
       document.getElementById('qMeta').textContent = qOf || `Question ${run.idx + 1} of ${run.questions.length}`;
       document.getElementById('qTitle').textContent = q.prompt;
       document.getElementById('hintBox').classList.add('hidden');
-      document.getElementById('hintTxt').textContent = q.hint;
-      document.getElementById('hintBtn').disabled = false;
+      document.getElementById('hintTxt').textContent = q.hint || q.concept || '';
+      document.getElementById('hintBtn').disabled = run.examMode;
       const _useHi = isHiMode() && q.cat !== 'languages';
       document.getElementById('hintBtn').textContent = window.DimagRushI18n?.t('ai.hint', null, _useHi ? 'संकेत' : 'Hint') || (_useHi ? 'संकेत' : 'Hint');
       const _nq = document.querySelector('#nextQBtn span'); if (_nq) _nq.textContent = window.DimagRushI18n?.t('common.continue', null, _useHi ? 'आगे बढ़ें' : 'Continue') || (_useHi ? 'आगे बढ़ें' : 'Continue');
@@ -5155,9 +5379,9 @@
         curSim = q.sim; simProg = 0; simDone = false; requestAnimationFrame(() => sizePhys());
       } else {
         curSim = null; physCanvas.classList.add('hidden'); hv.classList.remove('hidden');
-        if (q.vis === 'eq') hv.innerHTML = `<div class="eq-display math-ltr tabular">${escHtml(q.eq)}</div><div class="eq-sub">${escHtml(q.sub || '')}</div>`;
+        if (q.vis === 'eq') hv.innerHTML = `<div class="eq-display math-ltr tabular">${escHtml(q.eq || '')}</div><div class="eq-sub">${escHtml(q.sub || '')}</div>`;
         else {
-          const tiles = q.seq.map(n => `<div class="seq-box tabular">${escHtml(n)}</div>`).join('<span class="seq-arrow">→</span>');
+          const tiles = (q.seq || []).map(n => `<div class="seq-box tabular">${escHtml(n)}</div>`).join('<span class="seq-arrow">→</span>');
           hv.innerHTML = `<div class="seq-row math-ltr">${tiles}<span class="seq-arrow">→</span><div class="seq-box mystery">?</div></div>`;
         }
       }
@@ -5165,23 +5389,58 @@
       const cg = document.getElementById('choicesGrid'); cg.innerHTML = '';
       q.options.forEach((opt, i) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn';
-        b.innerHTML = `<span class="choice-key">${i + 1}</span><span class="tabular">${escHtml(opt)}</span>`;
+        if (run.examMode && priorPick === i) b.classList.add('is-correct');
+        if (!run.examMode && typeof priorPick === 'number') {
+          b.disabled = true;
+          if (i === q.answerIdx) b.classList.add('is-correct');
+          else if (i === priorPick) b.classList.add('is-wrong');
+          else b.classList.add('is-dim');
+        }
+        b.innerHTML = `<span class="choice-key">${i + 1}</span><span class="tabular math-ltr">${escHtml(opt)}</span>`;
         b.addEventListener('click', () => pickAns(i, b, false));
         cg.appendChild(b);
       });
 
+      renderQuizPalette();
       if (q.speakText) setTimeout(() => speakText(q.speakText, q.langKey, 0.95), 250);
-      startTimer(q.timeLimit);
+      if (!run.examMode && !run.answered) startTimer(q.timeLimit || 45);
+      else if (run.examMode && !tId && save.timerOn) startTimer(Math.max(120, run.questions.length * 45));
     }
 
     function pickAns(idx, btn, timedOut) {
-      if (!run || run.answered) return;
-      run.answered = true; if (tId) { clearInterval(tId); tId = null; }
-      const q = run.questions[run.idx], ok = !timedOut && idx === q.answerIdx;
+      if (!run) return;
+      if (!run.answers) run.answers = {};
+      const q = run.questions[run.idx];
+
+      // Exam Simulation Mode: record answer without revealing correctness until submit!
+      if (run.examMode) {
+        sfx.click();
+        run.answers[run.idx] = idx;
+        Array.from(document.getElementById('choicesGrid').querySelectorAll('button')).forEach((b, i) => {
+          b.classList.toggle('is-correct', i === idx);
+        });
+        renderQuizPalette();
+        return;
+      }
+
+      if (run.answered) return;
+      run.answered = true;
+      run.answers[run.idx] = timedOut ? -1 : idx;
+      if (tId) { clearInterval(tId); tId = null; }
+      const ok = !timedOut && idx === q.answerIdx;
 
       if (!save.subjStats[q.cat]) save.subjStats[q.cat] = { r: 0, t: 0 };
       save.subjStats[q.cat].t += 1;
       if (ok) save.subjStats[q.cat].r += 1;
+      if (run.mode === 'retest' && ok) {
+        save.mistakesRevisedToday = (Number(save.mistakesRevisedToday) || 0) + 1;
+      }
+      if (run.chapterId) {
+        if (!save.chapterStats) save.chapterStats = {};
+        if (!save.chapterStats[run.chapterId]) save.chapterStats[run.chapterId] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0 };
+        save.chapterStats[run.chapterId].attempted += 1;
+        if (ok) save.chapterStats[run.chapterId].correct += 1;
+      }
 
       Array.from(document.getElementById('choicesGrid').querySelectorAll('button')).forEach((b, i) => {
         b.disabled = true;
@@ -5196,18 +5455,15 @@
         sfx.right(); run.right += 1;
         const mult = Date.now() < save.doubleXpUntil ? 2 : 1;
         const xp = ((q.lvl * 10) + (run.hintUsed ? 0 : 5)) * mult;
-        const gm = q.lvl >= 5 ? 8 : q.lvl >= 3 ? 5 : 3;
-        run.xp += xp; run.gems += gm; awardXP(xp);
-        addDiamonds(gm, `Right Answer (${SUBJ_LABEL[q.cat]})`);
-        rt.className = 'result-title is-ok'; rt.textContent = (isHiMode() && q.cat !== 'languages') ? `सही उत्तर · +${xp} XP · +${gm} जेम्स` : `${window.DimagRushI18n?.t('quiz.correct', null, 'Correct') || 'Correct'} · +${xp} XP · +${gm} ${window.DimagRushI18n?.t('quiz.gems', null, 'Gems') || 'Gems'}`;
+        run.xp += xp; awardXP(xp);
+        rt.className = 'result-title is-ok';
+        rt.textContent = (isHiMode() && q.cat !== 'languages') ? `सही उत्तर · +${xp} XP` : `${window.DimagRushI18n?.t('quiz.correct', null, 'Correct') || 'Correct'} · +${xp} XP`;
         if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 16); }
       } else {
         sfx.wrong();
-        if (!isAdminNow()) save.hearts = Math.max(0, save.hearts - 1);
-        document.getElementById('hudHearts').textContent = isAdminNow() ? '∞' : save.hearts;
+        // No heart penalty in educational practice! Unlimited mistake-friendly learning.
         rt.className = 'result-title is-bad';
         rt.textContent = (isHiMode() && q.cat !== 'languages') ? (timedOut ? `समय समाप्त — ${q.options[q.answerIdx]}` : `सही उत्तर: ${q.options[q.answerIdx]}`) : (timedOut ? `${window.DimagRushI18n?.t('quiz.timesUp', null, 'Time’s up') || 'Time’s up'} — ${q.options[q.answerIdx]}` : `${window.DimagRushI18n?.t('quiz.answer', null, 'Answer') || 'Answer'}: ${q.options[q.answerIdx]}`);
-        // Store optional question metadata (backward-compatible) so Mistake Re-Test can replay missed items
         save.mistakes.unshift({
           cat: sLabel(q.cat),
           catKey: q.cat,
@@ -5223,18 +5479,61 @@
           answerIdx: Number.isInteger(q.answerIdx) ? q.answerIdx : undefined,
           date: todayISO()
         });
-        if (save.mistakes.length > 25) save.mistakes.pop();
+        if (save.mistakes.length > 50) save.mistakes.pop();
       }
-      re.textContent = q.explain; rc.classList.remove('hidden');
-      document.getElementById('quizBar').style.width = `${((run.idx + 1) / run.questions.length) * 100}%`;
+      const extraMeta = [
+        q.concept && q.concept !== q.hint ? `Concept: ${q.concept}` : '',
+        q.formula && q.formula !== q.eq ? `Formula: ${q.formula}` : ''
+      ].filter(Boolean).join(' · ');
+      re.textContent = [q.explain || '', extraMeta].filter(Boolean).join(' — ');
+      rc.classList.remove('hidden');
+      renderQuizPalette();
       if (q.vis === 'canvas') animSim();
       renderHdr(); writeSave();
     }
 
     function finishRun() {
       sfx.win();
-      const total = run.questions.length, pct = Math.round((run.right / total) * 100);
-      const stars = pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0;
+      if (tId) { clearInterval(tId); tId = null; }
+      const total = run.questions.length;
+      const elapsedSec = Math.max(1, Math.round((Date.now() - (run.startedAt || Date.now())) / 1000));
+      let rightCount = 0, wrongCount = 0, skipCount = 0;
+      const subjPerf = {};
+      const weakConcepts = [];
+
+      run.questions.forEach((q, i) => {
+        const picked = run.answers ? run.answers[i] : undefined;
+        if (!subjPerf[q.cat]) subjPerf[q.cat] = { r: 0, t: 0 };
+        subjPerf[q.cat].t += 1;
+
+        if (typeof picked !== 'number' || picked < 0) {
+          skipCount += 1;
+        } else if (picked === q.answerIdx) {
+          rightCount += 1;
+          subjPerf[q.cat].r += 1;
+        } else {
+          wrongCount += 1;
+          weakConcepts.push(q.concept || q.topic || sLabel(q.cat));
+        }
+
+        if (run.examMode && typeof picked === 'number' && picked >= 0) {
+          if (!save.subjStats[q.cat]) save.subjStats[q.cat] = { r: 0, t: 0 };
+          save.subjStats[q.cat].t += 1;
+          if (picked === q.answerIdx) save.subjStats[q.cat].r += 1;
+          else {
+            save.mistakes.unshift({
+              cat: sLabel(q.cat), catKey: q.cat, prompt: q.prompt, answer: q.options[q.answerIdx],
+              explain: q.explain, vis: q.vis, eq: q.eq, sub: q.sub,
+              options: q.options.slice(), answerIdx: q.answerIdx, hint: q.hint || '', date: todayISO()
+            });
+          }
+        }
+      });
+      if (save.mistakes.length > 50) save.mistakes.length = 50;
+      run.right = rightCount;
+
+      const pct = total > 0 ? Math.round((rightCount / total) * 100) : 0;
+      const stars = pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 50 ? 1 : 0;
       const key = `${run.stageNum}.${run.sub}`;
       const trackId = run.trackId || getActiveTrackId();
       const tp = getTrackProgress(trackId);
@@ -5248,17 +5547,28 @@
         save.bestStreak = Math.max(save.bestStreak, save.dailyStreak);
         save.lastPlayDate = t; if (!save.playedDays.includes(t)) save.playedDays.push(t);
       }
-      let bonus = 10, xpBonus = 10;
-      if (run.mode === 'daily') { bonus = save.dailyDoneDate !== t ? 25 : 5; xpBonus = save.dailyDoneDate !== t ? 30 : 10; save.dailyDoneDate = t; }
-      else if (run.mode === 'practice') { bonus = stars >= 2 ? 25 : 10; xpBonus = stars >= 2 ? 25 : 10; }
-      else if (run.mode === 'ai') { bonus = stars >= 2 ? 20 : 10; xpBonus = stars >= 2 ? 25 : 10; }
-      else if (run.mode === 'mock') { bonus = stars >= 2 ? 50 : 20; xpBonus = stars >= 2 ? 60 : 25; }
-      else if (run.mode === 'retest') { bonus = stars >= 2 ? 20 : 10; xpBonus = stars >= 2 ? 25 : 10; }
+      if (run.chapterId) {
+        if (!save.chapterStats) save.chapterStats = {};
+        if (!save.chapterStats[run.chapterId]) save.chapterStats[run.chapterId] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0 };
+        save.chapterStats[run.chapterId].testsDone += 1;
+        if (run.examMode) {
+          save.chapterStats[run.chapterId].attempted += (rightCount + wrongCount);
+          save.chapterStats[run.chapterId].correct += rightCount;
+        }
+      }
+
+      const alreadyCleared = !!(tp.completed && tp.completed[key]);
+      let bonus = 10, xpBonus = 15;
+      if (run.mode === 'daily') { bonus = save.dailyDoneDate !== t ? 25 : 0; xpBonus = save.dailyDoneDate !== t ? 30 : 10; save.dailyDoneDate = t; }
+      else if (run.mode === 'practice') { bonus = stars >= 2 ? 20 : 5; xpBonus = stars >= 2 ? 25 : 10; }
+      else if (run.mode === 'ai' || run.mode === 'chapter') { bonus = stars >= 2 ? 20 : 5; xpBonus = stars >= 2 ? 30 : 15; }
+      else if (run.mode === 'mock') { bonus = stars >= 2 ? 40 : 10; xpBonus = stars >= 2 ? 60 : 25; }
+      else if (run.mode === 'retest') { bonus = stars >= 2 ? 20 : 5; xpBonus = stars >= 2 ? 25 : 10; }
       else {
-        bonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
-        xpBonus = stars >= 1 ? (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 15) : 5;
+        bonus = stars >= 1 ? (alreadyCleared ? 5 : (run.sub === 10 ? 35 : run.sub === 5 ? 20 : 10)) : 0;
+        xpBonus = stars >= 1 ? (alreadyCleared ? 10 : (run.sub === 10 ? 40 : run.sub === 5 ? 25 : 20)) : 5;
         tp.scores[key] = Math.max(Number(tp.scores[key]) || 0, pct);
-        tp.history.unshift({ key, mode: run.mode, score: `${run.right}/${total}`, pct, stars, date: t });
+        tp.history.unshift({ key, mode: run.mode, score: `${rightCount}/${total}`, pct, stars, date: t });
         if (tp.history.length > 40) tp.history.pop();
         if (stars >= 1) {
           tp.completed[key] = Math.max(tp.completed[key] || 0, stars);
@@ -5269,23 +5579,48 @@
         }
       }
       run.gems += bonus;
-      run.xp += xpBonus;
-      awardXP(xpBonus);
-      addDiamonds(bonus, run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? 'Language Set' : run.mode === 'ai' ? `AI Set: ${run.topic || 'Custom'}` : run.mode === 'mock' ? '20-Q Mock Test' : run.mode === 'retest' ? 'Mistake Re-Test' : `Level ${key} Completed (${trackId.toUpperCase()})`);
+      run.xp += xpBonus + (run.examMode ? rightCount * 10 : 0);
+      awardXP(xpBonus + (run.examMode ? rightCount * 10 : 0));
+      if (bonus > 0) addDiamonds(bonus, `Cosmetic Reward: ${run.mode === 'chapter' ? run.chapterTitle : run.mode}`);
       writeSave(true); show('summary');
 
       document.getElementById('sumEmoji').innerHTML = svgIcon(stars === 3 ? 'i-trophy' : stars >= 1 ? 'i-sparkles' : 'i-target', 'icon icon-xl');
-      document.getElementById('sumHeading').textContent = run.mode === 'daily' ? 'Daily Challenge Done' : run.mode === 'practice' ? '10-Word Set Complete' : run.mode === 'ai' ? 'Custom Set Complete' : run.mode === 'mock' ? 'Mock Test Complete' : run.mode === 'retest' ? 'Mistake Re-Test Done' : (stars >= 1 ? `Level ${key} Cleared` : 'Good Practice');
-      document.getElementById('sumSub').textContent = `${trackId.toUpperCase()} · Stage ${tp.stage}.${tp.sub} · ${save.dailyStreak}-day streak`;
+      document.getElementById('sumHeading').textContent = run.examMode ? 'Exam Simulation Results' : run.mode === 'daily' ? 'Daily Challenge Done' : run.mode === 'practice' ? '10-Word Set Complete' : run.mode === 'ai' ? 'Verified Quiz Complete' : run.mode === 'chapter' ? (run.chapterTitle || 'Chapter Complete') : run.mode === 'mock' ? 'Mock Test Complete' : run.mode === 'retest' ? 'Mistake Re-Test Done' : (stars >= 1 ? `Level ${key} Cleared` : 'Good Practice');
+      document.getElementById('sumSub').textContent = `${trackId.toUpperCase()} · ${pct}% accuracy · ${fmtMMSS(elapsedSec)} taken`;
       document.getElementById('sumStars').innerHTML = Array.from({ length: 3 }, (_, i) => svgIcon('i-star', `icon ${i < stars ? 'star-on' : 'star-off'}`)).join('');
-      document.getElementById('sumScore').textContent = `${run.right}/${total}`;
+      document.getElementById('sumScore').textContent = `${rightCount}/${total}`;
+      const accEl = document.getElementById('sumAccuracy'); if (accEl) accEl.textContent = `${pct}%`;
       document.getElementById('sumGems').textContent = `+${run.gems}`;
       document.getElementById('sumXp').textContent = `+${run.xp}`;
+      document.getElementById('sumRightCount').textContent = String(rightCount);
+      document.getElementById('sumWrongCount').textContent = String(wrongCount);
+      document.getElementById('sumSkipCount').textContent = String(skipCount);
+      document.getElementById('sumTimeTaken').textContent = fmtMMSS(elapsedSec);
+
+      const spWrap = document.getElementById('sumSubjectPerfWrap');
+      const spList = document.getElementById('sumSubjectPerfList');
+      if (spWrap && spList) {
+        const spEntries = Object.entries(subjPerf);
+        spWrap.classList.toggle('hidden', !spEntries.length);
+        spList.innerHTML = spEntries.map(([k, v]) => {
+          const sp = Math.round((v.r / v.t) * 100);
+          return `<div class="acc-row"><div class="acc-row-top"><span>${escHtml(sLabel(k))} (${v.r}/${v.t})</span><span class="mono tabular">${sp}%</span></div><div class="acc-bar-track"><div class="acc-bar-fill ${sp < 60 ? 'is-weak' : sp < 80 ? 'is-mid' : ''}" style="width:${sp}%"></div></div></div>`;
+        }).join('');
+      }
+
+      const wcWrap = document.getElementById('sumWeakConceptsWrap');
+      const wcList = document.getElementById('sumWeakConceptsList');
+      if (wcWrap && wcList) {
+        const uniqueWeak = Array.from(new Set(weakConcepts)).slice(0, 4);
+        wcWrap.classList.toggle('hidden', !uniqueWeak.length);
+        wcList.innerHTML = uniqueWeak.map(c => `<div class="dash-list-item"><div class="dash-list-item-text"><div class="dash-list-item-title">${escHtml(c)}</div><div class="dash-list-item-sub">Recommended for Mistake Notebook review</div></div></div>`).join('');
+      }
+
       document.getElementById('adDoubleAmt').textContent = run.gems;
-      document.getElementById('adDoubleGemBtn').classList.remove('hidden');
+      document.getElementById('adDoubleGemBtn').classList.toggle('hidden', run.gems <= 0);
 
       const trackLabel = LANG_NAMES[trackId] || (trackId === 'govt' ? 'Govt Exams' : trackId.toUpperCase() + ' + IQ');
-      lastShareMsg = `DimagRush Score\n${run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'practice' ? '10-Word Set' : run.mode === 'ai' ? ('AI: ' + (run.topic || 'Custom')) : 'Level ' + key} | ${run.right}/${total} (${pct}%)\n${trackLabel} | Streak: ${save.dailyStreak} days`;
+      lastShareMsg = `DimagRush Score\n${run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'chapter' ? run.chapterTitle : 'Level ' + key} | ${rightCount}/${total} (${pct}%)\n${trackLabel} | Streak: ${save.dailyStreak} days`;
       document.getElementById('sharePreviewTxt').textContent = lastShareMsg.replace(/\n/g, ' · ');
       burst(window.innerWidth / 2, window.innerHeight * 0.3, 30);
     }
@@ -6197,10 +6532,6 @@
       if (!run || !run.answered) return;
       sfx.click();
       if (run.idx >= run.questions.length - 1) { finishRun(); return; }
-      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
-        openHeartsModal(true, () => finishRun());
-        return;
-      }
       run.idx += 1;
       renderQ();
     });
@@ -6249,53 +6580,88 @@
     });
 
     let selectedAiDiff = 3;
+    let selectedAiCount = 5;
+    let selectedAiFormat = 'mcq';
+    let selectedAiExamMode = false;
     document.querySelectorAll('[data-aitopic]').forEach(b => b.addEventListener('click', () => { sfx.click(); document.getElementById('aiTopicInput').value = b.dataset.aitopic; }));
     document.querySelectorAll('[data-aidiff]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiDiff = Number(b.dataset.aidiff); document.querySelectorAll('[data-aidiff]').forEach(x => x.classList.toggle('active', x === b)); }));
+    document.querySelectorAll('[data-aicount]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiCount = Math.max(3, Math.min(10, Number(b.dataset.aicount) || 5)); document.querySelectorAll('[data-aicount]').forEach(x => x.classList.toggle('active', x === b)); }));
+    document.querySelectorAll('[data-aiformat]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiFormat = b.dataset.aiformat || 'mcq'; document.querySelectorAll('[data-aiformat]').forEach(x => x.classList.toggle('active', x === b)); }));
+    document.querySelectorAll('[data-aiexam]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiExamMode = b.dataset.aiexam === 'exam'; document.querySelectorAll('[data-aiexam]').forEach(x => x.classList.toggle('active', x === b)); }));
+
     document.getElementById('generateAiQuizBtn').addEventListener('click', async () => {
       sfx.click();
-      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
-        openHeartsModal(true);
-        return;
-      }
-      if (!authUser) {
-        if (typeof window.__dimagRushConsumeGuestTry === 'function' && !window.__dimagRushConsumeGuestTry('ai_quiz')) {
-          return;
-        }
-      } else {
-        // Adaptive Question Engine runs locally with zero LLM call — do NOT deduct a live AI credit.
-        awardXP(5);
-      }
-      writeSave();
       const topic = (document.getElementById('aiTopicInput').value || '').trim() || (activeStream === 'pcb' ? 'Biology & NEET' : activeStream === 'languages' ? LANG_NAMES[activeLang] : 'PCM Speed & Logic');
       const tLow = topic.toLowerCase();
       let fs = activeStream, ff = activeFocus;
       if (/bio|cell|dna|genetic|plant|human|enzyme|neet/.test(tLow)) { fs = 'pcb'; ff = 'biology'; }
-      else if (/math|percent|algebra|ratio|train|speed|ap/.test(tLow)) { fs = 'pcm'; ff = 'maths'; }
+      else if (/math|percent|algebra|ratio|train|speed|ap|calc/.test(tLow)) { fs = 'pcm'; ff = 'maths'; }
       else if (/phys|motion|force|circuit|ohm|optic|light/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'physics'; }
       else if (/chem|organic|acid|mole|gas|ph|bond/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'chemistry'; }
       else if (/iq|logic|puzzle|series|blood|clock/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'iq'; }
       else if (/german|hindi|english|french|spanish|japanese|korean|hangul|lang/.test(tLow)) { fs = 'languages'; }
       document.getElementById('aiGenStatus').classList.remove('hidden');
+
+      const launchSet = (qs, sourceLabel) => {
+        const validated = window.DimagRushLearning?.validateQuizSet
+          ? window.DimagRushLearning.validateQuizSet(qs.map(q => ({ ...q, source: sourceLabel, examCategory: selectedAiExamMode ? 'Exam Simulation' : selectedAiFormat.toUpperCase() })))
+          : { valid: qs, rejected: 0 };
+        document.getElementById('aiGenStatus').classList.add('hidden');
+        if (!validated.valid.length) {
+          if (window.DimagRushToast) window.DimagRushToast('Could not validate generated questions. Try another topic.', 'warn');
+          return;
+        }
+        const tp = getTrackProgress(getActiveTrackId(fs, activeLang));
+        run = makeRunState({
+          mode: 'ai',
+          examMode: selectedAiExamMode,
+          topic,
+          trackId: getActiveTrackId(fs, activeLang),
+          stageNum: tp.stage,
+          sub: tp.sub,
+          questions: validated.valid
+        });
+        adDoubledThisRun = false; show('game'); renderQ();
+      };
+
+      // Use live Gemini validated quiz generator when enabled & signed in; otherwise use Adaptive Question Engine locally (0 credits)
+      if (authUser && GEMINI_CONFIG.liveEnabled) {
+        try {
+          const ok = await requireAiCredit();
+          if (ok) {
+            const resp = await fetchWithTimeout(GEMINI_CONFIG.endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-DimagRush-User': authUser.uid },
+              body: JSON.stringify({
+                mode: 'quiz_gen',
+                classLevel: gLabel(save.goal),
+                subject: ff,
+                topic,
+                difficulty: selectedAiDiff <= 2 ? 'easy' : selectedAiDiff >= 4 ? 'hard' : 'medium',
+                count: selectedAiCount,
+                format: selectedAiFormat,
+                lang: save.medium === 'hi' ? 'hinglish' : 'english'
+              })
+            }, 22000);
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && Array.isArray(data.questions) && data.questions.length) {
+              launchSet(data.questions.map(q => ({ ...q, cat: ff, lvl: selectedAiDiff, vis: 'eq', eq: q.formula || topic, sub: `${sLabel(ff)} · AI Practice` })), 'AI Generated Practice');
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
       const ps = activeStream, pf = activeFocus;
       setTimeout(() => {
         activeStream = fs; activeFocus = ff;
-        const qs = Array.from({ length: 5 }, (_, i) => makeQuestion(selectedAiDiff, selectedAiDiff >= 5 && i === 4, i));
+        const qs = Array.from({ length: selectedAiCount }, (_, i) => makeQuestion(selectedAiDiff, selectedAiDiff >= 5 && i === selectedAiCount - 1, i));
         activeStream = ps; activeFocus = pf;
-        document.getElementById('aiGenStatus').classList.add('hidden');
-        const tp = getTrackProgress(getActiveTrackId(fs, activeLang));
-        run = { mode: 'ai', topic, trackId: getActiveTrackId(fs, activeLang), stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
-        adDoubledThisRun = false; show('game'); renderQ();
-      }, 360);
+        launchSet(qs, 'Adaptive Engine');
+      }, 220);
     });
     document.getElementById('coachPracticeWeakBtn').addEventListener('click', () => {
       sfx.click();
-      if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
-        openHeartsModal(true);
-        return;
-      }
-      if (!authUser && typeof window.__dimagRushConsumeGuestTry === 'function' && !window.__dimagRushConsumeGuestTry('diagnostic')) {
-        return;
-      }
       const ps = activeStream, pf = activeFocus;
       if (coachWeakCat === 'biology') { activeStream = 'pcb'; activeFocus = 'biology'; }
       else if (coachWeakCat === 'languages') { activeStream = 'languages'; }
@@ -6304,7 +6670,7 @@
       const qs = Array.from({ length: 5 }, (_, i) => makeQuestion(3, false, i));
       activeStream = ps; activeFocus = pf;
       const tp = getTrackProgress(targetTid);
-      run = { mode: 'ai', topic: SUBJ_LABEL[coachWeakCat] || 'Weak Area', trackId: targetTid, stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+      run = makeRunState({ mode: 'ai', topic: SUBJ_LABEL[coachWeakCat] || 'Weak Area', trackId: targetTid, stageNum: tp.stage, sub: tp.sub, questions: qs });
       adDoubledThisRun = false; show('game'); renderQ();
     });
 
@@ -7022,8 +7388,12 @@
       openProUpgradeModal('halfyearly');
     };
 
-    // Photo Doubt Solver — Client-side resize (max 1024px, JPEG 0.7) + Live Gemini Vision
+    // Photo Doubt Solver — Client-side crop/rotate + resize (max 1024px, JPEG 0.7) + Live Gemini Vision
     let doubtPayload = null; // { dataUrl, base64, mimeType, width, height, bytes }
+    let doubtOrigImg = null;
+    let doubtCropPreset = 'full';
+    let doubtRotation = 0;
+    let doubtImageType = 'printed';
     let doubtLang = 'hinglish';
     let lastDoubtText = '';
 
@@ -7096,26 +7466,9 @@
             const nw = img.naturalWidth || img.width;
             const nh = img.naturalHeight || img.height;
             const maxSide = 1024;
-            const scale = Math.min(1, maxSide / Math.max(nw, nh));
-            const tw = Math.max(1, Math.round(nw * scale));
-            const th = Math.max(1, Math.round(nh * scale));
-            const canvas = document.createElement('canvas');
-            canvas.width = tw;
-            canvas.height = th;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, tw, th);
-            ctx.drawImage(img, 0, 0, tw, th);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-            const base64 = dataUrl.replace(/^data:image\/jpeg;base64,/, '');
-            resolve({
-              dataUrl,
-              base64,
-              mimeType: 'image/jpeg',
-              width: tw,
-              height: th,
-              bytes: Math.round((base64.length * 3) / 4)
-            });
+            const basePayload = renderDoubtImage(img, doubtCropPreset, doubtRotation);
+            doubtOrigImg = img;
+            resolve(basePayload);
           } catch (e) {
             reject(new Error('Could not process this photo. Please try another image.'));
           }
@@ -7128,8 +7481,72 @@
       });
     }
 
+    function renderDoubtImage(img, cropPreset = 'full', rotationDeg = 0) {
+      const nw = img.naturalWidth || img.width;
+      const nh = img.naturalHeight || img.height;
+      // Rotate into intermediate canvas first
+      const rad = ((rotationDeg % 360) + 360) % 360 * Math.PI / 180;
+      const swap = (rotationDeg % 180) !== 0;
+      const rw = swap ? nh : nw;
+      const rh = swap ? nw : nh;
+      const rotCanvas = document.createElement('canvas');
+      rotCanvas.width = rw;
+      rotCanvas.height = rh;
+      const rCtx = rotCanvas.getContext('2d');
+      rCtx.fillStyle = '#ffffff';
+      rCtx.fillRect(0, 0, rw, rh);
+      rCtx.translate(rw / 2, rh / 2);
+      rCtx.rotate(rad);
+      rCtx.drawImage(img, -nw / 2, -nh / 2, nw, nh);
+
+      // Apply crop band preset (Full / Top / Middle / Bottom)
+      let sy = 0, sh = rh;
+      if (cropPreset === 'top') { sy = 0; sh = Math.max(1, Math.round(rh * 0.45)); }
+      else if (cropPreset === 'mid') { sy = Math.round(rh * 0.27); sh = Math.max(1, Math.round(rh * 0.46)); }
+      else if (cropPreset === 'bottom') { sy = Math.round(rh * 0.55); sh = Math.max(1, rh - sy); }
+
+      const maxSide = 1024;
+      const scale = Math.min(1, maxSide / Math.max(rw, sh));
+      const tw = Math.max(1, Math.round(rw * scale));
+      const th = Math.max(1, Math.round(sh * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = tw;
+      canvas.height = th;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(rotCanvas, 0, sy, rw, sh, 0, 0, tw, th);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      const base64 = dataUrl.replace(/^data:image\/jpeg;base64,/, '');
+      return {
+        dataUrl,
+        base64,
+        mimeType: 'image/jpeg',
+        width: tw,
+        height: th,
+        bytes: Math.round((base64.length * 3) / 4)
+      };
+    }
+
+    function applyDoubtTransform() {
+      if (!doubtOrigImg) return;
+      try {
+        const updated = renderDoubtImage(doubtOrigImg, doubtCropPreset, doubtRotation);
+        doubtPayload = updated;
+        const imgEl = document.getElementById('doubtPreviewImg');
+        if (imgEl) imgEl.src = updated.dataUrl;
+        const kb = Math.max(1, Math.round(updated.bytes / 1024));
+        const badge = document.getElementById('doubtMetaBadge');
+        if (badge) badge.textContent = `${updated.width}×${updated.height} · ${kb} KB JPEG`;
+      } catch (_) {}
+    }
+
     function clearDoubtSelection() {
       doubtPayload = null;
+      doubtOrigImg = null;
+      doubtCropPreset = 'full';
+      doubtRotation = 0;
+      document.querySelectorAll('[data-doubt-crop]').forEach(b => b.classList.toggle('active', b.dataset.doubtCrop === 'full'));
       const prevWrap = document.getElementById('doubtPreviewWrap');
       const pickWrap = document.getElementById('doubtPickerWrap');
       const solveBtn = document.getElementById('solveDoubtBtn');
@@ -7140,13 +7557,18 @@
       if (solveBtn) solveBtn.disabled = true;
       if (cam) cam.value = '';
       if (gal) gal.value = '';
+      document.getElementById('doubtLowConfWarn')?.classList.add('hidden');
       setDoubtError('');
     }
 
     async function handleDoubtFilePick(file) {
       if (!file) return;
       setDoubtError('');
+      doubtCropPreset = 'full';
+      doubtRotation = 0;
+      document.querySelectorAll('[data-doubt-crop]').forEach(b => b.classList.toggle('active', b.dataset.doubtCrop === 'full'));
       document.getElementById('doubtSolutionWrap')?.classList.add('hidden');
+      document.getElementById('doubtLowConfWarn')?.classList.add('hidden');
       const solveBtn = document.getElementById('solveDoubtBtn');
       try {
         const compressed = await compressDoubtPhoto(file);
@@ -7169,6 +7591,7 @@
       doubtLang = (save.aiLang === 'english') ? 'english' : 'hinglish';
       document.getElementById('doubtLangHinglish')?.classList.toggle('active', doubtLang === 'hinglish');
       document.getElementById('doubtLangEnglish')?.classList.toggle('active', doubtLang === 'english');
+      document.querySelectorAll('[data-doubt-type]').forEach(b => b.classList.toggle('active', b.dataset.doubtType === doubtImageType));
       syncDoubtQuotaChip();
       setDoubtError('');
       document.getElementById('doubtLoadingBox')?.classList.add('hidden');
@@ -7187,6 +7610,26 @@
     document.getElementById('doubtCameraInput')?.addEventListener('change', (e) => handleDoubtFilePick(e.target.files?.[0]));
     document.getElementById('doubtGalleryInput')?.addEventListener('change', (e) => handleDoubtFilePick(e.target.files?.[0]));
     document.getElementById('doubtClearImgBtn')?.addEventListener('click', () => { sfx.click(); clearDoubtSelection(); });
+    document.querySelectorAll('[data-doubt-crop]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        doubtCropPreset = btn.dataset.doubtCrop || 'full';
+        document.querySelectorAll('[data-doubt-crop]').forEach(b => b.classList.toggle('active', b === btn));
+        applyDoubtTransform();
+      });
+    });
+    document.getElementById('doubtRotateBtn')?.addEventListener('click', () => {
+      sfx.click();
+      doubtRotation = (doubtRotation + 90) % 360;
+      applyDoubtTransform();
+    });
+    document.querySelectorAll('[data-doubt-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        doubtImageType = btn.dataset.doubtType || 'printed';
+        document.querySelectorAll('[data-doubt-type]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
     document.getElementById('doubtLangHinglish')?.addEventListener('click', () => {
       doubtLang = 'hinglish';
       document.getElementById('doubtLangHinglish').classList.add('active');
@@ -7205,8 +7648,7 @@
       } catch (_) {}
     });
 
-    document.getElementById('solveDoubtBtn')?.addEventListener('click', async () => {
-      sfx.click();
+    async function runDoubtSolve(customPrompt = '', isFollowUp = false) {
       setDoubtError('');
       if (!doubtPayload || !doubtPayload.base64) {
         setDoubtError('Please take or upload a question photo first.');
@@ -7220,27 +7662,35 @@
       }
 
       const btn = document.getElementById('solveDoubtBtn');
+      const fuBtn = document.getElementById('doubtFollowUpBtn');
       const loader = document.getElementById('doubtLoadingBox');
       const solWrap = document.getElementById('doubtSolutionWrap');
       const solBody = document.getElementById('doubtSolutionBody');
       const modelChip = document.getElementById('doubtModelChip');
-      const userPrompt = (document.getElementById('doubtPromptInput')?.value || '').trim();
+      const warnBanner = document.getElementById('doubtLowConfWarn');
+      const userPrompt = isFollowUp ? String(customPrompt || '').trim() : (document.getElementById('doubtPromptInput')?.value || '').trim();
 
       if (btn) btn.disabled = true;
+      if (fuBtn) fuBtn.disabled = true;
       if (loader) loader.classList.remove('hidden');
-      if (solWrap) solWrap.classList.add('hidden');
+      if (!isFollowUp && solWrap) solWrap.classList.add('hidden');
+      if (!isFollowUp && warnBanner) warnBanner.classList.add('hidden');
 
       try {
+        const headers = {
+          'Content-Type': 'application/json',
+          'X-DimagRush-Session': getAiSessionId()
+        };
+        if (authUser?.uid) headers['X-DimagRush-User'] = authUser.uid;
         const res = await fetchWithTimeout(GEMINI_CONFIG.endpoint, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-DimagRush-Session': getAiSessionId()
-          },
+          headers,
           body: JSON.stringify({
             mode: 'photo_doubt',
             prompt: userPrompt,
             lang: doubtLang,
+            imageType: doubtImageType,
+            followUp: isFollowUp ? userPrompt : '',
             inlineData: {
               mimeType: doubtPayload.mimeType,
               data: doubtPayload.base64
@@ -7267,10 +7717,24 @@
         syncDoubtQuotaChip();
 
         lastDoubtText = data.text;
+        if (warnBanner) warnBanner.classList.toggle('hidden', !data.lowConfidence);
         if (modelChip && data.model) modelChip.textContent = data.model;
         if (solBody) {
-          solBody.innerHTML = `<div class="math-ltr">${fmtAiText(data.text)}</div>`;
-          renderMathSafe(solBody);
+          if (isFollowUp) {
+            const fuEl = document.createElement('div');
+            fuEl.className = 'ai-tutor-output math-ltr';
+            fuEl.style.marginTop = '10px';
+            fuEl.innerHTML = `<div class="dash-meta" style="font-weight:700;margin-bottom:4px;">Follow-up: ${escHtml(userPrompt)}</div>${fmtAiText(data.text)}`;
+            solBody.appendChild(fuEl);
+            renderMathSafe(fuEl);
+          } else {
+            solBody.innerHTML = `<div class="math-ltr" style="white-space:pre-line;">${fmtAiText(data.text)}</div>`;
+            renderMathSafe(solBody);
+          }
+        }
+        if (isFollowUp) {
+          const fuInput = document.getElementById('doubtFollowUpInput');
+          if (fuInput) fuInput.value = '';
         }
         if (solWrap) solWrap.classList.remove('hidden');
         sfx.right();
@@ -7282,7 +7746,7 @@
         if (errBox && window.DimagRushUI?.setInlineAlert) {
           window.DimagRushUI.setInlineAlert(errBox, msg, 'is-err', {
             retryLabel: window.DimagRushI18n?.t('common.retry', null, 'Retry') || 'Retry',
-            onRetry: () => document.getElementById('solveDoubtBtn')?.click()
+            onRetry: () => runDoubtSolve(customPrompt, isFollowUp)
           });
         } else {
           setDoubtError(msg);
@@ -7290,7 +7754,19 @@
       } finally {
         if (loader) loader.classList.add('hidden');
         if (btn) btn.disabled = !doubtPayload;
+        if (fuBtn) fuBtn.disabled = false;
       }
+    }
+
+    document.getElementById('solveDoubtBtn')?.addEventListener('click', () => {
+      sfx.click();
+      runDoubtSolve('', false);
+    });
+    document.getElementById('doubtFollowUpBtn')?.addEventListener('click', () => {
+      sfx.click();
+      const q = (document.getElementById('doubtFollowUpInput')?.value || '').trim();
+      if (!q) { setDoubtError('Enter a follow-up question first.'); return; }
+      runDoubtSolve(q, true);
     });
 
     document.getElementById('proPhotoDoubtBtn')?.addEventListener('click', () => {
@@ -7321,11 +7797,12 @@
             answerIdx: m.answerIdx,
             hint: m.hint || '',
             explain: m.explain || '',
+            source: 'Mistake Notebook',
             timeLimit: getTime(3, false)
           }));
           const tid = getActiveTrackId();
           const tp = getTrackProgress(tid);
-          run = { mode: 'retest', trackId: tid, stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+          run = makeRunState({ mode: 'retest', trackId: tid, stageNum: tp.stage, sub: tp.sub, questions: qs });
           adDoubledThisRun = false; show('game'); renderQ();
           return;
         }
@@ -7336,16 +7813,21 @@
     });
     document.getElementById('proMockTestBtn')?.addEventListener('click', () => {
       gateProFeature('Timed Exam Mock Tests', () => {
-        if (!isAdminNow() && Number(save.hearts || 0) <= 0) {
-          openHeartsModal(true);
-          return;
-        }
+        // Heart-free Exam Simulation Mode: answers hidden until final submission
         const tid = getActiveTrackId();
         const streamForRun = ['pcm', 'pcb', 'govt'].includes(tid) ? tid : 'languages';
         const tp = getTrackProgress(tid);
         const mockLvls = Array.from({ length: 20 }, (_, i) => i < 5 ? 2 : i < 12 ? 3 : i < 17 ? 4 : 5);
         const qs = mockLvls.map((lvl, i) => makeQuestion(lvl, i >= 18, i, streamForRun));
-        run = { mode: 'mock', topic: '20-Question Mock Test', trackId: tid, stageNum: tp.stage, sub: tp.sub, questions: qs, idx: 0, right: 0, xp: 0, gems: 0, answered: false, hintUsed: false };
+        run = makeRunState({
+          mode: 'mock',
+          examMode: true,
+          topic: '20-Question Mock Test',
+          trackId: tid,
+          stageNum: tp.stage,
+          sub: tp.sub,
+          questions: qs
+        });
         writeSave(); adDoubledThisRun = false; show('game'); renderQ();
       });
     });
@@ -8434,10 +8916,401 @@
       if (window.DimagRushToast) window.DimagRushToast(`Study plan saved (${targetMin} min/day).`, 'ok');
     });
 
+    // =========================================================================
+    // STAGE 3: NCERT CHAPTER CENTER, QUIZ CONTROLS & 11-MODE AI TUTOR STUDIO
+    // =========================================================================
+    let lcShowAllTracks = false;
+    let activeChapterExamMode = false;
+
+    function renderNcertCenter() {
+      const grid = document.getElementById('lcChapterGrid');
+      const toggleBtn = document.getElementById('lcToggleAllBtn');
+      const lc = window.DimagRushLearning;
+      if (!grid || !lc) return;
+      const t = (k, f) => window.DimagRushI18n?.t(k, null, f) || f;
+      const med = save.medium === 'hi' ? 'hi' : 'en';
+      if (toggleBtn) toggleBtn.textContent = lcShowAllTracks ? t('lc.showMine', 'Show my track') : t('lc.showAll', 'Show all tracks');
+      const chapters = lcShowAllTracks ? lc.CHAPTER_CATALOG : lc.getRelevantChapters(save.goal, activeStream);
+      if (!chapters.length) {
+        if (window.DimagRushUI?.renderState) {
+          window.DimagRushUI.renderState(grid, 'empty', { title: t('lc.title', 'NCERT Chapter Center'), message: 'Switch your track or tap Show all tracks to explore chapters.' });
+        }
+        return;
+      }
+      grid.innerHTML = chapters.map(ch => {
+        const m = lc.getChapterMetrics(ch, save);
+        const title = med === 'hi' && ch.title_hi ? ch.title_hi : ch.title;
+        const subjLbl = lc.getSubjectLabel(ch.subject, med);
+        const statusCls = m.mastery === 3 ? 'is-ok' : m.status === 'In Progress' ? 'is-brand' : '';
+        const statusTxt = m.mastery === 3 ? t('lc.mastered', 'Mastered') : m.status === 'In Progress' ? t('lc.inProgress', 'In Progress') : t('lc.notStarted', 'Not Started');
+        const stars = m.mastery > 0 ? `${m.mastery}/3` : '0/3';
+        return `<button type="button" class="lc-card" data-open-ch="${escHtml(ch.id)}">
+          <div class="lc-card-top">
+            <span class="pill-soft">${escHtml(subjLbl)}</span>
+            <span class="pill-soft ${statusCls}">${escHtml(statusTxt)}</span>
+          </div>
+          <div class="lc-card-title">${escHtml(title)}</div>
+          <div class="dash-meta">${escHtml((ch.examTags || []).join(' · '))} · ${escHtml(lc.TRACK_META[ch.classLevel]?.label || ch.classLevel)}</div>
+          <div class="lc-metrics-row tabular">
+            <span>${escHtml(t('lc.accuracy', 'Accuracy'))}: ${m.attempted > 0 ? m.accuracy + '%' : '—'}</span>
+            <span>${m.attempted}/${m.totalQ} · ${m.remaining} ${escHtml(t('lc.remaining', 'remaining'))}</span>
+            <span>${escHtml(t('lc.mastery', 'Mastery'))}: ${stars}</span>
+          </div>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-open-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          openChapterModal(btn.dataset.openCh);
+        });
+      });
+    }
+
+    function launchChapterQuiz(ch, modeKind) {
+      const prevStream = activeStream, prevFocus = activeFocus;
+      const isExam = modeKind === 'test' && activeChapterExamMode;
+      const lvl = modeKind === 'basic' ? 2 : modeKind === 'ncert' ? 3 : modeKind === 'application' ? 4 : 3;
+      const count = modeKind === 'test' ? 8 : 5;
+      const examCat = modeKind === 'basic' ? 'Basic Practice' : modeKind === 'ncert' ? 'NCERT Practice' : modeKind === 'application' ? 'Application' : 'Chapter Test';
+      const trackForCh = ch.stream === 'govt' ? 'govt' : ch.stream === 'pcb' ? 'pcb' : 'pcm';
+      activeStream = trackForCh;
+      if (['maths', 'physics', 'chemistry', 'biology', 'iq', 'series', 'coding', 'blood', 'direction', 'analogy', 'syllogism'].includes(ch.subject)) {
+        activeFocus = ch.subject;
+      } else {
+        activeFocus = 'mix';
+      }
+      const qs = Array.from({ length: count }, (_, i) => {
+        const q = makeQuestion(Math.min(5, lvl + (modeKind === 'test' && i >= 5 ? 1 : 0)), modeKind === 'test' && i === count - 1, i, trackForCh);
+        if (q) {
+          q.chapter = ch.title;
+          q.examCategory = examCat;
+          q.source = modeKind === 'ncert' ? 'NCERT-Aligned Practice' : 'Adaptive Bank';
+        }
+        return q;
+      }).filter(Boolean);
+      activeStream = prevStream; activeFocus = prevFocus;
+      const med = save.medium === 'hi' ? 'hi' : 'en';
+      const chTitle = med === 'hi' && ch.title_hi ? ch.title_hi : ch.title;
+      const dlg = document.getElementById('chapterModal');
+      if (dlg?.open) dlg.close();
+      save.lastOpened = { trackId: trackForCh, stream: trackForCh, chapterId: ch.id, topic: chTitle, ts: Date.now() };
+      run = makeRunState({
+        mode: modeKind === 'test' ? 'chapter_test' : 'practice',
+        examMode: isExam,
+        chapterId: ch.id,
+        chapterTitle: chTitle,
+        topic: `${chTitle} · ${examCat}`,
+        trackId: trackForCh,
+        stageNum: getTrackProgress(trackForCh).stage,
+        sub: getTrackProgress(trackForCh).sub,
+        questions: qs
+      });
+      writeSave(); adDoubledThisRun = false; show('game'); renderQ();
+    }
+
+    function openChapterModal(chapterId) {
+      const lc = window.DimagRushLearning;
+      const ch = lc?.getChapterById(chapterId);
+      const dlg = document.getElementById('chapterModal');
+      const titleEl = document.getElementById('chModalTitle');
+      const metaEl = document.getElementById('chModalMeta');
+      const bodyEl = document.getElementById('chModalBody');
+      if (!ch || !dlg || !bodyEl) return;
+      const t = (k, f) => window.DimagRushI18n?.t(k, null, f) || f;
+      const med = save.medium === 'hi' ? 'hi' : 'en';
+      const m = lc.getChapterMetrics(ch, save);
+      const title = med === 'hi' && ch.title_hi ? ch.title_hi : ch.title;
+      const intro = med === 'hi' && ch.intro_hi ? ch.intro_hi : ch.intro;
+      const concepts = (med === 'hi' && ch.concepts_hi?.length ? ch.concepts_hi : ch.concepts) || [];
+      const notes = (med === 'hi' && ch.notes_hi?.length ? ch.notes_hi : ch.notes) || [];
+      const formulas = ch.formulas || [];
+
+      if (titleEl) titleEl.textContent = title;
+      if (metaEl) metaEl.textContent = `${lc.getSubjectLabel(ch.subject, med)} · ${lc.TRACK_META[ch.classLevel]?.label || ch.classLevel} · ${(ch.examTags || []).join(' · ')}`;
+
+      bodyEl.innerHTML = `
+        <div class="lc-metrics-row tabular" style="margin:0;">
+          <span>${escHtml(t('lc.accuracy', 'Accuracy'))}: ${m.attempted > 0 ? m.accuracy + '%' : '—'}</span>
+          <span>${escHtml(t('lc.attempted', 'Attempted'))}: ${m.attempted}/${m.totalQ}</span>
+          <span>${escHtml(t('lc.remaining', 'Remaining'))}: ${m.remaining}</span>
+          <span>${escHtml(t('lc.mastery', 'Mastery'))}: ${m.mastery}/3</span>
+        </div>
+        <div class="ch-sec-card">
+          <h4>${escHtml(t('lc.secIntro', 'Introduction'))}</h4>
+          <p style="font-size:0.86rem;line-height:1.55;margin:0;">${escHtml(intro)}</p>
+        </div>
+        <div class="ch-sec-card">
+          <h4>${escHtml(t('lc.secConcepts', 'Important Concepts'))}</h4>
+          <ul class="ch-bullet-list">${concepts.map(c => `<li>${escHtml(c)}</li>`).join('')}</ul>
+        </div>
+        <div class="ch-sec-card">
+          <h4>${escHtml(t('lc.secNotes', 'Short Notes'))}</h4>
+          <ul class="ch-bullet-list">${notes.map(n => `<li>${escHtml(n)}</li>`).join('')}</ul>
+          <button id="chMarkReadBtn" type="button" class="btn btn-outline btn-sm" style="margin-top:10px;">
+            ${m.conceptRead ? 'Concepts Reviewed ✓' : 'Mark Concepts Reviewed'}
+          </button>
+        </div>
+        ${formulas.length ? `<div class="ch-sec-card">
+          <h4>${escHtml(t('lc.secFormulas', 'Formula Sheet'))}</h4>
+          ${formulas.map(f => `<div class="ch-formula-row math-ltr">${escHtml(f)}</div>`).join('')}
+        </div>` : ''}
+        <div class="ch-sec-card">
+          <h4>Practice &amp; Assessment</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" data-ch-launch="basic">${escHtml(t('lc.secBasic', 'Basic Practice'))}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-ch-launch="ncert">${escHtml(t('lc.secNcert', 'NCERT Practice'))}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-ch-launch="application">${escHtml(t('lc.secApp', 'Application Questions'))}</button>
+            <button type="button" class="btn btn-primary btn-sm" data-ch-launch="test">${escHtml(t('lc.secTest', 'Chapter Test'))}</button>
+          </div>
+          <label class="dash-meta" style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;">
+            <input id="chExamModeChk" type="checkbox" ${activeChapterExamMode ? 'checked' : ''} />
+            <span>${escHtml(t('quiz.examMode', 'Exam Simulation'))} — ${escHtml(t('quiz.examHiddenNote', 'Answers are revealed after final submission.'))}</span>
+          </label>
+        </div>
+        <div class="ch-sec-card">
+          <h4>${escHtml(t('lc.secPyq', 'Previous-Year Questions'))}</h4>
+          <div class="dash-meta" style="line-height:1.5;">${escHtml(t('lc.pyqHonest', 'Official verified PYQs are not yet loaded for this chapter. DimagRush never fabricates previous-year questions.'))}</div>
+        </div>
+      `;
+      renderMathSafe(bodyEl);
+      bodyEl.querySelector('#chMarkReadBtn')?.addEventListener('click', () => {
+        sfx.right();
+        if (!save.chapterStats) save.chapterStats = {};
+        if (!save.chapterStats[ch.id]) save.chapterStats[ch.id] = { attempted: 0, correct: 0, conceptRead: false, testsDone: 0 };
+        save.chapterStats[ch.id].conceptRead = true;
+        writeSave(true);
+        openChapterModal(ch.id);
+        renderNcertCenter();
+      });
+      bodyEl.querySelector('#chExamModeChk')?.addEventListener('change', (e) => {
+        activeChapterExamMode = !!e.target.checked;
+      });
+      bodyEl.querySelectorAll('[data-ch-launch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          launchChapterQuiz(ch, btn.dataset.chLaunch);
+        });
+      });
+      if (typeof dlg.showModal === 'function') {
+        if (!dlg.open) dlg.showModal();
+      } else {
+        dlg.setAttribute('open', '');
+      }
+    }
+
+    document.getElementById('lcToggleAllBtn')?.addEventListener('click', () => {
+      sfx.click();
+      lcShowAllTracks = !lcShowAllTracks;
+      renderNcertCenter();
+    });
+    document.getElementById('closeChapterModalBtn')?.addEventListener('click', () => {
+      const dlg = document.getElementById('chapterModal');
+      if (dlg?.close) dlg.close();
+      else dlg?.removeAttribute('open');
+    });
+    // Backdrop click fallback for browsers without native closedby="any"
+    document.getElementById('chapterModal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget && !('closedBy' in HTMLDialogElement.prototype)) {
+        e.currentTarget.close();
+      }
+    });
+
+    // Quiz Navigation, Optional Timer Toggle, Mark for Review, and Submit Exam
+    document.getElementById('quizTimerToggleBtn')?.addEventListener('click', () => {
+      sfx.click();
+      save.timerOn = !save.timerOn;
+      writeSave();
+      const tt = document.getElementById('quizTimerToggleBtn');
+      if (tt) tt.textContent = save.timerOn ? (window.DimagRushI18n?.t('quiz.timerOn') || 'Timer On') : (window.DimagRushI18n?.t('quiz.timerOff') || 'No Timer');
+      if (run) {
+        const q = run.questions[run.idx];
+        if (!save.timerOn) {
+          if (tId) { clearInterval(tId); tId = null; }
+          document.getElementById('timerTxt').textContent = '∞';
+          document.getElementById('timerBar').style.width = '100%';
+          document.getElementById('timerBar').style.backgroundColor = 'var(--brand)';
+        } else {
+          startTimer(run.examMode ? Math.max(120, run.questions.length * 45) : (q?.timeLimit || 45));
+        }
+      }
+    });
+    document.getElementById('markReviewBtn')?.addEventListener('click', () => {
+      if (!run) return;
+      sfx.click();
+      if (!run.marked) run.marked = {};
+      run.marked[run.idx] = !run.marked[run.idx];
+      const flagBtn = document.getElementById('markReviewBtn');
+      if (flagBtn) {
+        flagBtn.classList.toggle('is-marked', !!run.marked[run.idx]);
+        flagBtn.textContent = run.marked[run.idx]
+          ? (window.DimagRushI18n?.t('quiz.marked') || 'Marked')
+          : (window.DimagRushI18n?.t('quiz.markReview') || 'Mark for Review');
+      }
+      renderQuizPalette();
+    });
+    document.getElementById('quizPrevBtn')?.addEventListener('click', () => {
+      if (!run || run.idx <= 0) return;
+      sfx.click();
+      run.idx -= 1;
+      renderQ();
+    });
+    document.getElementById('quizNextNavBtn')?.addEventListener('click', () => {
+      if (!run) return;
+      sfx.click();
+      if (run.idx < run.questions.length - 1) {
+        run.idx += 1;
+        renderQ();
+      } else if (!run.examMode) {
+        finishRun();
+      }
+    });
+    document.getElementById('submitExamBtn')?.addEventListener('click', () => {
+      if (!run) return;
+      sfx.click();
+      finishRun();
+    });
+
+    // 11-Mode AI Tutor Studio (Active Learning Pedagogy + Honest Local Fallback)
+    const AI_TUTOR_LABELS = {
+      beginner: 'Beginner',
+      simple_en: 'Simple English',
+      hindi: 'Hindi',
+      hinglish: 'Hinglish',
+      step_by_step: 'Step by Step',
+      examples: 'Give Examples',
+      formulas: 'Explain Formulas',
+      practice_q: 'Practice Questions',
+      check_understanding: 'Check Understanding',
+      short_notes: 'Short Notes',
+      explain_mistakes: 'Explain Mistake'
+    };
+    let activeTutorMode = 'hinglish';
+
+    function buildLocalTutorGuide(question, mode) {
+      const q = String(question || '').trim();
+      const goalLbl = window.DimagRushLearning?.TRACK_META[save.goal]?.label || 'Class 9–10';
+      const subjLbl = window.DimagRushLearning?.getSubjectLabel(activeFocus, save.medium === 'hi' ? 'hi' : 'en') || 'Core Concept';
+      const low = q.toLowerCase();
+      const formulaHint = low.includes('ohm') || low.includes('circuit') || low.includes('current') || low.includes('resist')
+        ? 'V = I × R  |  Series: R_eq = R1 + R2  |  Parallel: 1/R_eq = 1/R1 + 1/R2'
+        : low.includes('newton') || low.includes('force') || low.includes('motion') || low.includes('speed')
+          ? 'F = m × a  |  v = u + at  |  s = ut + ½at²'
+          : low.includes('quadratic') || low.includes('root') || low.includes('equation')
+            ? 'x = (-b ± √(b² − 4ac)) / (2a)  |  D = b² − 4ac'
+            : low.includes('percent') || low.includes('profit') || low.includes('interest')
+              ? 'Percent = (Part / Whole) × 100  |  SI = (P × R × T) / 100'
+              : low.includes('cell') || low.includes('atp') || low.includes('dna') || low.includes('photosyn')
+                ? '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (in presence of sunlight & chlorophyll)'
+                : '';
+      const modeIntro = {
+        beginner: '1. Simple Idea: Break this doubt into the smallest building block first — ignore jargon until the core rule feels obvious.',
+        simple_en: '1. Core Concept (Simple English): Identify what is given, what is asked, and which single principle connects them.',
+        hindi: '1. मुख्य सिद्धांत (हिंदी): सबसे पहले प्रश्न में दी गई जानकारी लिखें और फिर उपयुक्त सूत्र या नियम चुनें।',
+        hinglish: '1. Core Idea (Hinglish): Sabse pehle question mein "Given" aur "Find" alag likho, phir exact concept lagao.',
+        step_by_step: '1. Step-by-Step Method:\nStep 1: List known quantities with SI units.\nStep 2: Choose the governing law/formula.\nStep 3: Substitute cleanly and double-check signs/units.',
+        examples: '1. Real-Life Analogy: Link the abstract rule to an everyday situation (like water flow for electric current, or pushing a trolley for F = ma).',
+        formulas: '1. Key Formula Breakdown: Check every symbol, its SI unit, and whether each variable is directly or inversely proportional.',
+        practice_q: '1. Guided Practice: Start by solving a simpler 1-step numerical of this same type before attempting a multi-step exam question.',
+        check_understanding: '1. Quick Concept Check: Try explaining the main rule in ONE sentence without looking at your notes. Can you predict what happens if one input doubles?',
+        short_notes: '1. Revision Bullet Notes:\n• State the core definition in ≤10 words.\n• Highlight one common exception.\n• Star the exam-favorite formula.',
+        explain_mistakes: '1. Error-Check Checklist:\n• Sign error (+ vs −)?\n• Unit mismatch (km/h vs m/s, cm vs m)?\n• Formula swapped (series vs parallel)?'
+      }[mode] || '1. Core Concept: Break the question into Given → Rule → Solution.';
+      const lines = [
+        `Mode: ${AI_TUTOR_LABELS[mode] || mode} · Level: ${goalLbl} (${subjLbl})`,
+        `Your question: "${q}"`,
+        '',
+        modeIntro,
+        formulaHint ? `\nRelevant Formula:\n${formulaHint}` : '',
+        '\n2. Check Your Understanding:\nWhich part of this topic feels trickiest right now — choosing the formula, converting units, or doing the final calculation?',
+        '\nFinal Answer: Use the structured study guide above right now. Live Gemini AI explanations are currently paused until GEMINI_API_KEY is connected in Cloudflare.'
+      ].filter(Boolean);
+      return lines.join('\n');
+    }
+
+    function renderTutorOutput(container, text, badgeLabel) {
+      const idx = text.lastIndexOf('Final Answer:');
+      const mainPart = idx >= 0 ? text.slice(0, idx).trim() : text;
+      const finalPart = idx >= 0 ? text.slice(idx + 'Final Answer:'.length).trim() : '';
+      container.className = 'ai-tutor-output';
+      container.innerHTML = `
+        <div class="row-between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <span class="ai-mode-chip">${escHtml(badgeLabel)}</span>
+          <span class="dash-meta">${escHtml(AI_TUTOR_LABELS[activeTutorMode] || activeTutorMode)}</span>
+        </div>
+        <div class="math-ltr" style="white-space:pre-line;">${fmtAiText(mainPart)}</div>
+        ${finalPart ? `<div class="ai-final-answer"><strong>Final Answer:</strong> <span class="math-ltr">${fmtAiText(finalPart)}</span></div>` : ''}
+      `;
+      renderMathSafe(container);
+    }
+
+    document.querySelectorAll('#aiTutorModesGrid [data-tutor-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        activeTutorMode = btn.dataset.tutorMode || 'hinglish';
+        document.querySelectorAll('#aiTutorModesGrid [data-tutor-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        const pill = document.getElementById('aiTutorModePill');
+        if (pill) pill.textContent = AI_TUTOR_LABELS[activeTutorMode] || activeTutorMode;
+      });
+    });
+
+    document.getElementById('askTutorStudioBtn')?.addEventListener('click', async () => {
+      sfx.click();
+      const input = document.getElementById('aiTutorInput');
+      const out = document.getElementById('aiTutorStudioOut');
+      const btn = document.getElementById('askTutorStudioBtn');
+      const question = (input?.value || '').trim();
+      if (!out) return;
+      if (question.length < 3) {
+        out.className = 'ai-tutor-output';
+        out.textContent = 'Please type a question or doubt first (at least 3 characters).';
+        return;
+      }
+      out.classList.remove('hidden');
+      if (btn) btn.disabled = true;
+
+      const useLive = GEMINI_CONFIG.liveEnabled && !!authUser;
+      if (useLive) {
+        if (window.DimagRushUI?.renderState) window.DimagRushUI.renderState(out, 'loading', { lines: 3 });
+        try {
+          const headers = { 'Content-Type': 'application/json', 'X-DimagRush-Session': getAiSessionId() };
+          if (authUser?.uid) headers['X-DimagRush-User'] = authUser.uid;
+          const res = await fetchWithTimeout(GEMINI_CONFIG.endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              mode: 'tutor',
+              tutorMode: activeTutorMode,
+              prompt: question,
+              classLevel: save.goal,
+              subject: activeFocus,
+              lang: activeTutorMode === 'hindi' ? 'hindi' : activeTutorMode === 'hinglish' ? 'hinglish' : (save.medium === 'hi' ? 'hinglish' : 'english')
+            })
+          }, 20000);
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data?.text) {
+            renderTutorOutput(out, data.text, data.model || 'Live Gemini');
+            if (!getMyPlanState().unlimited) await requireAiCredit();
+            sfx.right();
+            if (btn) btn.disabled = false;
+            return;
+          }
+          throw new Error(data?.error || 'Live AI temporarily unavailable.');
+        } catch (err) {
+          renderTutorOutput(out, buildLocalTutorGuide(question, activeTutorMode), 'Local Guide (Offline Fallback)');
+          if (window.DimagRushToast) window.DimagRushToast('Live AI unreachable — showing structured Local Guide instead.', 'info');
+          if (btn) btn.disabled = false;
+          return;
+        }
+      }
+      renderTutorOutput(out, buildLocalTutorGuide(question, activeTutorMode), 'Local Guide');
+      if (btn) btn.disabled = false;
+    });
+
     if (window.DimagRushI18n?.onChange) {
       window.DimagRushI18n.onChange(() => {
         dboCacheDate = '';
         renderHomeDashboard();
+        renderNcertCenter();
         if (activeViewName === 'progress' && activeProgTab === 'overview') renderProgressOverview();
       });
     }
