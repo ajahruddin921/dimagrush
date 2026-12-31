@@ -13405,3 +13405,151 @@ select {
   align-items: center !important;
   justify-content: center !important;
 }
+
+
+/* ============================================================================
+   STAGE 10 — DIMAGRUSH 3.2
+   Conditional 5-Tab Chapter Hub (Class 10 & 12 PYQs), Year Filter Strip,
+   High-Contrast Exam Year Badges & Anti-Repetition UI
+   ============================================================================ */
+
+/* 5 clean segmented tabs fitting 360px-390px screens with zero ellipsis */
+.d3-hub-tabs.is-5tabs {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 9px 10px !important;
+}
+
+.d3-hub-tabs.is-5tabs .d3-hub-tab {
+  font-size: 0.72rem !important;
+  padding: 0 2px !important;
+  min-height: 36px !important;
+}
+
+.d3-pyq-top-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #5C7282;
+}
+
+.d3-link-btn {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: #0F4C66;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.d3-year-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.d3-year-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.d3-year-pill {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 76, 102, 0.16);
+  background: #FFFFFF;
+  color: #0E2433;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.d3-year-pill.active {
+  background: #0F4C66;
+  border-color: #0F4C66;
+  color: #FFFFFF;
+}
+
+.d3-pyq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.d3-pyq-badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Prominent High-Contrast Exam Year Badge */
+.d3-year-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0F4C66;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.d3-unseen-dot {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #137A52;
+  background: #E6F7F0;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+/* Dark theme parity */
+[data-theme="dark"] .d3-year-pill {
+  background: #162C3B;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #E6F1F6;
+}
+
+[data-theme="dark"] .d3-year-pill.active,
+[data-theme="dark"] .d3-year-badge {
+  background: #1E7598;
+  border-color: #1E7598;
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .d3-link-btn {
+  color: #6EC6E6;
+}
+
+/* Prevent year filter rail & top note from collapsing inside scrollable flex column .d3-fs-body */
+.d3-pyq-top-note {
+  flex-shrink: 0;
+}
+
+.d3-year-rail {
+  flex-shrink: 0 !important;
+  min-height: 42px !important;
+  align-items: center !important;
+  padding: 2px 0 6px !important;
+  margin-bottom: 2px;
+}
+
+.d3-subject-rail,
+.d3-scitag-row {
+  flex-shrink: 0;
+}

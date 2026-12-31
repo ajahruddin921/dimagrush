@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dimagrush-shell-v27';
+const CACHE_NAME = 'dimagrush-shell-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,10 @@ const ASSETS = [
   './study-suite.js',
   './neosoft-ui.js',
   './dimagrush-3.js',
+  './data/pyq-c10.js',
+  './data/pyq-c12.js',
+  './data/bank-c9.js',
+  './data/bank-c11.js',
   './banks.js',
   './question-engine.js',
   './firebase-sync.js',

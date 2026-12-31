@@ -18,10 +18,139 @@
   ];
 
   let activeChapterId = null;
-  let activeChapterTab = 'notes'; // 'notes' | 'formulas' | 'practice' | 'test'
+  let activeChapterTab = 'notes'; // 'notes' | 'formulas' | 'practice' | 'pyqs' | 'test'
   let activeSciTag = 'all';
+  let activePyqYear = 'all'; // 'all' | '2026' | '2025' | '2024' | '2023' | '2022'
+  let pyqAnswers = {}; // { [chId_qId]: { picked, options, answerIdx } }
   let activeAiMode = 'simple';
   let aiChatHistory = [];
+
+  // Lazy-loaded modular data caches (budget-Android fast startup)
+  const lazyPromises = {};
+  function loadLazyScript(src) {
+    if (lazyPromises[src]) return lazyPromises[src];
+    lazyPromises[src] = new Promise((resolve) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) { resolve(true); return; }
+      const sc = document.createElement('script');
+      sc.src = src;
+      sc.async = true;
+      sc.onload = () => resolve(true);
+      sc.onerror = () => { delete lazyPromises[src]; resolve(false); };
+      document.head.appendChild(sc);
+    });
+    return lazyPromises[src];
+  }
+
+  async function ensurePyqBank(classLevel) {
+    if (classLevel !== 'c10' && classLevel !== 'c12') return null;
+    if (window.DimagRushPYQ?.[classLevel]) return window.DimagRushPYQ[classLevel];
+    await loadLazyScript(classLevel === 'c10' ? './data/pyq-c10.js' : './data/pyq-c12.js');
+    return window.DimagRushPYQ?.[classLevel] || null;
+  }
+
+  async function ensureRichBank(classLevel) {
+    if (classLevel !== 'c9' && classLevel !== 'c11') return null;
+    if (window.DimagRushBanks?.[classLevel]) return window.DimagRushBanks[classLevel];
+    await loadLazyScript(classLevel === 'c9' ? './data/bank-c9.js' : './data/bank-c11.js');
+    return window.DimagRushBanks?.[classLevel] || null;
+  }
+
+  function hasBoardPyqs(ch) {
+    return !!ch && (ch.classLevel === 'c10' || ch.classLevel === 'c12') && ch.subject !== 'iq';
+  }
+
+  // Anti-Repetition & Smart Shuffle Engine (scoped per UID + chapter in localStorage)
+  function getSeenStorageKey() {
+    const uid = window.DimagRushFirebase?.getCurrentUser?.()?.uid || 'guest';
+    return `dimagrush_seen_ch_v1_${uid}`;
+  }
+
+  function readSeenMap() {
+    try {
+      const raw = localStorage.getItem(getSeenStorageKey());
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) { return {}; }
+  }
+
+  function writeSeenMap(map) {
+    try { localStorage.setItem(getSeenStorageKey(), JSON.stringify(map)); } catch (_) {}
+  }
+
+  function markQuestionSeen(chId, qKey) {
+    if (!chId || !qKey) return;
+    const map = readSeenMap();
+    const list = Array.isArray(map[chId]) ? map[chId] : [];
+    if (!list.includes(qKey)) {
+      list.push(qKey);
+      map[chId] = list.slice(-120);
+      writeSeenMap(map);
+    }
+  }
+
+  function resetSeenForChapter(chId) {
+    const map = readSeenMap();
+    delete map[chId];
+    writeSeenMap(map);
+  }
+
+  function questionKey(chId, q, fallbackIdx = 0) {
+    if (q?.id) return String(q.id);
+    const p = String(q?.prompt || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 40);
+    return `${chId}_${p || fallbackIdx}`;
+  }
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function shuffleOptionsSafe(q) {
+    const opts = Array.isArray(q.options) ? q.options.slice() : [];
+    const origAns = Number(q.answerIdx) || 0;
+    if (opts.length < 2) return { ...q, options: opts, answerIdx: origAns };
+    // Avoid shuffling "All of the above" / "Both A and R" type positional options? Keep simple: shuffle if no "Both A and B" wording
+    const lockPos = opts.some(o => /\b(all of the above|none of the above|both a and b)\b/i.test(String(o)));
+    if (lockPos) return { ...q, options: opts, answerIdx: origAns };
+    const indexed = opts.map((text, idx) => ({ text, isAns: idx === origAns }));
+    const shuf = shuffleArray(indexed);
+    const newAns = Math.max(0, shuf.findIndex(x => x.isAns));
+    return { ...q, options: shuf.map(x => x.text), answerIdx: newAns, correctAnswer: shuf[newAns]?.text ?? '' };
+  }
+
+  function separateFamilies(list) {
+    const pool = list.slice();
+    const out = [];
+    while (pool.length) {
+      const prevFam = out.length ? out[out.length - 1].family : null;
+      let pickIdx = pool.findIndex(x => !prevFam || !x.family || x.family !== prevFam);
+      if (pickIdx < 0) pickIdx = 0;
+      out.push(pool.splice(pickIdx, 1)[0]);
+    }
+    return out;
+  }
+
+  function buildSmartQueue(chId, rawPool) {
+    const seenList = new Set(readSeenMap()[chId] || []);
+    const unseen = [];
+    const seen = [];
+    const dedup = new Set();
+    rawPool.forEach((raw, idx) => {
+      const qk = questionKey(chId, raw, idx);
+      const normPrompt = String(raw?.prompt || '').toLowerCase().trim();
+      if (!normPrompt || dedup.has(normPrompt)) return;
+      dedup.add(normPrompt);
+      const item = shuffleOptionsSafe({ ...raw, _qKey: qk, isUnseen: !seenList.has(qk) });
+      if (item.isUnseen) unseen.push(item);
+      else seen.push(item);
+    });
+    return [...separateFamilies(shuffleArray(unseen)), ...separateFamilies(shuffleArray(seen))];
+  }
 
   // Inline full-screen quiz / test state inside Chapter Hub
   let chQuizState = null;
@@ -598,7 +727,11 @@
     if (!ch || !s) return;
     stopChTimer();
     activeChapterId = ch.id;
-    activeChapterTab = ['notes', 'formulas', 'practice', 'test'].includes(tab) ? tab : 'notes';
+    activePyqYear = 'all';
+    const allowPyq = hasBoardPyqs(ch);
+    activeChapterTab = ['notes', 'formulas', 'practice', 'pyqs', 'test'].includes(tab)
+      ? (tab === 'pyqs' && !allowPyq ? 'practice' : tab)
+      : 'notes';
     returnView = fromView || 'learn';
     chQuizState = null;
 
@@ -701,6 +834,123 @@
     }).join('');
   }
 
+  async function renderPyqTab(ch, body, nextActionBtn) {
+    const p = getPrefs();
+    const hi = p.medium === 'hi';
+    body.innerHTML = `<div class="d3-fs-card" style="text-align:center;color:#5C7282;">Loading ${p.classLabel} Board PYQs (2022–2026)...</div>`;
+    const bank = await ensurePyqBank(ch.classLevel);
+    if (activeChapterId !== ch.id || activeChapterTab !== 'pyqs') return;
+
+    const allPyqs = (bank && Array.isArray(bank[ch.id])) ? bank[ch.id] : [];
+    if (!allPyqs.length) {
+      body.innerHTML = `<div class="d3-fs-card">No Board PYQs mapped for this chapter yet.</div>`;
+      return;
+    }
+
+    const years = ['all', '2026', '2025', '2024', '2023', '2022'];
+    const filtered = activePyqYear === 'all'
+      ? allPyqs
+      : allPyqs.filter(q => String(q.year) === String(activePyqYear));
+    const seenSet = new Set(readSeenMap()[ch.id] || []);
+
+    body.innerHTML = `
+      <div class="d3-pyq-top-note">
+        <span>${p.classLabel} Board PYQs (2022–2026) • ${allPyqs.length} Questions</span>
+        <button type="button" id="d3ResetPyqHistBtn" class="d3-link-btn">Reset History</button>
+      </div>
+      <div class="d3-year-rail" role="tablist" aria-label="Filter PYQs by exam year">
+        ${years.map(y => {
+          const lbl = y === 'all' ? 'All Years' : y;
+          const on = String(activePyqYear) === y;
+          return `<button type="button" class="d3-year-pill ${on ? 'active' : ''}" data-pyq-year="${y}" aria-selected="${on ? 'true' : 'false'}">${lbl}</button>`;
+        }).join('')}
+      </div>
+      <div class="d3-pyq-list">
+        ${filtered.map((q, idx) => {
+          const aKey = `${ch.id}_${q.id}`;
+          const rec = pyqAnswers[aKey];
+          const answered = !!rec;
+          const isUnseen = !seenSet.has(q.id);
+          const opts = answered ? rec.options : q.options;
+          const ansIdx = answered ? rec.answerIdx : q.answerIdx;
+          return `
+            <article class="d3-fs-card d3-pyq-item">
+              <div class="d3-pyq-badge-row">
+                <span class="d3-year-badge">${esc(q.badge || `CBSE ${q.year}`)}</span>
+                <span class="d3-tag-ice">${esc(q.qType || '1 Mark MCQ')}</span>
+                <span class="d3-unseen-dot">${isUnseen && !answered ? 'Unseen' : 'Reviewed'}</span>
+              </div>
+              <div class="d3-quiz-prompt" style="margin-top:8px;"><strong>Q${idx + 1}.</strong> ${esc(q.prompt)}</div>
+              <div class="d3-opts-stack">
+                ${opts.map((opt, oi) => {
+                  let cls = 'd3-opt-btn';
+                  if (answered) {
+                    if (oi === ansIdx) cls += ' is-right';
+                    else if (oi === rec.picked) cls += ' is-wrong';
+                  }
+                  return `<button type="button" class="${cls}" data-pyq-key="${esc(aKey)}" data-pyq-opt="${oi}" ${answered ? 'disabled' : ''}>
+                    <span class="d3-opt-key">${String.fromCharCode(65 + oi)}</span>
+                    <span>${esc(opt)}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+              ${answered ? `
+                <div class="d3-explain-box ${rec.picked === ansIdx ? 'is-right' : 'is-wrong'}">
+                  <strong>${rec.picked === ansIdx ? (hi ? 'सही उत्तर!' : 'Correct!') : (hi ? 'गलत उत्तर — सही जवाब:' : 'Incorrect — Correct Answer:')}</strong>
+                  ${rec.picked !== ansIdx ? `<span> ${esc(opts[ansIdx])}. </span>` : ' '}
+                  <span>${esc(q.explain)}</span>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    body.querySelectorAll('[data-pyq-year]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePyqYear = btn.dataset.pyqYear;
+        renderPyqTab(ch, body, nextActionBtn);
+      });
+    });
+
+    document.getElementById('d3ResetPyqHistBtn')?.addEventListener('click', () => {
+      resetSeenForChapter(ch.id);
+      Object.keys(pyqAnswers).forEach(k => { if (k.startsWith(`${ch.id}_`)) delete pyqAnswers[k]; });
+      toast('Chapter practice & PYQ history cleared.', 'ok');
+      renderPyqTab(ch, body, nextActionBtn);
+    });
+
+    body.querySelectorAll('[data-pyq-opt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const aKey = btn.dataset.pyqKey;
+        if (pyqAnswers[aKey]) return;
+        const chosen = Number(btn.dataset.pyqOpt);
+        const q = filtered.find(item => `${ch.id}_${item.id}` === aKey);
+        if (!q) return;
+        const isCorrect = chosen === q.answerIdx;
+        pyqAnswers[aKey] = { picked: chosen, options: q.options.slice(), answerIdx: q.answerIdx };
+        markQuestionSeen(ch.id, q.id);
+        recordChapterAttempt(
+          ch,
+          { ...q, eq: `${q.badge} • ${q.qType}`, source: q.badge },
+          chosen,
+          isCorrect,
+          false
+        );
+        renderHeaderMeta();
+        renderPyqTab(ch, body, nextActionBtn);
+      });
+    });
+
+    if (nextActionBtn) {
+      nextActionBtn.textContent = hi ? 'अध्याय टेस्ट' : 'Chapter Test';
+      nextActionBtn.disabled = false;
+      nextActionBtn.onclick = () => { activeChapterTab = 'test'; stopChTimer(); chQuizState = null; renderChapterHub(); };
+    }
+    renderMath(body);
+  }
+
   function renderChapterHub() {
     const l = lc();
     const s = getSave();
@@ -708,13 +958,18 @@
     if (!ch || !s) return;
     const p = getPrefs();
     const hi = p.medium === 'hi';
+    const allowPyq = hasBoardPyqs(ch);
 
     const titleEl = document.getElementById('d3HubTitle');
     const subEl = document.getElementById('d3HubSub');
     if (titleEl) titleEl.textContent = getChapterTitle(ch, p.medium);
     if (subEl) subEl.textContent = `${p.classLabel} • ${l.getSubjectLabel(ch.subject, p.medium, true)} • Ch ${ch.chapterNo}`;
 
+    // Conditionally show PYQs tab ONLY for Class 10 & Class 12 academic chapters
+    const tabsBar = document.querySelector('#chapterHubView .d3-hub-tabs');
+    if (tabsBar) tabsBar.classList.toggle('is-5tabs', allowPyq);
     document.querySelectorAll('[data-ch-tab]').forEach(btn => {
+      if (btn.dataset.chTab === 'pyqs') btn.classList.toggle('hidden', !allowPyq);
       const on = btn.dataset.chTab === activeChapterTab;
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -747,6 +1002,8 @@
         nextActionBtn.disabled = false;
         nextActionBtn.onclick = () => { activeChapterTab = 'practice'; stopChTimer(); chQuizState = null; renderChapterHub(); };
       }
+    } else if (activeChapterTab === 'pyqs' && allowPyq) {
+      renderPyqTab(ch, body, nextActionBtn);
     } else if (activeChapterTab === 'practice') {
       if (!chQuizState || chQuizState.mode !== 'practice' || chQuizState.chapterId !== ch.id) {
         startChapterQuiz(ch, 'practice');
@@ -783,30 +1040,34 @@
       </div>
 
       <div class="d3-fs-card d3-test-launcher">
-        <h3 class="d3-sec-heading">${esc(getChapterTitle(ch, p.medium))} — ${hi ? 'अध्याय टेस्ट एवं PYQ' : 'Chapter Test & PYQ Center'}</h3>
+        <h3 class="d3-sec-heading">${esc(getChapterTitle(ch, p.medium))} — ${hi ? 'अध्याय टेस्ट' : 'Chapter Test Center'}</h3>
         <p class="d3-body-text">${hi ? 'टाइमर, प्रश्न पैलेट और मार्क-फॉर-रिव्यू के साथ वास्तविक परीक्षा अभ्यास करें। असीमित प्रयास।' : 'Full-screen exam interface with countdown timer, question number palette, mark-for-review, and detailed post-test scorecard. Unlimited retries.'}</p>
         <div class="d3-test-btn-row">
           <button type="button" id="d3StartTimedTestBtn" class="btn btn-primary btn-block">${hi ? 'टाइम्ड टेस्ट शुरू करें' : 'Start Timed Chapter Test'}</button>
-          ${pyqs.length > 0 ? `<button type="button" id="d3StartPyqOnlyBtn" class="btn btn-outline btn-block">${hi ? `बोर्ड / PYQ अभ्यास (${pyqs.length})` : `Practice Board / Exam PYQs (${pyqs.length})`}</button>` : ''}
+          ${hasBoardPyqs(ch) ? `<button type="button" id="d3JumpPyqTabBtn" class="btn btn-outline btn-block">${hi ? '5-वर्षीय बोर्ड PYQ देखें' : 'Open 5-Year Board PYQs'}</button>` : (pyqs.length > 0 ? `<button type="button" id="d3StartPyqOnlyBtn" class="btn btn-outline btn-block">${hi ? `मुख्य प्रश्न (${pyqs.length})` : `Core Exam Questions (${pyqs.length})`}</button>` : '')}
         </div>
       </div>
 
-      <div class="d3-section-eyebrow" style="margin:6px 2px 0;">${hi ? 'महत्वपूर्ण PYQ और परीक्षा पैटर्न झलक' : 'Important Chapter PYQs & Exam Pattern Preview'}</div>
+      <div class="d3-section-eyebrow" style="margin:6px 2px 0;">${hi ? 'परीक्षा पैटर्न झलक' : 'Exam Pattern Preview'}</div>
       <div class="d3-pyq-preview-list">
         ${(pyqs.length ? pyqs : allQs.slice(0, 3)).map((q, i) => `
           <div class="d3-fs-card d3-pyq-card">
             <div class="d3-ch-meta-line" style="margin-bottom:6px;">
               <span class="d3-tag-amber">${esc(q.pyqTag || 'Core Exam Pattern')}</span>
-              <span class="d3-muted mono tabular">PYQ #${i + 1}</span>
+              <span class="d3-muted mono tabular">#${i + 1}</span>
             </div>
             <div class="d3-quiz-prompt" style="margin-bottom:4px;">${esc(q.prompt)}</div>
-            <div class="d3-muted">${hi ? 'हल देखने के लिए ऊपर टेस्ट शुरू करें।' : 'Launch the test or PYQ drill above to attempt and see full explanation.'}</div>
+            <div class="d3-muted">${hi ? 'हल देखने के लिए ऊपर टेस्ट शुरू करें।' : 'Launch the test above to attempt and see full step-by-step explanation.'}</div>
           </div>
         `).join('')}
       </div>
     `;
     document.getElementById('d3StartTimedTestBtn')?.addEventListener('click', () => startChapterQuiz(ch, 'test', false));
     document.getElementById('d3StartPyqOnlyBtn')?.addEventListener('click', () => startChapterQuiz(ch, 'test', true));
+    document.getElementById('d3JumpPyqTabBtn')?.addEventListener('click', () => {
+      activeChapterTab = 'pyqs';
+      renderChapterHub();
+    });
     if (nextActionBtn) {
       nextActionBtn.textContent = hi ? 'सभी अध्याय' : 'All Chapters';
       nextActionBtn.disabled = false;
@@ -814,12 +1075,33 @@
     }
   }
 
-  function startChapterQuiz(ch, mode = 'practice', pyqOnly = false) {
+  async function startChapterQuiz(ch, mode = 'practice', pyqOnly = false) {
     stopChTimer();
     const l = lc();
-    const rawList = Array.isArray(ch.questions) ? ch.questions : [];
+    const body = document.getElementById('d3HubBody');
+    const nextActionBtn = document.getElementById('d3HubNextBtn');
+
+    // Lazy-load rich non-repetitive banks for Class 9 and Class 11
+    let rawList = Array.isArray(ch.questions) ? ch.questions.slice() : [];
+    if ((ch.classLevel === 'c9' || ch.classLevel === 'c11') && !pyqOnly) {
+      if (body) body.innerHTML = `<div class="d3-fs-card" style="text-align:center;color:#5C7282;">Loading fresh non-repeating questions...</div>`;
+      const richBank = await ensureRichBank(ch.classLevel);
+      if (activeChapterId !== ch.id) return;
+      if (richBank && Array.isArray(richBank[ch.id]) && richBank[ch.id].length) {
+        rawList = richBank[ch.id].slice();
+      }
+    }
+
     const filtered = pyqOnly ? rawList.filter(q => q.isPyq) : rawList;
-    const pool = (filtered.length ? filtered : rawList).map(r => l.normalizeQuestionMeta(r, ch));
+    const normalized = (filtered.length ? filtered : rawList).map((r, i) => ({
+      ...l.normalizeQuestionMeta(r, ch),
+      id: r.id || `${ch.id}_q_${i}`,
+      qType: r.qType || (r.isPyq ? 'Board Core' : 'Practice'),
+      family: r.family || `${ch.id}_fam_${i}`
+    }));
+
+    // Anti-repetition smart shuffle (unseen first, separate families, shuffled options)
+    const pool = buildSmartQueue(ch.id, normalized);
     const totalSec = mode === 'test' ? Math.max(90, pool.length * 45) : 0;
     chQuizState = {
       chapterId: ch.id,
@@ -845,8 +1127,6 @@
         if (chQuizState.remainingSec === 0) finishChapterTest(ch);
       }, 1000);
     }
-    const body = document.getElementById('d3HubBody');
-    const nextActionBtn = document.getElementById('d3HubNextBtn');
     if (body) renderChapterQuizUI(ch, body, nextActionBtn);
   }
 
@@ -903,7 +1183,8 @@
             <div><strong class="mono tabular">${skipped}</strong><span>${hi ? 'छोड़े' : 'Skipped'}</span></div>
           </div>
           <div class="d3-test-btn-row" style="margin-top:14px;">
-            <button type="button" id="d3RetryQuizBtn" class="btn btn-primary btn-block">${hi ? 'दोबारा हल करें' : 'Retry Quiz'}</button>
+            <button type="button" id="d3RetryQuizBtn" class="btn btn-primary btn-block">${hi ? 'दोबारा हल करें' : 'Shuffle Unseen & Retry'}</button>
+            <button type="button" id="d3ResetHistDoneBtn" class="btn btn-outline btn-block">${hi ? 'हिस्ट्री रीसेट करें' : 'Reset Practice History'}</button>
             <button type="button" id="d3OpenMistakesFromChBtn" class="btn btn-outline btn-block">${hi ? 'Mistake Revision खोलें' : 'Open Mistake Revision'}</button>
           </div>
         </div>
@@ -919,6 +1200,11 @@
         }).join('')}
       `;
       document.getElementById('d3RetryQuizBtn')?.addEventListener('click', () => startChapterQuiz(ch, chQuizState.mode, chQuizState.pyqOnly));
+      document.getElementById('d3ResetHistDoneBtn')?.addEventListener('click', () => {
+        resetSeenForChapter(ch.id);
+        toast('Chapter history cleared. Fresh queue ready!', 'ok');
+        startChapterQuiz(ch, chQuizState.mode, chQuizState.pyqOnly);
+      });
       document.getElementById('d3OpenMistakesFromChBtn')?.addEventListener('click', () => openMistakeView('learn'));
       if (nextActionBtn) {
         nextActionBtn.textContent = hi ? 'सभी अध्याय' : 'All Chapters';
@@ -938,8 +1224,9 @@
 
     body.innerHTML = `
       <div class="d3-quiz-meta">
-        <span class="mono tabular d3-muted">Q${chQuizState.idx + 1} / ${qs.length}</span>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <span class="mono tabular d3-muted">Question ${chQuizState.idx + 1} of ${qs.length} • ${q.isUnseen ? 'Unseen' : 'Review'}</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+          ${q.qType ? `<span class="d3-tag-ice">${esc(q.qType)}</span>` : ''}
           ${q.isPyq ? `<span class="d3-tag-amber">${esc(q.pyqTag || 'PYQ')}</span>` : ''}
           ${chQuizState.mode === 'test' ? `<button type="button" id="d3MarkQBtn" class="d3-flag-btn ${isMarked ? 'is-marked' : ''}">${isMarked ? (hi ? 'चिह्नित ★' : 'Marked ★') : (hi ? 'रिव्यू हेतु चिह्नित' : 'Mark Review')}</button>` : ''}
           ${chQuizState.mode === 'test' ? `<span id="d3TestTimerChip" class="d3-timer-pill mono tabular">${mm}:${ss}</span>` : ''}
@@ -1015,6 +1302,7 @@
         if (chQuizState.mode === 'practice') {
           if (chQuizState.answers[chQuizState.idx] !== undefined) return;
           chQuizState.answers[chQuizState.idx] = chosen;
+          markQuestionSeen(ch.id, q._qKey);
           recordChapterAttempt(ch, q, chosen, chosen === q.answerIdx, false);
           renderHeaderMeta();
         } else {
