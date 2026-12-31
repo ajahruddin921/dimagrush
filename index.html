@@ -180,38 +180,38 @@
           <p class="onb-note">No account required. Each signed-in account keeps its own isolated XP &amp; cloud sync. · <button type="button" class="inline-policy-link" data-policy="privacy" data-i18n="home.privacyTerms">Privacy &amp; Terms</button></p>
         </div>
 
-        <!-- 4-STEP POST-LOGIN ONBOARDING WIZARD (One clean step per screen) -->
+        <!-- 3-STEP POST-LOGIN ONBOARDING WIZARD (DimagRush 3.0) -->
         <div id="onbStep2" class="hidden neo-wiz-shell">
           <div class="neo-wiz-head">
             <div class="neo-wiz-progress-track" aria-hidden="true">
-              <div id="onbWizBar" class="neo-wiz-progress-fill" style="width:25%"></div>
+              <div id="onbWizBar" class="neo-wiz-progress-fill" style="width:33%"></div>
             </div>
             <div class="neo-wiz-meta">
-              <span id="onbWizCount" class="mono tabular">Step 1 of 4</span>
-              <span id="onbWizTag" class="neo-ice-pill">Setup</span>
+              <span id="onbWizCount" class="mono tabular">Step 1 of 3</span>
+              <span id="onbWizTag" class="neo-ice-pill">Medium</span>
             </div>
           </div>
 
-          <!-- WIZARD STEP 1: SELECT MEDIUM (Sets both UI & Study Medium) -->
+          <!-- STEP 1: MEDIUM -->
           <div id="onbWizStep1" class="neo-wiz-pane">
-            <h2 class="onb-title" style="font-size:1.38rem;">Select Medium</h2>
-            <p class="onb-sub" style="margin-top:4px;">Sets your app language, notes, formulas, and AI Tutor explanations.</p>
+            <h2 class="onb-title" style="font-size:1.36rem;">Select Medium</h2>
+            <p class="onb-sub" style="margin-top:4px;">Sets your notes, chapters, quizzes, and AI Tutor language.</p>
             <div class="medium-grid neo-wiz-grid-2" style="margin-top:14px;">
               <button type="button" data-onb-med="en" class="medium-card neo-wiz-card active">
                 <strong>English Medium</strong>
-                <span>NCERT, JEE, NEET, Govt</span>
+                <span>NCERT, School &amp; Board</span>
               </button>
               <button type="button" data-onb-med="hi" class="medium-card neo-wiz-card">
                 <strong>हिंदी माध्यम (Hindi)</strong>
-                <span>NCERT, बोर्ड व परीक्षा</span>
+                <span>NCERT, स्कूल व बोर्ड</span>
               </button>
             </div>
           </div>
 
-          <!-- WIZARD STEP 2: SELECT INDIVIDUAL CLASS (6–12) & STREAM (for 11/12) -->
+          <!-- STEP 2: CLASS (6–12) & STREAM ONLY FOR 11–12 -->
           <div id="onbWizStep2" class="hidden neo-wiz-pane">
-            <h2 class="onb-title" style="font-size:1.38rem;">Select Your Class</h2>
-            <p class="onb-sub" style="margin-top:4px;">Pick your exact class so every track, quiz, and chapter matches your syllabus.</p>
+            <h2 class="onb-title" style="font-size:1.36rem;">Select Your Class</h2>
+            <p class="onb-sub" style="margin-top:4px;">Subjects and chapters automatically match your exact school class.</p>
             <div class="neo-wiz-class-grid" style="margin-top:14px;" role="group" aria-label="Select exact class">
               <button type="button" data-onb-class="c6" class="goal-choice neo-class-btn">Class 6</button>
               <button type="button" data-onb-class="c7" class="goal-choice neo-class-btn">Class 7</button>
@@ -221,7 +221,6 @@
               <button type="button" data-onb-class="c11" class="goal-choice neo-class-btn">Class 11</button>
               <button type="button" data-onb-class="c12" class="goal-choice neo-class-btn">Class 12</button>
             </div>
-
             <div id="onbStreamWrap" class="hidden neo-wiz-stream-box">
               <div class="onb-label">Choose Your Stream (Class 11 / 12)</div>
               <div class="medium-grid neo-wiz-grid-2">
@@ -237,67 +236,15 @@
             </div>
           </div>
 
-          <!-- WIZARD STEP 3: TARGET COMPETITIVE EXAM (Optional) -->
+          <!-- STEP 3: TARGET EXAM (Class & Stream Aware) -->
           <div id="onbWizStep3" class="hidden neo-wiz-pane">
-            <h2 class="onb-title" style="font-size:1.38rem;">Target Competitive Exam</h2>
-            <p class="onb-sub" style="margin-top:4px;">Optional — calibrate question difficulty for entrance exams or keep it NCERT Board focused.</p>
-            <div class="neo-wiz-stack" style="margin-top:14px;" role="group" aria-label="Target competitive exam">
-              <button type="button" data-onb-exam="jee" class="neo-wiz-row-card">
-                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-atom"/></svg></span>
-                <span class="neo-wiz-row-copy">
-                  <strong>JEE (Main &amp; Advanced)</strong>
-                  <span>High / competitive Physics, Chemistry &amp; Maths</span>
-                </span>
-              </button>
-              <button type="button" data-onb-exam="neet" class="neo-wiz-row-card">
-                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-dna"/></svg></span>
-                <span class="neo-wiz-row-copy">
-                  <strong>NEET</strong>
-                  <span>High / competitive NCERT Biology, Physics &amp; Chemistry</span>
-                </span>
-              </button>
-              <button type="button" data-onb-exam="govt" class="neo-wiz-row-card">
-                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-shield"/></svg></span>
-                <span class="neo-wiz-row-copy">
-                  <strong>Government Exams</strong>
-                  <span>SSC, Railway, Banking reasoning &amp; aptitude</span>
-                </span>
-              </button>
-              <button type="button" data-onb-exam="none" class="neo-wiz-row-card active">
-                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
-                <span class="neo-wiz-row-copy">
-                  <strong>None (Only School / Board Studies)</strong>
-                  <span>Focused NCERT &amp; Board exam level</span>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <!-- WIZARD STEP 4: OPTIONAL LANGUAGE COURSE -->
-          <div id="onbWizStep4" class="hidden neo-wiz-pane">
-            <h2 class="onb-title" style="font-size:1.38rem;">Optional Language Course</h2>
-            <p class="onb-sub" style="margin-top:4px;">Want to learn a language alongside your studies? You can change this anytime in Profile.</p>
-            <div class="neo-wiz-stack" style="margin-top:14px;" role="group" aria-label="Optional language course">
-              <button type="button" data-onb-lang="german" class="neo-wiz-row-card">
-                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-vol"/></svg></span>
-                <span class="neo-wiz-row-copy">
-                  <strong>German (Deutsch)</strong>
-                  <span>Goethe A1–B1 vocabulary, articles &amp; audio practice</span>
-                </span>
-              </button>
-              <button type="button" data-onb-lang="none" class="neo-wiz-row-card active">
-                <span class="neo-bento-icon"><svg class="icon icon-sm"><use href="#i-check"/></svg></span>
-                <span class="neo-wiz-row-copy">
-                  <strong>Skip / No Language Track</strong>
-                  <span>Focus strictly on my academic class &amp; subjects</span>
-                </span>
-              </button>
-            </div>
-
+            <h2 class="onb-title" style="font-size:1.36rem;">Target Exam</h2>
+            <p class="onb-sub" style="margin-top:4px;">Tailors chapter tests and question depth to your goal.</p>
+            <div id="onbExamOptions" class="neo-wiz-stack" style="margin-top:14px;" role="group" aria-label="Target exam"></div>
             <div class="dpdp-consent-note" style="margin-top:14px;">
               <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
                 <input id="onbDpdpConsentChk" type="checkbox" checked style="margin-top:3px;" />
-                <span><span data-i18n="dpdp.onbNotice">Privacy &amp; Under-18 Notice: No phone number, school name, or DOB is required. Students under 18 should use DimagRush with parent/guardian awareness.</span> <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms</a></span>
+                <span><span data-i18n="dpdp.onbNotice">Privacy &amp; Under-18 Notice: No phone number, school name, or DOB is required.</span> <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms</a></span>
               </label>
             </div>
           </div>
@@ -413,14 +360,6 @@
             <svg class="icon icon-xs"><use href="#i-flame"/></svg>
             <span id="hdrStreak">0</span>
           </button>
-          <button id="openDiamondBtn" type="button" class="stat-pill is-gems tabular" title="Gems &amp; Shop">
-            <svg class="icon icon-xs"><use href="#i-gem"/></svg>
-            <span id="hdrDiamonds">60</span>
-          </button>
-          <button id="openHeartsBtn" type="button" class="stat-pill is-hearts tabular" title="Hearts &amp; Free Refill">
-            <svg class="icon icon-xs icon-fill"><use href="#i-heart"/></svg>
-            <span id="hdrHearts">5</span>
-          </button>
           <button id="hdrNotifBtn" type="button" class="hdr-icon-btn" title="Notifications" aria-label="Notifications" data-i18n-aria-label="nav.notifications">
             <svg class="icon icon-sm"><use href="#i-bell"/></svg>
             <span id="hdrNotifDot" class="hidden notif-dot" aria-hidden="true"></span>
@@ -492,1262 +431,185 @@
     <!-- =================================================================== -->
     <!-- TAB 1: HOME (PERSONALIZED STUDENT DASHBOARD)                        -->
     <!-- =================================================================== -->
-    <main id="homeView" class="app-screen neo-home-screen">
-      <div class="dash-shell neo-home-shell">
-        <!-- A. TOP STATUS & GREETING BAR (~60px) -->
-        <section class="neo-topbar" aria-label="Study status and profile">
-          <div class="neo-status-cluster">
-            <div class="neo-status-pill">
-              <span class="neo-status-icon is-amber" aria-hidden="true">
-                <svg class="icon icon-sm"><use href="#i-flame"/></svg>
-              </span>
-              <span class="neo-status-copy">
-                <span id="neoTopDate" class="neo-status-eyebrow">Today</span>
-                <span id="neoTopStreakVal" class="neo-status-val mono tabular">0 Days</span>
-              </span>
-            </div>
-            <div class="neo-status-pill">
-              <span class="neo-status-icon is-teal" aria-hidden="true">
-                <svg class="icon icon-sm"><use href="#i-zap"/></svg>
-              </span>
-              <span class="neo-status-copy">
-                <span class="neo-status-eyebrow">Study • XP</span>
-                <span id="neoTopTimeXp" class="neo-status-val mono tabular">0m • 0 XP</span>
-              </span>
-            </div>
-          </div>
-          <div class="dash-welcome-actions">
-            <button id="dashNotifBtn" type="button" class="neo-circle-btn" aria-label="Notifications" data-i18n-aria-label="nav.notifications">
-              <svg class="icon icon-sm"><use href="#i-bell"/></svg>
-              <span id="dashNotifDot" class="hidden notif-dot" aria-hidden="true"></span>
-            </button>
-            <button id="dashProfileBtn" type="button" class="dash-avatar-btn neo-avatar-circle" aria-label="Profile" data-i18n-aria-label="nav.profile">
-              <img id="dashAvatarImg" src="./icon.svg" alt="Profile" />
-            </button>
-          </div>
-        </section>
-
-        <!-- Compact Greeting Meta Strip (keeps existing IDs intact) -->
-        <div class="neo-greeting-strip">
-          <div class="neo-greeting-left">
-            <h1 id="dashGreeting" class="neo-greeting-title">Good morning, Learner</h1>
-            <div class="dash-meta-row">
-              <span id="dashTrackBadge" class="dash-track-pill">Class 9–10 · PCM · English Medium</span>
-              <span id="dashStreakPill" class="dash-streak-pill">
-                <svg class="icon icon-xs"><use href="#i-flame"/></svg>
-                <span id="dashStreakVal">0d</span>
-              </span>
-            </div>
-          </div>
-          <button id="qaAiBtn" type="button" class="neo-ai-mini-pill">
-            <svg class="icon icon-xs"><use href="#i-sparkles"/></svg>
-            <span data-i18n="dash.qaAi">AI Tutor</span>
-          </button>
+    <main id="homeView" class="app-screen d3-home-screen">
+      <!-- TOP GREETING HEADER -->
+      <div class="d3-greet-bar">
+        <div style="min-width:0;">
+          <h1 id="d3GreetName" class="d3-greet-title">Hi, Student</h1>
+          <div id="d3ClassBadge" class="d3-class-badge">Class 10 • English Medium</div>
         </div>
-
-        <!-- B. 3-COLUMN CIRCULAR QUICK-ACTION / DAILY ROUTINE STRIP (~150px) -->
-        <section class="neo-routine-card" aria-label="Daily routines">
-          <div class="neo-routine-row">
-            <button id="qaMistakesBtn" type="button" class="neo-routine-item" data-neo-routine="revision" aria-pressed="false">
-              <span class="neo-routine-circle">
-                <svg class="icon"><use href="#i-rotate"/></svg>
-              </span>
-              <span class="neo-routine-label" data-i18n="dash.qaRevision">Daily Revision</span>
-            </button>
-            <button id="qaQuizBtn" type="button" class="neo-routine-item is-active" data-neo-routine="quiz" aria-pressed="true">
-              <span class="neo-routine-circle">
-                <svg class="icon"><use href="#i-compass"/></svg>
-              </span>
-              <span class="neo-routine-label" data-i18n="dash.qaQuickQuiz">Quick Quiz</span>
-            </button>
-            <button id="neoRoutineDboBtn" type="button" class="neo-routine-item" data-neo-routine="dbo" aria-pressed="false">
-              <span class="neo-routine-circle">
-                <svg class="icon"><use href="#i-zap"/></svg>
-              </span>
-              <span class="neo-routine-label" data-i18n="dash.brainOpenerTitle">Brain Opener</span>
-            </button>
-          </div>
-          <div id="neoRoutineDots" class="neo-routine-dots" aria-hidden="true">
-            <span></span>
-            <span class="active"></span>
-            <span></span>
-          </div>
-        </section>
-
-        <!-- C. SECTION HEADER + HORIZONTAL CATEGORY FILTER PILLS (~36px) -->
-        <section aria-labelledby="neoModulesHeading" class="neo-modules-section">
-          <div class="neo-section-head">
-            <div class="neo-section-title-group">
-              <h2 id="neoModulesHeading" class="neo-section-title">Study Modules</h2>
-              <span id="neoModuleCount" class="neo-coral-badge mono tabular">06</span>
-            </div>
-            <button id="neoViewAllModulesBtn" type="button" class="neo-view-all-btn">
-              <span>View all</span>
-              <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg>
-            </button>
-          </div>
-
-          <div id="neoCatPills" class="neo-cat-scroll no-scrollbar" role="group" aria-label="Filter study modules by subject">
-            <button type="button" class="neo-cat-pill active" data-neo-cat="all" aria-pressed="true">
-              <svg class="icon icon-xs"><use href="#i-layers"/></svg>
-              <span>All</span>
-            </button>
-            <button type="button" class="neo-cat-pill" data-neo-cat="physics" aria-pressed="false">
-              <svg class="icon icon-xs"><use href="#i-atom"/></svg>
-              <span>Physics</span>
-            </button>
-            <button type="button" class="neo-cat-pill" data-neo-cat="chemistry" aria-pressed="false">
-              <svg class="icon icon-xs"><use href="#i-flask"/></svg>
-              <span>Chemistry</span>
-            </button>
-            <button type="button" class="neo-cat-pill" data-neo-cat="maths" aria-pressed="false">
-              <svg class="icon icon-xs"><use href="#i-calc"/></svg>
-              <span>Mathematics</span>
-            </button>
-            <button type="button" class="neo-cat-pill" data-neo-cat="biology" aria-pressed="false">
-              <svg class="icon icon-xs"><use href="#i-dna"/></svg>
-              <span>Biology</span>
-            </button>
-            <button type="button" class="neo-cat-pill" data-neo-cat="iq" aria-pressed="false">
-              <svg class="icon icon-xs"><use href="#i-brain"/></svg>
-              <span>IQ &amp; Logic</span>
-            </button>
-          </div>
-
-          <!-- D. 2-COLUMN BENTO CARD GRID (~200px height, 20px gap, 22px radius) -->
-          <div id="neoBentoGrid" class="neo-bento-grid">
-            <!-- Card 1: Primary Active Hero Card — Deep Ocean Teal -->
-            <article class="neo-bento-card is-hero-teal" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="dashContinueBtn" aria-labelledby="dashContinueTitle">
-              <div class="neo-bento-top">
-                <span class="neo-bento-icon is-on-teal" aria-hidden="true">
-                  <svg class="icon icon-sm"><use href="#i-play"/></svg>
-                </span>
-                <span class="neo-pill-on-teal">Active</span>
-              </div>
-              <div class="neo-bento-body">
-                <h3 id="dashContinueTitle" class="neo-bento-title" data-i18n="dash.continueTitle">Continue Learning</h3>
-                <div id="dashContinueSub" class="neo-bento-sub">PCM Track · Stage 1</div>
-                <div id="dashContinueChapter" class="neo-bento-chapter">Level 1.1 · Ready to begin</div>
-                <div class="neo-bento-metric-row">
-                  <span id="dashContinuePct" class="neo-bento-big mono tabular">0%</span>
-                  <span id="dashContinueMeta" class="neo-bento-meta mono tabular">0 / 10 cleared</span>
-                </div>
-                <progress id="dashContinueBar" class="neo-hidden-prog" max="100" value="0">0%</progress>
-              </div>
-              <div class="neo-bento-foot">
-                <div id="neoHeroDots" class="neo-hero-dots" aria-hidden="true">
-                  <span class="neo-hero-dot is-curr"></span>
-                  <span class="neo-hero-dot"></span>
-                  <span class="neo-hero-dot"></span>
-                  <span class="neo-hero-dot"></span>
-                  <span class="neo-hero-dot"></span>
-                </div>
-                <button id="dashContinueBtn" type="button" class="neo-hero-resume-btn" aria-label="Continue Learning">
-                  <span data-i18n="dash.continueBtn">Resume</span>
-                  <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
-                </button>
-              </div>
-            </article>
-
-            <!-- Card 2: Mistake Notebook (White Bento Card) -->
-            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="dashOpenMistakesBtn" aria-labelledby="neoMistakeTitle">
-              <div class="neo-bento-top">
-                <span class="neo-bento-icon" aria-hidden="true">
-                  <svg class="icon icon-sm"><use href="#i-bookmark"/></svg>
-                </span>
-                <span id="neoMistakeDueTag" class="neo-sand-pill mono tabular">0 Due</span>
-              </div>
-              <div class="neo-bento-body">
-                <h3 id="neoMistakeTitle" class="neo-bento-title" data-i18n="dash.qaMistakes">Mistake Notebook</h3>
-                <div class="neo-bento-sub">Spaced Repetition</div>
-                <div id="neoMistakeSavedVal" class="neo-bento-big mono tabular">0 Saved</div>
-              </div>
-              <div class="neo-bento-foot is-bar">
-                <div class="neo-mini-track" aria-hidden="true"><div id="neoMistakeBarFill" class="neo-mini-fill is-amber" style="width: 100%"></div></div>
-                <button id="dashOpenMistakesBtn" type="button" class="neo-bento-link" data-i18n="dash.openMistakes">Open</button>
-              </div>
-            </article>
-
-            <!-- Card 3: Formula Library (White Bento Card) -->
-            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology" data-neo-card-trigger="qaFormulasBtn" aria-labelledby="neoFormulaTitle">
-              <div class="neo-bento-top">
-                <span class="neo-bento-icon" aria-hidden="true">
-                  <svg class="icon icon-sm"><use href="#i-book"/></svg>
-                </span>
-                <span class="neo-sand-pill">NCERT</span>
-              </div>
-              <div class="neo-bento-body">
-                <h3 id="neoFormulaTitle" class="neo-bento-title" data-i18n="dash.qaFormulas">Formula Library</h3>
-                <div class="neo-bento-sub">Quick Revision</div>
-                <div class="neo-bento-big mono tabular">120+</div>
-              </div>
-              <div class="neo-bento-foot is-bar">
-                <div class="neo-mini-track" aria-hidden="true"><div class="neo-mini-fill is-teal" style="width: 72%"></div></div>
-                <button id="qaFormulasBtn" type="button" class="neo-bento-link">Browse</button>
-              </div>
-            </article>
-
-            <!-- Card 4: Mock Tests (White Bento Card) -->
-            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="qaMockBtn" aria-labelledby="neoMockTitle">
-              <div class="neo-bento-top">
-                <span class="neo-bento-icon" aria-hidden="true">
-                  <svg class="icon icon-sm"><use href="#i-rocket"/></svg>
-                </span>
-                <span class="neo-ice-pill">JEE / NEET</span>
-              </div>
-              <div class="neo-bento-body">
-                <h3 id="neoMockTitle" class="neo-bento-title" data-i18n="dash.qaMock">Mock Tests</h3>
-                <div class="neo-bento-sub">Exam Simulator</div>
-                <div class="neo-bento-big">Full &amp; Quick</div>
-              </div>
-              <div class="neo-bento-foot is-bar">
-                <div class="neo-mini-track" aria-hidden="true"><div class="neo-mini-fill is-mint" style="width: 60%"></div></div>
-                <button id="qaMockBtn" type="button" class="neo-bento-link">Start</button>
-              </div>
-            </article>
-
-            <!-- Card 5: Daily Learning Goal (White Bento Card) -->
-            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="dashEditGoalBtn" aria-labelledby="dashGoalTitle">
-              <div class="neo-bento-top">
-                <span class="neo-bento-icon" aria-hidden="true">
-                  <svg class="icon icon-sm"><use href="#i-target"/></svg>
-                </span>
-                <span id="dashGoalPct" class="neo-mint-pill mono tabular">0%</span>
-              </div>
-              <div class="neo-bento-body">
-                <h3 id="dashGoalTitle" class="neo-bento-title" data-i18n="dash.dailyGoal">Daily Goal</h3>
-                <div id="dashGoalLeft" class="neo-bento-sub">15 min left</div>
-                <div id="dashGoalMain" class="neo-bento-big mono tabular">0:00 / 15:00</div>
-              </div>
-              <div class="neo-bento-foot is-col">
-                <progress id="dashGoalBar" class="dash-progress-el neo-prog-bar" max="100" value="0">0%</progress>
-                <div class="neo-bento-sub-row">
-                  <span id="dashGoalTodayXp" class="mono tabular">0 XP today</span>
-                  <button id="dashEditGoalBtn" type="button" class="neo-bento-link" data-i18n="dash.qaPlanner">Planner</button>
-                </div>
-              </div>
-            </article>
-
-            <!-- Card 6: Study Planner (White Bento Card) -->
-            <article class="neo-bento-card" data-neo-tags="all physics chemistry maths biology iq" data-neo-card-trigger="qaPlannerBtn" aria-labelledby="neoPlannerTitle">
-              <div class="neo-bento-top">
-                <span class="neo-bento-icon" aria-hidden="true">
-                  <svg class="icon icon-sm"><use href="#i-calendar"/></svg>
-                </span>
-                <span class="neo-ice-pill">7-Day</span>
-              </div>
-              <div class="neo-bento-body">
-                <h3 id="neoPlannerTitle" class="neo-bento-title" data-i18n="dash.qaPlanner">Study Planner</h3>
-                <div class="neo-bento-sub">Focus &amp; Schedule</div>
-                <div class="neo-bento-big">Auto Plan</div>
-              </div>
-              <div class="neo-bento-foot is-bar">
-                <div class="neo-mini-track" aria-hidden="true"><div class="neo-mini-fill is-teal" style="width: 48%"></div></div>
-                <button id="qaPlannerBtn" type="button" class="neo-bento-link">Open</button>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- E. TODAY'S REVISION & WEAK AREAS -->
-        <div class="dash-mid-grid">
-          <section class="dash-card neo-panel" aria-labelledby="dashRevHeading">
-            <div class="dash-card-head">
-              <h2 id="dashRevHeading" class="dash-card-title">
-                <span class="neo-inline-icon is-amber"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></span>
-                <span data-i18n="dash.revisionTitle">Today's Revision</span>
-              </h2>
-            </div>
-            <div id="dashRevisionList" class="dash-list"></div>
-          </section>
-
-          <section class="dash-card neo-panel" aria-labelledby="dashWeakHeading">
-            <div class="dash-card-head">
-              <h2 id="dashWeakHeading" class="dash-card-title">
-                <span class="neo-inline-icon is-coral"><svg class="icon icon-sm"><use href="#i-brain"/></svg></span>
-                <span data-i18n="dash.weakTitle">Weak Areas</span>
-              </h2>
-            </div>
-            <div id="dashWeakList" class="dash-list"></div>
-          </section>
+        <div class="d3-streak-pill mono tabular" aria-label="Daily study streak">
+          <svg class="icon icon-xs"><use href="#i-flame"/></svg>
+          <span id="d3StreakVal">0 Days</span>
         </div>
-
-        <!-- F. DAILY BRAIN OPENER (1 Maths + 1 Science + 1 Logic Inline) -->
-        <section id="dashDboCard" class="dash-card neo-panel" aria-labelledby="dashDboHeading">
-          <div class="dash-card-head" style="flex-wrap:wrap;">
-            <div>
-              <h2 id="dashDboHeading" class="dash-card-title">
-                <span class="neo-inline-icon is-teal"><svg class="icon icon-sm"><use href="#i-zap"/></svg></span>
-                <span data-i18n="dash.brainOpenerTitle">Daily Brain Opener</span>
-              </h2>
-              <div class="dash-meta" data-i18n="dash.brainOpenerSub">3 curated daily questions: Maths, Science &amp; Logic</div>
-            </div>
-            <span id="dboStatusPill" class="neo-sand-pill mono tabular">0 / 3</span>
-          </div>
-          <div class="dbo-tabs" role="tablist" aria-label="Daily Brain Opener questions">
-            <button type="button" data-dbo-idx="0" class="dbo-tab active" role="tab" aria-selected="true" data-i18n="dash.tabMath">Maths</button>
-            <button type="button" data-dbo-idx="1" class="dbo-tab" role="tab" aria-selected="false" data-i18n="dash.tabSci">Science</button>
-            <button type="button" data-dbo-idx="2" class="dbo-tab" role="tab" aria-selected="false" data-i18n="dash.tabLogic">Logic</button>
-          </div>
-          <div id="dboBody" class="stack-sm"></div>
-        </section>
       </div>
+
+      <!-- CARD 1: CONTINUE CHAPTER (Primary Deep Ocean Teal Hero Card) -->
+      <section class="d3-hero-card" aria-label="Continue chapter">
+        <div class="d3-hero-top">
+          <span class="d3-hero-icon"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
+          <span id="d3ContinueTag" class="d3-hero-pill">Start Here</span>
+        </div>
+        <div id="d3ContinueSub" class="d3-hero-sub">Mathematics • Ch 1</div>
+        <h2 id="d3ContinueTitle" class="d3-hero-title">Loading chapter...</h2>
+        <div class="d3-hero-prog-row">
+          <div class="d3-hero-track"><span id="d3ContinueBar" style="width:0%"></span></div>
+          <span id="d3ContinuePct" class="d3-hero-pct mono tabular">0%</span>
+        </div>
+        <button id="d3ContinueBtn" type="button" class="d3-hero-btn">Continue Chapter</button>
+      </section>
+
+      <!-- CARD 2: MISTAKE REVISION -->
+      <section id="d3MistakeCard" class="d3-home-card" role="region" aria-label="Mistake revision">
+        <div class="d3-card-top">
+          <div class="d3-icon-well is-amber"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></div>
+          <span id="d3MistakeBadge" class="d3-status-pill is-mint">All Clear</span>
+        </div>
+        <div class="d3-card-eyebrow">Mistake Revision</div>
+        <h2 id="d3MistakeCount" class="d3-card-title">0 Saved</h2>
+        <p id="d3MistakeSub" class="d3-card-sub">Wrong quiz answers auto-save here for focused revision.</p>
+        <button id="d3MistakeBtn" type="button" class="btn btn-outline btn-block btn-sm" style="margin-top:12px;">Open Notebook</button>
+      </section>
+
+      <!-- CARD 3: DAILY 3-QUESTION WARMUP -->
+      <section id="d3WarmupCard" class="d3-home-card" role="region" aria-label="Daily 3-question warmup">
+        <div class="d3-card-top">
+          <div class="d3-icon-well is-teal"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></div>
+          <span id="d3WarmupProg" class="d3-status-pill is-ice mono tabular">0 / 3</span>
+        </div>
+        <div class="d3-card-eyebrow">Daily 3-Question Warmup</div>
+        <div id="d3WarmupBody" class="d3-warmup-body"></div>
+      </section>
     </main>
 
     <!-- =================================================================== -->
     <!-- TAB 2: LEARN (TRACK MAP + PRACTICE TOOLS)                           -->
     <!-- =================================================================== -->
-    <section id="learnView" class="hidden app-screen neo-control-screen">
-      <!-- Neosoft Sub-View Header (< Back | Title | Settings) -->
-      <div class="neo-sub-header">
-        <button id="learnBackHomeBtn" type="button" class="neo-circle-btn" aria-label="Back to Home">
-          <svg class="icon icon-sm"><use href="#i-chevron-left"/></svg>
+    <section id="learnView" class="hidden app-screen d3-learn-screen">
+      <div class="d3-screen-head">
+        <div>
+          <h2 class="d3-screen-title">Chapters</h2>
+          <div id="d3LearnContext" class="d3-muted">Class 10 • Board Exam</div>
+        </div>
+      </div>
+
+      <div id="d3SubjectRail" class="neo-cat-rail d3-subject-rail" role="tablist" aria-label="Subjects"></div>
+      <div id="d3SciTagRow" class="hidden d3-scitag-row" role="group" aria-label="Science discipline filter"></div>
+      <div id="d3ChapterList" class="d3-chapter-list"></div>
+    </section>
+
+    <!-- FULL-SCREEN CHAPTER HUB (100dvh) -->
+    <section id="chapterHubView" class="hidden app-screen d3-fullscreen" aria-label="Chapter workspace">
+      <header class="d3-fs-header">
+        <button id="d3HubBackBtn" type="button" class="d3-fs-back" aria-label="Back to chapters">
+          <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
         </button>
-        <div class="neo-sub-title-wrap">
-          <h2 class="neo-sub-title" data-i18n="learn.title">Learn</h2>
-          <p class="neo-sub-desc" data-i18n="learn.sub">Track Map &amp; Chapter Mastery</p>
+        <div class="d3-fs-head-copy">
+          <div id="d3HubSub" class="d3-fs-sub">Class 10 • Maths</div>
+          <h2 id="d3HubTitle" class="d3-fs-title">Chapter Title</h2>
         </div>
-        <button id="learnSettingsBtn" type="button" class="neo-circle-btn" aria-label="Study Preferences">
-          <svg class="icon icon-sm"><use href="#i-settings"/></svg>
+      </header>
+      <div class="d3-hub-tabs" role="tablist" aria-label="Chapter sections">
+        <button type="button" role="tab" data-ch-tab="notes" class="d3-hub-tab active">Short Notes</button>
+        <button type="button" role="tab" data-ch-tab="formulas" class="d3-hub-tab">Formulas</button>
+        <button type="button" role="tab" data-ch-tab="practice" class="d3-hub-tab">Practice</button>
+        <button type="button" role="tab" data-ch-tab="test" class="d3-hub-tab">Test &amp; PYQs</button>
+      </div>
+      <div id="d3HubBody" class="d3-fs-body"></div>
+      <footer class="d3-fs-footer">
+        <button id="d3HubAskAiBtn" type="button" class="btn btn-outline btn-sm">
+          <svg class="icon icon-xs"><use href="#i-sparkles"/></svg>
+          <span>Ask AI Tutor</span>
         </button>
-      </div>
-
-      <!-- Strictly Personalized Single-Row Horizontal Track Rail (shows ONLY selected class/stream/exam/language tracks) -->
-      <div class="home-toolbar neo-learn-toolbar">
-        <div class="home-toolbar-top">
-          <div id="neoPersonalTrackRail" class="neo-cat-scroll neo-track-rail no-scrollbar" role="tablist" aria-label="Your study tracks"></div>
-          <div id="subFilterRow" class="hidden chip-scroll no-scrollbar" aria-hidden="true"></div>
-        </div>
-
-        <div id="langLevelRow" class="lang-level-box">
-          <div class="lang-level-top">
-            <span class="lang-level-label" data-i18n="home.proficiency">Proficiency</span>
-            <div class="chip-wrap">
-              <button type="button" data-langlvl="beginner" class="chip-btn active">Beginner</button>
-              <button type="button" data-langlvl="intermediate" class="chip-btn">Intermediate</button>
-              <button type="button" data-langlvl="advanced" class="chip-btn">Advanced</button>
-            </div>
-          </div>
-          <button id="langPracticeSetBtn" type="button" class="btn btn-primary btn-sm">
-            <span>10-Word Set</span>
-            <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- NEOSOFT RADIAL DIAL CONTROL STAGE -->
-      <section class="hero-card hero-atmospheric neo-dial-stage" aria-label="Daily study overview">
-        <svg class="neo-constellation-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-
-        <div class="hero-atmo-inner neo-dial-inner">
-          <div class="hero-atmo-top">
-            <div class="hero-badges">
-              <span id="heroStreamBadge" class="hero-tag is-accent">PCM (Combined)</span>
-              <span id="heroGoalBadge" class="hero-tag">Class 10</span>
-            </div>
-            <span id="heroGoalStatus" class="hero-status-chip tabular">Goal 0%</span>
-          </div>
-
-          <div id="learnContextBanner" class="neo-context-banner">Class 10 • PCM (School / NCERT Board Level)</div>
-
-          <!-- Centered Circular Primary Start/Play Button above the Dial -->
-          <div class="neo-dial-power-wrap">
-            <button id="quickPlayBtn" type="button" class="neo-dial-power-btn" aria-label="Start current level">
-              <svg class="icon"><use href="#i-play"/></svg>
-            </button>
-            <div class="neo-dial-power-label">
-              <span data-i18n="home.startLevel">Start Level</span> <span id="quickPlayCode" class="mono tabular">1.1</span>
-            </div>
-          </div>
-
-          <!-- 220px Interactive SVG Radial Dial Ring -->
-          <div class="neo-radial-wrap">
-            <span class="neo-dial-tick is-mid mono tabular" aria-hidden="true">50%</span>
-            <span class="neo-dial-tick is-min mono tabular" aria-hidden="true">0%</span>
-            <span class="neo-dial-tick is-max mono tabular" aria-hidden="true">100%</span>
-            <svg class="neo-radial-svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Daily goal progress ring">
-              <defs>
-                <linearGradient id="heroArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#0F4C66" />
-                  <stop offset="100%" stop-color="#176887" />
-                </linearGradient>
-              </defs>
-              <circle id="heroGoalTrack" class="neo-dial-track" cx="110" cy="110" r="86" />
-              <circle id="heroGoalArc" class="neo-dial-arc" cx="110" cy="110" r="86" stroke="url(#heroArcGrad)" />
-              <circle id="heroGoalKnob" class="neo-dial-thumb" cx="49" cy="171" r="11" />
-            </svg>
-            <div class="neo-dial-disk">
-              <svg class="icon icon-xs neo-disk-icon" aria-hidden="true"><use href="#i-target"/></svg>
-              <span id="heroGoalPct" class="neo-dial-val mono tabular">0%</span>
-              <span class="neo-dial-cap" data-i18n="home.goal">Daily Goal</span>
-            </div>
-          </div>
-
-          <div class="neo-dial-stage-copy">
-            <h1 id="stageTitle" class="hero-title neo-stage-title">Stage 1 · PCM Track</h1>
-            <p id="stageSub" class="hero-sub neo-stage-sub">Zero-repeat Maths, Physics, Chemistry &amp; IQ.</p>
-          </div>
-
-          <!-- Compact Metric Row -->
-          <div class="hero-stats-strip neo-dial-stats">
-            <div class="hero-stat-cell">
-              <span class="hero-stat-label" data-i18n="home.dailyStreak">Streak</span>
-              <span class="hero-stat-val mono tabular"><span id="heroStreakVal">0</span> <span id="heroStreakUnit" class="neo-unit-sm">d</span></span>
-            </div>
-            <div class="hero-stat-cell">
-              <span class="hero-stat-label" data-i18n="home.todayXp">Today XP</span>
-              <span id="heroTodayXp" class="hero-stat-val mono tabular">0</span>
-            </div>
-            <div class="hero-stat-cell">
-              <span class="hero-stat-label" data-i18n="home.studyTime">Study Time</span>
-              <span id="heroStudyTime" class="hero-stat-val mono tabular">0:00</span>
-            </div>
-            <div class="hero-stat-cell">
-              <span class="hero-stat-label" data-i18n="home.stageDone">Stage</span>
-              <span id="heroStageDone" class="hero-stat-val mono tabular">0/10</span>
-            </div>
-          </div>
-
-          <!-- Inline White Schedule Card + Circular + Button -->
-          <div class="neo-sched-card">
-            <div class="neo-sched-left">
-              <span class="neo-bento-icon" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
-              <div style="min-width:0;">
-                <div class="neo-sched-title">Set Automatic Revision Schedule</div>
-                <div class="neo-sched-sub">Smart daily target &amp; spaced repetition</div>
-              </div>
-            </div>
-            <button id="learnAddSchedBtn" type="button" class="neo-plus-circle-btn" aria-label="Open Study Planner">
-              <svg class="icon icon-sm"><use href="#i-plus"/></svg>
-            </button>
-          </div>
-
-          <!-- 3-Column Quick-Toggle Card Row (1 active Deep Teal + 2 crisp white) -->
-          <div class="neo-quick-trio" role="group" aria-label="Learn sections">
-            <button id="neoLearnTogglePractice" type="button" class="neo-trio-card is-active" data-scroll-target="#questBoard" aria-pressed="true">
-              <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-compass"/></svg></span>
-              <span class="neo-trio-val">Map</span>
-              <span class="neo-trio-sub">Stage Path</span>
-            </button>
-            <button id="neoLearnToggleNotes" type="button" class="neo-trio-card" data-scroll-target="#ncertCenterWrap" aria-pressed="false">
-              <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
-              <span class="neo-trio-val">NCERT</span>
-              <span class="neo-trio-sub">Chapters</span>
-            </button>
-            <button id="neoLearnToggleMock" type="button" class="neo-trio-card" data-scroll-target="#mockCenterWrap" aria-pressed="false">
-              <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-rocket"/></svg></span>
-              <span class="neo-trio-val">Mocks</span>
-              <span class="neo-trio-sub">Exam Sim</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <div class="home-layout">
-        <div class="home-main-col">
-          <section class="card card-pad">
-            <div class="journey-head">
-              <h2 class="journey-title">Stage <span id="stageNumTxt" class="tabular">1</span> Journey</h2>
-              <span id="trackProgressText" class="pill-soft is-brand mono tabular">0 / 10</span>
-            </div>
-            <div class="bar-track">
-              <div id="journeyProgressBar" class="bar-fill" style="width: 6%"></div>
-            </div>
-            <div class="journey-meta">
-              <span id="journeyMotivationPill">4 steps to Chest</span>
-              <span>Boss <span id="bossCodeTxt" class="mono tabular">1.10</span> (+40)</span>
-            </div>
-            <div id="questBoard" class="journey-grid"></div>
-          </section>
-        </div>
-
-        <aside class="home-side-col">
-          <button id="dailyChallengeBtn" type="button" class="daily-strip">
-            <div class="daily-strip-left">
-              <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-zap"/></svg></span>
-              <div>
-                <div class="daily-strip-title" data-i18n="home.dailyOpener">Daily Brain Opener</div>
-                <div id="dailySubTxt" class="daily-strip-sub">3 graded questions · Ready</div>
-              </div>
-            </div>
-            <span id="dailyBadge" class="pill-soft is-amber mono tabular">+25</span>
-          </button>
-
-          <div class="card card-pad desk-only-card">
-            <div class="row-between" style="margin-bottom: 8px;">
-              <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:800;font-size:0.94rem;">
-                <span class="icon-tile is-sm is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
-                AI Study Coach
-              </span>
-              <span class="pill-soft is-ai">Preview</span>
-            </div>
-            <p style="font-size:0.81rem;color:var(--muted);line-height:1.5;margin-bottom:12px;">Create custom chapter quizzes and view your weakest subject in real time.</p>
-            <button id="deskOpenAiBtn" type="button" class="btn btn-ai-soft btn-block btn-sm">Open AI Coach</button>
-          </div>
-
-          <div class="list-group desk-only-card">
-            <button id="deskMistakesBtn" type="button" class="list-row">
-              <div class="list-row-left">
-                <span class="icon-tile is-sm is-red"><svg class="icon icon-sm"><use href="#i-bookmark"/></svg></span>
-                <div>
-                  <div class="list-row-title">Mistake Notebook</div>
-                  <div id="deskMistakeSub" class="list-row-sub">Review missed questions</div>
-                </div>
-              </div>
-              <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-            </button>
-            <button id="deskOpenHubBtn" type="button" class="list-row">
-              <div class="list-row-left">
-                <span class="icon-tile is-sm is-amber"><svg class="icon icon-sm"><use href="#i-trophy"/></svg></span>
-                <div>
-                  <div class="list-row-title">Leaderboard</div>
-                  <div class="list-row-sub">Daily, weekly &amp; monthly ranks</div>
-                </div>
-              </div>
-              <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-            </button>
-            <button id="deskOpenCommBtn" type="button" class="list-row">
-              <div class="list-row-left">
-                <span class="icon-tile is-sm is-brand"><svg class="icon icon-sm"><use href="#i-users"/></svg></span>
-                <div>
-                  <div class="list-row-title">Study Community</div>
-                  <div class="list-row-sub">Posts, doubts &amp; reactions</div>
-                </div>
-              </div>
-              <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-            </button>
-            <button id="deskTricksBtn" type="button" class="list-row">
-              <div class="list-row-left">
-                <span class="icon-tile is-sm is-muted"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
-                <div>
-                  <div class="list-row-title">Quick Formulas</div>
-                  <div class="list-row-sub">PCM, PCB &amp; Mental Math</div>
-                </div>
-              </div>
-              <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-            </button>
-          </div>
-        </aside>
-      </div>
-
-      <footer class="desk-footer">
-        <div>© <span id="yrDesk">2026</span> DimagRush · Free Student Practice Platform</div>
-        <div class="desk-footer-links">
-          <button type="button" data-policy="about">About</button>
-          <button type="button" data-policy="privacy">Privacy &amp; Terms</button>
-          <button type="button" data-policy="contact">Contact</button>
-        </div>
+        <button id="d3HubNextBtn" type="button" class="btn btn-primary btn-sm">Formula Sheet</button>
       </footer>
-      <!-- STRUCTURED NCERT CHAPTER CENTER (Personalized by Class & Stream) -->
-      <section id="ncertCenterWrap" class="learn-practice-wrap" aria-labelledby="lcHeading">
-        <div class="lc-header-row" style="margin-bottom:12px;">
-          <div>
-            <h2 id="lcHeading" style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin:0;" data-i18n="lc.title">NCERT Chapter Center</h2>
-            <p style="font-size:0.82rem;color:var(--muted);margin:4px 0 0;" data-i18n="lc.sub">Structured chapters, notes, formulas, practice &amp; chapter tests tailored to your track.</p>
-          </div>
-          <button id="lcToggleAllBtn" type="button" class="btn btn-outline btn-sm" data-i18n="lc.showAll">Show all tracks</button>
+    </section>
+
+    <!-- FULL-SCREEN MISTAKE REVISION (100dvh) -->
+    <section id="mistakeView" class="hidden app-screen d3-fullscreen" aria-label="Mistake revision">
+      <header class="d3-fs-header">
+        <button id="d3MistakeBackBtn" type="button" class="d3-fs-back" aria-label="Back">
+          <svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>
+        </button>
+        <div class="d3-fs-head-copy">
+          <div class="d3-fs-sub">Spaced Review</div>
+          <h2 class="d3-fs-title">Mistake Revision</h2>
         </div>
-        <div id="lcChapterGrid" class="lc-grid"></div>
-      </section>
+      </header>
+      <div id="d3MistakeBody" class="d3-fs-body"></div>
+      <footer class="d3-fs-footer">
+        <button id="d3MistakeActionBtn" type="button" class="btn btn-primary btn-block">Start Revision Quiz</button>
+      </footer>
+    </section>
 
-      <!-- PRACTICE & EXAM PREP TOOLS (Merged cleanly inside Learn) -->
-      <div id="practiceView" class="learn-practice-wrap">
-      <div class="screen-heading">
-        <h2 data-i18n="learn.practiceSection">Practice &amp; Exam Prep</h2>
-        <p data-i18n="prac.sub">Targeted drills, revision &amp; study shortcuts.</p>
-      </div>
-      <div class="two-col-desk">
-      <div class="two-col-desk-stack">
-      <div class="list-group">
-        <button id="pracDailyBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-zap"/></svg></span>
-            <div>
-              <div class="list-row-title" data-i18n="home.dailyOpener">Daily Brain Opener</div>
-              <div class="list-row-sub" data-i18n="prac.dailySub">3 mixed HOTS questions for today</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-        <button id="pracLangBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-amber"><svg class="icon icon-sm"><use href="#i-vol"/></svg></span>
-            <div>
-              <div class="list-row-title" data-i18n="prac.langTitle">10-Word Language Set</div>
-              <div class="list-row-sub" data-i18n="prac.langSub">Audio Listen, Slow &amp; Speak practice</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-        <button id="pracAiBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
-            <div>
-              <div class="list-row-title" data-i18n="prac.aiTitle">Custom Chapter Quiz</div>
-              <div class="list-row-sub" data-i18n="prac.aiSub">Pick any topic &amp; difficulty level</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-      </div>
-
-      </div>
-      <div class="two-col-desk-stack">
-      <div class="section-label" style="padding-top:0;" data-i18n="prac.revisionTools">Revision Tools</div>
-      <div class="list-group">
-        <button id="openMistakesBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-red"><svg class="icon icon-sm"><use href="#i-bookmark"/></svg></span>
-            <div>
-              <div class="list-row-title" data-i18n="home.mistakeNotebook">Mistake Notebook</div>
-              <div id="mistakeCountTxt" class="list-row-sub">0 saved questions</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-        <button id="openTricksBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-muted"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
-            <div>
-              <div class="list-row-title" data-i18n="prac.formulasTitle">Quick Formulas &amp; Notes</div>
-              <div class="list-row-sub" data-i18n="prac.formulasSub">PCM, PCB &amp; mental math shortcuts</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-        <button id="proMistakeRetestBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-amber"><svg class="icon icon-sm"><use href="#i-rotate"/></svg></span>
-            <div>
-              <div class="list-row-title"><span data-i18n="prac.retestTitle">Mistake Notebook Re-Test</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-              <div class="list-row-sub" data-i18n="prac.retestSub">Focused re-quiz of all your saved mistakes</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-        <button id="proMockTestBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-brand"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
-            <div>
-              <div class="list-row-title"><span data-i18n="prac.mockTitle">Timed Exam Mock Tests</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-              <div class="list-row-sub" data-i18n="prac.mockSub">Full 20-question JEE / NEET / Govt mock mode</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-        <button id="proCheatSheetsBtn" type="button" class="list-row">
-          <div class="list-row-left">
-            <span class="icon-tile is-ai"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
-            <div>
-              <div class="list-row-title"><span data-i18n="prac.sheetsTitle">Quick Revision Sheets</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-              <div class="list-row-sub" data-i18n="prac.sheetsSub">1-page rapid revision notes before exams</div>
-            </div>
-          </div>
-          <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-        </button>
-      </div>
-
-      <div class="section-label" data-i18n="prac.subjectsLabel">Study Subjects</div>
-      <div class="card card-pad">
-        <div style="font-size: 0.82rem; color: var(--muted); line-height: 1.55;" data-i18n="prac.subjectsDesc">
-          Choose your exact class (6–12), stream (PCM/PCB), optional competitive exam (JEE/NEET/Govt), and optional German language course.
-        </div>
-      </div>
-      </div>
-      </div>
-
-      <div id="mockCenterWrap" class="dash-card stack-md" style="margin-top:16px;">
+    <!-- <!-- TAB 4: PROGRESS (OVERVIEW & PLANNER + REWARDS + COMMUNITY SUB-TABS) -->
+    <!-- =================================================================== -->
+    <section id="progressView" class="hidden app-screen d3-progress-screen">
+      <div class="d3-screen-head">
         <div>
-          <h3 class="dash-card-title">
-            <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-clock"/></svg>
-            <span data-i18n="exam.mockTitle">Mock Test Center</span>
-          </h3>
-          <div class="dash-meta" data-i18n="exam.mockSub">Choose a structured test format with exam-accurate timing and marking.</div>
+          <h2 class="d3-screen-title">Progress</h2>
+          <div class="d3-muted">Real accuracy &amp; chapter completion from your attempts.</div>
         </div>
-        <div id="mockFormatsGrid" class="mock-format-grid"></div>
       </div>
 
-      <div id="pyqLibraryWrap" class="dash-card stack-md" style="margin-top:16px;">
-        <div>
-          <h3 class="dash-card-title">
-            <svg class="icon icon-sm" style="color:var(--ai);"><use href="#i-book"/></svg>
-            <span data-i18n="exam.pyqTitle">PYQ Library</span>
-          </h3>
-          <div class="dash-meta" data-i18n="exam.pyqSub">Strictly sourced official previous-year questions only.</div>
+      <div class="d3-kpi-grid">
+        <div class="d3-kpi-tile">
+          <span class="d3-kpi-label">Overall Accuracy</span>
+          <strong id="d3ProgAcc" class="d3-kpi-val mono tabular">—</strong>
         </div>
-        <div class="pyq-filters">
-          <select id="pyqExamSel" class="pyq-select" aria-label="Filter by exam">
-            <option value="all">All Exams</option>
-            <option value="cbse">CBSE Boards</option>
-            <option value="jee_main">JEE Main</option>
-            <option value="jee_adv">JEE Advanced</option>
-            <option value="neet">NEET</option>
-            <option value="govt">Govt Exams</option>
-          </select>
-          <select id="pyqYearSel" class="pyq-select" aria-label="Filter by year">
-            <option value="all">All Years</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
-            <option value="2022">2022</option>
-          </select>
-          <select id="pyqClassSel" class="pyq-select" aria-label="Filter by class">
-            <option value="all">All Classes</option>
-            <option value="c6">Class 6</option>
-            <option value="c7">Class 7</option>
-            <option value="c8">Class 8</option>
-            <option value="c9">Class 9</option>
-            <option value="c10">Class 10</option>
-            <option value="c11">Class 11</option>
-            <option value="c12">Class 12</option>
-          </select>
-          <select id="pyqSubjectSel" class="pyq-select" aria-label="Filter by subject">
-            <option value="all">All Subjects</option>
-            <option value="physics">Physics</option>
-            <option value="chemistry">Chemistry</option>
-            <option value="maths">Maths</option>
-            <option value="biology">Biology</option>
-            <option value="iq">Reasoning</option>
-          </select>
-          <select id="pyqDiffSel" class="pyq-select" aria-label="Filter by difficulty">
-            <option value="all">All Levels</option>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
-          </select>
-          <input id="pyqChapterInput" type="search" class="pyq-select" placeholder="Chapter / Topic..." aria-label="Filter by chapter or topic" />
+        <div class="d3-kpi-tile">
+          <span class="d3-kpi-label">Chapters Mastered</span>
+          <strong id="d3ProgDone" class="d3-kpi-val mono tabular">0 / 0</strong>
         </div>
-        <div id="pyqResultsBox"></div>
+        <div class="d3-kpi-tile">
+          <span class="d3-kpi-label">Questions Practiced</span>
+          <strong id="d3ProgPracticed" class="d3-kpi-val mono tabular">0</strong>
+        </div>
+        <div class="d3-kpi-tile">
+          <span class="d3-kpi-label">Study Streak</span>
+          <strong id="d3ProgStreak" class="d3-kpi-val mono tabular">0d</strong>
+        </div>
       </div>
+
+      <div class="d3-panel-card">
+        <div class="d3-section-eyebrow">Subject Completion</div>
+        <div id="d3ProgSubjBars" class="d3-subj-bars"></div>
+      </div>
+
+      <div class="d3-panel-card">
+        <div class="d3-section-eyebrow">Chapters Needing Revision</div>
+        <div id="d3ProgRevisionList" class="d3-rev-list"></div>
       </div>
     </section>
 
+    <!-- <!-- TAB 3: AI COACH (INLINE STUDIO + DIAGNOSTIC)                        -->
     <!-- =================================================================== -->
-    <!-- TAB 4: PROGRESS (OVERVIEW & PLANNER + REWARDS + COMMUNITY SUB-TABS) -->
-    <!-- =================================================================== -->
-    <section id="progressView" class="hidden app-screen is-progress-shell">
-      <div class="screen-heading">
-        <h2 data-i18n="prog.title">Progress</h2>
-        <p data-i18n="prog.sub">Real performance stats, study plan, rewards &amp; community.</p>
-      </div>
-      <div class="prog-subtabs" role="tablist" aria-label="Progress sections">
-        <button type="button" data-progtab="overview" class="prog-subtab active" role="tab" aria-selected="true" data-i18n="prog.tabOverview">Overview</button>
-        <button type="button" data-progtab="rewards" class="prog-subtab" role="tab" aria-selected="false" data-i18n="prog.tabRewards">Rewards</button>
-        <button type="button" data-progtab="community" class="prog-subtab" role="tab" aria-selected="false" data-i18n="prog.tabCommunity">Community</button>
-      </div>
-
-      <div id="progOverviewPane" class="stack-md">
-        <!-- Neosoft Spectrum Radial Accuracy Dial (Reference Screen 2/7) -->
-        <section class="dash-card neo-dial-stage is-compact" aria-label="Overall accuracy dial">
-          <svg class="neo-constellation-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-          <div class="neo-dial-inner">
-            <div class="neo-radial-wrap">
-              <span class="neo-dial-tick is-mid mono tabular" aria-hidden="true">50%</span>
-              <span class="neo-dial-tick is-min mono tabular" aria-hidden="true">0%</span>
-              <span class="neo-dial-tick is-max mono tabular" aria-hidden="true">100%</span>
-              <svg class="neo-radial-svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Overall accuracy meter">
-                <defs>
-                  <linearGradient id="neoSpectrumGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#0F4C66" />
-                    <stop offset="32%" stop-color="#176887" />
-                    <stop offset="65%" stop-color="#137A52" />
-                    <stop offset="100%" stop-color="#B87A1E" />
-                  </linearGradient>
-                </defs>
-                <circle id="neoProgAccTrack" class="neo-dial-track" cx="110" cy="110" r="86" />
-                <circle id="neoProgAccArc" class="neo-dial-arc" cx="110" cy="110" r="86" stroke="url(#neoSpectrumGrad)" />
-                <circle id="neoProgAccThumb" class="neo-dial-thumb" cx="49" cy="171" r="11" />
-              </svg>
-              <div class="neo-dial-disk">
-                <svg class="icon icon-xs neo-disk-icon is-amber" aria-hidden="true"><use href="#i-chart"/></svg>
-                <span id="neoProgAccVal" class="neo-dial-val mono tabular">—</span>
-                <span id="neoProgAccSub" class="neo-dial-cap">Overall Accuracy</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div id="progStatsGrid" class="prog-summary-6"></div>
-
-        <div class="two-col-desk">
-          <div class="dash-card">
-            <div class="dash-card-head">
-              <h3 class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-target"/></svg>
-                <span data-i18n="prog.subjectAccuracy">Subject Accuracy</span>
-              </h3>
-            </div>
-            <div id="progAccuracyList" class="dash-list"></div>
-          </div>
-
-          <div class="dash-card">
-            <div class="dash-card-head">
-              <h3 class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--ai);"><use href="#i-sparkles"/></svg>
-                <span data-i18n="prog.weeklyTitle">Weekly Report</span>
-              </h3>
-            </div>
-            <div id="progWeeklyGrid" class="weekly-grid"></div>
-          </div>
+    <section id="aiView" class="hidden app-screen d3-ai-screen">
+      <div class="d3-ai-topbar">
+        <div style="min-width:0;">
+          <h2 class="d3-screen-title" style="font-size:1.25rem;">AI Tutor</h2>
+          <div id="d3AiContext" class="d3-muted">Class 10 • English Medium</div>
         </div>
+        <button id="d3AiPhotoBtn" type="button" class="btn btn-outline btn-sm d3-photo-btn">
+          <svg class="icon icon-xs"><use href="#i-image"/></svg>
+          <span>Photo Doubt</span>
+        </button>
+      </div>
 
-        <div class="two-col-desk">
-          <div class="dash-card">
-            <div class="dash-card-head">
-              <h3 class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-book"/></svg>
-                <span data-i18n="prog.masteryTitle">Chapter Mastery</span>
-              </h3>
-            </div>
-            <div id="progMasteryList" class="mastery-list"></div>
-          </div>
+      <div id="d3AiChatStream" class="d3-ai-stream" aria-live="polite"></div>
 
-          <div class="dash-card">
-            <div class="dash-card-head">
-              <h3 class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--amber-bright);"><use href="#i-zap"/></svg>
-                <span data-i18n="prog.recsTitle">Recommended Next Steps</span>
-              </h3>
-            </div>
-            <div id="progRecsList" class="dash-list"></div>
-          </div>
-        </div>
-
-        <div id="studyPlannerCard" class="dash-card stack-md">
-          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-            <div>
-              <h3 class="dash-card-title">
-                <svg class="icon icon-sm" style="color:var(--amber-bright);"><use href="#i-clock"/></svg>
-                <span data-i18n="prog.plannerTitle">Study Planner</span>
-              </h3>
-              <div class="dash-meta" data-i18n="prog.plannerSub">Set a realistic daily target and stay consistent.</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <label for="plannerWeeklyTargetInput" class="dash-meta" data-i18n="prog.weeklyTarget">Weekly target (min)</label>
-              <input id="plannerWeeklyTargetInput" type="number" min="30" max="2000" step="15" class="input" style="width:82px;min-height:36px;padding:4px 8px;" />
-              <button id="saveWeeklyTargetBtn" type="button" class="btn btn-outline btn-sm">Set</button>
-            </div>
-          </div>
-
-          <!-- Interactive Neosoft Focus Study Radial Dial -->
-          <div class="neo-dial-stage is-embedded">
-            <svg class="neo-constellation-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-            <div class="neo-dial-inner">
-              <div class="neo-dial-power-wrap">
-                <button id="neoFocusToggleBtn" type="button" class="neo-dial-power-btn" aria-pressed="false" aria-label="Start focus timer">
-                  <svg class="icon"><use href="#i-play"/></svg>
-                </button>
-                <span class="neo-dial-power-label">Tap to start/pause Focus Timer</span>
-              </div>
-
-              <div class="neo-radial-wrap">
-                <span class="neo-dial-tick is-mid mono tabular" aria-hidden="true">60m</span>
-                <span class="neo-dial-tick is-min mono tabular" aria-hidden="true">15m</span>
-                <span class="neo-dial-tick is-max mono tabular" aria-hidden="true">120m</span>
-                <svg id="neoFocusDialSvg" class="neo-radial-svg is-interactive" viewBox="0 0 220 220" width="220" height="220" role="slider" tabindex="0" aria-label="Daily focus target in minutes" aria-valuemin="15" aria-valuemax="120" aria-valuenow="25">
-                  <defs>
-                    <linearGradient id="neoFocusGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stop-color="#0F4C66" />
-                      <stop offset="100%" stop-color="#176887" />
-                    </linearGradient>
-                  </defs>
-                  <circle id="neoFocusTrack" class="neo-dial-track" cx="110" cy="110" r="86" />
-                  <circle id="neoFocusArc" class="neo-dial-arc" cx="110" cy="110" r="86" stroke="url(#neoFocusGrad)" />
-                  <circle id="neoFocusThumb" class="neo-dial-thumb" cx="62" cy="180" r="11" />
-                </svg>
-                <div class="neo-dial-disk">
-                  <svg class="icon icon-xs neo-disk-icon" aria-hidden="true"><use href="#i-clock"/></svg>
-                  <span id="neoFocusDialVal" class="neo-dial-val mono tabular">25:00</span>
-                  <span id="neoFocusDialSub" class="neo-dial-cap">Daily Focus Target</span>
-                </div>
-              </div>
-
-              <!-- Segmented Mode Bar -->
-              <div class="neo-seg-bar" role="group" aria-label="Study session mode">
-                <button type="button" class="neo-planner-seg-btn active" data-planner-mode="focus" aria-pressed="true">Focus</button>
-                <button type="button" class="neo-planner-seg-btn" data-planner-mode="revision" aria-pressed="false">NCERT</button>
-                <button type="button" class="neo-planner-seg-btn" data-planner-mode="pyqs" aria-pressed="false">PYQs</button>
-                <button type="button" class="neo-planner-seg-btn" data-planner-mode="exam" aria-pressed="false">Exam Sim</button>
-              </div>
-
-              <!-- 3-Column Quick-Toggle Cards (1 active Deep Ocean Teal + 2 white) -->
-              <div class="neo-quick-trio" role="group" aria-label="Quick focus presets">
-                <button type="button" class="neo-trio-card neo-focus-mode-card is-active" data-focus-preset="25" aria-pressed="true">
-                  <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-clock"/></svg></span>
-                  <span class="neo-trio-val mono tabular">25 min</span>
-                  <span class="neo-trio-sub">Timed Mode</span>
-                </button>
-                <button type="button" class="neo-trio-card neo-focus-mode-card" data-focus-preset="45" aria-pressed="false">
-                  <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-brain"/></svg></span>
-                  <span class="neo-trio-val mono tabular">45 min</span>
-                  <span class="neo-trio-sub">Deep Study</span>
-                </button>
-                <button type="button" class="neo-trio-card neo-focus-mode-card" data-focus-preset="60" aria-pressed="false">
-                  <span class="neo-trio-icon"><svg class="icon icon-sm"><use href="#i-rocket"/></svg></span>
-                  <span class="neo-trio-val mono tabular">60 min</span>
-                  <span class="neo-trio-sub">Mock Block</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="two-col-desk">
-            <div class="stack-sm">
-              <div class="field-label" data-i18n="prog.targetLabel">Daily study target</div>
-              <div class="planner-targets" role="group" aria-label="Daily target minutes">
-                <button type="button" data-plan-min="15" class="chip-btn active">15 min</button>
-                <button type="button" data-plan-min="30" class="chip-btn">30 min</button>
-                <button type="button" data-plan-min="45" class="chip-btn">45 min</button>
-                <button type="button" data-plan-min="60" class="chip-btn">60 min</button>
-              </div>
-              <div>
-                <label for="plannerFocusInput" class="field-label" data-i18n="prog.focusLabel">Today's focus note</label>
-                <input id="plannerFocusInput" type="text" maxlength="120" class="input" placeholder="e.g., Revise Electrostatics &amp; 10 IQ questions" data-i18n-placeholder="prog.focusPlaceholder" />
-              </div>
-              <button id="saveStudyPlanBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;" data-i18n="prog.savePlan">Save Plan</button>
-            </div>
-
-            <div class="stack-sm">
-              <div class="field-label" data-i18n="prog.calTitle">Revision Calendar (7 Days)</div>
-              <div id="plannerCalGrid" class="cal-grid"></div>
-            </div>
-          </div>
-
-          <div class="stack-sm">
-            <div class="field-label" data-i18n="prog.todayTasks">Today’s Tasks</div>
-            <div class="planner-add-row">
-              <input id="planTaskTitleInput" type="text" maxlength="120" class="input" placeholder="e.g., Laws of Motion numericals" data-i18n-placeholder="prog.taskTitlePh" />
-              <input id="planTaskSubjectInput" type="text" maxlength="40" class="input" placeholder="Subject" data-i18n-placeholder="prog.taskSubjectPh" />
-              <input id="planTaskDurInput" type="number" min="5" max="240" value="30" class="input" aria-label="Duration minutes" placeholder="Min" data-i18n-placeholder="prog.taskDurPh" />
-              <button id="addPlanTaskBtn" type="button" class="btn btn-primary btn-sm" data-i18n="prog.addTask">Add Study Task</button>
-            </div>
-            <div id="plannerTasksList" class="dash-list"></div>
-          </div>
+      <div class="d3-ai-composer">
+        <div id="d3AiModePills" class="d3-ai-pills-row" role="radiogroup" aria-label="AI Tutor modes"></div>
+        <div class="d3-ai-input-row">
+          <textarea id="d3AiInput" rows="1" maxlength="700" class="d3-ai-textarea" placeholder="Ask any chapter question or doubt..."></textarea>
+          <button id="d3AiSendBtn" type="button" class="btn btn-primary d3-ai-send" aria-label="Send question">
+            <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- PROGRESS SUB-PANE: HUB (LEADERBOARD + COMMUNITY)                    -->
-    <!-- =================================================================== -->
-    <section id="hubView" class="hidden app-screen is-subpane">
-      <div class="screen-heading hub-head-row">
-        <div>
-          <h2 data-i18n="hub.title">Hub</h2>
-          <p data-i18n="hub.sub">Compete on live rankings &amp; learn with the study community.</p>
-        </div>
-        <div class="hub-main-tabs" role="tablist" aria-label="Hub sections">
-          <button type="button" data-hubtab="leaderboard" class="hub-tab active" role="tab">
-            <svg class="icon icon-xs"><use href="#i-trophy"/></svg>
-            <span data-i18n="home.leaderboard">Leaderboard</span>
-          </button>
-          <button type="button" data-hubtab="community" class="hub-tab" role="tab">
-            <svg class="icon icon-xs"><use href="#i-users"/></svg>
-            <span data-i18n="hub.commTab">Community</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- TAB A: LEADERBOARD -->
-      <div id="hubLeaderboardPane" class="stack-md">
-        <div class="card card-pad stack-sm">
-          <div class="row-between">
-            <span class="hub-section-label" data-i18n="hub.yourXp">Your 4-Bucket XP</span>
-            <button id="lbRefreshBtn" type="button" class="btn btn-outline btn-sm">
-              <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
-              <span data-i18n="common.refresh">Refresh</span>
-            </button>
-          </div>
-          <div id="lbMySummary" class="lb-xp-strip"></div>
-        </div>
-
-        <div class="lb-subtabs-row">
-          <div class="lb-subtabs" role="tablist" aria-label="Leaderboard mode">
-            <button type="button" data-lb-bucket="weekly" class="lb-subtab active" data-i18n="hub.modeWeekly">Weekly</button>
-            <button type="button" data-lb-bucket="consistency" class="lb-subtab" data-i18n="hub.modeConsistency">Consistency</button>
-            <button type="button" data-lb-bucket="classwise" class="lb-subtab" data-i18n="hub.modeClass">Class-Wise</button>
-            <button type="button" data-lb-bucket="friends" class="lb-subtab" data-i18n="hub.modeFriends">Friends</button>
-          </div>
-          <div id="lbResetNote" class="lb-reset-note">Resets daily at midnight · Outdated scores show as 0 XP</div>
-        </div>
-
-        <div id="lbPodium" class="lb-podium"></div>
-        <div class="card lb-list-card">
-          <div id="lbList" class="lb-list"></div>
-        </div>
-      </div>
-
-      <!-- TAB B: COMMUNITY -->
-      <div id="hubCommunityPane" class="hidden stack-md">
-        <div class="comm-guidelines" role="note" data-i18n="comm.guidelines">Community Guidelines: Keep posts educational &amp; respectful. Never share phone numbers, emails, school IDs, exam leaks, or spam. No unrestricted private messaging.</div>
-        <div class="comm-layout">
-          <div class="comm-main">
-            <!-- Composer Card -->
-            <div class="card card-pad">
-              <div id="commAuthGate" class="comm-auth-gate">
-                <div>
-                  <div class="comm-gate-title" data-i18n="hub.commGateTitle">Join the Study Community</div>
-                  <div class="comm-gate-sub" data-i18n="hub.commGateSub">Sign in to share doubts, tips, notes (images only, max 5 MB), react &amp; comment.</div>
-                </div>
-                <button id="commSignInBtn" type="button" class="btn btn-primary btn-sm" data-i18n="hub.signInToPost">Sign in to Post</button>
-              </div>
-
-              <form id="commComposerForm" class="hidden comm-composer">
-                <div class="comm-composer-top">
-                  <div id="commComposerAvatar" class="comm-avatar">L</div>
-                  <div style="flex:1;min-width:0;">
-                    <textarea id="postTextInput" class="post-textarea" maxlength="300" rows="3" placeholder="Share a study tip, question, formula trick, or today's win..." data-i18n-placeholder="hub.postPlaceholder"></textarea>
-                    <div class="comm-policy-hint" data-i18n="hub.postHint">Keep it respectful &amp; study-focused. Abusive content is automatically rejected.</div>
-                  </div>
-                </div>
-
-                <div id="postImgPreviewWrap" class="hidden post-img-preview-wrap">
-                  <img id="postImgPreview" alt="Selected preview" />
-                  <div class="post-img-preview-foot">
-                    <span id="postImgMeta">Image ready</span>
-                    <button id="removePostImgBtn" type="button" class="post-action-link is-danger" data-i18n="hub.remove">Remove</button>
-                  </div>
-                </div>
-
-                <div class="comm-composer-foot">
-                  <div class="comm-composer-tools">
-                    <label class="img-upload-btn" title="Upload image only (JPG/PNG/WebP, max 5 MB)">
-                      <svg class="icon icon-xs"><use href="#i-image"/></svg>
-                      <span data-i18n="hub.imageBtn">Image</span>
-                      <input id="postImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
-                    </label>
-                    <span class="img-rule-note">JPG/PNG/WebP · Max 5 MB · Auto-compressed</span>
-                  </div>
-                  <div class="comm-submit-group">
-                    <span id="postCharCount" class="char-counter tabular">0 / 300</span>
-                    <button id="publishPostBtn" type="submit" class="btn btn-primary btn-sm" data-i18n="hub.postBtn">Post</button>
-                  </div>
-                </div>
-              </form>
-            </div>
-
-            <div class="row-between">
-              <span class="hub-section-label" data-i18n="hub.recentPosts">Recent Study Posts</span>
-              <button id="commRefreshBtn" type="button" class="btn btn-outline btn-sm">
-                <svg class="icon icon-xs"><use href="#i-refresh"/></svg>
-                <span data-i18n="common.refresh">Refresh</span>
-              </button>
-            </div>
-
-            <div id="commFeedList" class="comm-feed-list"></div>
-            <div id="commLoadMoreWrap" class="hidden comm-load-more-wrap">
-              <button id="commLoadMoreBtn" type="button" class="btn btn-outline btn-block" data-i18n="common.loadMore">Load More Posts</button>
-            </div>
-          </div>
-
-          <aside class="comm-side">
-            <div class="card card-pad stack-sm">
-              <div class="hub-section-label" data-i18n="hub.guidelines">Community Guidelines</div>
-              <ul class="comm-rules-list">
-                <li>Max <strong>300 characters</strong> per post, <strong>200</strong> per comment.</li>
-                <li><strong>Images only</strong> (JPG/PNG/WebP, max 5 MB, auto-compressed). Videos are disabled.</li>
-                <li>Zero tolerance for profanity, adult, or abusive content — auto-rejected.</li>
-                <li>Tap any learner's name or DP to view their public profile (private info stays hidden).</li>
-              </ul>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 3: AI COACH (INLINE STUDIO + DIAGNOSTIC)                        -->
-    <!-- =================================================================== -->
-    <section id="aiView" class="hidden app-screen">
-      <div class="ai-hero-card">
-        <span class="hero-tag is-accent" data-i18n="ai.badge">Free 5/day · Pro up to 500/mo</span>
-        <h2 data-i18n="ai.title">AI Study Coach</h2>
-        <p data-i18n="ai.desc">Build custom 5-question chapter sets or check which subject needs your focus today. Free users get 5 live AI credits/day (for Photo Doubt Solver &amp; live explanations) — upgrade to Pro for up to 500/month &amp; ad-free study.</p>
-      </div>
-
-      <div class="card card-pad stack-md" style="margin-bottom:16px;">
-        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          <div>
-            <h3 style="font-size: 0.98rem; font-weight: 800; margin:0;" data-i18n="ai.tutorStudio">11-Mode AI Tutor</h3>
-            <div class="dash-meta" data-i18n="ai.tutorDesc">Ask any doubt and choose how you want to learn. Works locally offline when live AI is paused.</div>
-          </div>
-          <span id="aiTutorModePill" class="pill-soft is-brand">Hinglish</span>
-        </div>
-        <div id="aiTutorModesGrid" class="ai-modes-grid" role="radiogroup" aria-label="AI Tutor modes">
-          <button type="button" class="ai-mode-pill" data-tutor-mode="beginner">Beginner</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="simple_en">Simple English</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="hindi">Hindi</button>
-          <button type="button" class="ai-mode-pill active" data-tutor-mode="hinglish">Hinglish</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="step_by_step">Step by Step</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="examples">Give Examples</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="formulas">Explain Formulas</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="practice_q">Practice Questions</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="check_understanding">Check Understanding</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="short_notes">Short Notes</button>
-          <button type="button" class="ai-mode-pill" data-tutor-mode="explain_mistakes">Explain Mistake</button>
-        </div>
-        <div>
-          <label for="aiTutorInput" class="field-label" data-i18n="ai.tutorInputLabel">Your question or doubt</label>
-          <textarea id="aiTutorInput" rows="2" maxlength="700" class="post-textarea" placeholder="e.g., Why does current stay same in series circuits?" data-i18n-placeholder="ai.tutorPlaceholder"></textarea>
-        </div>
-        <button id="askTutorStudioBtn" type="button" class="btn btn-primary btn-block">
-          <svg class="icon icon-sm"><use href="#i-sparkles"/></svg>
-          <span data-i18n="ai.askTutorBtn">Ask AI Tutor</span>
-        </button>
-        <div id="aiTutorStudioOut" class="hidden"></div>
-      </div>
-
-      <div class="two-col-desk">
-      <div class="card card-pad stack-md">
-        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          <h3 style="font-size: 0.96rem; font-weight: 800;" data-i18n="ai.quizGenTitle">Verified Quiz Generator</h3>
-          <div class="ai-quota-actions">
-            <span id="aiQuotaBadge" class="ai-credit-badge tabular">5/5 Free AI Credits left today</span>
-            <button id="watchAdAiBtn" type="button" class="btn-watch-ad" data-watch-ad-ai title="Watch a 15s sponsored ad for +1 AI Credit">
-              <svg class="icon icon-xs"><use href="#i-play"/></svg>
-              <span>+1 Credit (Ad)</span>
-            </button>
-          </div>
-        </div>
-        <div id="aiLoginNote" class="hidden ai-limit-banner">
-          <span data-i18n="ai.loginNote">Sign in required to claim your 5 free daily AI credits.</span>
-          <button id="aiSignInGateBtn" type="button" class="btn btn-primary btn-sm" data-i18n="common.signIn">Sign in</button>
-        </div>
-        <div id="aiLimitExhaustedBox" class="hidden ai-limit-banner is-err">
-          <span data-i18n="ai.exhaustedNote">You have used all your AI credits! Watch a quick ad for +1 credit or upgrade to Pro (from ₹49).</span>
-          <div class="ai-limit-btns">
-            <button type="button" class="btn btn-outline btn-sm" data-watch-ad-ai>+1 Credit (15s Ad)</button>
-            <button type="button" class="btn btn-gold btn-sm" data-open-pro data-i18n="common.upgrade">Upgrade</button>
-          </div>
-        </div>
-        <div>
-          <label for="aiTopicInput" class="field-label" data-i18n="ai.topicLabel">Topic or chapter</label>
-          <input id="aiTopicInput" type="text" class="input" placeholder="e.g., Laws of Motion, Genetics, Percentages..." data-i18n-placeholder="ai.topicPlaceholder" />
-          <div class="chip-wrap" style="margin-top: 8px;">
-            <button type="button" data-aitopic="Mental Speed Maths" class="chip-btn">Speed Maths</button>
-            <button type="button" data-aitopic="Mechanics & Circuits" class="chip-btn">Physics</button>
-            <button type="button" data-aitopic="Cell & Human Biology" class="chip-btn">Biology</button>
-            <button type="button" data-aitopic="Organic Chemistry" class="chip-btn">Chemistry</button>
-            <button type="button" data-aitopic="Logical IQ Traps" class="chip-btn">IQ Traps</button>
-          </div>
-        </div>
-        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
-          <span style="font-size: 0.8rem; font-weight: 700;" data-i18n="ai.difficulty">Difficulty</span>
-          <div class="chip-wrap">
-            <button type="button" data-aidiff="2" class="chip-btn" data-i18n="ai.easy">Easy</button>
-            <button type="button" data-aidiff="3" class="chip-btn active" data-i18n="ai.medium">Medium</button>
-            <button type="button" data-aidiff="5" class="chip-btn" data-i18n="ai.hots">Hard</button>
-          </div>
-        </div>
-        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
-          <span style="font-size: 0.8rem; font-weight: 700;" data-i18n="ai.countLabel">Questions</span>
-          <div class="chip-wrap">
-            <button type="button" data-aicount="3" class="chip-btn">3</button>
-            <button type="button" data-aicount="5" class="chip-btn active">5</button>
-            <button type="button" data-aicount="10" class="chip-btn">10</button>
-          </div>
-        </div>
-        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
-          <span style="font-size: 0.8rem; font-weight: 700;" data-i18n="ai.formatLabel">Format</span>
-          <div class="chip-wrap">
-            <button type="button" data-aiformat="mcq" class="chip-btn active">MCQ</button>
-            <button type="button" data-aiformat="conceptual" class="chip-btn">Conceptual</button>
-            <button type="button" data-aiformat="numerical" class="chip-btn">Numerical</button>
-          </div>
-        </div>
-        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
-          <span style="font-size: 0.8rem; font-weight: 700;">Mode</span>
-          <div class="chip-wrap">
-            <button type="button" data-aiexam="practice" class="chip-btn active" data-i18n="lc.practiceMode">Practice Mode</button>
-            <button type="button" data-aiexam="exam" class="chip-btn" data-i18n="lc.examMode">Exam Simulation</button>
-          </div>
-        </div>
-        <div id="aiGenStatus" class="hidden ai-status-box" role="status" aria-live="polite">
-          <progress class="ui-spinner is-sm" aria-label="Loading"></progress>
-          <span data-i18n="ai.genStatus">Preparing fresh validated questions...</span>
-        </div>
-        <button id="generateAiQuizBtn" type="button" class="btn btn-ai btn-block">
-          <svg class="icon icon-sm"><use href="#i-sparkles"/></svg>
-          <span data-i18n="ai.genBtn">Generate Verified Question Set</span>
-        </button>
-        <p class="lang-coverage-note" style="margin-top:0;text-align:center;" data-i18n="ai.localQuizNote">Uses Adaptive Question Engine (0 AI credits used).</p>
-
-        <div class="list-group" style="margin-top:2px;">
-          <button id="proPhotoDoubtBtn" type="button" class="list-row">
-            <div class="list-row-left">
-              <span class="icon-tile is-sm is-amber"><svg class="icon icon-sm"><use href="#i-image"/></svg></span>
-              <div>
-                <div class="list-row-title"><span data-i18n="ai.doubtTitle">Photo Doubt Solver</span> <span class="pro-lock-pill" data-pro-lock>PRO</span></div>
-                <div class="list-row-sub" data-i18n="ai.doubtSub">Snap any question photo for step-by-step AI solution</div>
-              </div>
-            </div>
-            <svg class="icon icon-sm list-row-chevron"><use href="#i-chevron-right"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="card card-pad stack-md">
-        <div class="row-between">
-          <h3 style="font-size: 0.96rem; font-weight: 800;" data-i18n="ai.diagTitle">Weak Area Diagnostic</h3>
-          <span class="pill-soft" data-i18n="ai.liveStats">Live Stats</span>
-        </div>
-        <div id="aiInlineCoach"></div>
-        <button id="coachPracticeWeakBtn" type="button" class="btn btn-ai-soft btn-block btn-sm">
-          <span data-i18n="ai.practiceWeak">Practice Weak Area</span>
-          <svg class="icon icon-xs"><use href="#i-arrow-right"/></svg>
-        </button>
-      </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 4: REWARDS (QUESTS, STREAKS, SHOP, BOOSTS)                      -->
-    <!-- =================================================================== -->
-    <section id="rewardsView" class="hidden app-screen is-subpane">
-      <div class="screen-heading">
-        <h2 data-i18n="rew.title">Rewards</h2>
-        <p id="todayMinutesTxt" class="mono tabular">0:00 practiced today</p>
-      </div>
-      <div class="two-col-desk">
-      <div class="two-col-desk-stack">
-      <div class="btn-pair">
-        <button id="rewStreakBtn" type="button" class="card card-pad" style="border: 1px solid var(--amber-border); background: var(--amber-soft); text-align: left; cursor: pointer;">
-          <div style="color: var(--amber); margin-bottom: 4px;"><svg class="icon icon-sm"><use href="#i-flame"/></svg></div>
-          <div id="rewStreakNum" style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: var(--amber);" class="tabular">0 days</div>
-          <div style="font-size: 0.72rem; font-weight: 600; color: var(--muted);" data-i18n="rew.streakStats">Streak &amp; Stats</div>
-        </button>
-        <button id="rewShopBtn" type="button" class="card card-pad" style="border: 1px solid var(--brand-ring); background: var(--brand-soft); text-align: left; cursor: pointer;">
-          <div style="color: var(--brand); margin-bottom: 4px;"><svg class="icon icon-sm"><use href="#i-gem"/></svg></div>
-          <div id="rewGemsNum" style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: var(--brand);" class="tabular">60</div>
-          <div style="font-size: 0.72rem; font-weight: 600; color: var(--muted);" data-i18n="rew.openShop">Open Gem Shop</div>
-        </button>
-      </div>
-
-      <div class="section-label" data-i18n="rew.dailyQuests">Daily Quests</div>
-      <div class="card" id="giftsContainer"></div>
-
-      </div>
-      <div class="two-col-desk-stack">
-      <div class="section-label" style="padding-top:0;" data-i18n="rew.freePowerups">Free Power-ups</div>
-      <div class="card card-pad stack-sm">
-        <div style="font-size: 0.8rem; color: var(--muted);" data-i18n="rew.freePowerupsSub">Watch a short sponsored clip to refill hearts or earn a +15s boost.</div>
-        <div class="btn-pair" style="margin-top: 4px;">
-          <button id="adRefillHeartsBtn" type="button" class="btn btn-outline btn-sm">
-            <svg class="icon icon-xs" style="color: var(--danger);"><use href="#i-heart"/></svg>
-            <span data-i18n="rew.addHeart">+1 Heart</span>
-          </button>
-          <button id="adFreeBoostBtn" type="button" class="btn btn-primary btn-sm">
-            <svg class="icon icon-xs"><use href="#i-clock"/></svg>
-            <span data-i18n="rew.addBoost">+15s Boost</span>
-          </button>
-        </div>
-      </div>
-      </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 5: PROFILE & SETTINGS                                           -->
+    <!-- <!-- TAB 5: PROFILE & SETTINGS                                           -->
     <!-- =================================================================== -->
     <section id="profileView" class="hidden app-screen">
       <div class="screen-heading">
@@ -1780,10 +642,6 @@
             <svg class="icon icon-xs"><use href="#i-edit"/></svg>
             <span data-i18n="prof.editProfile">Edit Profile &amp; DP</span>
           </button>
-          <button id="viewMyPublicBtn" type="button" class="btn btn-outline btn-sm">
-            <svg class="icon icon-xs"><use href="#i-user"/></svg>
-            <span data-i18n="prof.publicView">Public View</span>
-          </button>
         </div>
         <div class="privacy-mini-note">
           <svg class="icon icon-xs"><use href="#i-lock"/></svg>
@@ -1809,65 +667,51 @@
         </div>
       </div>
 
-      <div class="section-label">Study Preferences (Class, Stream, Medium, Exam &amp; Language)</div>
+      <div class="section-label">Study Preferences</div>
       <div class="card card-pad stack-md neo-prof-prefs-card">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;">
           <div>
             <div style="font-family:var(--font-display);font-weight:800;font-size:0.95rem;color:var(--ink);">Active Learning Setup</div>
-            <div id="profActiveSetupTxt" class="dash-meta" style="margin-top:2px;">Class 10 · PCM · English Medium · School/Board</div>
+            <div id="profActiveSetupTxt" class="dash-meta" style="margin-top:2px;">Class 10 • English Medium • Board Exam</div>
           </div>
-          <button id="openSetupWizardBtn" type="button" class="btn btn-primary btn-sm">Open 4-Step Wizard</button>
+          <button id="openSetupWizardBtn" type="button" class="btn btn-primary btn-sm">Open 3-Step Wizard</button>
         </div>
 
         <div>
-          <div class="goal-group-label" data-i18n="prof.studyMediumSection">Medium (UI &amp; Study)</div>
+          <div class="goal-group-label">Medium (App &amp; Study)</div>
           <div class="medium-grid">
-            <button type="button" data-medium="en" class="medium-card active">
+            <button type="button" data-d3-prof-med="en" class="medium-card active">
               <strong>English Medium</strong>
-              <span>UI, NCERT, JEE, NEET, Govt</span>
+              <span>Notes, Quizzes &amp; AI Tutor</span>
             </button>
-            <button type="button" data-medium="hi" class="medium-card">
+            <button type="button" data-d3-prof-med="hi" class="medium-card">
               <strong>हिंदी माध्यम (Hindi)</strong>
-              <span>UI, NCERT, बोर्ड व परीक्षा</span>
+              <span>नोट्स, क्विज़ व AI ट्यूटर</span>
             </button>
           </div>
         </div>
 
         <div>
-          <div class="goal-group-label">Interface Language (Optional Override)</div>
-          <div class="medium-grid">
-            <button type="button" data-uilang="en" class="medium-card active">
-              <strong>English</strong>
-              <span>Menus &amp; Labels</span>
-            </button>
-            <button type="button" data-uilang="hi" class="medium-card">
-              <strong>हिंदी (Hindi)</strong>
-              <span>मेनू व लेबल</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <div class="goal-group-label">Individual Class (6–12)</div>
+          <div class="goal-group-label">Class (6–12)</div>
           <div class="neo-wiz-class-grid">
-            <button type="button" data-goal="c6" class="goal-choice">Class 6</button>
-            <button type="button" data-goal="c7" class="goal-choice">Class 7</button>
-            <button type="button" data-goal="c8" class="goal-choice">Class 8</button>
-            <button type="button" data-goal="c9" class="goal-choice">Class 9</button>
-            <button type="button" data-goal="c10" class="goal-choice active">Class 10</button>
-            <button type="button" data-goal="c11" class="goal-choice">Class 11</button>
-            <button type="button" data-goal="c12" class="goal-choice">Class 12</button>
+            <button type="button" data-d3-prof-class="c6" class="goal-choice">Class 6</button>
+            <button type="button" data-d3-prof-class="c7" class="goal-choice">Class 7</button>
+            <button type="button" data-d3-prof-class="c8" class="goal-choice">Class 8</button>
+            <button type="button" data-d3-prof-class="c9" class="goal-choice">Class 9</button>
+            <button type="button" data-d3-prof-class="c10" class="goal-choice active">Class 10</button>
+            <button type="button" data-d3-prof-class="c11" class="goal-choice">Class 11</button>
+            <button type="button" data-d3-prof-class="c12" class="goal-choice">Class 12</button>
           </div>
         </div>
 
-        <div>
-          <div class="goal-group-label">Stream</div>
+        <div id="d3ProfStreamSection" class="hidden">
+          <div class="goal-group-label">Stream (Class 11 / 12)</div>
           <div class="medium-grid">
-            <button type="button" data-prof-stream="pcm" class="medium-card active">
+            <button type="button" data-d3-prof-stream="pcm" class="medium-card active">
               <strong>PCM</strong>
               <span>Physics, Chemistry &amp; Maths</span>
             </button>
-            <button type="button" data-prof-stream="pcb" class="medium-card">
+            <button type="button" data-d3-prof-stream="pcb" class="medium-card">
               <strong>PCB</strong>
               <span>Physics, Chemistry &amp; Biology</span>
             </button>
@@ -1875,29 +719,9 @@
         </div>
 
         <div>
-          <div class="goal-group-label">Target Competitive Exam</div>
-          <div class="goal-btn-grid">
-            <button type="button" data-prof-exam="none" class="goal-choice active">None (School / Board)</button>
-            <button type="button" data-prof-exam="jee" class="goal-choice">JEE (Main &amp; Adv)</button>
-            <button type="button" data-prof-exam="neet" class="goal-choice">NEET</button>
-            <button type="button" data-prof-exam="govt" class="goal-choice">Govt Exams</button>
-          </div>
+          <div class="goal-group-label">Target Exam</div>
+          <div id="d3ProfExamGrid" class="goal-btn-grid"></div>
         </div>
-
-        <div>
-          <div class="goal-group-label">Optional Language Course</div>
-          <div class="medium-grid">
-            <button type="button" data-prof-lang="german" class="medium-card">
-              <strong>German (Deutsch)</strong>
-              <span>Goethe A1–B1 Course</span>
-            </button>
-            <button type="button" data-prof-lang="none" class="medium-card active">
-              <strong>None (Skip)</strong>
-              <span>Academic subjects only</span>
-            </button>
-          </div>
-        </div>
-        <p class="lang-coverage-note" data-i18n="prof.langStatusNote">DimagRush supports English and Hindi mediums across menus, quizzes, notes, and AI Tutor. Switching preferences never deletes your prior track progress.</p>
       </div>
 
       </div>
@@ -2076,10 +900,6 @@
         <div class="bar-track is-quiz" style="flex: 1;">
           <div id="quizBar" class="bar-fill" style="width: 0%"></div>
         </div>
-        <button id="quizHeartsBtn" type="button" class="quiz-heart-pill tabular" title="Hearts &amp; Free Refill">
-          <svg class="icon icon-sm icon-fill"><use href="#i-heart"/></svg>
-          <span id="hudHearts">5</span>
-        </button>
       </div>
 
       <div class="quiz-meta-row">
@@ -2264,10 +1084,6 @@
           <div id="sumWeakConceptsList" class="dash-list"></div>
         </div>
 
-        <button id="adDoubleGemBtn" type="button" class="btn btn-ai-soft btn-block btn-sm">
-          Double Gems (+<span id="adDoubleAmt" class="tabular">0</span>) · Short Ad
-        </button>
-
         <div class="share-box">
           <div class="share-label">Share Score Card</div>
           <div id="sharePreviewTxt" class="share-preview"></div>
@@ -2295,15 +1111,6 @@
         </div>
       </section>
     </section>
-
-    <!-- ADSTERRA NATIVE BANNER (Shown ONLY to Free/Guest users outside Quiz & Onboarding) -->
-    <div id="adsterraNativeWrap" class="hidden adsterra-wrap" role="complementary" aria-label="Sponsored content">
-      <div class="adsterra-card">
-        <span class="adsterra-label">Sponsored</span>
-        <div id="adsterraCardBody">
-          <div id="container-06134b9a41668326a09adb2d0d654860" class="adsterra-container"></div>
-        </div>
-      </div>
     </div>
 
     <!-- SIGNATURE NEOSOFT CURVED WAVE BOTTOM NAVIGATION BAR -->
@@ -2362,101 +1169,6 @@
   <!-- ===================================================================== -->
   <!-- NATIVE BOTTOM-SHEET MODALS                                            -->
   <!-- ===================================================================== -->
-  <div id="adModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
-    <div class="modal-panel is-sm reward-ad-panel">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <div>
-          <h3 id="adModalTitle">Sponsored Reward</h3>
-          <p id="adModalLabel">Watch for 15s to unlock your reward.</p>
-        </div>
-        <button id="closeAdModalBtn" type="button" class="modal-close" aria-label="Close ad"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
-      </div>
-      <div class="modal-body stack-sm">
-        <div class="reward-ad-slot">
-          <div class="reward-ad-slot-head">
-            <span class="ad-label">Sponsored</span>
-            <span id="adCountdown" class="ad-countdown-pill tabular">15s</span>
-          </div>
-          <div id="rewardAdContainer" class="reward-ad-container">
-            <div class="reward-ad-fallback">
-              <svg class="icon icon-md" style="color:var(--amber);"><use href="#i-sparkles"/></svg>
-              <div style="font-weight:800;font-size:0.88rem;margin-top:4px;">DimagRush Sponsor Break</div>
-              <div style="font-size:0.73rem;opacity:0.78;margin-top:2px;">Supporting free learning for students across India.</div>
-            </div>
-          </div>
-          <a id="adDirectLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn btn-outline btn-sm btn-block" style="margin-top:10px;">
-            <span>Visit Sponsor</span>
-            <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg>
-          </a>
-        </div>
-        <div class="ad-progress-track" aria-label="Reward timer progress">
-          <div id="adProgressBar" class="ad-progress-fill" style="width:0%"></div>
-        </div>
-        <div id="adStatusTxt" class="ad-status-txt">Keep this screen open — reward unlocks at 0s.</div>
-        <button id="adClaimBtn" type="button" disabled class="btn btn-primary btn-block">Wait 15s to Claim Reward</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="heartsModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="heartsModalTitle">
-    <div class="modal-panel is-sm">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <div>
-          <h3 id="heartsModalTitle">Practice Hearts</h3>
-          <p>Refill hearts to keep practicing.</p>
-        </div>
-        <button id="closeHeartsModalBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
-      </div>
-      <div class="modal-body stack-md" style="text-align:center;">
-        <div class="hearts-modal-hero">
-          <span class="hearts-modal-icon"><svg class="icon icon-xl icon-fill"><use href="#i-heart"/></svg></span>
-          <div id="heartsModalCount" class="hearts-modal-big tabular">5 / 5</div>
-          <div id="heartsModalSub" style="font-size:0.78rem;color:var(--muted);font-weight:600;">Wrong answers cost 1 heart.</div>
-        </div>
-        <div id="heartsModalAlert" class="hidden ai-limit-banner is-err" style="text-align:left;">
-          <span>You're out of hearts! Watch a quick 15s ad for <strong>+1 Free Heart</strong> or refill all 5 with gems.</span>
-        </div>
-        <div class="stack-sm">
-          <button id="heartsWatchAdBtn" type="button" class="btn btn-primary btn-block">
-            <svg class="icon icon-sm"><use href="#i-play"/></svg>
-            <span>Get +1 Free Heart (Watch 15s Ad)</span>
-          </button>
-          <button id="heartsBuyGemsBtn" type="button" class="btn btn-outline btn-block">
-            <svg class="icon icon-sm" style="color:var(--brand);"><use href="#i-gem"/></svg>
-            <span>Refill 5 Hearts (30 Gems)</span>
-          </button>
-          <button id="heartsFinishRunBtn" type="button" class="hidden btn btn-outline btn-sm btn-block">Finish Round Instead</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="mistakeModal" class="hidden modal-backdrop">
-    <div class="modal-panel">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <div>
-          <h3 data-i18n="mn.title">Mistake Notebook</h3>
-          <p data-i18n="mn.sub">Spaced-repetition review (+1, +3, +7, +14, +30 days).</p>
-        </div>
-        <button id="closeMistakeBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
-      </div>
-      <div class="mn-tabs" role="tablist" aria-label="Mistake filters">
-        <button type="button" class="mn-tab active" data-mn-tab="due" data-i18n="mn.tabDue">Due Today</button>
-        <button type="button" class="mn-tab" data-mn-tab="overdue" data-i18n="mn.tabOverdue">Overdue</button>
-        <button type="button" class="mn-tab" data-mn-tab="frequent" data-i18n="mn.tabFrequent">Frequently Wrong</button>
-        <button type="button" class="mn-tab" data-mn-tab="revised" data-i18n="mn.tabRevised">Revised</button>
-        <button type="button" class="mn-tab" data-mn-tab="all" data-i18n="mn.tabAll">All</button>
-      </div>
-      <div id="mistakeListBody" class="modal-body"></div>
-      <div class="modal-foot is-end">
-        <button id="clearMistakesBtn" type="button" class="btn btn-outline btn-sm" data-i18n="mn.clearAll">Clear All</button>
-      </div>
-    </div>
-  </div>
-
   <div id="streakModal" class="hidden modal-backdrop">
     <div class="modal-panel">
       <div class="sheet-handle"></div>
@@ -2489,66 +1201,6 @@
         <div style="font-size: 0.76rem; font-weight: 700; margin-bottom: 8px;">Accuracy by Subject</div>
         <div id="subjectStatsBox" class="subj-stats-grid"></div>
       </div>
-    </div>
-  </div>
-
-  <div id="diamondModal" class="hidden modal-backdrop">
-    <div class="modal-panel">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <div>
-          <h3>Gems &amp; Shop</h3>
-          <p>Balance: <strong id="modalGemBal" class="mono tabular" style="color: var(--brand);">0</strong> Gems</p>
-        </div>
-        <button id="closeDiamondBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
-      </div>
-      <div class="modal-tabs">
-        <button id="tabShopBtn" type="button" class="modal-tab active">Shop</button>
-        <button id="tabHistoryBtn" type="button" class="modal-tab">History</button>
-      </div>
-      <div id="shopTabBody" class="modal-body shop-grid"></div>
-      <div id="historyTabBody" class="hidden modal-body history-list"></div>
-      <div id="shopToast" class="hidden toast"></div>
-    </div>
-  </div>
-
-  <div id="giftModal" class="hidden modal-backdrop">
-    <div class="modal-panel is-sm">
-      <div class="sheet-handle"></div>
-      <div class="modal-center">
-        <span id="gRarity" class="pill-soft is-brand" style="margin-bottom: 10px;">Normal Reward</span>
-        <div class="sum-badge-icon" id="gIcon" style="margin-top: 8px;">
-          <svg class="icon icon-lg"><use href="#i-gift"/></svg>
-        </div>
-        <h3 id="gTitle" style="font-size: 1.18rem; font-weight: 800;">Reward Unlocked</h3>
-        <div id="gRewards" style="margin: 16px 0;"></div>
-        <button id="gCloseBtn" type="button" class="btn btn-primary btn-block">Collect Reward</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="tricksModal" class="hidden modal-backdrop">
-    <div class="modal-panel">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <div>
-          <h3 data-i18n="fml.title">Formula Library &amp; Quick Notes</h3>
-          <p data-i18n="fml.sub">Structured formulas with symbols, units, examples &amp; bookmarks.</p>
-        </div>
-        <button id="closeTricksBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
-      </div>
-      <div class="fml-toolbar">
-        <input id="fmlSearchInput" type="search" class="input" placeholder="Search formulas, chapters, symbols..." data-i18n-placeholder="fml.searchPh" />
-        <div class="chip-wrap">
-          <button type="button" class="chip-btn active" data-fml-subj="all" data-i18n="fml.allSubjects">All</button>
-          <button type="button" class="chip-btn" data-fml-subj="physics">Physics</button>
-          <button type="button" class="chip-btn" data-fml-subj="maths">Maths</button>
-          <button type="button" class="chip-btn" data-fml-subj="chemistry">Chemistry</button>
-          <button type="button" class="chip-btn" data-fml-subj="biology">Biology</button>
-          <button id="fmlBookmarkFilterBtn" type="button" class="chip-btn" data-i18n="fml.bookmarked">Saved</button>
-        </div>
-      </div>
-      <div id="fmlLibraryBody" class="modal-body fml-list"></div>
     </div>
   </div>
 
@@ -2650,41 +1302,6 @@
         <div class="btn-pair" style="margin-top: 18px;">
           <button id="cancelResetBtn" type="button" class="btn btn-outline">Cancel</button>
           <button id="confirmResetBtn" type="button" class="btn btn-danger">Reset</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PUBLIC PROFILE MODAL (STRICTLY PUBLIC FIELDS ONLY — NO PRIVATE INFO) -->
-  <div id="publicProfileModal" class="hidden modal-backdrop">
-    <div id="pubProfCard" class="modal-panel is-sm">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <div>
-          <h3>Public Profile</h3>
-          <p>Only public study stats are visible.</p>
-        </div>
-        <button id="closePubProfBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
-      </div>
-      <div class="modal-body pub-prof-body">
-        <div id="pubProfAvatar" class="pub-prof-avatar">L</div>
-        <h3 id="pubProfName" class="pub-prof-name">Learner</h3>
-        <div id="pubProfUser" class="pub-prof-user">@learner</div>
-
-        <div class="pub-prof-metrics">
-          <div class="pub-prof-stat">
-            <span class="pub-prof-stat-label">Total XP</span>
-            <strong id="pubProfXP" class="tabular">0</strong>
-          </div>
-          <div class="pub-prof-stat is-streak">
-            <span class="pub-prof-stat-label">Daily Streak</span>
-            <strong id="pubProfStreak" class="tabular">🔥 0 days</strong>
-          </div>
-        </div>
-
-        <div class="privacy-mini-note" style="margin-top:14px;justify-content:center;">
-          <svg class="icon icon-xs"><use href="#i-lock"/></svg>
-          <span>Mobile, Email, DOB, Class &amp; Exam details are strictly private.</span>
         </div>
       </div>
     </div>
@@ -3071,27 +1688,6 @@
     </div>
   </div>
 
-  <!-- REPORT POST MODAL -->
-  <div id="reportModal" class="hidden modal-backdrop">
-    <div class="modal-panel is-sm">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <div>
-          <h3>Report Post</h3>
-          <p>Help keep DimagRush safe for students.</p>
-        </div>
-        <button id="closeReportBtn" type="button" class="modal-close" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
-      </div>
-      <form id="reportForm" class="modal-body stack-sm">
-        <label class="radio-row"><input type="radio" name="reportReason" value="Abusive or profanity" checked /> <span>Abusive language or profanity</span></label>
-        <label class="radio-row"><input type="radio" name="reportReason" value="Adult or inappropriate content" /> <span>Adult or inappropriate content</span></label>
-        <label class="radio-row"><input type="radio" name="reportReason" value="Spam or misleading" /> <span>Spam, scam, or misleading info</span></label>
-        <label class="radio-row"><input type="radio" name="reportReason" value="Harassment or bullying" /> <span>Harassment or bullying</span></label>
-        <button id="submitReportBtn" type="submit" class="btn btn-danger btn-block" style="margin-top:8px;">Submit Report</button>
-      </form>
-    </div>
-  </div>
-
   <!-- DPDP ACT — DELETE ACCOUNT CONFIRMATION MODAL -->
   <div id="deleteAccountModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
     <div class="modal-panel is-sm">
@@ -3153,20 +1749,6 @@
 
   <!-- GLOBAL APP TOAST -->
   <div id="appToast" class="hidden app-toast" role="status" aria-live="polite"></div>
-
-  <!-- Native NCERT Chapter Detail Dialog (10-section structured learning view) -->
-  <dialog id="chapterModal" class="notif-drawer" closedby="any" style="width:min(100vw,560px);" aria-labelledby="chModalTitle">
-    <div class="notif-drawer-head">
-      <div style="min-width:0;">
-        <div id="chModalMeta" class="dash-meta">NCERT Chapter</div>
-        <h2 id="chModalTitle" style="font-size:1.05rem;">Chapter Title</h2>
-      </div>
-      <button id="closeChapterModalBtn" type="button" class="modal-close" aria-label="Close chapter">
-        <svg class="icon icon-sm"><use href="#i-x"/></svg>
-      </button>
-    </div>
-    <div id="chModalBody" class="notif-drawer-body" style="gap:12px;"></div>
-  </dialog>
 
   <script src="./i18n.js"></script>
   <script src="./ui-state.js"></script>
@@ -3712,6 +2294,13 @@
       }
     }
     window.__getDimagRushSave = () => save;
+    window.__dimagRushPersistSave = (imm) => writeSave(imm);
+    window.__dimagRushRenderMath = (el) => { if (typeof renderMathSafe === 'function') renderMathSafe(el); };
+    window.__dimagRushGeminiConfig = GEMINI_CONFIG;
+    window.__dimagRushOpenPhotoDoubt = () => {
+      if (!authUser && typeof window.__dimagRushConsumeGuestTry === 'function' && !window.__dimagRushConsumeGuestTry('photo_doubt')) return;
+      gateProFeature('Photo Doubt Solver', () => openPhotoDoubtModal());
+    };
     function addDiamonds(amt, reason) {
       save.diamonds += amt;
       save.diamondLog.unshift({ label: reason, delta: amt, date: todayISO() });
@@ -5029,7 +3618,7 @@
       if (lbl) lbl.textContent = `Watch for ${adTotalSeconds}s to unlock: ${label}`;
       mountAdsterraInRewardModal();
       updateAdCountdownUI();
-      document.getElementById('adModal').classList.remove('hidden');
+      document.getElementById('adModal')?.classList.remove('hidden');
       adTimer = setInterval(() => {
         const modal = document.getElementById('adModal');
         if (!modal || modal.classList.contains('hidden')) { stopAdTimer(); return; }
@@ -5133,15 +3722,15 @@
       if (rw.b) save.timeBoosts += rw.b;
       if (rw.f) save.freezes += rw.f;
       writeSave(); sfx.win(); burst(window.innerWidth / 2, window.innerHeight * 0.4, 32);
-      document.getElementById('gRarity').textContent = `${rarity} Reward`;
-      document.getElementById('gIcon').innerHTML = svgIcon(icon, 'icon icon-lg');
-      document.getElementById('gTitle').textContent = title;
-      const l = document.getElementById('gRewards'); l.innerHTML = '';
+      const _gR = document.getElementById('gRarity'); if (_gR) _gR.textContent = `${rarity} Reward`;
+      const _gIc = document.getElementById('gIcon'); if (_gIc) _gIc.innerHTML = svgIcon(icon, 'icon icon-lg');
+      ((_e) => { if (_e) _e.textContent = title; })(document.getElementById('gTitle'));
+      const l = document.getElementById('gRewards'); if (!l) return; l.innerHTML = '';
       if (rw.d) l.innerHTML += `<div class="gift-reward-row is-brand">+${rw.d} Diamonds</div>`;
       if (rw.x) l.innerHTML += `<div class="gift-reward-row is-ok">+${rw.x} Bonus XP</div>`;
       if (rw.b) l.innerHTML += `<div class="gift-reward-row is-amber">+${rw.b} Time Boost (+15s)</div>`;
       if (rw.f) l.innerHTML += `<div class="gift-reward-row is-ai">+${rw.f} Streak Freeze</div>`;
-      document.getElementById('giftModal').classList.remove('hidden');
+      document.getElementById('giftModal')?.classList.remove('hidden');
       renderHome();
     }
 
@@ -5437,11 +4026,12 @@
     };
 
     function renderHdr() {
+      if (window.DimagRush3?.renderHeaderMeta) window.DimagRush3.renderHeaderMeta();
       const tpHdr = getTrackProgress();
       document.getElementById('topLvlBadge').textContent = `Stage ${tpHdr.stage}.${tpHdr.sub}`;
       document.getElementById('hdrStreak').textContent = save.dailyStreak;
-      document.getElementById('hdrDiamonds').textContent = save.diamonds;
-      document.getElementById('hdrHearts').textContent = isAdminNow() ? '∞' : save.hearts;
+      ((_e) => { if (_e) _e.textContent = save.diamonds; })(document.getElementById('hdrDiamonds'));
+      ((_e) => { if (_e) _e.textContent = isAdminNow() ? '∞' : save.hearts; })(document.getElementById('hdrHearts'));
       const frameCls = `frame-${save.activeFrame || 'default'}`;
       const fbApiRef = window.DimagRushFirebase || {};
       const fbUser = (typeof getFbUser === 'function') ? getFbUser() : null;
@@ -5572,6 +4162,7 @@
     }
 
     function renderHome() {
+      if (window.DimagRush3?.refreshAll) { renderHdr(); window.DimagRush3.refreshAll(); return; }
       renderHdr();
       renderSubFilters();
       updateSwitches();
@@ -5593,40 +4184,40 @@
       }
 
       const streamName = activeCard ? activeCard.short : (activeStream === 'languages' ? `${LANG_NAMES[activeLang]}` : activeStream.toUpperCase());
-      document.getElementById('heroStreamBadge').textContent = streamName;
-      document.getElementById('heroGoalBadge').textContent = activeCard?.stream === 'languages'
+      ((_e) => { if (_e) _e.textContent = streamName; })(document.getElementById('heroStreamBadge'));
+      const _hgb = document.getElementById('heroGoalBadge'); if (_hgb) _hgb.textContent = (activeCard?.stream === 'languages'
         ? activeLangLvl.toUpperCase()
         : activeCard?.examMode === 'govt'
           ? (hi ? 'SSC · रेलवे · बैंकिंग' : 'SSC · RRB · Banking')
-          : gLabel(prefs.classLevel);
-      document.getElementById('stageTitle').textContent = activeCard
+          : gLabel(prefs.classLevel));
+      const _st = document.getElementById('stageTitle'); if (_st) _st.textContent = activeCard
         ? `Stage ${tp.stage} · ${activeCard.label}`
         : `Stage ${tp.stage} · ${streamName}`;
-      document.getElementById('stageSub').textContent = activeCard?.stream === 'languages'
+      const _ss = document.getElementById('stageSub'); if (_ss) _ss.textContent = activeCard?.stream === 'languages'
         ? `Sequential ${activeLangLvl} words with Listen, Slow & Speak checks.`
         : activeCard?.isCompetitive
           ? (hi ? `${activeCard.diffTag} — प्रत्येक ट्रैक का स्तर स्वतंत्र है।` : `${activeCard.diffTag} — independent level progression for this track.`)
           : (hi ? `${activeCard?.diffTag || 'NCERT स्तर'} — प्रत्येक विषय का स्तर अलग से सेव होता है।` : `${activeCard?.diffTag || 'NCERT Board Level'} — progress is saved independently for this track.`);
 
-      document.getElementById('stageNumTxt').textContent = tp.stage;
-      document.getElementById('quickPlayCode').textContent = `${tp.stage}.${tp.sub}`;
-      document.getElementById('mistakeCountTxt').textContent = `${save.mistakes.length} saved ${save.mistakes.length === 1 ? 'question' : 'questions'}`;
-      document.getElementById('todayMinutesTxt').textContent = `${fmtMMSS(save.secondsToday)} practiced today`;
-      document.getElementById('rewStreakNum').textContent = `${save.dailyStreak} ${save.dailyStreak === 1 ? 'day' : 'days'}`;
-      document.getElementById('rewGemsNum').textContent = save.diamonds;
+      ((_e) => { if (_e) _e.textContent = tp.stage; })(document.getElementById('stageNumTxt'));
+      const _qpc = document.getElementById('quickPlayCode'); if (_qpc) _qpc.textContent = `${tp.stage}.${tp.sub}`;
+      const _mct = document.getElementById('mistakeCountTxt'); if (_mct) _mct.textContent = `${save.mistakes.length} saved ${save.mistakes.length === 1 ? 'question' : 'questions'}`;
+      const _tmt = document.getElementById('todayMinutesTxt'); if (_tmt) _tmt.textContent = `${fmtMMSS(save.secondsToday)} practiced today`;
+      const _rsn = document.getElementById('rewStreakNum'); if (_rsn) _rsn.textContent = `${save.dailyStreak} ${save.dailyStreak === 1 ? 'day' : 'days'}`;
+      ((_e) => { if (_e) _e.textContent = save.diamonds; })(document.getElementById('rewGemsNum'));
 
       const dailyDone = save.dailyDoneDate === todayISO();
-      document.getElementById('dailySubTxt').textContent = dailyDone ? 'Completed today · Tap to replay' : '3 HOTS questions · Ready';
-      document.getElementById('dailyBadge').textContent = dailyDone ? 'Done' : '+25';
+      ((_e) => { if (_e) _e.textContent = dailyDone ? 'Completed today · Tap to replay' : '3 HOTS questions · Ready'; })(document.getElementById('dailySubTxt'));
+      ((_e) => { if (_e) _e.textContent = dailyDone ? 'Done' : '+25'; })(document.getElementById('dailyBadge'));
 
       updateAiQuotaUI();
 
       const board = document.getElementById('questBoard'); board.innerHTML = '';
       let cleared = 0;
       for (let s = 1; s <= 10; s++) if ((tp.completed[`${tp.stage}.${s}`] || 0) > 0) cleared++;
-      document.getElementById('trackProgressText').textContent = `${cleared} / 10`;
-      document.getElementById('bossCodeTxt').textContent = `${tp.stage}.10`;
-      document.getElementById('journeyProgressBar').style.width = `${Math.max(5, Math.round((cleared / 10) * 100))}%`;
+      const _tpt = document.getElementById('trackProgressText'); if (_tpt) _tpt.textContent = `${cleared} / 10`;
+      const _bct = document.getElementById('bossCodeTxt'); if (_bct) _bct.textContent = `${tp.stage}.10`;
+      const _jpb = document.getElementById('journeyProgressBar'); if (_jpb) _jpb.style.width = `${Math.max(5, Math.round((cleared / 10) * 100))}%`;
 
       // Update Hero Display Metric & Daily Goal Horizon Arc
       syncXpBuckets(save);
@@ -5725,6 +4316,7 @@
     }
 
     function renderMistakes() {
+      if (window.DimagRush3) return;
       const box = document.getElementById('mistakeListBody');
       if (!box) return;
       const st = window.DimagRushStudy;
@@ -5857,10 +4449,11 @@
     }
 
     function renderDiamondModal(tab = 'shop') {
-      document.getElementById('modalGemBal').textContent = save.diamonds;
+      if (window.DimagRush3) return;
+      ((_e) => { if (_e) _e.textContent = save.diamonds; })(document.getElementById('modalGemBal'));
       const onShop = tab === 'shop';
-      document.getElementById('tabShopBtn').classList.toggle('active', onShop);
-      document.getElementById('tabHistoryBtn').classList.toggle('active', !onShop);
+      document.getElementById('tabShopBtn')?.classList.toggle('active', onShop);
+      document.getElementById('tabHistoryBtn')?.classList.toggle('active', !onShop);
       const sBody = document.getElementById('shopTabBody'), hBody = document.getElementById('historyTabBody');
       sBody.classList.toggle('hidden', !onShop); hBody.classList.toggle('hidden', onShop);
       if (onShop) {
@@ -5939,7 +4532,7 @@
       return box.children.length > 0 && box.offsetHeight >= 24 && box.textContent.trim().length > 0;
     }
 
-    function syncAdsterraBanner() {
+    function syncAdsterraBanner() { return;
       const wrap = document.getElementById('adsterraNativeWrap');
       if (!wrap) return;
       const onbVisible = onbEl && !onbEl.classList.contains('hidden');
@@ -6001,35 +4594,30 @@
       }
       // Backward-compatible route mapping into the 5-tab structure
       let scrollTargetId = null;
-      if (v === 'practice') {
-        v = 'learn';
-        scrollTargetId = 'practiceView';
-      } else if (v === 'rewards') {
-        v = 'progress';
-        activeProgTab = 'rewards';
-      } else if (v === 'hub') {
-        v = 'progress';
-        activeProgTab = 'community';
+      if (v === 'practice' || v === 'rewards' || v === 'hub') {
+        v = v === 'practice' ? 'learn' : 'progress';
       } else if (v === 'planner') {
-        v = 'progress';
-        activeProgTab = 'overview';
-        scrollTargetId = 'studyPlannerCard';
+        v = 'home';
       }
       activeViewName = v;
       if (tId) { clearInterval(tId); tId = null; } stopSim();
       document.getElementById('resultCard').classList.add('hidden');
-      const uniquePanels = ['homeView', 'learnView', 'progressView', 'hubView', 'aiView', 'rewardsView', 'profileView', 'adminView', 'gameView', 'summaryView'];
+      const uniquePanels = ['homeView', 'learnView', 'progressView', 'aiView', 'profileView', 'adminView', 'gameView', 'summaryView', 'chapterHubView', 'mistakeView'];
       uniquePanels.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
-      if (v === 'progress') {
+      if (v === 'chapterHub') {
+        document.getElementById('chapterHubView')?.classList.remove('hidden');
+      } else if (v === 'mistake') {
+        document.getElementById('mistakeView')?.classList.remove('hidden');
+      } else if (v === 'progress') {
         document.getElementById('progressView')?.classList.remove('hidden');
-        setProgressSubTab(activeProgTab);
+        if (window.DimagRush3?.renderProgress) window.DimagRush3.renderProgress();
       } else {
         views[v]?.classList.remove('hidden');
       }
-      const inTab = isTabView(v);
+      const inTab = isTabView(v) && v !== 'chapterHub' && v !== 'mistake';
       document.getElementById('appHeader').classList.toggle('hidden', !inTab);
       const annSlot = document.getElementById('announcementSlot');
       if (annSlot) annSlot.classList.toggle('hidden', !inTab);
@@ -6040,7 +4628,16 @@
         if (active) b.setAttribute('aria-current', 'page');
         else b.removeAttribute('aria-current');
       });
-      if (inTab) renderHome();
+      if (inTab) {
+        renderHome();
+        if (window.DimagRush3) {
+          if (v === 'home') window.DimagRush3.renderHome();
+          else if (v === 'learn') window.DimagRush3.renderLearn();
+          else if (v === 'ai') window.DimagRush3.renderAiTutor();
+          else if (v === 'progress') window.DimagRush3.renderProgress();
+          else if (v === 'profile') window.DimagRush3.renderProfilePrefs();
+        }
+      }
       syncAdsterraBanner();
       if (v === 'admin' && typeof window.__dimagRushOnAdminShown === 'function') window.__dimagRushOnAdminShown();
       if (scrollTargetId) {
@@ -6208,7 +4805,7 @@
         ctxBanner.classList.toggle('is-competitive', !!ctxInfo.isCompetitive);
       }
 
-      document.getElementById('hudHearts').textContent = '∞';
+      ((_e) => { if (_e) _e.textContent = '∞'; })(document.getElementById('hudHearts'));
       document.getElementById('quizBar').style.width = `${((run.idx + 1) / run.questions.length) * 100}%`;
       document.getElementById('hudSubCode').textContent = run.examMode ? 'EXAM' : run.mode === 'daily' ? 'DAILY' : run.mode === 'practice' ? 'SET 10' : run.mode === 'ai' ? 'AI SET' : run.mode === 'mock' ? 'MOCK 20' : run.mode === 'retest' ? 'RE-TEST' : run.mode === 'chapter' ? 'CHAPTER' : `${run.stageNum}.${run.sub}`;
       const ds = DIFF_STYLE[q.lvl] || DIFF_STYLE[3], dp = document.getElementById('hudDiffPill');
@@ -6528,8 +5125,8 @@
         wcList.innerHTML = uniqueWeak.map(c => `<div class="dash-list-item"><div class="dash-list-item-text"><div class="dash-list-item-title">${escHtml(c)}</div><div class="dash-list-item-sub">Recommended for Mistake Notebook review</div></div></div>`).join('');
       }
 
-      document.getElementById('adDoubleAmt').textContent = run.gems;
-      document.getElementById('adDoubleGemBtn').classList.toggle('hidden', run.gems <= 0);
+      ((_e) => { if (_e) _e.textContent = run.gems; })(document.getElementById('adDoubleAmt'));
+      document.getElementById('adDoubleGemBtn')?.classList.toggle('hidden', run.gems <= 0);
 
       const trackLabel = LANG_NAMES[trackId] || resolveRunContext(trackId).label || (trackId === 'govt' || trackId === 'govt_exams' ? 'Govt Exams' : trackId.toUpperCase());
       lastShareMsg = `DimagRush Score\n${run.mode === 'daily' ? 'Daily Challenge' : run.mode === 'chapter' ? run.chapterTitle : 'Level ' + key} | ${rightCount}/${total} (${pct}%)\n${trackLabel} | Streak: ${save.dailyStreak} days`;
@@ -7052,9 +5649,9 @@
     const _dai = document.getElementById('deskOpenAiBtn');
     if (_dai) _dai.addEventListener('click', () => { sfx.click(); show('ai'); });
     const _dmb = document.getElementById('deskMistakesBtn');
-    if (_dmb) _dmb.addEventListener('click', () => { sfx.click(); renderMistakes(); document.getElementById('mistakeModal').classList.remove('hidden'); });
+    if (_dmb) _dmb.addEventListener('click', () => { sfx.click(); renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); });
     const _dtb = document.getElementById('deskTricksBtn');
-    if (_dtb) _dtb.addEventListener('click', () => { sfx.click(); document.getElementById('tricksModal').classList.remove('hidden'); });
+    if (_dtb) _dtb.addEventListener('click', () => { sfx.click(); document.getElementById('tricksModal')?.classList.remove('hidden'); });
     const _dth = document.getElementById('deskThemeToggleBtn');
     if (_dth) _dth.addEventListener('click', () => { sfx.click(); applyTheme(!isDark()); });
     document.getElementById('homeBtn').addEventListener('click', () => { sfx.click(); show('home'); });
@@ -7286,6 +5883,7 @@
     }
 
     function showOnbWizStep(n) {
+      if (window.DimagRush3?.openWizard) { return; }
       onbWizStep = Math.max(1, Math.min(4, Number(n) || 1));
       const tags = { 1: 'Medium', 2: 'Class', 3: 'Exam', 4: 'Language' };
       [1, 2, 3, 4].forEach(i => {
@@ -7322,11 +5920,12 @@
     }
 
     function openOnboardingWizardAt(wizStep = 1, returnToApp = false) {
+      if (window.DimagRush3?.openWizard) { window.DimagRush3.openWizard(wizStep, returnToApp); return; }
       hydrateOnbStateFromSave();
       onbReturnToApp = !!returnToApp;
       onbWizStep = Math.max(1, Math.min(4, Number(wizStep) || 1));
       applyLampUI();
-      showOnbStep(2);
+      if (window.DimagRush3?.openWizard) window.DimagRush3.openWizard(1, false); else showOnbStep(2);
       onbEl.classList.remove('hidden');
       if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
     }
@@ -7342,7 +5941,7 @@
       if (typeof syncAdsterraBanner === 'function') syncAdsterraBanner();
     }
 
-    document.getElementById('onbGuestBtn').addEventListener('click', () => { sfx.click(); onbReturnToApp = false; onbWizStep = 1; showOnbStep(2); });
+    document.getElementById('onbGuestBtn').addEventListener('click', () => { sfx.click(); if (window.DimagRush3?.openWizard) return; onbReturnToApp = false; onbWizStep = 1; if (window.DimagRush3?.openWizard) window.DimagRush3.openWizard(1, false); else showOnbStep(2); });
     document.getElementById('onbGoogleBtn').addEventListener('click', async () => {
       sfx.click();
       const api = fbApi();
@@ -7365,6 +5964,7 @@
       }
     });
     document.getElementById('onbBackBtn').addEventListener('click', () => {
+      if (window.DimagRush3) return;
       sfx.click();
       if (onbWizStep > 1) showOnbWizStep(onbWizStep - 1);
       else if (onbReturnToApp) {
@@ -7373,10 +5973,12 @@
       } else showOnbStep(1);
     });
     document.getElementById('onbNextBtn')?.addEventListener('click', () => {
+      if (window.DimagRush3) return;
       sfx.click();
       if (onbWizStep < 4) showOnbWizStep(onbWizStep + 1);
     });
     document.querySelectorAll('[data-onb-med]').forEach(b => b.addEventListener('click', () => {
+      if (window.DimagRush3) return;
       sfx.click();
       onbMed = b.dataset.onbMed === 'hi' ? 'hi' : 'en';
       onbUiLang = onbMed;
@@ -7384,11 +5986,13 @@
       syncOnbUI();
     }));
     document.querySelectorAll('[data-onb-class]').forEach(b => b.addEventListener('click', () => {
+      if (window.DimagRush3) return;
       sfx.click();
       onbGoal = b.dataset.onbClass;
       syncOnbUI();
     }));
     document.querySelectorAll('[data-onb-stream]').forEach(b => b.addEventListener('click', () => {
+      if (window.DimagRush3) return;
       sfx.click();
       onbStream = b.dataset.onbStream === 'pcb' ? 'pcb' : 'pcm';
       syncOnbUI();
@@ -7406,6 +6010,7 @@
       syncOnbUI();
     }));
     document.getElementById('onbDoneBtn').addEventListener('click', () => {
+      if (window.DimagRush3) return;
       sfx.right();
       save.onboarded = true;
       const wasReturn = onbReturnToApp;
@@ -7424,16 +6029,16 @@
     });
     document.querySelectorAll('[data-policy]').forEach(b => b.addEventListener('click', () => { sfx.click(); openPolicy(b.dataset.policy); }));
 
-    document.getElementById('quickPlayBtn').addEventListener('click', () => {
+    document.getElementById('quickPlayBtn')?.addEventListener('click', () => {
       const tid = getActiveTrackId();
       const tp = getTrackProgress(tid);
       startLesson(tp.stage, tp.sub, tid);
     });
-    document.getElementById('dailyChallengeBtn').addEventListener('click', startDailyChallenge);
-    document.getElementById('pracDailyBtn').addEventListener('click', startDailyChallenge);
-    document.getElementById('langPracticeSetBtn').addEventListener('click', startLangPracticeSet);
-    document.getElementById('pracLangBtn').addEventListener('click', () => { activeStream = 'languages'; save.stream = 'languages'; writeSave(); startLangPracticeSet(); });
-    document.getElementById('pracAiBtn').addEventListener('click', () => { sfx.click(); show('ai'); });
+    document.getElementById('dailyChallengeBtn')?.addEventListener('click', startDailyChallenge);
+    document.getElementById('pracDailyBtn')?.addEventListener('click', startDailyChallenge);
+    document.getElementById('langPracticeSetBtn')?.addEventListener('click', startLangPracticeSet);
+    document.getElementById('pracLangBtn')?.addEventListener('click', () => { activeStream = 'languages'; save.stream = 'languages'; writeSave(); startLangPracticeSet(); });
+    document.getElementById('pracAiBtn')?.addEventListener('click', () => { sfx.click(); show('ai'); });
 
     document.getElementById('openHeartsBtn')?.addEventListener('click', () => { sfx.click(); openHeartsModal(false); });
     document.getElementById('quizHeartsBtn')?.addEventListener('click', () => { sfx.click(); openHeartsModal(false); });
@@ -7489,21 +6094,21 @@
       });
     });
 
-    document.getElementById('rewStreakBtn').addEventListener('click', () => { sfx.click(); renderStreakModal(); document.getElementById('streakModal').classList.remove('hidden'); });
-    document.getElementById('rewShopBtn').addEventListener('click', () => { sfx.click(); renderDiamondModal('shop'); document.getElementById('diamondModal').classList.remove('hidden'); });
+    document.getElementById('rewStreakBtn')?.addEventListener('click', () => { sfx.click(); renderStreakModal(); document.getElementById('streakModal').classList.remove('hidden'); });
+    document.getElementById('rewShopBtn')?.addEventListener('click', () => { sfx.click(); renderDiamondModal('shop'); document.getElementById('diamondModal')?.classList.remove('hidden'); });
     document.getElementById('openStreakBtn').addEventListener('click', () => { sfx.click(); renderStreakModal(); document.getElementById('streakModal').classList.remove('hidden'); });
     document.getElementById('closeStreakBtn').addEventListener('click', () => document.getElementById('streakModal').classList.add('hidden'));
-    document.getElementById('openDiamondBtn').addEventListener('click', () => { sfx.click(); renderDiamondModal('shop'); document.getElementById('diamondModal').classList.remove('hidden'); });
-    document.getElementById('closeDiamondBtn').addEventListener('click', () => document.getElementById('diamondModal').classList.add('hidden'));
-    document.getElementById('tabShopBtn').addEventListener('click', () => renderDiamondModal('shop'));
-    document.getElementById('tabHistoryBtn').addEventListener('click', () => renderDiamondModal('history'));
-    document.getElementById('openMistakesBtn').addEventListener('click', () => { sfx.click(); renderMistakes(); document.getElementById('mistakeModal').classList.remove('hidden'); });
-    document.getElementById('closeMistakeBtn').addEventListener('click', () => document.getElementById('mistakeModal').classList.add('hidden'));
-    document.getElementById('clearMistakesBtn').addEventListener('click', () => { save.mistakes = []; writeSave(); renderMistakes(); renderHome(); });
-    document.getElementById('openTricksBtn').addEventListener('click', () => { sfx.click(); document.getElementById('tricksModal').classList.remove('hidden'); });
-    document.getElementById('closeTricksBtn').addEventListener('click', () => document.getElementById('tricksModal').classList.add('hidden'));
+    document.getElementById('openDiamondBtn')?.addEventListener('click', () => { sfx.click(); renderDiamondModal('shop'); document.getElementById('diamondModal')?.classList.remove('hidden'); });
+    document.getElementById('closeDiamondBtn')?.addEventListener('click', () => document.getElementById('diamondModal')?.classList.add('hidden'));
+    document.getElementById('tabShopBtn')?.addEventListener('click', () => renderDiamondModal('shop'));
+    document.getElementById('tabHistoryBtn')?.addEventListener('click', () => renderDiamondModal('history'));
+    document.getElementById('openMistakesBtn')?.addEventListener('click', () => { sfx.click(); renderMistakes(); document.getElementById('mistakeModal')?.classList.remove('hidden'); });
+    document.getElementById('closeMistakeBtn')?.addEventListener('click', () => document.getElementById('mistakeModal')?.classList.add('hidden'));
+    document.getElementById('clearMistakesBtn')?.addEventListener('click', () => { save.mistakes = []; writeSave(); renderMistakes(); renderHome(); });
+    document.getElementById('openTricksBtn')?.addEventListener('click', () => { sfx.click(); document.getElementById('tricksModal')?.classList.remove('hidden'); });
+    document.getElementById('closeTricksBtn')?.addEventListener('click', () => document.getElementById('tricksModal')?.classList.add('hidden'));
     document.getElementById('closePolicyBtn').addEventListener('click', () => document.getElementById('policyModal').classList.add('hidden'));
-    document.getElementById('gCloseBtn').addEventListener('click', () => document.getElementById('giftModal').classList.add('hidden'));
+    document.getElementById('gCloseBtn')?.addEventListener('click', () => document.getElementById('giftModal')?.classList.add('hidden'));
     document.getElementById('resetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
     document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
     document.getElementById('confirmResetBtn').addEventListener('click', () => { save = defSave(); activeStream = 'pcm'; activeLang = 'german'; activeFocus = 'mix'; writeSave(); document.getElementById('resetModal').classList.add('hidden'); show('home'); openOnboarding(); });
@@ -7528,25 +6133,25 @@
       } catch (_) { fb.textContent = 'Tap Listen and repeat aloud.'; }
     });
 
-    document.getElementById('adRefillHeartsBtn').addEventListener('click', () => {
+    document.getElementById('adRefillHeartsBtn')?.addEventListener('click', () => {
       if (!isAdminNow() && Number(save.hearts || 0) >= AD_CONFIG.MAX_HEARTS) {
         if (window.DimagRushToast) window.DimagRushToast('Hearts are already full (5/5)!', 'info');
         return;
       }
       triggerRewardedAd('+1 Free Heart', grantBonusHeartFromAd);
     });
-    document.getElementById('adFreeBoostBtn').addEventListener('click', () => triggerRewardedAd('+15s Time Boost', () => { save.timeBoosts += 1; writeSave(); renderHome(); if (window.DimagRushToast) window.DimagRushToast('+15s Time Boost unlocked! ⏱️', 'ok'); }));
-    document.getElementById('adDoubleGemBtn').addEventListener('click', () => {
+    document.getElementById('adFreeBoostBtn')?.addEventListener('click', () => triggerRewardedAd('+15s Time Boost', () => { save.timeBoosts += 1; writeSave(); renderHome(); if (window.DimagRushToast) window.DimagRushToast('+15s Time Boost unlocked! ⏱️', 'ok'); }));
+    document.getElementById('adDoubleGemBtn')?.addEventListener('click', () => {
       if (adDoubledThisRun || !run) return;
       triggerRewardedAd(`Double Gems (+${run.gems})`, () => {
         adDoubledThisRun = true; addDiamonds(run.gems, 'Rewarded Ad Bonus (2×)');
         document.getElementById('sumGems').textContent = `+${run.gems * 2}`;
-        document.getElementById('adDoubleGemBtn').classList.add('hidden');
+        document.getElementById('adDoubleGemBtn')?.classList.add('hidden');
         writeSave(); renderHdr();
       });
     });
     document.getElementById('closeAdModalBtn')?.addEventListener('click', () => closeAdModal(true));
-    document.getElementById('adClaimBtn').addEventListener('click', () => {
+    document.getElementById('adClaimBtn')?.addEventListener('click', () => {
       if (adSecondsLeft > 0) return;
       const cb = pendingAdCallback;
       pendingAdCallback = null;
@@ -7630,15 +6235,15 @@
     let selectedAiCount = 5;
     let selectedAiFormat = 'mcq';
     let selectedAiExamMode = false;
-    document.querySelectorAll('[data-aitopic]').forEach(b => b.addEventListener('click', () => { sfx.click(); document.getElementById('aiTopicInput').value = b.dataset.aitopic; }));
+    document.querySelectorAll('[data-aitopic]').forEach(b => b.addEventListener('click', () => { sfx.click(); ((_e) => { if (_e) _e.value = b.dataset.aitopic; })(document.getElementById('aiTopicInput')); }));
     document.querySelectorAll('[data-aidiff]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiDiff = Number(b.dataset.aidiff); document.querySelectorAll('[data-aidiff]').forEach(x => x.classList.toggle('active', x === b)); }));
     document.querySelectorAll('[data-aicount]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiCount = Math.max(3, Math.min(10, Number(b.dataset.aicount) || 5)); document.querySelectorAll('[data-aicount]').forEach(x => x.classList.toggle('active', x === b)); }));
     document.querySelectorAll('[data-aiformat]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiFormat = b.dataset.aiformat || 'mcq'; document.querySelectorAll('[data-aiformat]').forEach(x => x.classList.toggle('active', x === b)); }));
     document.querySelectorAll('[data-aiexam]').forEach(b => b.addEventListener('click', () => { sfx.click(); selectedAiExamMode = b.dataset.aiexam === 'exam'; document.querySelectorAll('[data-aiexam]').forEach(x => x.classList.toggle('active', x === b)); }));
 
-    document.getElementById('generateAiQuizBtn').addEventListener('click', async () => {
+    document.getElementById('generateAiQuizBtn')?.addEventListener('click', async () => {
       sfx.click();
-      const topic = (document.getElementById('aiTopicInput').value || '').trim() || (activeStream === 'pcb' ? 'Biology & NEET' : activeStream === 'languages' ? LANG_NAMES[activeLang] : 'PCM Speed & Logic');
+      const topic = (document.getElementById('aiTopicInput')?.value || '').trim() || (activeStream === 'pcb' ? 'Biology & NEET' : activeStream === 'languages' ? LANG_NAMES[activeLang] : 'PCM Speed & Logic');
       const tLow = topic.toLowerCase();
       let fs = activeStream, ff = activeFocus;
       if (/bio|cell|dna|genetic|plant|human|enzyme|neet/.test(tLow)) { fs = 'pcb'; ff = 'biology'; }
@@ -7647,13 +6252,13 @@
       else if (/chem|organic|acid|mole|gas|ph|bond/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'chemistry'; }
       else if (/iq|logic|puzzle|series|blood|clock/.test(tLow)) { fs = activeStream === 'pcb' ? 'pcb' : 'pcm'; ff = 'iq'; }
       else if (/german|hindi|english|french|spanish|japanese|lang/.test(tLow)) { fs = 'languages'; }
-      document.getElementById('aiGenStatus').classList.remove('hidden');
+      document.getElementById('aiGenStatus')?.classList.remove('hidden');
 
       const launchSet = (qs, sourceLabel) => {
         const validated = window.DimagRushLearning?.validateQuizSet
           ? window.DimagRushLearning.validateQuizSet(qs.map(q => ({ ...q, source: sourceLabel, examCategory: selectedAiExamMode ? 'Exam Simulation' : selectedAiFormat.toUpperCase() })))
           : { valid: qs, rejected: 0 };
-        document.getElementById('aiGenStatus').classList.add('hidden');
+        document.getElementById('aiGenStatus')?.classList.add('hidden');
         if (!validated.valid.length) {
           if (window.DimagRushToast) window.DimagRushToast('Could not validate generated questions. Try another topic.', 'warn');
           return;
@@ -7707,7 +6312,7 @@
         launchSet(qs, 'Adaptive Engine');
       }, 220);
     });
-    document.getElementById('coachPracticeWeakBtn').addEventListener('click', () => {
+    document.getElementById('coachPracticeWeakBtn')?.addEventListener('click', () => {
       sfx.click();
       const ps = activeStream, pf = activeFocus;
       if (coachWeakCat === 'biology') { activeStream = 'pcb'; activeFocus = 'biology'; }
@@ -8002,6 +6607,7 @@
         if (!save.onboarded && !lastKnownUid) openOnboarding();
         if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
         if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
+      if (window.DimagRush3?.refreshAll) window.DimagRush3.refreshAll();
         return;
       }
 
@@ -8121,6 +6727,7 @@
       if (typeof window.__dimagRushMaybeShowReminder === 'function') window.__dimagRushMaybeShowReminder();
       if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(user);
       if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
+      if (window.DimagRush3?.refreshAll) window.DimagRush3.refreshAll();
     }
     window.__dimagRushOpenAuth = () => {
       setAuthMsg('authMsg', '');
@@ -8161,6 +6768,7 @@
       if (typeof window.__dimagRushUpdateGuestTriesUI === 'function') window.__dimagRushUpdateGuestTriesUI();
       if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
       if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
+      if (window.DimagRush3?.refreshAll) window.DimagRush3.refreshAll();
     }
 
     document.getElementById('openAuthBtn').addEventListener('click', () => {
@@ -8311,6 +6919,7 @@
       if (typeof window.__dimagRushUpdateGuestTriesUI === 'function') window.__dimagRushUpdateGuestTriesUI();
       if (typeof window.__dimagRushOnAuthChanged === 'function') window.__dimagRushOnAuthChanged(null);
       if (typeof window.__dimagRushSyncAdmin === 'function') window.__dimagRushSyncAdmin();
+      if (window.DimagRush3?.refreshAll) window.DimagRush3.refreshAll();
       if (window.DimagRushToast) window.DimagRushToast('Your account and cloud data have been permanently deleted.', 'ok');
     }
 
@@ -8867,7 +7476,7 @@
         }
         if (window.DimagRushToast) window.DimagRushToast('Older saved mistakes open in review mode. New mistakes support full re-testing!', 'info');
         renderMistakes();
-        document.getElementById('mistakeModal').classList.remove('hidden');
+        document.getElementById('mistakeModal')?.classList.remove('hidden');
       });
     });
     document.getElementById('proMockTestBtn')?.addEventListener('click', () => {
@@ -8897,7 +7506,7 @@
     });
     document.getElementById('proCheatSheetsBtn')?.addEventListener('click', () => {
       gateProFeature('Quick Revision Sheets', () => {
-        document.getElementById('tricksModal').classList.remove('hidden');
+        document.getElementById('tricksModal')?.classList.remove('hidden');
       });
     });
 
@@ -9882,6 +8491,7 @@
     }
 
     function renderProgressOverview() {
+      if (window.DimagRush3) return;
       syncXpBuckets(save);
       const st = window.DimagRushStudy;
       const lc = window.DimagRushLearning;
@@ -10551,6 +9161,7 @@
     }
 
     function renderExamCenter() {
+      if (window.DimagRush3) return;
       const st = window.DimagRushStudy;
       if (!st) return;
       const prefs = getStudentPrefs();
@@ -10646,6 +9257,7 @@
     }
 
     function renderStudyPlanner() {
+      if (window.DimagRush3) return;
       const st = window.DimagRushStudy;
       if (!st) return;
       const today = todayISO();
@@ -10741,6 +9353,7 @@
     }
 
     function renderFormulaLibrary() {
+      if (window.DimagRush3) return;
       const st = window.DimagRushStudy;
       const body = document.getElementById('fmlLibraryBody');
       if (!st || !body) return;
@@ -10919,7 +9532,8 @@
   })();
   </script>
   <script type="module" src="./firebase-sync.js"></script>
-  <script src="./community.js" defer></script>
+  
+  <script src="./dimagrush-3.js" defer></script>
   <script src="./admin.js" defer></script>
 </body>
 </html>
