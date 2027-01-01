@@ -10318,34 +10318,6 @@ body {
   -webkit-backdrop-filter: none;
   pointer-events: none;
 }
-.neo-wave-backdrop {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  pointer-events: none;
-  filter: drop-shadow(0 -8px 20px rgba(15, 76, 102, 0.08));
-}
-.neo-wave-wing {
-  flex: 1;
-  height: calc(66px + var(--sab));
-  background: linear-gradient(180deg, #DCEEF5 0%, #E6F1F6 55%, #F6FAFC 100%);
-}
-.neo-wave-svg {
-  width: min(100vw, 480px);
-  height: calc(84px + var(--sab));
-  flex-shrink: 0;
-  display: block;
-}
-[data-theme="dark"] .neo-wave-wing {
-  background: linear-gradient(180deg, #132A38 0%, #0F222E 100%);
-}
-[data-theme="dark"] .neo-wave-svg path:first-of-type {
-  fill: #132A38;
-}
-[data-theme="dark"] .neo-wave-svg path:last-of-type {
-  stroke: rgba(255, 255, 255, 0.12);
-}
 
 .bottom-nav-inner.neo-wave-inner {
   position: relative;

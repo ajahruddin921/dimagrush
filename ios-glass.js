@@ -114,7 +114,7 @@
     setT('diTileCompleted', `✅ ${st.completed}`);
     setT('diTileWrong', `❌ ${st.wrong}`);
     setT('diTileAcc', `🎯 ${st.accuracy}%`);
-    setT('diTileXpLbl', `Accuracy • +${st.xp} XP`);
+    setT('diTileXpLbl', `Acc • +${st.xp} XP`);
     setT('diBtnMistakes', `Revise Mistakes (${st.mistakesDue}) →`);
     setT('diBtnDaily', `Daily Challenge (${st.dailyDone}/3)`);
 
@@ -528,9 +528,9 @@
       thumbRaf = 0;
       isSyncingThumbs = true;
       try {
-        syncSlidingThumb(document.querySelector('#chapterHubView .d3-hub-tabs'), '.d3-hub-tab', 'ios-seg-thumb', 5);
+        syncSlidingThumb(document.querySelector('#chapterHubView .d3-hub-tabs'), '.d3-hub-tab', 'ios-seg-thumb', 4);
         syncSlidingThumb(document.querySelector('#profileView .ios-med-toggle'), '.d3-flat-chip', 'ios-seg-thumb', 4);
-        syncSlidingThumb(document.querySelector('#d3MistakeBody .d3-seg-bar'), '.d3-seg-btn', 'ios-seg-thumb', 5);
+        syncSlidingThumb(document.querySelector('#d3MistakeBody .d3-seg-bar'), '.d3-seg-btn', 'ios-seg-thumb', 4);
         syncSlidingThumb(document.querySelector('#bottomNav .bottom-nav-inner'), '.tab-item', 'ios-dock-thumb', 0);
       } finally {
         isSyncingThumbs = false;
@@ -574,13 +574,13 @@
         setTimeout(() => sendBtn.classList.remove('ios-launch'), 450);
       }
 
-      // Class (6–12) radial cyan ring ripple
-      const classCircle = target.closest('.ios-class-circles .d3-flat-chip');
-      if (classCircle && !reduced) {
-        classCircle.classList.remove('ios-ripple');
-        void classCircle.offsetWidth;
-        classCircle.classList.add('ios-ripple');
-        setTimeout(() => classCircle.classList.remove('ios-ripple'), 560);
+      // Class (6–12), PYQ Year & Question Count radial cyan ring ripple
+      const rippleTarget = target.closest('.ios-class-circles .d3-flat-chip, .d3-year-pill, .ios-count-pill');
+      if (rippleTarget && !reduced) {
+        rippleTarget.classList.remove('ios-ripple');
+        void rippleTarget.offsetWidth;
+        rippleTarget.classList.add('ios-ripple');
+        setTimeout(() => rippleTarget.classList.remove('ios-ripple'), 500);
       }
 
       // Mark Revised flash + card slide-out hint
@@ -623,10 +623,14 @@
     observeContent('d3MistakeBody');
     observeContent('choicesGrid');
 
-    // Sync thumbs cleanly whenever __dimagRushShowView switches views
+    // Sync thumbs & exit zero-scroll runner cleanly whenever __dimagRushShowView switches views
     const origShow = window.__dimagRushShowView;
     if (typeof origShow === 'function' && !origShow.__iosWrapped) {
       const wrapped = function (v) {
+        if (v !== 'chapterHub') {
+          document.body.classList.remove('is-zero-scroll-active');
+          document.getElementById('chapterHubView')?.classList.remove('is-zero-scroll-runner');
+        }
         const res = origShow.apply(this, arguments);
         setTimeout(syncAllThumbs, 40);
         setTimeout(syncAllThumbs, 180);

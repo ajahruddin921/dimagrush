@@ -20,10 +20,85 @@
   let activeChapterId = null;
   let activeChapterTab = 'notes'; // 'notes' | 'formulas' | 'practice' | 'pyqs' | 'test'
   let activeSciTag = 'all';
-  let activePyqYear = 'all'; // 'all' | '2026' | '2025' | '2024' | '2023' | '2022'
-  let pyqAnswers = {}; // { [chId_qId]: { picked, options, answerIdx } }
+  let activePyqYear = 'all'; // 'all' | '2026' | '2025' | '2024' | '2023' | '2022' | '2020'
+  let activePyqCount = 'all'; // 10 | 20 | 30 | 50 | 'all' | positive int
+  let activeTestCount = 10; // 10 | 20 | 30 | 50 | 'all' | positive int
   let activeAiMode = 'simple';
   let aiChatHistory = [];
+  const FREE_AI_LIMIT = 5;
+
+  function setZeroScrollMode(active) {
+    const hub = document.getElementById('chapterHubView');
+    if (hub) hub.classList.toggle('is-zero-scroll-runner', !!active);
+    document.body.classList.toggle('is-zero-scroll-active', !!active);
+  }
+
+  function buildUnlimitedPool(primaryPool, fallbackPool, targetCount, isUnlimited, ch) {
+    const base = buildSmartQueue(ch.id, primaryPool);
+    const extra = fallbackPool && fallbackPool.length
+      ? buildSmartQueue(`${ch.id}_rel`, fallbackPool)
+      : [];
+    const combined = [...base];
+    const seenPrompts = new Set(base.map(q => String(q.prompt || '').toLowerCase().trim()));
+    extra.forEach(q => {
+      const key = String(q.prompt || '').toLowerCase().trim();
+      if (key && !seenPrompts.has(key)) {
+        seenPrompts.add(key);
+        combined.push(q);
+      }
+    });
+    if (!combined.length) return [];
+    if (isUnlimited) {
+      return combined;
+    }
+    const want = Math.max(1, Number(targetCount) || combined.length);
+    const out = combined.slice(0, want);
+    let cycle = 1;
+    while (out.length < want) {
+      const source = cycle % 2 === 1 && base.length ? base : combined;
+      const batch = shuffleArray(source).map((item, i) => shuffleOptionsSafe({
+        ...item,
+        _qKey: `${item._qKey || item.id}_c${cycle}_${i}`,
+        isUnseen: false
+      }));
+      for (let i = 0; i < batch.length && out.length < want; i++) {
+        out.push(batch[i]);
+      }
+      cycle += 1;
+    }
+    return out;
+  }
+
+  function canUseFreeAi(s) {
+    const fb = window.DimagRushFirebase;
+    const user = fb?.getCurrentUser?.() || null;
+    if (user && (fb?.isAdminUser?.(user) || String(s?.plan || 'free').toLowerCase() === 'pro' || String(s?.plan || 'free').toLowerCase() === 'premium')) {
+      return true;
+    }
+    const today = todayISO();
+    if (!s) return true;
+    if (s.aiUsageDate !== today) {
+      s.aiUsageDate = today;
+      s.aiUsageCount = 0;
+    }
+    return (Number(s.aiUsageCount) || 0) < FREE_AI_LIMIT;
+  }
+
+  function consumeFreeAi(s) {
+    const fb = window.DimagRushFirebase;
+    const user = fb?.getCurrentUser?.() || null;
+    if (user && (fb?.isAdminUser?.(user) || String(s?.plan || 'free').toLowerCase() === 'pro' || String(s?.plan || 'free').toLowerCase() === 'premium')) {
+      return;
+    }
+    if (!s) return;
+    const today = todayISO();
+    if (s.aiUsageDate !== today) {
+      s.aiUsageDate = today;
+      s.aiUsageCount = 0;
+    }
+    s.aiUsageCount = (Number(s.aiUsageCount) || 0) + 1;
+    persist(false);
+  }
 
   // Lazy-loaded modular data caches (budget-Android fast startup)
   const lazyPromises = {};
@@ -782,6 +857,7 @@
   function closeChapterHub() {
     stopChTimer();
     chQuizState = null;
+    setZeroScrollMode(false);
     if (typeof window.__dimagRushShowView === 'function') {
       window.__dimagRushShowView(returnView || 'learn');
     }
@@ -868,75 +944,73 @@
   }
 
   async function renderPyqTab(ch, body, nextActionBtn) {
+    setZeroScrollMode(false);
     const p = getPrefs();
     const hi = p.medium === 'hi';
-    body.innerHTML = `<div class="d3-fs-card" style="text-align:center;color:#5C7282;">Loading ${p.classLabel} Board PYQs (2022–2026)...</div>`;
+    body.innerHTML = `<div class="d3-fs-card" style="text-align:center;">Loading ${p.classLabel} Board PYQs...</div>`;
     const bank = await ensurePyqBank(ch.classLevel);
     if (activeChapterId !== ch.id || activeChapterTab !== 'pyqs') return;
 
-    const allPyqs = (bank && Array.isArray(bank[ch.id])) ? bank[ch.id] : [];
-    if (!allPyqs.length) {
+    const allChPyqs = (bank && Array.isArray(bank[ch.id])) ? bank[ch.id] : [];
+    const fallbackChQs = Array.isArray(ch.questions) ? ch.questions : [];
+    if (!allChPyqs.length && !fallbackChQs.length) {
       body.innerHTML = `<div class="d3-fs-card">No Board PYQs mapped for this chapter yet.</div>`;
       return;
     }
 
-    const years = ['all', '2026', '2025', '2024', '2023', '2022'];
-    const filtered = activePyqYear === 'all'
-      ? allPyqs
-      : allPyqs.filter(q => String(q.year) === String(activePyqYear));
-    const seenSet = new Set(readSeenMap()[ch.id] || []);
+    const years = ['2026', '2025', '2024', '2023', '2022', '2020', 'all'];
+    const filteredForYear = activePyqYear === 'all'
+      ? allChPyqs
+      : allChPyqs.filter(q => String(q.year) === String(activePyqYear));
+    const countLabel = activePyqCount === 'all' ? (hi ? 'असीमित' : 'All / Unlimited') : `${activePyqCount} Questions`;
 
     body.innerHTML = `
-      <div class="d3-pyq-top-note">
-        <span>${p.classLabel} Board PYQs (2022–2026) • ${allPyqs.length} Questions</span>
-        <button type="button" id="d3ResetPyqHistBtn" class="d3-link-btn">Reset History</button>
-      </div>
-      <div class="d3-year-rail" role="tablist" aria-label="Filter PYQs by exam year">
-        ${years.map(y => {
-          const lbl = y === 'all' ? 'All Years' : y;
-          const on = String(activePyqYear) === y;
-          return `<button type="button" class="d3-year-pill ${on ? 'active' : ''}" data-pyq-year="${y}" aria-selected="${on ? 'true' : 'false'}">${lbl}</button>`;
-        }).join('')}
-      </div>
-      <div class="d3-pyq-list">
-        ${filtered.map((q, idx) => {
-          const aKey = `${ch.id}_${q.id}`;
-          const rec = pyqAnswers[aKey];
-          const answered = !!rec;
-          const isUnseen = !seenSet.has(q.id);
-          const opts = answered ? rec.options : q.options;
-          const ansIdx = answered ? rec.answerIdx : q.answerIdx;
-          return `
-            <article class="d3-fs-card d3-pyq-item">
-              <div class="d3-pyq-badge-row">
-                <span class="d3-year-badge">${esc(q.badge || `CBSE ${q.year}`)}</span>
-                <span class="d3-tag-ice">${esc(q.qType || '1 Mark MCQ')}</span>
-                <span class="d3-unseen-dot">${isUnseen && !answered ? 'Unseen' : 'Reviewed'}</span>
-              </div>
-              <div class="d3-quiz-prompt" style="margin-top:8px;"><strong>Q${idx + 1}.</strong> ${esc(q.prompt)}</div>
-              <div class="d3-opts-stack">
-                ${opts.map((opt, oi) => {
-                  let cls = 'd3-opt-btn';
-                  if (answered) {
-                    if (oi === ansIdx) cls += ' is-right';
-                    else if (oi === rec.picked) cls += ' is-wrong';
-                  }
-                  return `<button type="button" class="${cls}" data-pyq-key="${esc(aKey)}" data-pyq-opt="${oi}" ${answered ? 'disabled' : ''}>
-                    <span class="d3-opt-key">${String.fromCharCode(65 + oi)}</span>
-                    <span>${esc(opt)}</span>
-                  </button>`;
-                }).join('')}
-              </div>
-              ${answered ? `
-                <div class="d3-explain-box ${rec.picked === ansIdx ? 'is-right' : 'is-wrong'}">
-                  <strong>${rec.picked === ansIdx ? (hi ? 'सही उत्तर!' : 'Correct!') : (hi ? 'गलत उत्तर — सही जवाब:' : 'Incorrect — Correct Answer:')}</strong>
-                  ${rec.picked !== ansIdx ? `<span> ${esc(opts[ansIdx])}. </span>` : ' '}
-                  <span>${esc(q.explain)}</span>
-                </div>
-              ` : ''}
-            </article>
-          `;
-        }).join('')}
+      <div class="d3-fs-card ios-setup-picker-card">
+        <div class="d3-pyq-top-note is-in-card">
+          <span>${p.classLabel} • ${esc(getChapterTitle(ch, p.medium))} PYQs</span>
+          <button type="button" id="d3ResetPyqHistBtn" class="d3-link-btn">Reset History</button>
+        </div>
+
+        <div class="ios-picker-step">
+          <div class="ios-picker-step-label">
+            <span class="ios-step-badge">1</span>
+            <span>${hi ? 'PYQ वर्ष चुनें' : 'Select PYQ Year'}</span>
+          </div>
+          <div class="ios-year-grid" role="radiogroup" aria-label="Select PYQ year">
+            ${years.map(y => {
+              const lbl = y === 'all' ? (hi ? 'सभी वर्ष' : 'All Years') : y;
+              const yCnt = y === 'all' ? allChPyqs.length : allChPyqs.filter(q => String(q.year) === y).length;
+              const on = String(activePyqYear) === y;
+              return `<button type="button" class="d3-year-pill ${on ? 'active' : ''}" data-pyq-year="${y}" aria-pressed="${on ? 'true' : 'false'}">
+                <span>${lbl}</span>
+                <small class="mono tabular">${yCnt > 0 ? yCnt : 'Mix'}</small>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="ios-picker-step">
+          <div class="ios-picker-step-label">
+            <span class="ios-step-badge">2</span>
+            <span>${hi ? 'आप कितने प्रश्न हल करना चाहते हैं?' : 'How many questions do you want?'}</span>
+          </div>
+          <div class="ios-count-pills" role="radiogroup" aria-label="Number of PYQ questions">
+            ${[10, 20, 30, 50, 'all'].map(cnt => {
+              const lbl = cnt === 'all' ? (hi ? 'सभी / असीमित' : 'All / Unlimited') : String(cnt);
+              const on = String(activePyqCount) === String(cnt);
+              return `<button type="button" class="ios-count-pill ${on ? 'active' : ''}" data-pyq-count="${cnt}" aria-pressed="${on ? 'true' : 'false'}">${lbl}</button>`;
+            }).join('')}
+          </div>
+          <div class="ios-custom-count-row">
+            <label for="d3PyqCustomCount">${hi ? 'कस्टम संख्या (कोई सीमा नहीं):' : 'Custom count (no limit):'}</label>
+            <input id="d3PyqCustomCount" type="number" min="1" inputmode="numeric" class="ios-custom-num-input mono tabular" placeholder="e.g. 75" value="${activePyqCount !== 'all' ? esc(activePyqCount) : ''}" />
+          </div>
+        </div>
+
+        <button type="button" id="d3StartPyqRunBtn" class="btn btn-primary btn-block ios-start-run-btn">
+          <span>${hi ? `PYQ अभ्यास शुरू करें (${countLabel}) →` : `Start PYQ Practice (${countLabel}) →`}</span>
+        </button>
+        <p class="ios-picker-note">${hi ? 'कोई 5/10/15 सीमा नहीं — चुने हुए वर्ष के बाद संबंधित अध्याय व नए विकल्प-क्रम के साथ असीमित अभ्यास जारी रहता है।' : 'Zero 5/10/15 caps — after static bank items, fresh non-repeating variations & related chapter sets keep your session unlimited.'}</p>
       </div>
     `;
 
@@ -947,39 +1021,39 @@
       });
     });
 
-    document.getElementById('d3ResetPyqHistBtn')?.addEventListener('click', () => {
-      resetSeenForChapter(ch.id);
-      Object.keys(pyqAnswers).forEach(k => { if (k.startsWith(`${ch.id}_`)) delete pyqAnswers[k]; });
-      toast('Chapter practice & PYQ history cleared.', 'ok');
-      renderPyqTab(ch, body, nextActionBtn);
-    });
-
-    body.querySelectorAll('[data-pyq-opt]').forEach(btn => {
+    body.querySelectorAll('[data-pyq-count]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const aKey = btn.dataset.pyqKey;
-        if (pyqAnswers[aKey]) return;
-        const chosen = Number(btn.dataset.pyqOpt);
-        const q = filtered.find(item => `${ch.id}_${item.id}` === aKey);
-        if (!q) return;
-        const isCorrect = chosen === q.answerIdx;
-        pyqAnswers[aKey] = { picked: chosen, options: q.options.slice(), answerIdx: q.answerIdx };
-        markQuestionSeen(ch.id, q.id);
-        recordChapterAttempt(
-          ch,
-          { ...q, eq: `${q.badge} • ${q.qType}`, source: q.badge },
-          chosen,
-          isCorrect,
-          false
-        );
-        renderHeaderMeta();
+        const val = btn.dataset.pyqCount;
+        activePyqCount = val === 'all' ? 'all' : Math.max(1, parseInt(val, 10) || 10);
         renderPyqTab(ch, body, nextActionBtn);
       });
     });
 
+    document.getElementById('d3PyqCustomCount')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v) && v >= 1) {
+        activePyqCount = v;
+        const startBtn = document.getElementById('d3StartPyqRunBtn');
+        if (startBtn) startBtn.textContent = hi ? `PYQ अभ्यास शुरू करें (${v} Questions) →` : `Start PYQ Practice (${v} Questions) →`;
+      }
+    });
+
+    document.getElementById('d3ResetPyqHistBtn')?.addEventListener('click', () => {
+      resetSeenForChapter(ch.id);
+      toast('Chapter practice & PYQ history cleared.', 'ok');
+    });
+
+    document.getElementById('d3StartPyqRunBtn')?.addEventListener('click', () => {
+      const customRaw = document.getElementById('d3PyqCustomCount')?.value;
+      const customNum = parseInt(customRaw, 10);
+      const finalCount = (!Number.isNaN(customNum) && customNum >= 1) ? customNum : activePyqCount;
+      startChapterQuiz(ch, 'pyq', { year: activePyqYear, count: finalCount, pyqBank: bank });
+    });
+
     if (nextActionBtn) {
-      nextActionBtn.textContent = hi ? 'अध्याय टेस्ट' : 'Chapter Test';
+      nextActionBtn.textContent = hi ? 'PYQ शुरू करें →' : 'Start PYQ →';
       nextActionBtn.disabled = false;
-      nextActionBtn.onclick = () => { activeChapterTab = 'test'; stopChTimer(); chQuizState = null; renderChapterHub(); };
+      nextActionBtn.onclick = () => document.getElementById('d3StartPyqRunBtn')?.click();
     }
     renderMath(body);
   }
@@ -1013,6 +1087,7 @@
     if (!body) return;
 
     if (activeChapterTab === 'notes') {
+      setZeroScrollMode(false);
       body.innerHTML = renderStructuredNotes(ch, s, hi);
       document.getElementById('d3MarkReadBtn')?.addEventListener('click', () => {
         if (!s.chapterStats) s.chapterStats = {};
@@ -1024,22 +1099,27 @@
         renderChapterHub();
       });
       if (nextActionBtn) {
-        nextActionBtn.textContent = hi ? 'सूत्र देखें' : 'Formulas';
+        nextActionBtn.textContent = hi ? 'सूत्र देखें →' : 'Formulas →';
         nextActionBtn.disabled = false;
         nextActionBtn.onclick = () => { activeChapterTab = 'formulas'; renderChapterHub(); };
       }
     } else if (activeChapterTab === 'formulas') {
+      setZeroScrollMode(false);
       body.innerHTML = renderStructuredFormulas(ch, hi);
       if (nextActionBtn) {
-        nextActionBtn.textContent = hi ? 'अभ्यास शुरू' : 'Start Practice';
+        nextActionBtn.textContent = hi ? 'अभ्यास शुरू →' : 'Start Practice →';
         nextActionBtn.disabled = false;
         nextActionBtn.onclick = () => { activeChapterTab = 'practice'; stopChTimer(); chQuizState = null; renderChapterHub(); };
       }
     } else if (activeChapterTab === 'pyqs' && allowPyq) {
-      renderPyqTab(ch, body, nextActionBtn);
+      if (chQuizState && chQuizState.mode === 'pyq' && chQuizState.chapterId === ch.id) {
+        renderChapterQuizUI(ch, body, nextActionBtn);
+      } else {
+        renderPyqTab(ch, body, nextActionBtn);
+      }
     } else if (activeChapterTab === 'practice') {
       if (!chQuizState || chQuizState.mode !== 'practice' || chQuizState.chapterId !== ch.id) {
-        startChapterQuiz(ch, 'practice');
+        startChapterQuiz(ch, 'practice', { count: 'all' });
       } else {
         renderChapterQuizUI(ch, body, nextActionBtn);
       }
@@ -1051,10 +1131,11 @@
       }
     }
     renderMath(body);
-    body.scrollTop = 0;
+    if (!chQuizState) window.scrollTo({ top: 0 });
   }
 
   function renderChapterTestCenter(ch, body, nextActionBtn) {
+    setZeroScrollMode(false);
     const p = getPrefs();
     const s = getSave();
     const hi = p.medium === 'hi';
@@ -1062,22 +1143,43 @@
     const scheme = getMarkingScheme(p);
     const allQs = Array.isArray(ch.questions) ? ch.questions : [];
     const pyqs = allQs.filter(q => q.isPyq);
-    const mins = Math.max(2, Math.ceil((allQs.length * 45) / 60));
+    const isUnlim = activeTestCount === 'all';
+    const dispCount = isUnlim ? '∞' : activeTestCount;
+    const dispMins = isUnlim ? 'Untimed' : `${Math.max(1, Number(activeTestCount) || allQs.length)} min`;
 
     body.innerHTML = `
       <div class="d3-test-summary-strip">
-        <div class="d3-test-stat"><span>${hi ? 'कुल प्रश्न' : 'Questions'}</span><strong class="mono tabular">${allQs.length}</strong></div>
-        <div class="d3-test-stat"><span>${hi ? 'समय' : 'Duration'}</span><strong class="mono tabular">${mins} min</strong></div>
-        <div class="d3-test-stat"><span>${hi ? 'अंक प्रणाली' : 'Marking'}</span><strong class="mono tabular">${scheme.label}</strong></div>
+        <div class="d3-test-stat"><span>${hi ? 'कुल प्रश्न' : 'Questions'}</span><strong class="mono tabular">${dispCount}</strong></div>
+        <div class="d3-test-stat"><span>${hi ? 'समय' : 'Duration'}</span><strong class="mono tabular">${dispMins}</strong></div>
+        <div class="d3-test-stat"><span>${hi ? 'अंक प्रणाली' : 'Marking'}</span><strong class="mono tabular ios-nowrap">${scheme.label}</strong></div>
         <div class="d3-test-stat"><span>${hi ? 'सर्वश्रेष्ठ' : 'Best Score'}</span><strong class="mono tabular">${m.bestScorePct > 0 ? `${m.bestScorePct}%` : '—'}</strong></div>
       </div>
 
-      <div class="d3-fs-card d3-test-launcher">
+      <div class="d3-fs-card d3-test-launcher ios-setup-picker-card">
         <h3 class="d3-sec-heading">${esc(getChapterTitle(ch, p.medium))} — ${hi ? 'अध्याय टेस्ट' : 'Chapter Test Center'}</h3>
-        <p class="d3-body-text">${hi ? 'टाइमर, प्रश्न पैलेट और मार्क-फॉर-रिव्यू के साथ वास्तविक परीक्षा अभ्यास करें। असीमित प्रयास।' : 'Full-screen exam interface with countdown timer, question number palette, mark-for-review, and detailed post-test scorecard. Unlimited retries.'}</p>
+        <p class="d3-body-text">${hi ? 'प्रश्नों की संख्या चुनें — कोई ऊपरी सीमा नहीं! प्रत्येक प्रश्न के लिए ~1 मिनट या असीमित मोड में बिना टाइमर के।' : 'Pick any number of questions with zero cap — proportional ~1 min/question timer or untimed in Unlimited mode.'}</p>
+
+        <div class="ios-picker-step">
+          <div class="ios-picker-step-label">
+            <span class="ios-step-badge">1</span>
+            <span>${hi ? 'प्रश्नों की संख्या चुनें (कोई सीमा नहीं)' : 'Choose Question Count (No Limit)'}</span>
+          </div>
+          <div class="ios-count-pills" role="radiogroup" aria-label="Number of test questions">
+            ${[10, 20, 30, 50, 'all'].map(cnt => {
+              const lbl = cnt === 'all' ? (hi ? 'असीमित / सभी' : 'Unlimited') : String(cnt);
+              const on = String(activeTestCount) === String(cnt);
+              return `<button type="button" class="ios-count-pill ${on ? 'active' : ''}" data-test-count="${cnt}" aria-pressed="${on ? 'true' : 'false'}">${lbl}</button>`;
+            }).join('')}
+          </div>
+          <div class="ios-custom-count-row">
+            <label for="d3TestCustomCount">${hi ? 'कस्टम संख्या:' : 'Custom count:'}</label>
+            <input id="d3TestCustomCount" type="number" min="1" inputmode="numeric" class="ios-custom-num-input mono tabular" placeholder="e.g. 60" value="${activeTestCount !== 'all' ? esc(activeTestCount) : ''}" />
+          </div>
+        </div>
+
         <div class="d3-test-btn-row">
-          <button type="button" id="d3StartTimedTestBtn" class="btn btn-primary btn-block">${hi ? 'टाइम्ड टेस्ट शुरू करें' : 'Start Timed Chapter Test'}</button>
-          ${hasBoardPyqs(ch) ? `<button type="button" id="d3JumpPyqTabBtn" class="btn btn-outline btn-block">${hi ? '5-वर्षीय बोर्ड PYQ देखें' : 'Open 5-Year Board PYQs'}</button>` : (pyqs.length > 0 ? `<button type="button" id="d3StartPyqOnlyBtn" class="btn btn-outline btn-block">${hi ? `मुख्य प्रश्न (${pyqs.length})` : `Core Exam Questions (${pyqs.length})`}</button>` : '')}
+          <button type="button" id="d3StartTimedTestBtn" class="btn btn-primary btn-block ios-start-run-btn">${hi ? 'अध्याय टेस्ट शुरू करें →' : 'Start Chapter Test →'}</button>
+          ${hasBoardPyqs(ch) ? `<button type="button" id="d3JumpPyqTabBtn" class="btn btn-outline btn-block">${hi ? 'PYQ वर्ष व संख्या चुनें' : 'Open PYQ Picker'}</button>` : ''}
         </div>
       </div>
 
@@ -1095,59 +1197,118 @@
         `).join('')}
       </div>
     `;
-    document.getElementById('d3StartTimedTestBtn')?.addEventListener('click', () => startChapterQuiz(ch, 'test', false));
-    document.getElementById('d3StartPyqOnlyBtn')?.addEventListener('click', () => startChapterQuiz(ch, 'test', true));
+    body.querySelectorAll('[data-test-count]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.testCount;
+        activeTestCount = val === 'all' ? 'all' : Math.max(1, parseInt(val, 10) || 10);
+        renderChapterTestCenter(ch, body, nextActionBtn);
+      });
+    });
+    document.getElementById('d3TestCustomCount')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v) && v >= 1) {
+        activeTestCount = v;
+        const stats = body.querySelectorAll('.d3-test-stat strong');
+        if (stats[0]) stats[0].textContent = String(v);
+        if (stats[1]) stats[1].textContent = `${v} min`;
+      }
+    });
+    document.getElementById('d3StartTimedTestBtn')?.addEventListener('click', () => {
+      const customRaw = document.getElementById('d3TestCustomCount')?.value;
+      const customNum = parseInt(customRaw, 10);
+      const finalCount = (!Number.isNaN(customNum) && customNum >= 1) ? customNum : activeTestCount;
+      startChapterQuiz(ch, 'test', { count: finalCount });
+    });
     document.getElementById('d3JumpPyqTabBtn')?.addEventListener('click', () => {
       activeChapterTab = 'pyqs';
       renderChapterHub();
     });
     if (nextActionBtn) {
-      nextActionBtn.textContent = hi ? 'सभी अध्याय' : 'All Chapters';
+      nextActionBtn.textContent = hi ? 'टेस्ट शुरू करें →' : 'Start Test →';
       nextActionBtn.disabled = false;
-      nextActionBtn.onclick = () => closeChapterHub();
+      nextActionBtn.onclick = () => document.getElementById('d3StartTimedTestBtn')?.click();
     }
   }
 
-  async function startChapterQuiz(ch, mode = 'practice', pyqOnly = false) {
+  async function startChapterQuiz(ch, mode = 'practice', opts = {}) {
     stopChTimer();
     const l = lc();
     const body = document.getElementById('d3HubBody');
     const nextActionBtn = document.getElementById('d3HubNextBtn');
+    const isUnlimited = opts.count === 'all' || mode === 'practice';
+    const targetCount = isUnlimited ? Infinity : Math.max(1, Number(opts.count) || 10);
 
-    // Lazy-load rich non-repetitive banks for Class 9 and Class 11
-    let rawList = Array.isArray(ch.questions) ? ch.questions.slice() : [];
-    if ((ch.classLevel === 'c9' || ch.classLevel === 'c11') && !pyqOnly) {
-      if (body) body.innerHTML = `<div class="d3-fs-card" style="text-align:center;color:#5C7282;">Loading fresh non-repeating questions...</div>`;
-      const richBank = await ensureRichBank(ch.classLevel);
+    let primaryRaw = [];
+    let fallbackRaw = [];
+
+    if (mode === 'pyq') {
+      const bank = opts.pyqBank || await ensurePyqBank(ch.classLevel);
       if (activeChapterId !== ch.id) return;
-      if (richBank && Array.isArray(richBank[ch.id]) && richBank[ch.id].length) {
-        rawList = richBank[ch.id].slice();
+      const chPyqs = (bank && Array.isArray(bank[ch.id])) ? bank[ch.id] : [];
+      const chosenYear = opts.year || activePyqYear || 'all';
+      primaryRaw = chosenYear === 'all'
+        ? chPyqs.slice()
+        : chPyqs.filter(q => String(q.year) === String(chosenYear));
+      // Fallback: other years of same chapter + same subject chapters + regular chapter questions
+      const otherYears = chPyqs.filter(q => chosenYear !== 'all' && String(q.year) !== String(chosenYear));
+      const sameSubjChs = l?.getChaptersForSubject?.(ch.classLevel, getPrefs().stream, ch.subject, 'all') || [];
+      const relatedPyqs = [];
+      sameSubjChs.forEach(rc => {
+        if (rc.id === ch.id) return;
+        const rp = bank && Array.isArray(bank[rc.id]) ? bank[rc.id] : [];
+        relatedPyqs.push(...rp.filter(q => chosenYear === 'all' || String(q.year) === String(chosenYear)));
+      });
+      fallbackRaw = [...otherYears, ...relatedPyqs, ...(Array.isArray(ch.questions) ? ch.questions : [])];
+      if (!primaryRaw.length) {
+        primaryRaw = fallbackRaw.slice(0, 12);
       }
+    } else {
+      primaryRaw = Array.isArray(ch.questions) ? ch.questions.slice() : [];
+      if (ch.classLevel === 'c9' || ch.classLevel === 'c11') {
+        if (body) body.innerHTML = `<div class="d3-fs-card" style="text-align:center;">Loading fresh non-repeating questions...</div>`;
+        const richBank = await ensureRichBank(ch.classLevel);
+        if (activeChapterId !== ch.id) return;
+        if (richBank && Array.isArray(richBank[ch.id]) && richBank[ch.id].length) {
+          primaryRaw = richBank[ch.id].slice();
+        }
+      }
+      // Pull related chapters from same subject for unlimited non-repeating flow
+      const sameSubjChs = l?.getChaptersForSubject?.(ch.classLevel, getPrefs().stream, ch.subject, 'all') || [];
+      sameSubjChs.forEach(rc => {
+        if (rc.id !== ch.id && Array.isArray(rc.questions)) fallbackRaw.push(...rc.questions);
+      });
     }
 
-    const filtered = pyqOnly ? rawList.filter(q => q.isPyq) : rawList;
-    const normalized = (filtered.length ? filtered : rawList).map((r, i) => ({
+    const norm = (list, tag) => list.map((r, i) => ({
       ...l.normalizeQuestionMeta(r, ch),
-      id: r.id || `${ch.id}_q_${i}`,
-      qType: r.qType || (r.isPyq ? 'Board Core' : 'Practice'),
-      family: r.family || `${ch.id}_fam_${i}`
+      id: r.id || `${ch.id}_${tag}_${i}`,
+      year: r.year || null,
+      badge: r.badge || (r.year ? `CBSE ${r.year}` : ''),
+      qType: r.qType || (mode === 'pyq' ? 'Board PYQ' : (r.isPyq ? 'Board Core' : 'Practice')),
+      family: r.family || `${ch.id}_${tag}_f${i}`
     }));
 
-    // Anti-repetition smart shuffle (unseen first, separate families, shuffled options)
-    const pool = buildSmartQueue(ch.id, normalized);
-    const totalSec = mode === 'test' ? Math.max(90, pool.length * 45) : 0;
+    const primNorm = norm(primaryRaw, 'p');
+    const fallNorm = norm(fallbackRaw, 'r');
+    const pool = buildUnlimitedPool(primNorm, fallNorm, targetCount, isUnlimited, ch);
+    const totalSec = (mode === 'test' && !isUnlimited) ? Math.max(60, targetCount * 60) : 0;
+
     chQuizState = {
       chapterId: ch.id,
       mode,
+      yearLabel: mode === 'pyq' ? (opts.year === 'all' ? 'All Years' : String(opts.year || activePyqYear)) : '',
+      unlimited: isUnlimited,
+      baseSource: primNorm.length ? primNorm : fallNorm,
+      fallbackSource: fallNorm,
       questions: pool,
       idx: 0,
       answers: {},
       marked: {},
       submitted: false,
       remainingSec: totalSec,
-      pyqOnly
+      untimed: isUnlimited || mode !== 'test'
     };
-    if (mode === 'test') {
+    if (mode === 'test' && !isUnlimited) {
       chTestTimerId = setInterval(() => {
         if (!chQuizState || chQuizState.submitted) { stopChTimer(); return; }
         chQuizState.remainingSec = Math.max(0, chQuizState.remainingSec - 1);
@@ -1187,42 +1348,61 @@
     if (body) renderChapterQuizUI(ch, body, nextActionBtn);
   }
 
+  function appendUnlimitedBatch(ch) {
+    if (!chQuizState || !chQuizState.unlimited) return;
+    const poolSrc = (chQuizState.baseSource && chQuizState.baseSource.length) ? chQuizState.baseSource : chQuizState.fallbackSource;
+    if (!poolSrc || !poolSrc.length) return;
+    const cycleTag = chQuizState.questions.length;
+    const more = shuffleArray(poolSrc).map((item, i) => shuffleOptionsSafe({
+      ...item,
+      _qKey: `${item._qKey || item.id}_u${cycleTag}_${i}`,
+      isUnseen: false
+    }));
+    chQuizState.questions.push(...more);
+  }
+
   function renderChapterQuizUI(ch, body, nextActionBtn) {
     const p = getPrefs();
     const hi = p.medium === 'hi';
     const scheme = getMarkingScheme(p);
+    if (chQuizState.unlimited && chQuizState.idx >= chQuizState.questions.length - 2) {
+      appendUnlimitedBatch(ch);
+    }
     const qs = chQuizState.questions;
     if (!qs.length) {
+      setZeroScrollMode(false);
       body.innerHTML = `<div class="d3-fs-card">No questions available for this chapter yet.</div>`;
       return;
     }
 
-    if (chQuizState.submitted || (chQuizState.mode === 'practice' && chQuizState.idx >= qs.length)) {
+    if (chQuizState.submitted || (!chQuizState.unlimited && chQuizState.mode !== 'test' && chQuizState.idx >= qs.length)) {
+      setZeroScrollMode(false);
+      const answeredKeys = Object.keys(chQuizState.answers).map(Number);
       const right = qs.reduce((acc, q, i) => acc + (chQuizState.answers[i] === q.answerIdx ? 1 : 0), 0);
-      const answeredCount = Object.keys(chQuizState.answers).length;
+      const answeredCount = answeredKeys.length;
       const wrong = answeredCount - right;
-      const skipped = qs.length - answeredCount;
-      const accPct = qs.length ? Math.round((right / qs.length) * 100) : 0;
+      const skipped = Math.max(0, qs.length - answeredCount);
+      const denom = chQuizState.mode === 'test' ? Math.max(1, qs.length) : Math.max(1, answeredCount);
+      const accPct = Math.round((right / denom) * 100);
       const rawScore = (right * scheme.plus) - (wrong * scheme.minus);
       const maxScore = qs.length * scheme.plus;
       body.innerHTML = `
         <div class="d3-fs-card d3-result-hero">
           <div class="d3-result-pct mono tabular">${accPct}%</div>
-          <h3 class="d3-sec-heading">${chQuizState.mode === 'test' ? (hi ? 'अध्याय टेस्ट स्कोरकार्ड' : 'Chapter Test Scorecard') : (hi ? 'अभ्यास पूर्ण' : 'Practice Complete')}</h3>
+          <h3 class="d3-sec-heading">${chQuizState.mode === 'test' ? (hi ? 'अध्याय टेस्ट स्कोरकार्ड' : 'Chapter Test Scorecard') : (chQuizState.mode === 'pyq' ? (hi ? 'PYQ सत्र पूर्ण' : 'PYQ Session Complete') : (hi ? 'अभ्यास पूर्ण' : 'Practice Complete'))}</h3>
           <p class="d3-muted">${hi ? `अंक: ${rawScore} / ${maxScore} (${scheme.label}) • गलत उत्तर Mistake Revision में सहेजे गए।` : `Score: ${rawScore} / ${maxScore} (${scheme.label}) • Wrong answers auto-saved to Mistake Revision.`}</p>
           <div class="d3-kpi-mini-row">
-            <div><strong class="mono tabular" style="color:#137A52;">${right}</strong><span>${hi ? 'सही' : 'Correct'}</span></div>
-            <div><strong class="mono tabular" style="color:#D94848;">${wrong}</strong><span>${hi ? 'गलत' : 'Wrong'}</span></div>
+            <div><strong class="mono tabular" style="color:#10B981;">${right}</strong><span>${hi ? 'सही' : 'Correct'}</span></div>
+            <div><strong class="mono tabular" style="color:#EF4444;">${wrong}</strong><span>${hi ? 'गलत' : 'Wrong'}</span></div>
             <div><strong class="mono tabular">${skipped}</strong><span>${hi ? 'छोड़े' : 'Skipped'}</span></div>
           </div>
           <div class="d3-test-btn-row" style="margin-top:14px;">
-            <button type="button" id="d3RetryQuizBtn" class="btn btn-primary btn-block">${hi ? 'दोबारा हल करें' : 'Shuffle Unseen & Retry'}</button>
-            <button type="button" id="d3ResetHistDoneBtn" class="btn btn-outline btn-block">${hi ? 'हिस्ट्री रीसेट करें' : 'Reset Practice History'}</button>
+            <button type="button" id="d3RetryQuizBtn" class="btn btn-primary btn-block">${hi ? 'दोबारा हल करें' : 'Shuffle & Retry'}</button>
             <button type="button" id="d3OpenMistakesFromChBtn" class="btn btn-outline btn-block">${hi ? 'Mistake Revision खोलें' : 'Open Mistake Revision'}</button>
           </div>
         </div>
         <div class="d3-section-eyebrow" style="margin:6px 2px 0;">${hi ? 'विस्तृत उत्तर समीक्षा' : 'Answer Review'}</div>
-        ${qs.map((q, i) => {
+        ${qs.slice(0, chQuizState.unlimited ? answeredCount : qs.length).map((q, i) => {
           const picked = chQuizState.answers[i];
           const ok = picked === q.answerIdx;
           return `<div class="d3-review-row ${ok ? 'is-right' : 'is-wrong'}">
@@ -1232,11 +1412,10 @@
           </div>`;
         }).join('')}
       `;
-      document.getElementById('d3RetryQuizBtn')?.addEventListener('click', () => startChapterQuiz(ch, chQuizState.mode, chQuizState.pyqOnly));
-      document.getElementById('d3ResetHistDoneBtn')?.addEventListener('click', () => {
-        resetSeenForChapter(ch.id);
-        toast('Chapter history cleared. Fresh queue ready!', 'ok');
-        startChapterQuiz(ch, chQuizState.mode, chQuizState.pyqOnly);
+      document.getElementById('d3RetryQuizBtn')?.addEventListener('click', () => {
+        if (chQuizState.mode === 'pyq') startChapterQuiz(ch, 'pyq', { year: activePyqYear, count: activePyqCount });
+        else if (chQuizState.mode === 'test') startChapterQuiz(ch, 'test', { count: activeTestCount });
+        else startChapterQuiz(ch, 'practice', { count: 'all' });
       });
       document.getElementById('d3OpenMistakesFromChBtn')?.addEventListener('click', () => openMistakeView('learn'));
       if (nextActionBtn) {
@@ -1248,45 +1427,50 @@
       return;
     }
 
+    // Active solving: lock into ZERO-SCROLL SINGLE-SCREEN RUNNER (100dvh, overflow: hidden)
+    setZeroScrollMode(true);
     const q = qs[chQuizState.idx];
     const picked = chQuizState.answers[chQuizState.idx];
-    const showInstant = chQuizState.mode === 'practice' && picked !== undefined;
-    const isMarked = !!chQuizState.marked[chQuizState.idx];
+    const showInstant = (chQuizState.mode === 'practice' || chQuizState.mode === 'pyq') && picked !== undefined;
+    const rightSoFar = Object.keys(chQuizState.answers).reduce((acc, k) => {
+      const i = Number(k);
+      return acc + (qs[i] && chQuizState.answers[i] === qs[i].answerIdx ? 1 : 0);
+    }, 0);
     const mm = String(Math.floor(chQuizState.remainingSec / 60)).padStart(2, '0');
     const ss = String(chQuizState.remainingSec % 60).padStart(2, '0');
+    const countText = chQuizState.unlimited
+      ? `Question ${chQuizState.idx + 1} • Unlimited Mode`
+      : `Question ${chQuizState.idx + 1} of ${qs.length}`;
+    const progPct = chQuizState.unlimited
+      ? Math.min(96, ((chQuizState.idx % 10) + 1) * 10)
+      : Math.round(((chQuizState.idx + 1) / qs.length) * 100);
+    const yearBadge = q.badge || (q.year ? `CBSE ${q.year}` : (chQuizState.yearLabel && chQuizState.mode === 'pyq' ? chQuizState.yearLabel : ''));
 
     body.innerHTML = `
-      <div class="d3-quiz-meta">
-        <span class="mono tabular d3-muted">Question ${chQuizState.idx + 1} of ${qs.length} • ${q.isUnseen ? 'Unseen' : 'Review'}</span>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-          ${q.qType ? `<span class="d3-tag-ice">${esc(q.qType)}</span>` : ''}
-          ${q.isPyq ? `<span class="d3-tag-amber">${esc(q.pyqTag || 'PYQ')}</span>` : ''}
-          ${chQuizState.mode === 'test' ? `<button type="button" id="d3MarkQBtn" class="d3-flag-btn ${isMarked ? 'is-marked' : ''}">${isMarked ? (hi ? 'चिह्नित ★' : 'Marked ★') : (hi ? 'रिव्यू हेतु चिह्नित' : 'Mark Review')}</button>` : ''}
-          ${chQuizState.mode === 'test' ? `<span id="d3TestTimerChip" class="d3-timer-pill mono tabular">${mm}:${ss}</span>` : ''}
+      <div class="ios-runner-top">
+        <div class="ios-runner-meta-row">
+          <span class="ios-runner-count mono tabular">${countText}</span>
+          <div class="ios-runner-pills">
+            ${yearBadge ? `<span class="d3-tag-amber ios-nowrap">${esc(yearBadge)}</span>` : ''}
+            ${chQuizState.mode === 'test' && !chQuizState.untimed
+              ? `<span id="d3TestTimerChip" class="d3-timer-pill mono tabular">${mm}:${ss}</span>`
+              : `<span class="ios-score-pill mono tabular">✓ ${rightSoFar}</span>`}
+            ${chQuizState.mode === 'test' ? `<button type="button" id="d3CqSubmitBtn" class="ios-mini-submit-btn">${hi ? 'सबमिट' : 'Submit'}</button>` : ''}
+            ${chQuizState.mode === 'pyq' ? `<button type="button" id="d3BackToPyqPickerBtn" class="ios-mini-submit-btn">${hi ? 'वर्ष बदलें' : 'Years'}</button>` : ''}
+          </div>
         </div>
+        <div class="d3-quiz-bar"><span style="width:${progPct}%"></span></div>
       </div>
-      <div class="d3-quiz-bar"><span style="width:${Math.round(((chQuizState.idx + 1) / qs.length) * 100)}%"></span></div>
 
-      ${chQuizState.mode === 'test' ? `
-        <div class="d3-q-palette" role="group" aria-label="Question palette">
-          ${qs.map((_, pi) => {
-            const cls = [
-              'd3-pal-dot',
-              pi === chQuizState.idx ? 'is-curr' : '',
-              chQuizState.answers[pi] !== undefined ? 'is-ans' : '',
-              chQuizState.marked[pi] ? 'is-mark' : ''
-            ].filter(Boolean).join(' ');
-            return `<button type="button" class="${cls}" data-pal-idx="${pi}">${pi + 1}</button>`;
-          }).join('')}
+      <div class="ios-runner-stage">
+        <div class="d3-fs-card ios-runner-qcard">
+          <div class="ios-runner-qtext">${esc(q.prompt)}</div>
+          ${q.eq ? `<div class="d3-eq-chip mono ios-runner-eq">${esc(q.eq)}</div>` : ''}
         </div>
-      ` : ''}
 
-      <div class="d3-fs-card">
-        <div class="d3-quiz-prompt">${esc(q.prompt)}</div>
-        ${q.eq ? `<div class="d3-formula-scroll" style="margin-bottom:12px;"><div class="d3-eq-chip mono">${esc(q.eq)}</div></div>` : ''}
-        <div class="d3-opts-stack">
+        <div class="d3-opts-stack ios-runner-opts">
           ${q.options.map((opt, oi) => {
-            let cls = 'd3-opt-btn';
+            let cls = 'd3-opt-btn ios-runner-opt';
             if (showInstant) {
               if (oi === q.answerIdx) cls += ' is-right';
               else if (oi === picked) cls += ' is-wrong';
@@ -1295,33 +1479,35 @@
             }
             return `<button type="button" class="${cls}" data-cq-opt="${oi}" ${showInstant ? 'disabled' : ''}>
               <span class="d3-opt-key">${String.fromCharCode(65 + oi)}</span>
-              <span>${esc(opt)}</span>
+              <span class="ios-opt-copy">${esc(opt)}</span>
             </button>`;
           }).join('')}
         </div>
+
         ${showInstant ? `
-          <div class="d3-explain-box ${picked === q.answerIdx ? 'is-right' : 'is-wrong'}">
-            <strong>${picked === q.answerIdx ? (hi ? 'सही उत्तर!' : 'Correct!') : (hi ? 'गलत उत्तर — सही जवाब:' : 'Not quite — Correct answer:')}</strong>
-            ${picked !== q.answerIdx ? `<span> ${esc(q.options[q.answerIdx])}. </span>` : ' '}
+          <div class="d3-explain-box ios-runner-explain ${picked === q.answerIdx ? 'is-right' : 'is-wrong'}">
+            <strong>${picked === q.answerIdx ? (hi ? 'सही!' : 'Correct!') : (hi ? 'सही:' : 'Answer:')}</strong>
+            ${picked !== q.answerIdx ? `<span> ${esc(q.options[q.answerIdx])} — </span>` : ' '}
             <span>${esc(q.explain)}</span>
           </div>
-        ` : ''}
-      </div>
-
-      <div class="d3-quiz-nav">
-        <button type="button" id="d3CqPrevBtn" class="btn btn-outline btn-sm" ${chQuizState.idx === 0 ? 'disabled' : ''}>${hi ? 'पिछला' : 'Previous'}</button>
-        ${chQuizState.mode === 'test' ? `<button type="button" id="d3CqSubmitBtn" class="btn btn-outline btn-sm">${hi ? 'सबमिट करें' : 'Submit Test'}</button>` : '<span></span>'}
+        ` : `<div class="ios-runner-spacer" aria-hidden="true"></div>`}
       </div>
     `;
 
-    // Wire sticky bottom primary CTA cleanly to Next Question / Finish / Submit
+    // Always-visible bottom action button: Right = Next Question → (or Submit Test on last Q)
     if (nextActionBtn) {
       nextActionBtn.disabled = false;
-      if (chQuizState.mode === 'test' && chQuizState.idx === qs.length - 1) {
-        nextActionBtn.textContent = hi ? 'टेस्ट सबमिट करें' : 'Submit Test';
+      if (chQuizState.mode === 'test' && !chQuizState.unlimited && chQuizState.idx === qs.length - 1) {
+        nextActionBtn.textContent = hi ? 'टेस्ट सबमिट करें →' : 'Submit Test →';
         nextActionBtn.onclick = () => finishChapterTest(ch);
+      } else if (!chQuizState.unlimited && chQuizState.idx === qs.length - 1) {
+        nextActionBtn.textContent = hi ? 'परिणाम देखें →' : 'See Results →';
+        nextActionBtn.onclick = () => {
+          chQuizState.submitted = true;
+          renderChapterQuizUI(ch, body, nextActionBtn);
+        };
       } else {
-        nextActionBtn.textContent = chQuizState.idx === qs.length - 1 ? (hi ? 'परिणाम देखें' : 'Finish Quiz') : (hi ? 'अगला प्रश्न' : 'Next Question');
+        nextActionBtn.textContent = hi ? 'अगला प्रश्न →' : 'Next Question →';
         nextActionBtn.onclick = () => {
           chQuizState.idx += 1;
           renderChapterQuizUI(ch, body, nextActionBtn);
@@ -1332,10 +1518,10 @@
     body.querySelectorAll('[data-cq-opt]').forEach(btn => {
       btn.addEventListener('click', () => {
         const chosen = Number(btn.dataset.cqOpt);
-        if (chQuizState.mode === 'practice') {
+        if (chQuizState.mode === 'practice' || chQuizState.mode === 'pyq') {
           if (chQuizState.answers[chQuizState.idx] !== undefined) return;
           chQuizState.answers[chQuizState.idx] = chosen;
-          markQuestionSeen(ch.id, q._qKey);
+          markQuestionSeen(ch.id, q._qKey || q.id);
           recordChapterAttempt(ch, q, chosen, chosen === q.answerIdx, false);
           renderHeaderMeta();
         } else {
@@ -1344,21 +1530,13 @@
         renderChapterQuizUI(ch, body, nextActionBtn);
       });
     });
-    body.querySelectorAll('[data-pal-idx]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        chQuizState.idx = Number(btn.dataset.palIdx);
-        renderChapterQuizUI(ch, body, nextActionBtn);
-      });
-    });
-    document.getElementById('d3MarkQBtn')?.addEventListener('click', () => {
-      chQuizState.marked[chQuizState.idx] = !chQuizState.marked[chQuizState.idx];
-      renderChapterQuizUI(ch, body, nextActionBtn);
-    });
-    document.getElementById('d3CqPrevBtn')?.addEventListener('click', () => {
-      chQuizState.idx = Math.max(0, chQuizState.idx - 1);
-      renderChapterQuizUI(ch, body, nextActionBtn);
-    });
+
     document.getElementById('d3CqSubmitBtn')?.addEventListener('click', () => finishChapterTest(ch));
+    document.getElementById('d3BackToPyqPickerBtn')?.addEventListener('click', () => {
+      chQuizState = null;
+      setZeroScrollMode(false);
+      renderPyqTab(ch, body, nextActionBtn);
+    });
     renderMath(body);
   }
 
@@ -1682,10 +1860,22 @@
     const sendBtn = document.getElementById('d3AiSendBtn');
     const text = (input?.value || '').trim();
     if (!text) { toast('Type a question first.', 'warn'); return; }
+    const s = getSave();
     const p = getPrefs();
+    if (!canUseFreeAi(s)) {
+      toast(
+        p.medium === 'hi'
+          ? `आज की मुफ्त AI सीमा (${FREE_AI_LIMIT}/${FREE_AI_LIMIT}) पूरी हो गई। और क्रेडिट के लिए DimagRush Pro देखें!`
+          : `Daily free AI limit reached (${FREE_AI_LIMIT}/${FREE_AI_LIMIT}). Upgrade to DimagRush Pro for more!`,
+        'warn'
+      );
+      if (typeof window.__openDimagRushProModal === 'function') window.__openDimagRushProModal();
+      return;
+    }
     const modeObj = AI_PILLS.find(m => m.id === activeAiMode) || AI_PILLS[0];
     const tutorMode = activeAiMode === 'step' ? 'step_by_step' : (activeAiMode === 'quiz' ? 'check_understanding' : (p.medium === 'hi' ? 'hindi' : 'simple_en'));
 
+    consumeFreeAi(s);
     aiChatHistory.push({ role: 'user', text, meta: `${p.classLabel} • ${modeObj.label}` });
     if (input) input.value = '';
     renderAiTutor();
@@ -1979,17 +2169,34 @@
       btn.addEventListener('click', () => {
         stopChTimer();
         activeChapterTab = btn.dataset.chTab;
-        if (activeChapterTab !== 'practice' && activeChapterTab !== 'test') chQuizState = null;
+        chQuizState = null;
+        setZeroScrollMode(false);
         renderChapterHub();
       });
     });
     document.getElementById('d3HubAskAiBtn')?.addEventListener('click', () => {
+      const s = getSave();
+      const p = getPrefs();
+      if (!canUseFreeAi(s)) {
+        toast(
+          p.medium === 'hi'
+            ? `आज की मुफ्त AI सीमा (${FREE_AI_LIMIT}/${FREE_AI_LIMIT}) पूरी हो गई। और क्रेडिट के लिए DimagRush Pro देखें!`
+            : `Daily free AI limit reached (${FREE_AI_LIMIT}/${FREE_AI_LIMIT}). Upgrade to DimagRush Pro for more!`,
+          'warn'
+        );
+        if (typeof window.__openDimagRushProModal === 'function') window.__openDimagRushProModal();
+        return;
+      }
       const ch = lc()?.getChapterById(activeChapterId);
+      const activeQ = chQuizState?.questions?.[chQuizState.idx]?.prompt || '';
       stopChTimer();
+      setZeroScrollMode(false);
       if (typeof window.__dimagRushShowView === 'function') window.__dimagRushShowView('ai');
       const input = document.getElementById('d3AiInput');
-      if (input && ch) {
-        input.value = `Explain key concepts of ${ch.title}`;
+      if (input) {
+        input.value = activeQ
+          ? `Explain this question step-by-step: ${activeQ}`
+          : (ch ? `Explain key concepts of ${ch.title}` : '');
         input.focus();
       }
     });

@@ -331,6 +331,7 @@
 
   <!-- NATIVE PHONE APP SHELL -->
   <div class="app-shell">
+    <div class="ios-top-shield" aria-hidden="true"></div>
     <!-- INTERACTIVE EXPANDING DYNAMIC ISLAND -->
     <div id="diBackdrop" class="di-backdrop" aria-hidden="true"></div>
     <div id="dynamicIsland" class="di-island" role="region" aria-label="DimagRush Live Tracker">
@@ -357,7 +358,7 @@
           </div>
           <div class="di-metric-tile">
             <strong id="diTileWrong" class="di-metric-val">❌ 0</strong>
-            <span class="di-metric-lbl">Wrong Answers</span>
+            <span class="di-metric-lbl">Wrong</span>
           </div>
           <div class="di-metric-tile">
             <strong id="diTileAcc" class="di-metric-val">🎯 0%</strong>
@@ -668,7 +669,7 @@
       </footer>
     </section>
 
-    <!-- <!-- TAB 4: PROGRESS (OVERVIEW & PLANNER + REWARDS + COMMUNITY SUB-TABS) -->
+    <!-- TAB 4: PROGRESS (OVERVIEW & PLANNER + REWARDS + COMMUNITY SUB-TABS) -->
     <!-- =================================================================== -->
     <section id="progressView" class="hidden app-screen d3-progress-screen">
       <div class="ios-prog-head-wrap">
@@ -810,7 +811,7 @@
       </div>
     </section>
 
-    <!-- <!-- TAB 5: PROFILE & SETTINGS                                           -->
+    <!-- TAB 5: PROFILE & SETTINGS                                           -->
     <!-- =================================================================== -->
     <section id="profileView" class="hidden app-screen d3-profile-screen">
       <!-- 0. PROFILE HEADER -->
@@ -1335,23 +1336,8 @@
     </section>
     </div>
 
-    <!-- SIGNATURE NEOSOFT CURVED WAVE BOTTOM NAVIGATION BAR -->
+    <!-- FLOATING FROSTED GLASS BOTTOM NAVIGATION DOCK -->
     <nav id="bottomNav" class="bottom-nav neo-wave-nav" aria-label="Primary app navigation">
-      <div class="neo-wave-backdrop" aria-hidden="true">
-        <div class="neo-wave-wing"></div>
-        <svg class="neo-wave-svg" viewBox="0 0 430 84" preserveAspectRatio="xMidYMax meet">
-          <defs>
-            <linearGradient id="neoWaveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#DCEEF5" />
-              <stop offset="55%" stop-color="#E6F1F6" />
-              <stop offset="100%" stop-color="#F6FAFC" />
-            </linearGradient>
-          </defs>
-          <path d="M0,18 C36,18 62,2 108,8 C148,13 166,46 215,46 C264,46 282,13 322,8 C368,2 394,18 430,18 L430,84 L0,84 Z" fill="url(#neoWaveGrad)" />
-          <path d="M0,18 C36,18 62,2 108,8 C148,13 166,46 215,46 C264,46 282,13 322,8 C368,2 394,18 430,18" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
-        </svg>
-        <div class="neo-wave-wing"></div>
-      </div>
       <div class="bottom-nav-inner neo-wave-inner">
         <button type="button" data-tab="home" class="tab-item active" aria-current="page">
           <span class="tab-icon-wrap"><svg class="icon"><use href="#i-home"/></svg></span>
