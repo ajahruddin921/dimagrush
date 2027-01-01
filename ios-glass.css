@@ -3322,6 +3322,803 @@ body {
   }
 }
 
+/* ============================================================================
+   12. TRUE FULL-SCREEN SUB-PAGES, TOP-EDGE DYNAMIC ISLAND, NO BOTTOM LINE
+       & TAILORED PER-BUTTON MICRO-ANIMATIONS (v31)
+   ============================================================================ */
+
+/* A. Completely remove horizontal bottom home-indicator & any stray bottom lines */
+.ios-home-indicator {
+  display: none !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html,
+body,
+.app-shell,
+.bottom-nav.neo-wave-nav {
+  border-bottom: 0 !important;
+}
+.bottom-nav.neo-wave-nav::after,
+.bottom-nav.neo-wave-nav::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* B. Sleek Top Camera-Edge Dynamic Island (zero overlap on every screen) */
+.di-island {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 0px) + 6px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  transform-origin: top center !important;
+  z-index: 1000 !important;
+  width: auto !important;
+  min-width: 142px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  background: #0A0C12 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  transition:
+    width 0.46s cubic-bezier(0.34, 1.56, 0.64, 1),
+    min-width 0.46s cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 0.46s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.32s ease !important;
+}
+.di-island:not(.is-expanded):active {
+  transform: translateX(-50%) scale(0.93) !important;
+}
+.di-compact-btn {
+  height: 28px !important;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  gap: 8px !important;
+}
+.di-compact-left {
+  font-size: 11.5px !important;
+}
+.di-compact-right {
+  font-size: 10.5px !important;
+  padding: 1px 7px !important;
+}
+.di-island.is-expanded {
+  width: calc(100vw - 28px) !important;
+  min-width: 0 !important;
+  max-width: 430px !important;
+  height: auto !important;
+  min-height: 172px !important;
+  border-radius: 28px !important;
+  background: rgba(12, 15, 24, 0.94) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+@media (min-width: 900px) {
+  .di-island {
+    left: calc(50% + 132px) !important;
+  }
+}
+
+/* Guarantee 18px+ clean breathing room below the 30px top Dynamic Island */
+@media (max-width: 899px) {
+  .app-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .app-screen,
+  #homeView.app-screen,
+  #learnView.app-screen,
+  #progressView.app-screen,
+  #profileView.app-screen,
+  #adminView.app-screen,
+  .d3-home-screen,
+  .d3-learn-screen,
+  .d3-progress-screen,
+  .d3-profile-screen {
+    padding: calc(env(safe-area-inset-top, 0px) + 54px) 16px 118px 16px !important;
+  }
+  .d3-ai-screen {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 54px) !important;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .app-shell {
+    max-width: 100% !important;
+  }
+  .d3-home-screen,
+  .d3-learn-screen,
+  .d3-progress-screen,
+  .d3-profile-screen {
+    max-width: 780px !important;
+    margin: 0 auto !important;
+  }
+}
+
+/* C. TRUE FULL-SCREEN SUB-PAGES (Zero Boxed Modal, Zero Inner Scroll Trap) */
+#chapterHubView.d3-fullscreen,
+#mistakeView.d3-fullscreen,
+.d3-fullscreen {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: 10 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#chapterHubView.hidden,
+#mistakeView.hidden,
+.d3-fullscreen.hidden {
+  display: none !important;
+}
+
+/* Glass edge-to-edge sub-page header with pure white ink over teal mesh */
+.d3-fs-header {
+  position: relative !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 54px) 16px 14px !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  max-width: 920px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+.d3-fs-back {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+.d3-fs-back .icon {
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.d3-fs-back:hover {
+  background: rgba(255, 255, 255, 0.36) !important;
+}
+.d3-fs-back:hover .icon,
+.d3-fs-back:active .icon {
+  transform: translateX(-4px);
+}
+.d3-fs-back:active {
+  transform: scale(0.92) !important;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.26) !important;
+}
+
+.d3-fs-sub {
+  color: rgba(224, 247, 255, 0.94) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+}
+.d3-fs-title {
+  color: #FFFFFF !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  text-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+  white-space: normal !important;
+  line-height: 1.2 !important;
+}
+
+/* Segmented frosted glass pill bar (Notes | Formulas | Practice | PYQs | Test) */
+.d3-hub-tabs {
+  position: relative !important;
+  max-width: calc(920px - 32px) !important;
+  width: calc(100% - 32px) !important;
+  margin: 0 auto 8px !important;
+  padding: 5px !important;
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.32) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+  display: grid !important;
+  gap: 4px !important;
+}
+.d3-hub-tabs.is-5tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+.d3-hub-tab {
+  position: relative !important;
+  z-index: 2 !important;
+  min-height: 38px !important;
+  border-radius: 15px !important;
+  background: transparent !important;
+  color: rgba(15, 23, 42, 0.85) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  transition: color 0.24s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.d3-hub-tab.active {
+  background: transparent !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+/* Fallback highlight if JS thumb not mounted yet */
+.d3-hub-tabs:not(.has-thumb) .d3-hub-tab.active {
+  background: linear-gradient(135deg, #0E7490, #0D5C72) !important;
+  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Sliding Frosted Pill Indicator (shared by Hub Tabs, Medium Toggle, Mistake Seg, Bottom Dock) */
+.ios-seg-thumb {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  height: calc(100% - 10px);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #0E7490 0%, #0D5C72 100%);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  box-shadow: 0 6px 18px rgba(14, 116, 144, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform, width;
+}
+.ios-med-toggle {
+  position: relative !important;
+}
+.ios-med-toggle .d3-flat-chip {
+  position: relative;
+  z-index: 2;
+}
+.ios-med-toggle.has-thumb .d3-flat-chip.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.ios-med-toggle .ios-seg-thumb {
+  top: 4px;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0D6E85 0%, #22B8CF 100%);
+  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+/* Mistake Revision Filter Segmented Bar */
+.d3-seg-bar {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 5px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.36) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+.d3-seg-btn {
+  position: relative !important;
+  z-index: 2 !important;
+  min-height: 38px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  color: #0F172A !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: color 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.d3-seg-btn.active {
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+.d3-seg-bar:not(.has-thumb) .d3-seg-btn.active {
+  background: linear-gradient(135deg, #0E7490, #0D5C72) !important;
+}
+
+/* Natural full-page scroll body (ZERO clipping, ZERO inner fixed-height trap) */
+.d3-fs-body {
+  flex: 1 0 auto !important;
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  width: 100% !important;
+  max-width: 920px !important;
+  margin: 0 auto !important;
+  padding: 10px 16px 28px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  box-sizing: border-box !important;
+}
+
+/* Light frosted glass cards for Notes, Formulas, Practice, PYQs, Test & Mistake Revision */
+.d3-fs-card,
+.d3-formula-card,
+.d3-mistake-item,
+.d3-review-row,
+.d3-test-stat,
+.d3-worked-box,
+.d3-pal-dot {
+  background: rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  color: #111827 !important;
+}
+.d3-fs-card,
+.d3-formula-card,
+.d3-mistake-item {
+  padding: 18px !important;
+}
+.d3-test-stat {
+  border-radius: 18px !important;
+  padding: 12px 10px !important;
+}
+.d3-test-stat span { color: #475569 !important; }
+.d3-test-stat strong { color: #0E7490 !important; }
+.d3-sec-heading,
+.d3-topic-title,
+.d3-formula-name,
+.d3-quiz-prompt,
+.d3-mistake-q,
+.d3-review-q,
+.d3-body-text,
+.d3-clean-list,
+.d3-ex-steps,
+.d3-ex-line,
+.d3-ex-ans {
+  color: #111827 !important;
+}
+.d3-fs-card .d3-muted,
+.d3-mistake-exp,
+.d3-review-exp {
+  color: #334155 !important;
+}
+.d3-formula-expr,
+.d3-eq-chip {
+  background: rgba(224, 242, 254, 0.78) !important;
+  border: 1px solid rgba(14, 116, 144, 0.22) !important;
+  color: #0B4F6C !important;
+  border-radius: 14px !important;
+}
+.d3-rule-callout {
+  background: rgba(236, 253, 245, 0.84) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  color: #064E3B !important;
+  border-radius: 14px !important;
+}
+.d3-worked-box {
+  background: rgba(248, 250, 252, 0.74) !important;
+  border-radius: 16px !important;
+  padding: 14px !important;
+}
+.d3-mistake-ans {
+  background: rgba(209, 250, 229, 0.76) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  color: #065F46 !important;
+  border-radius: 12px !important;
+  padding: 8px 12px !important;
+}
+
+/* Override dark-theme sub-page card override so light frosted glass stays unified unless explicitly desired */
+[data-theme="dark"] .d3-fullscreen {
+  background: transparent !important;
+}
+[data-theme="dark"] .d3-fs-card,
+[data-theme="dark"] .d3-formula-card,
+[data-theme="dark"] .d3-mistake-item,
+[data-theme="dark"] .d3-review-row,
+[data-theme="dark"] .d3-test-stat,
+[data-theme="dark"] .d3-worked-box {
+  background: rgba(18, 24, 38, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F8FAFC !important;
+}
+[data-theme="dark"] .d3-sec-heading,
+[data-theme="dark"] .d3-topic-title,
+[data-theme="dark"] .d3-formula-name,
+[data-theme="dark"] .d3-quiz-prompt,
+[data-theme="dark"] .d3-mistake-q,
+[data-theme="dark"] .d3-review-q,
+[data-theme="dark"] .d3-body-text,
+[data-theme="dark"] .d3-clean-list,
+[data-theme="dark"] .d3-ex-steps,
+[data-theme="dark"] .d3-ex-line,
+[data-theme="dark"] .d3-ex-ans {
+  color: #F8FAFC !important;
+}
+
+/* Clean sticky frosted sub-page footer (buttons always reachable, zero box clipping) */
+.d3-fs-footer {
+  position: sticky !important;
+  bottom: 0 !important;
+  margin-top: auto !important;
+  z-index: 40 !important;
+  width: 100% !important;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  background: rgba(235, 244, 252, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+.d3-fs-footer > * {
+  max-width: 440px;
+}
+[data-theme="dark"] .d3-fs-footer {
+  background: rgba(15, 23, 42, 0.82) !important;
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Side-by-side MCQ options on Desktop (>= 900px) */
+@media (min-width: 900px) {
+  .d3-opts-stack,
+  .choices-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .d3-fs-header {
+    padding-top: 64px !important;
+  }
+  .d3-fs-footer {
+    border-radius: 22px 22px 0 0;
+    max-width: 920px;
+    margin: auto auto 0 !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.7);
+    border-right: 1px solid rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* GameView & SummaryView also get full-screen frosted glass treatment */
+#gameView.app-screen,
+#summaryView.app-screen {
+  background: transparent !important;
+  min-height: 100dvh !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 54px) 16px 118px !important;
+  max-width: 920px !important;
+  margin: 0 auto !important;
+}
+#gameView .card,
+#summaryView .card {
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+/* D. TAILORED PER-BUTTON ANIMATIONS (ALL 10 CATEGORIES) */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Primary Gradient Action Buttons: diagonal light-sweep shimmer + elastic spring bounce */
+  .d3-hero-btn,
+  #d3StartTimedTestBtn,
+  #d3HubNextBtn,
+  #d3MistakeActionBtn,
+  #iosSolveChallengeBtn,
+  .d3-quick-prac-btn,
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+  }
+  .d3-hero-btn::after,
+  #d3StartTimedTestBtn::after,
+  #d3HubNextBtn::after,
+  #d3MistakeActionBtn::after,
+  #iosSolveChallengeBtn::after,
+  .d3-quick-prac-btn::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 38%;
+    height: 180%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.52) 50%, transparent 100%);
+    transform: rotate(18deg);
+    animation: glassSweep 4.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes glassSweep {
+    0%, 55% { left: -65%; opacity: 0; }
+    62% { opacity: 1; }
+    100% { left: 135%; opacity: 0; }
+  }
+  .ios-elastic-tap {
+    animation: iosElasticBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  @keyframes iosElasticBounce {
+    0% { transform: scale(0.95); }
+    55% { transform: scale(1.025); }
+    100% { transform: scale(1); }
+  }
+
+  /* 2. Warm Amber / Gold Buttons: soft golden aura pulse */
+  #d3MistakeBtn,
+  #openProUpgradeBtn,
+  #iosSbProBtn {
+    animation: goldGlow 3s ease-in-out infinite;
+  }
+  @keyframes goldGlow {
+    0%, 100% { box-shadow: 0 6px 18px rgba(217, 119, 6, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+    50% { box-shadow: 0 8px 26px rgba(245, 158, 11, 0.48), 0 0 14px rgba(251, 191, 36, 0.35), inset 0 1px 0 #FFFFFF; }
+  }
+  #d3MistakeBtn:active,
+  #openProUpgradeBtn:active,
+  #iosSbProBtn:active {
+    transform: scale(0.95) !important;
+  }
+
+  /* 5. Quiz MCQ Option Buttons: staggered slide-in, right pulse, wrong shake */
+  .d3-opt-btn,
+  .choice-btn {
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+  }
+  .d3-opt-btn.ios-opt-in {
+    animation: optSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes optSlideIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .d3-opt-btn:active:not(:disabled),
+  .choice-btn:active:not(:disabled) {
+    transform: scale(0.97) !important;
+    border-color: #22D3EE !important;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.28) !important;
+  }
+  .d3-opt-btn.is-right,
+  .choice-btn.is-correct {
+    animation: rightPulse 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  @keyframes rightPulse {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.03); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.28); }
+    100% { transform: scale(1); }
+  }
+  .d3-opt-btn.is-wrong,
+  .choice-btn.is-wrong {
+    animation: wrongShake 0.38s ease !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+  }
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+    90% { transform: translateX(2px); }
+  }
+
+  /* 6. Mark Revised Pill Flash & Smooth Card Collapse */
+  [data-m-mark].ios-revised-flash {
+    background: #10B981 !important;
+    color: #FFFFFF !important;
+    border-color: #FFFFFF !important;
+    transform: scale(1.06) !important;
+  }
+  .d3-mistake-item.ios-card-collapsing {
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), max-height 0.32s ease, margin 0.32s ease, padding 0.32s ease !important;
+    opacity: 0 !important;
+    transform: translateX(28px) scale(0.95) !important;
+    overflow: hidden !important;
+  }
+
+  /* 7. AI Tutor Floating Orb Breathing Aura, Rotating Sparkle & Send Plane Launch */
+  .bottom-nav .tab-item.is-center-fab .neo-fab-circle {
+    animation: orbBreath 3.4s ease-in-out infinite;
+  }
+  @keyframes orbBreath {
+    0%, 100% {
+      box-shadow: 0 8px 24px rgba(66, 165, 245, 0.48), 0 0 18px rgba(42, 212, 232, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.78);
+    }
+    50% {
+      box-shadow: 0 12px 32px rgba(123, 104, 238, 0.58), 0 0 28px rgba(42, 212, 232, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+  }
+  .bottom-nav .tab-item.is-center-fab .neo-fab-circle .icon {
+    animation: sparkleSlowSpin 12s linear infinite;
+  }
+  @keyframes sparkleSlowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .bottom-nav .tab-item.is-center-fab:active .neo-fab-circle {
+    transform: scale(1.12) !important;
+  }
+
+  /* Ask AI Tutor & Scan Doubt star twinkle + cyan-violet edge shimmer */
+  #d3HubAskAiBtn .icon,
+  #d3AiPhotoBtn .icon {
+    transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #d3HubAskAiBtn:hover .icon,
+  #d3HubAskAiBtn:active .icon,
+  #d3AiPhotoBtn:hover .icon,
+  #d3AiPhotoBtn:active .icon {
+    transform: rotate(35deg) scale(1.16);
+  }
+
+  /* Chat Send paper-plane launch */
+  #d3AiSendBtn.ios-launch .icon {
+    animation: planeLaunch 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes planeLaunch {
+    0% { transform: translate(0, 0) scale(1); }
+    45% { transform: translate(4px, -4px) scale(1.14); opacity: 0.85; }
+    100% { transform: translate(0, 0) scale(1); opacity: 1; }
+  }
+
+  /* 8. Subject Filter Chips icon tilt + Class (6–12) ring ripple */
+  .d3-subject-rail .d3-subj-pill > span:first-child {
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .d3-subject-rail .d3-subj-pill.active > span:first-child {
+    animation: chipTilt 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes chipTilt {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(-10deg) scale(1.18); }
+    100% { transform: rotate(-4deg) scale(1.06); }
+  }
+  .ios-class-circles .d3-flat-chip {
+    position: relative;
+    overflow: visible !important;
+  }
+  .ios-class-circles .d3-flat-chip.ios-ripple::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2.5px solid #22D3EE;
+    animation: ringRipple 0.52s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ringRipple {
+    0% { transform: scale(0.9); opacity: 0.9; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+
+  /* 9. Profile Settings Gear smooth 90deg spin */
+  #iosProfGearBtn svg {
+    transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #iosProfGearBtn.is-spun svg {
+    transform: rotate(90deg);
+  }
+
+  /* 10. Bottom Navigation Dock Sliding Pill + Icon Spring Hop */
+  .bottom-nav-inner.neo-wave-inner {
+    position: relative !important;
+  }
+  .ios-dock-thumb {
+    position: absolute;
+    top: 7px;
+    left: 0;
+    height: 52px;
+    border-radius: 22px;
+    background: rgba(14, 116, 144, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    will-change: transform, width;
+  }
+  [data-theme="dark"] .ios-dock-thumb {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.3);
+  }
+  .bottom-nav-inner.has-dock-thumb .tab-item.active:not(.is-center-fab) {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .bottom-nav .tab-item {
+    position: relative;
+    z-index: 1;
+  }
+  .bottom-nav .tab-item.active:not(.is-center-fab) .tab-icon-wrap {
+    transform: translateY(-2px) scale(1.1);
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+/* E. Practice / Test / PYQ Progress Track, Contrast & Pill Fit Fixes */
+.d3-quiz-bar {
+  flex: 0 0 8px !important;
+  height: 8px !important;
+  min-height: 8px !important;
+  max-height: 8px !important;
+  width: 100% !important;
+  margin-bottom: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  overflow: hidden !important;
+}
+.d3-quiz-bar > span {
+  display: block !important;
+  height: 100% !important;
+  min-width: 10px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #22D3EE 0%, #67E8F9 100%) !important;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.85) !important;
+}
+
+.d3-quiz-meta,
+.d3-quiz-meta .d3-muted,
+.d3-pyq-top-note,
+.d3-pyq-top-note span,
+#d3HubBody > .d3-section-eyebrow {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.28) !important;
+}
+.d3-pyq-top-note .d3-link-btn {
+  color: #A5F3FC !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+.d3-quiz-nav .btn-outline,
+#d3CqPrevBtn,
+#d3CqSubmitBtn {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  color: #0E7490 !important;
+  font-weight: 700 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
+.d3-quiz-nav .btn-outline:disabled {
+  opacity: 0.55 !important;
+}
+@media (max-width: 420px) {
+  .d3-hub-tabs.is-5tabs .d3-hub-tab {
+    font-size: 11px !important;
+    padding: 0 2px !important;
+  }
+}
+
+
+
 
 
 

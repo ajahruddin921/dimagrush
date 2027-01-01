@@ -465,7 +465,12 @@
     document.getElementById('iosStreakPillBtn')?.addEventListener('click', () => {
       document.getElementById('openStreakBtn')?.click();
     });
-    document.getElementById('iosProfGearBtn')?.addEventListener('click', () => {
+    document.getElementById('iosProfGearBtn')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      btn.classList.remove('is-spun');
+      void btn.offsetWidth;
+      btn.classList.add('is-spun');
+      setTimeout(() => btn.classList.remove('is-spun'), 500);
       const lbl = document.getElementById('iosSettingsHeading');
       lbl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -484,9 +489,162 @@
     bindVoiceMic();
   }
 
+  // ---- Sliding Frosted Pill Indicators & Tailored Button Animations ----
+  let isSyncingThumbs = false;
+  function syncSlidingThumb(container, btnSelector, thumbCls, extraPadLeft) {
+    if (!container) return;
+    const active = container.querySelector(`${btnSelector}.active`);
+    let thumb = container.querySelector(`:scope > .${thumbCls}`);
+    if (!active || active.classList.contains('is-center-fab') || container.offsetParent === null) {
+      if (thumb && thumb.style.opacity !== '0') thumb.style.opacity = '0';
+      return;
+    }
+    const leftOffset = Math.round(active.offsetLeft - (extraPadLeft || 0));
+    const width = Math.round(active.offsetWidth);
+    if (width <= 0) return;
+
+    const targetCls = thumbCls === 'ios-dock-thumb' ? 'has-dock-thumb' : 'has-thumb';
+    const nextKey = `${leftOffset}:${width}`;
+    if (thumb && thumb.dataset.pos === nextKey && container.classList.contains(targetCls)) {
+      return; // Already exact — zero DOM writes!
+    }
+    if (!thumb) {
+      thumb = document.createElement('span');
+      thumb.className = thumbCls;
+      thumb.setAttribute('aria-hidden', 'true');
+      container.prepend(thumb);
+    }
+    if (!container.classList.contains(targetCls)) container.classList.add(targetCls);
+    thumb.dataset.pos = nextKey;
+    thumb.style.opacity = '1';
+    thumb.style.width = `${width}px`;
+    thumb.style.transform = `translateX(${leftOffset}px)`;
+  }
+
+  let thumbRaf = 0;
+  function syncAllThumbs() {
+    if (isSyncingThumbs || thumbRaf) return;
+    thumbRaf = requestAnimationFrame(() => {
+      thumbRaf = 0;
+      isSyncingThumbs = true;
+      try {
+        syncSlidingThumb(document.querySelector('#chapterHubView .d3-hub-tabs'), '.d3-hub-tab', 'ios-seg-thumb', 5);
+        syncSlidingThumb(document.querySelector('#profileView .ios-med-toggle'), '.d3-flat-chip', 'ios-seg-thumb', 4);
+        syncSlidingThumb(document.querySelector('#d3MistakeBody .d3-seg-bar'), '.d3-seg-btn', 'ios-seg-thumb', 5);
+        syncSlidingThumb(document.querySelector('#bottomNav .bottom-nav-inner'), '.tab-item', 'ios-dock-thumb', 0);
+      } finally {
+        isSyncingThumbs = false;
+      }
+    });
+  }
+
+  function staggerMcqOptions(rootEl) {
+    if (!rootEl) return;
+    const opts = rootEl.querySelectorAll('.d3-opt-btn:not([disabled]):not(.ios-opt-in), .choice-btn:not([disabled]):not(.ios-opt-in)');
+    if (!opts.length) return;
+    opts.forEach((btn, idx) => {
+      btn.style.animationDelay = `${Math.min(idx, 6) * 52}ms`;
+      btn.classList.add('ios-opt-in');
+    });
+  }
+
+  function bindMicroAnimations() {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Event delegation for elastic tap bounce, plane launch, ring ripple & Mark Revised flash
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+
+      // Primary elastic bounce
+      const primaryBtn = target.closest('.d3-hero-btn, #d3StartTimedTestBtn, #d3HubNextBtn, #d3MistakeActionBtn, #iosSolveChallengeBtn, .d3-quick-prac-btn');
+      if (primaryBtn && !reduced) {
+        primaryBtn.classList.remove('ios-elastic-tap');
+        void primaryBtn.offsetWidth;
+        primaryBtn.classList.add('ios-elastic-tap');
+        setTimeout(() => primaryBtn.classList.remove('ios-elastic-tap'), 400);
+      }
+
+      // AI Send paper-plane launch
+      const sendBtn = target.closest('#d3AiSendBtn');
+      if (sendBtn && !reduced) {
+        sendBtn.classList.remove('ios-launch');
+        void sendBtn.offsetWidth;
+        sendBtn.classList.add('ios-launch');
+        setTimeout(() => sendBtn.classList.remove('ios-launch'), 450);
+      }
+
+      // Class (6–12) radial cyan ring ripple
+      const classCircle = target.closest('.ios-class-circles .d3-flat-chip');
+      if (classCircle && !reduced) {
+        classCircle.classList.remove('ios-ripple');
+        void classCircle.offsetWidth;
+        classCircle.classList.add('ios-ripple');
+        setTimeout(() => classCircle.classList.remove('ios-ripple'), 560);
+      }
+
+      // Mark Revised flash + card slide-out hint
+      const markBtn = target.closest('[data-m-mark]');
+      if (markBtn && !reduced) {
+        markBtn.classList.add('ios-revised-flash');
+        const card = markBtn.closest('.d3-mistake-item');
+        if (card) card.classList.add('ios-card-collapsing');
+      }
+
+      // Natural scroll-to-top when switching chapter hub tabs
+      if (target.closest('[data-ch-tab]')) {
+        setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 30);
+      }
+
+      // Refresh sliding pill thumbs after state settles
+      if (target.closest('[data-tab], [data-ch-tab], [data-d3-prof-med], [data-m-filter], [data-open-ch], [data-quick-prac], #d3ContinueBtn, #d3MistakeBtn')) {
+        setTimeout(syncAllThumbs, 24);
+        setTimeout(syncAllThumbs, 160);
+      }
+    }, true);
+
+    // Safe childList-only observers (never observe class mutations we write!)
+    const observeContent = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let queued = false;
+      const mo = new MutationObserver(() => {
+        if (queued || isSyncingThumbs) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          if (!reduced) staggerMcqOptions(el);
+          syncAllThumbs();
+        });
+      });
+      mo.observe(el, { childList: true });
+    };
+    observeContent('d3HubBody');
+    observeContent('d3MistakeBody');
+    observeContent('choicesGrid');
+
+    // Sync thumbs cleanly whenever __dimagRushShowView switches views
+    const origShow = window.__dimagRushShowView;
+    if (typeof origShow === 'function' && !origShow.__iosWrapped) {
+      const wrapped = function (v) {
+        const res = origShow.apply(this, arguments);
+        setTimeout(syncAllThumbs, 40);
+        setTimeout(syncAllThumbs, 180);
+        return res;
+      };
+      wrapped.__iosWrapped = true;
+      window.__dimagRushShowView = wrapped;
+    }
+
+    window.addEventListener('resize', syncAllThumbs);
+    setTimeout(syncAllThumbs, 120);
+    setTimeout(syncAllThumbs, 450);
+  }
+
   function init() {
     bindIsland();
     bindControls();
+    bindMicroAnimations();
     sync();
     // Periodic gentle sync when save changes in other modules
     setInterval(sync, 2500);
