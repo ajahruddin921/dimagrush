@@ -371,6 +371,51 @@
       </div>
     </div>
 
+    <!-- DESKTOP LEFT GLASS NAVIGATION SIDEBAR (min-width: 900px) -->
+    <aside id="iosDesktopSidebar" class="ios-desk-sidebar" aria-label="Desktop navigation sidebar">
+      <div class="ios-sb-top">
+        <button id="iosSbBrandBtn" type="button" class="ios-sb-brand" aria-label="DimagRush Home">
+          <span class="ios-sb-logo-orb" aria-hidden="true">
+            <svg class="icon"><use href="#i-sparkles"/></svg>
+          </span>
+          <span class="ios-sb-brand-name">DimagRush</span>
+        </button>
+        <button id="iosSbClassPill" type="button" class="ios-sb-class-pill" aria-label="Change class and medium">
+          <span id="iosSbClassTxt">Class 8 • English Medium</span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+
+        <nav class="ios-sb-nav" aria-label="Sidebar primary navigation">
+          <button type="button" data-tab="home" class="ios-sb-link active" aria-current="page">
+            <svg class="icon icon-sm"><use href="#i-home"/></svg>
+            <span>Home</span>
+          </button>
+          <button type="button" data-tab="learn" class="ios-sb-link">
+            <svg class="icon icon-sm"><use href="#i-compass"/></svg>
+            <span>Learn</span>
+          </button>
+          <button type="button" data-tab="ai" class="ios-sb-link is-ai-pill">
+            <span class="ios-sb-ai-icon"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></span>
+            <span>AI Tutor</span>
+          </button>
+          <button type="button" data-tab="progress" class="ios-sb-link">
+            <svg class="icon icon-sm"><use href="#i-chart"/></svg>
+            <span>Progress</span>
+          </button>
+          <button type="button" data-tab="profile" class="ios-sb-link">
+            <svg class="icon icon-sm"><use href="#i-user"/></svg>
+            <span>Profile</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="ios-sb-pro-card">
+        <div class="ios-sb-pro-title">Upgrade to <span>DimagRush Pro 👑</span></div>
+        <p class="ios-sb-pro-sub">500 AI credits/mo, Photo Doubt Solver &amp; Ad-Free study.</p>
+        <button id="iosSbProBtn" type="button" class="ios-sb-pro-btn ios-spring" data-open-pro>View Plans &gt;</button>
+      </div>
+    </aside>
+
     <!-- FIXED TOP APP BAR (Hidden during Quiz / Summary) -->
     <header id="appHeader" class="app-header">
       <div class="app-header-inner">
@@ -485,8 +530,9 @@
         </button>
       </div>
 
+      <div class="ios-home-grid">
       <!-- CARD 1: CONTINUE CHAPTER (Primary Deep Ocean Teal Hero Card) -->
-      <section class="d3-hero-card" aria-label="Continue chapter">
+      <section class="d3-hero-card ios-home-hero-col" aria-label="Continue chapter">
         <svg class="ios-hero-math-art" viewBox="0 0 220 155" fill="none" aria-hidden="true">
           <g opacity="0.52" stroke="rgba(255,255,255,0.8)" fill="rgba(255,255,255,0.22)">
             <text x="18" y="88" font-family="SF Pro Display, Inter, sans-serif" font-size="30" font-weight="800" fill="rgba(255,255,255,0.34)" stroke="none">1</text>
@@ -523,6 +569,7 @@
         <button id="d3ContinueBtn" type="button" class="d3-hero-btn ios-spring">Start Chapter 1 →</button>
       </section>
 
+      <div class="ios-home-right-col">
       <!-- CARD 2: MISTAKE REVISION (Warm Cream-Amber Frosted Glass) -->
       <section id="d3MistakeCard" class="d3-home-card ios-spring" role="region" aria-label="Mistake revision">
         <div class="d3-card-top">
@@ -555,6 +602,8 @@
         <button id="iosSolveChallengeBtn" type="button" class="ios-solve-challenge-btn ios-spring">Solve Challenge</button>
         <div id="d3WarmupBody" class="d3-warmup-body is-collapsed"></div>
       </section>
+      </div>
+      </div>
     </main>
 
     <!-- =================================================================== -->
@@ -705,19 +754,21 @@
         </div>
       </div>
 
-      <div class="d3-panel-card">
-        <div class="ios-panel-head">
-          <div class="d3-section-eyebrow">Subject Completion</div>
-          <button id="iosProgInfoBtn" type="button" class="ios-info-btn" aria-label="How subject completion is calculated">i</button>
+      <div class="ios-prog-analytics-grid">
+        <div class="d3-panel-card">
+          <div class="ios-panel-head">
+            <div class="d3-section-eyebrow">Subject Completion</div>
+            <button id="iosProgInfoBtn" type="button" class="ios-info-btn" aria-label="How subject completion is calculated">i</button>
+          </div>
+          <div id="d3ProgSubjBars" class="d3-subj-bars"></div>
         </div>
-        <div id="d3ProgSubjBars" class="d3-subj-bars"></div>
-      </div>
 
-      <div class="d3-panel-card">
-        <div class="ios-panel-head" style="margin-bottom:10px;">
-          <div class="d3-section-eyebrow">Chapters Needing Revision</div>
+        <div class="d3-panel-card">
+          <div class="ios-panel-head" style="margin-bottom:10px;">
+            <div class="d3-section-eyebrow">Chapters Needing Revision</div>
+          </div>
+          <div id="d3ProgRevisionList" class="d3-rev-list"></div>
         </div>
-        <div id="d3ProgRevisionList" class="d3-rev-list"></div>
       </div>
     </section>
 
@@ -735,21 +786,26 @@
         </button>
       </div>
 
-      <div id="d3AiChatStream" class="d3-ai-stream" aria-live="polite"></div>
+      <div class="ios-ai-workspace">
+        <aside id="iosAiSidePanel" class="ios-ai-side-panel" aria-label="AI Tutor prompt library"></aside>
+        <div class="ios-ai-chat-panel">
+          <div id="d3AiChatStream" class="d3-ai-stream" aria-live="polite"></div>
 
-      <div class="d3-ai-composer">
-        <div id="d3AiModePills" class="d3-ai-pills-row" role="radiogroup" aria-label="AI Tutor modes"></div>
-        <div class="d3-ai-input-pill">
-          <button id="d3AiCamInlineBtn" type="button" class="d3-ai-cam-btn" aria-label="Upload doubt photo">
-            <svg class="icon icon-sm"><use href="#i-image"/></svg>
-          </button>
-          <button id="iosAiMicBtn" type="button" class="ios-ai-mic-btn" aria-label="Speak your doubt">
-            <svg class="icon icon-sm"><use href="#i-mic"/></svg>
-          </button>
-          <textarea id="d3AiInput" rows="1" maxlength="700" class="d3-ai-textarea" placeholder="Ask any chapter doubt..."></textarea>
-          <button id="d3AiSendBtn" type="button" class="btn btn-primary d3-ai-send ios-spring" aria-label="Send question">
-            <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
-          </button>
+          <div class="d3-ai-composer">
+            <div id="d3AiModePills" class="d3-ai-pills-row" role="radiogroup" aria-label="AI Tutor modes"></div>
+            <div class="d3-ai-input-pill">
+              <button id="d3AiCamInlineBtn" type="button" class="d3-ai-cam-btn" aria-label="Upload doubt photo">
+                <svg class="icon icon-sm"><use href="#i-image"/></svg>
+              </button>
+              <button id="iosAiMicBtn" type="button" class="ios-ai-mic-btn" aria-label="Speak your doubt">
+                <svg class="icon icon-sm"><use href="#i-mic"/></svg>
+              </button>
+              <textarea id="d3AiInput" rows="1" maxlength="700" class="d3-ai-textarea" placeholder="Ask any chapter doubt..."></textarea>
+              <button id="d3AiSendBtn" type="button" class="btn btn-primary d3-ai-send ios-spring" aria-label="Send question">
+                <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -765,6 +821,8 @@
         </button>
       </div>
 
+      <div class="ios-prof-grid">
+      <div class="ios-prof-left-col">
       <!-- 1. FROSTED GLASS USER PROFILE CARD (Strictly single-line alignment) -->
       <div id="profHeroCard" class="d3-flat-prof-head">
         <div class="d3-flat-prof-left">
@@ -825,6 +883,9 @@
         <button id="openAdminFromProfileBtn" type="button" class="btn btn-dark btn-sm">Open Admin</button>
       </div>
 
+      </div>
+
+      <div class="ios-prof-right-col">
       <!-- 3. STUDY PREFERENCES GLASS CARD -->
       <div class="d3-flat-group-label">Study Preferences</div>
       <div class="ios-prefs-card">
@@ -965,6 +1026,8 @@
         <button type="button" data-policy="privacy">Privacy &amp; Terms</button>
         <button type="button" data-policy="contact">Contact</button>
         <span>© <span id="yrNow">2026</span> DimagRush</span>
+      </div>
+      </div>
       </div>
     </section>
 
@@ -4782,7 +4845,7 @@
       const annSlot = document.getElementById('announcementSlot');
       if (annSlot) annSlot.classList.toggle('hidden', !inTab);
       document.getElementById('bottomNav').classList.toggle('hidden', !inTab);
-      document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => {
+      document.querySelectorAll('.tab-item, .desk-nav-item, .ios-sb-link').forEach(b => {
         const active = b.dataset.tab === v;
         b.classList.toggle('active', active);
         if (active) b.setAttribute('aria-current', 'page');
@@ -5807,7 +5870,7 @@
     // =========================================================================
     // EVENTS
     // =========================================================================
-    document.querySelectorAll('.tab-item, .desk-nav-item').forEach(b => b.addEventListener('click', () => { sfx.click(); show(b.dataset.tab); }));
+    document.querySelectorAll('.tab-item, .desk-nav-item, .ios-sb-link').forEach(b => b.addEventListener('click', () => { sfx.click(); show(b.dataset.tab); }));
     const _dai = document.getElementById('deskOpenAiBtn');
     if (_dai) _dai.addEventListener('click', () => { sfx.click(); show('ai'); });
     const _dmb = document.getElementById('deskMistakesBtn');

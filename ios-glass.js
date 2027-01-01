@@ -127,6 +127,15 @@
     if (streakXpEl) {
       streakXpEl.textContent = `${st.streak} ${st.streak === 1 ? 'Day' : 'Days'} • ${st.xp} XP`;
     }
+
+    // Desktop sidebar class/medium pill mirror
+    const sbClassEl = document.getElementById('iosSbClassTxt');
+    if (sbClassEl) {
+      const p = getPrefs();
+      sbClassEl.textContent = p.isSenior
+        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${p.medium === 'hi' ? 'Hindi' : 'English'}`
+        : `${p.classLabel} • ${p.medium === 'hi' ? 'हिंदी माध्यम' : 'English Medium'}`;
+    }
   }
 
   function clearAutoTimer() {
@@ -446,6 +455,12 @@
   function bindControls() {
     document.getElementById('d3ClassBadge')?.addEventListener('click', () => {
       window.DimagRush3?.openWizard?.(1, true);
+    });
+    document.getElementById('iosSbClassPill')?.addEventListener('click', () => {
+      window.DimagRush3?.openWizard?.(1, true);
+    });
+    document.getElementById('iosSbBrandBtn')?.addEventListener('click', () => {
+      if (typeof window.__dimagRushShowView === 'function') window.__dimagRushShowView('home');
     });
     document.getElementById('iosStreakPillBtn')?.addEventListener('click', () => {
       document.getElementById('openStreakBtn')?.click();

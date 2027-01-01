@@ -2753,4 +2753,575 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.72) !important;
 }
 
+/* ----------------------------------------------------------------------------
+   11. RESPONSIVE DUAL ARCHITECTURE — DESKTOP (>= 900px) vs. MOBILE (< 900px)
+   ---------------------------------------------------------------------------- */
+
+/* Base default wrappers (mobile single-column friendly) */
+.ios-home-grid,
+.ios-home-right-col,
+.ios-prog-analytics-grid,
+.ios-prof-grid,
+.ios-prof-left-col,
+.ios-prof-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ios-ai-workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.ios-ai-chat-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+
+/* Hide desktop-only elements on mobile (< 900px) */
+.ios-desk-sidebar,
+.ios-ai-side-panel,
+.ios-ai-desk-empty {
+  display: none;
+}
+
+/* Mobile (< 900px) explicit polish */
+@media (max-width: 899px) {
+  .di-island {
+    width: 148px;
+  }
+  .bottom-nav.neo-wave-nav {
+    max-width: 410px !important;
+  }
+  .ios-ai-mobile-welcome {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* ============================================================================
+   DESKTOP WIDESCREEN (>= 900px) — iPadOS / macOS Frosted Glass Workspace
+   ============================================================================ */
+@media (min-width: 900px) {
+  /* Full-screen widescreen shell (NO narrow 430px box on desktop) */
+  .app-shell {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding-left: 288px !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Hide mobile floating bottom dock & home indicator on desktop */
+  #bottomNav,
+  .bottom-nav.neo-wave-nav,
+  .ios-home-indicator {
+    display: none !important;
+  }
+
+  /* Desktop Left Frosted Glass Navigation Sidebar */
+  .ios-desk-sidebar {
+    position: fixed;
+    top: 20px;
+    left: 24px;
+    width: 264px;
+    height: calc(100dvh - 40px);
+    padding: 24px 18px;
+    border-radius: 28px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    z-index: 820;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .ios-desk-sidebar::-webkit-scrollbar { display: none; }
+
+  .ios-sb-top {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ios-sb-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 4px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+  }
+  .ios-sb-logo-orb {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2AD4E8 0%, #5B9BF8 52%, #7B68EE 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 20px rgba(42, 212, 232, 0.36), inset 0 2px 4px rgba(255, 255, 255, 0.7);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ios-sb-logo-orb .icon {
+    width: 20px;
+    height: 20px;
+    fill: #FFFFFF;
+    stroke: #FFFFFF;
+  }
+  .ios-sb-brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ios-ink);
+  }
+
+  .ios-sb-class-pill {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    color: #0F172A;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 0.2s var(--ios-spring), background 0.18s ease;
+  }
+  .ios-sb-class-pill span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ios-sb-class-pill:hover {
+    background: rgba(255, 255, 255, 0.78);
+    transform: translateY(-1px);
+  }
+  [data-theme="dark"] .ios-sb-class-pill {
+    background: rgba(30, 41, 59, 0.72);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #F8FAFC;
+  }
+
+  .ios-sb-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .ios-sb-link {
+    position: relative;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #1E293B;
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.22s var(--ios-spring), background 0.2s ease, box-shadow 0.2s ease, color 0.18s ease;
+  }
+  [data-theme="dark"] .ios-sb-link {
+    color: #E2E8F0;
+  }
+  .ios-sb-link .icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .ios-sb-link:hover {
+    background: rgba(255, 255, 255, 0.42);
+    transform: translateY(-1px);
+  }
+  .ios-sb-link:active {
+    transform: scale(0.97);
+  }
+  .ios-sb-link.active:not(.is-ai-pill) {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(255, 255, 255, 0.95);
+    color: #0E7490;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(14, 116, 144, 0.12), inset 0 1px 0 #FFFFFF;
+  }
+  .ios-sb-link.active:not(.is-ai-pill)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 0 6px 6px 0;
+    background: linear-gradient(180deg, #22D3EE, #0E7490);
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.75);
+  }
+  [data-theme="dark"] .ios-sb-link.active:not(.is-ai-pill) {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #67E8F9;
+  }
+
+  /* Highlighted AI Tutor Cyan-to-Violet Sidebar Pill */
+  .ios-sb-link.is-ai-pill {
+    background: linear-gradient(135deg, rgba(42, 212, 232, 0.88) 0%, rgba(91, 155, 248, 0.86) 52%, rgba(123, 104, 238, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgba(56, 189, 248, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+  }
+  .ios-sb-link.is-ai-pill .ios-sb-ai-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ios-sb-link.is-ai-pill .icon {
+    fill: #FFFFFF;
+    stroke: #FFFFFF;
+  }
+  .ios-sb-link.is-ai-pill.active {
+    box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.75), 0 12px 28px rgba(123, 104, 238, 0.42);
+  }
+
+  /* Sidebar Bottom Cosmic Purple Pro Mini-Card */
+  .ios-sb-pro-card {
+    padding: 16px;
+    border-radius: 22px;
+    background:
+      radial-gradient(ellipse 80% 70% at 85% 20%, rgba(167, 139, 250, 0.45) 0%, transparent 65%),
+      linear-gradient(135deg, #2E1065 0%, #4C1D95 55%, #1E3A5F 100%);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    box-shadow: 0 14px 28px rgba(46, 16, 101, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ios-sb-pro-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .ios-sb-pro-title span {
+    color: #FDE047;
+    display: block;
+  }
+  .ios-sb-pro-sub {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: rgba(241, 245, 249, 0.86);
+  }
+  .ios-sb-pro-btn {
+    width: 100%;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 1px solid #FFFFFF;
+    background: linear-gradient(180deg, #FFFBEB 0%, #FDE68A 100%);
+    color: #78350F;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(250, 204, 21, 0.3);
+  }
+
+  /* Dynamic Island centered over the main desktop content workspace */
+  .di-island {
+    top: 14px;
+    left: calc(50% + 144px);
+    width: 184px;
+  }
+  .di-island.is-expanded {
+    max-width: 460px;
+  }
+
+  /* Main desktop content container */
+  .app-screen,
+  #homeView.app-screen,
+  #learnView.app-screen,
+  #progressView.app-screen,
+  #profileView.app-screen,
+  #adminView.app-screen,
+  .d3-home-screen,
+  .d3-learn-screen,
+  .d3-progress-screen,
+  .d3-profile-screen {
+    max-width: 1380px !important;
+    margin: 0 auto !important;
+    padding: 68px 36px 48px 28px !important;
+    gap: 22px !important;
+  }
+
+  #announcementSlot:not(.is-empty):not(.hidden) {
+    max-width: 1380px !important;
+    margin: 0 auto !important;
+    padding: 62px 36px 0 28px !important;
+  }
+  .app-shell:has(#announcementSlot:not(.is-empty):not(.hidden)) .app-screen:not(.is-quiz):not(.is-summary) {
+    padding-top: 18px !important;
+  }
+
+  /* Desktop Greeting Bar (inline Class pill + larger title) */
+  .d3-greet-bar {
+    align-items: center !important;
+  }
+  .d3-greet-left {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 14px !important;
+    flex-wrap: wrap;
+  }
+  .d3-greet-title {
+    font-size: 28px !important;
+  }
+  .d3-streak-pill {
+    margin-top: 0 !important;
+  }
+
+  /* Hover elevation on desktop interactive surfaces */
+  .d3-chapter-card:hover,
+  .d3-hero-btn:hover,
+  #d3MistakeBtn:hover,
+  .ios-solve-challenge-btn:hover,
+  .d3-quick-prac-btn:hover,
+  .d3-starter-btn:hover,
+  .d3-pro-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  /* ---- 1. HOME 12-COLUMN GRID (7 Hero + 5 Stacked Right) ---- */
+  .ios-home-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+  }
+  .ios-home-hero-col {
+    grid-column: span 7;
+    justify-content: space-between;
+    min-height: 360px;
+    padding: 28px !important;
+  }
+  .ios-home-hero-col .d3-hero-title {
+    font-size: 30px !important;
+  }
+  .ios-home-right-col {
+    grid-column: span 5;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ---- 2. LEARN MULTI-COLUMN CHAPTERS GRID ---- */
+  .d3-learn-screen .d3-screen-title,
+  .d3-ai-screen .d3-screen-title,
+  .d3-progress-screen .d3-screen-title,
+  .ios-prof-title {
+    font-size: 30px !important;
+  }
+  .d3-chapter-list {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+    gap: 22px !important;
+  }
+
+  /* ---- 3. AI STUDY TUTOR 2-COLUMN SPLIT WORKSPACE ---- */
+  .d3-ai-screen {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    max-width: 1380px !important;
+    margin: 0 auto !important;
+    padding: 64px 36px 24px 28px !important;
+    gap: 14px !important;
+    overflow: hidden !important;
+  }
+  .app-shell:has(#announcementSlot:not(.is-empty):not(.hidden)) .d3-ai-screen {
+    height: calc(100dvh - 110px) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 110px) !important;
+    padding-top: 12px !important;
+    padding-bottom: 20px !important;
+  }
+  .ios-ai-workspace {
+    display: grid !important;
+    grid-template-columns: 380px minmax(0, 1fr) !important;
+    gap: 24px !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    flex: 1 !important;
+    overflow: hidden !important;
+  }
+  .ios-ai-side-panel {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .ios-ai-side-panel::-webkit-scrollbar { display: none; }
+  .ios-ai-side-panel .ios-ai-mascot-row,
+  .ios-ai-side-panel .d3-ai-welcome {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+  .ios-ai-chat-panel {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 28px;
+    padding: 20px;
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .ios-ai-mobile-welcome {
+    display: none !important;
+  }
+  .ios-ai-desk-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex: 1;
+    margin: auto 0;
+    padding: 36px 24px;
+    gap: 10px;
+  }
+  .ios-ai-desk-orb {
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #2AD4E8, #7B68EE);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 26px rgba(56, 189, 248, 0.35);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ios-ai-desk-orb .icon {
+    width: 28px;
+    height: 28px;
+    fill: #FFFFFF;
+    stroke: #FFFFFF;
+  }
+  .ios-ai-desk-empty h3 {
+    margin: 4px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ios-ink);
+  }
+  .ios-ai-desk-empty p {
+    margin: 0;
+    max-width: 420px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ios-ink-secondary);
+  }
+
+  /* ---- 4. PROGRESS 4-COLUMN KPI + 2-COLUMN ANALYTICS ---- */
+  .d3-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+  }
+  .ios-prog-analytics-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ---- 5. PROFILE 2-COLUMN GRID ---- */
+  .ios-prof-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .ios-prof-left-col,
+  .ios-prof-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  /* Fullscreen Chapter Hub & Mistake Revision expand neatly on desktop */
+  .d3-fullscreen {
+    left: 288px !important;
+    right: 0 !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 64px 36px 24px 28px !important;
+  }
+
+  /* Keep privacy consent toast clear of the desktop left sidebar Pro card */
+  .privacy-consent-banner,
+  #privacyBanner {
+    left: 316px !important;
+    right: 28px !important;
+    max-width: 680px !important;
+    margin: 0 auto !important;
+  }
+}
+
+/* Tablet breathing room (600px–899px) */
+@media (min-width: 600px) and (max-width: 899px) {
+  .app-shell {
+    max-width: 720px !important;
+  }
+}
+
+/* Extra mobile/tablet AI composer clearance above raised AI Tutor orb glow */
+@media (max-width: 899px) {
+  .d3-ai-screen {
+    padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .app-shell:has(#announcementSlot:not(.is-empty):not(.hidden)) .d3-ai-screen {
+    padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+
+
 

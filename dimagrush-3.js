@@ -1579,7 +1579,7 @@
         { icon: '📚', text: 'Explain Rational Numbers with examples', tag: '' }
       ]);
 
-      stream.innerHTML = `
+      const welcomeHtml = `
         <div class="ios-ai-mascot-row">
           ${botSvg}
           <div class="ios-ai-speech">
@@ -1597,6 +1597,26 @@
               </button>
             `).join('')}
           </div>
+        </div>
+      `;
+
+      const sidePanel = document.getElementById('iosAiSidePanel');
+      if (sidePanel) {
+        sidePanel.innerHTML = welcomeHtml;
+        sidePanel.querySelectorAll('[data-ai-starter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById('d3AiInput');
+            if (inp) { inp.value = btn.dataset.aiStarter; sendAiDoubt(); }
+          });
+        });
+      }
+
+      stream.innerHTML = `
+        <div class="ios-ai-mobile-welcome">${welcomeHtml}</div>
+        <div class="ios-ai-desk-empty">
+          <span class="ios-ai-desk-orb" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+          <h3>${hi ? 'DimagRush AI ट्यूटर तैयार है' : 'DimagRush AI Tutor is Ready'}</h3>
+          <p>${hi ? 'बाईं ओर से कोई भी प्रश्न चुनें या नीचे अपना डाउट टाइप करें।' : 'Pick a prompt from the left panel or type your question below for instant step-by-step guidance.'}</p>
         </div>
       `;
       stream.querySelectorAll('[data-ai-starter]').forEach(btn => {
