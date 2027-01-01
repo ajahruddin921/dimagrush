@@ -1,16 +1,18 @@
-const CACHE_NAME = 'dimagrush-shell-v28';
+const CACHE_NAME = 'dimagrush-shell-v29';
 const ASSETS = [
   './',
   './index.html',
   './offline.html',
   './404.html',
   './styles.css',
+  './ios-glass.css',
   './i18n.js',
   './ui-state.js',
   './learning-center.js',
   './study-suite.js',
   './neosoft-ui.js',
   './dimagrush-3.js',
+  './ios-glass.js',
   './data/pyq-c10.js',
   './data/pyq-c12.js',
   './data/bank-c9.js',

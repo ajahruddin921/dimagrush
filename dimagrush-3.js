@@ -350,6 +350,12 @@
     plan.activeSubject = ch.subject;
     touchStreak(s);
     persist(false);
+    if (window.DimagRushIsland?.pulse) {
+      window.DimagRushIsland.pulse({
+        status: isCorrect ? 'ok' : 'bad',
+        label: isCorrect ? '✅ Correct! Progress updated' : '❌ Saved to Mistake Revision'
+      });
+    }
   }
 
   // Filter mistakes strictly to active class subjects (hides stale legacy 'Languages' etc.)
@@ -419,14 +425,15 @@
     const greetNameEl = document.getElementById('d3GreetName');
     const greetBadgeEl = document.getElementById('d3ClassBadge');
     const greetStreakEl = document.getElementById('d3StreakVal');
-    if (greetNameEl) greetNameEl.textContent = hi ? `नमस्ते, ${getDisplayName()}` : `Hi, ${getDisplayName()}`;
+    if (greetNameEl) greetNameEl.textContent = hi ? `नमस्ते, ${getDisplayName()} 👋` : `Hi, ${getDisplayName()} 👋`;
     if (greetBadgeEl) {
       greetBadgeEl.textContent = p.isSenior
-        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'हिंदी' : 'English Medium'}`
-        : `${p.classLabel} • ${hi ? 'हिंदी माध्यम' : 'English Medium'}`;
+        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'हिंदी' : 'English Medium'} ⌄`
+        : `${p.classLabel} • ${hi ? 'हिंदी माध्यम' : 'English Medium'} ⌄`;
     }
     const streak = Math.max(0, Number(s.dailyStreak) || 0);
-    if (greetStreakEl) greetStreakEl.textContent = `${streak} ${streak === 1 ? 'Day' : 'Days'}`;
+    const totalXp = Math.max(0, Number(s.totalXP ?? s.xp ?? 0) || 0);
+    if (greetStreakEl) greetStreakEl.textContent = `${streak} ${streak === 1 ? 'Day' : 'Days'} • ${totalXp} XP`;
 
     // Card 1: Continue Chapter
     const relevant = l.getRelevantChapters(p.classLevel, p.stream);
@@ -436,15 +443,20 @@
       const m = l.getChapterMetrics(contCh, s);
       const isNew = m.attempted === 0 && !m.conceptRead;
       const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setT('d3ContinueTag', isNew ? (hi ? 'शुरू करें' : 'Start Here') : (hi ? 'जारी रखें' : 'In Progress'));
+      setT('d3ContinueTag', isNew ? (hi ? 'शुरू करें ✨' : 'Start Here ✨') : (hi ? 'जारी रखें ✨' : 'In Progress ✨'));
       setT('d3ContinueTitle', getChapterTitle(contCh, p.medium));
       setT('d3ContinueSub', `${l.getSubjectLabel(contCh.subject, p.medium, false)} • Ch ${contCh.chapterNo}`);
       setT('d3ContinuePct', `${m.pct}%`);
+      const totalTopics = Math.max(10, (Array.isArray(contCh.topics) && contCh.topics.length) || 10);
+      const doneTopics = Math.round((m.pct / 100) * totalTopics);
+      setT('iosHeroTopicsTxt', hi ? `${doneTopics} / ${totalTopics} विषय पूर्ण` : `${doneTopics} / ${totalTopics} Topics completed`);
       const bar = document.getElementById('d3ContinueBar');
       if (bar) bar.style.width = `${Math.max(isNew ? 0 : 4, m.pct)}%`;
       const btn = document.getElementById('d3ContinueBtn');
       if (btn) {
-        btn.textContent = isNew ? (hi ? 'अध्याय 1 शुरू करें' : 'Start Chapter 1') : (hi ? 'अध्याय जारी रखें' : 'Continue Chapter');
+        btn.textContent = isNew
+          ? (hi ? `अध्याय ${contCh.chapterNo} शुरू करें →` : `Start Chapter ${contCh.chapterNo} →`)
+          : (hi ? `अध्याय ${contCh.chapterNo} जारी रखें →` : `Continue Chapter ${contCh.chapterNo} →`);
         btn.dataset.chId = contCh.id;
       }
     }
@@ -472,16 +484,16 @@
     if (misSubEl) {
       if (dueCount > 0) {
         const chNames = [...new Set(dueList.map(m => m.chapter || m.sub || l.getSubjectLabel(m.catKey, p.medium, true)).filter(Boolean))].slice(0, 2);
-        misSubEl.textContent = chNames.join(' • ');
+        misSubEl.textContent = chNames.length ? `${chNames.join(' • ')} • Boost your IQ score` : 'Boost your IQ score';
       } else if (activeMistakes.length > 0) {
         const chNames = [...new Set(activeMistakes.map(m => m.chapter || l.getSubjectLabel(m.catKey, p.medium, true)).filter(Boolean))].slice(0, 2);
         misSubEl.textContent = `${chNames.join(' • ')} • ${hi ? 'कल दोहराएँ' : 'Scheduled for spaced review'}`;
       } else {
-        misSubEl.textContent = hi ? 'गलत उत्तर यहाँ अपने आप सहेजे जाएँगे।' : `Incorrect ${p.classLabel} quiz answers auto-save here.`;
+        misSubEl.textContent = hi ? 'अपना IQ स्कोर बढ़ाएँ' : 'Boost your IQ score';
       }
     }
     if (misBtnEl) {
-      misBtnEl.textContent = dueCount > 0 ? (hi ? 'रिवीज़न शुरू करें' : 'Revise Now') : (hi ? 'नोटबुक देखें' : 'Open Notebook');
+      misBtnEl.textContent = dueCount > 0 ? (hi ? 'रिवीज़न शुरू करें →' : 'Revise Now →') : (hi ? 'नोटबुक देखें →' : 'Open Notebook →');
     }
 
     // Card 3: Daily 3-Question Warmup
@@ -490,21 +502,37 @@
       warmupState = { date: warmupKey, idx: 0, answers: {}, items: buildDailyWarmupItems() };
     }
     renderWarmupCard();
+    window.DimagRushIsland?.sync?.();
   }
 
   function renderWarmupCard() {
     const body = document.getElementById('d3WarmupBody');
     const prog = document.getElementById('d3WarmupProg');
+    const ringsWrap = document.getElementById('iosChallengeRings');
     if (!body) return;
     const p = getPrefs();
     const hi = p.medium === 'hi';
     const items = warmupState.items || [];
+    const doneCount = Object.keys(warmupState.answers).length;
+    if (prog) prog.textContent = `${doneCount} / ${items.length || 3} ${hi ? 'पूर्ण' : 'Completed'}`;
+    if (ringsWrap) {
+      const dots = ringsWrap.querySelectorAll('.ios-ring-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.remove('is-right', 'is-wrong');
+        dot.textContent = '';
+        const ans = warmupState.answers[idx];
+        if (ans !== undefined && items[idx]) {
+          const ok = ans === items[idx].answerIdx;
+          dot.classList.add(ok ? 'is-right' : 'is-wrong');
+          dot.textContent = ok ? '✓' : '✕';
+        }
+      });
+    }
+    window.DimagRushIsland?.setDailyDone?.(doneCount);
     if (!items.length) {
-      body.innerHTML = `<div class="d3-muted">Open a chapter in Learn to unlock daily warmup questions.</div>`;
+      body.innerHTML = `<div class="d3-muted">Open a chapter in Learn to unlock daily challenge questions.</div>`;
       return;
     }
-    const doneCount = Object.keys(warmupState.answers).length;
-    if (prog) prog.textContent = `${doneCount} / ${items.length}`;
 
     if (warmupState.idx >= items.length) {
       const right = items.reduce((acc, q, i) => acc + (warmupState.answers[i] === q.answerIdx ? 1 : 0), 0);
@@ -603,21 +631,27 @@
     if (!subjects.includes(subj)) subj = subjects[0];
 
     const ctxEl = document.getElementById('d3LearnContext');
+    const allSubjChs = l.getChaptersForSubject(p.classLevel, p.stream, subj, 'all');
+    const subjDoneCount = allSubjChs.filter(c => l.getChapterMetrics(c, s).statusKey === 'mastered').length;
     if (ctxEl) {
-      const chCount = l.getChaptersForSubject(p.classLevel, p.stream, subj, 'all').length;
+      const chCount = allSubjChs.length;
       ctxEl.textContent = p.isSenior
         ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${examLabel(p.exam)} • ${chCount} Chapters`
         : `${p.classLabel} • ${examLabel(p.exam)} • ${chCount} NCERT Chapters`;
+    }
+    const donePill = document.getElementById('iosLearnDonePill');
+    if (donePill) {
+      donePill.textContent = `🏆 ${subjDoneCount}/${allSubjChs.length} Completed`;
     }
 
     const rail = document.getElementById('d3SubjectRail');
     if (rail) {
       rail.innerHTML = subjects.map(sub => {
         const active = sub === subj;
-        const icon = l.getSubjectIcon(sub);
+        const emoji = window.DimagRushArt?.getSubjectEmoji ? window.DimagRushArt.getSubjectEmoji(sub) : '📘';
         const label = l.getSubjectLabel(sub, p.medium, true);
         return `<button type="button" class="neo-cat-pill d3-subj-pill ${active ? 'active' : ''}" data-d3-subj="${esc(sub)}" aria-pressed="${active ? 'true' : 'false'}">
-          <svg class="icon icon-xs"><use href="#${esc(icon)}"/></svg>
+          <span aria-hidden="true">${emoji}</span>
           <span>${esc(label)}</span>
         </button>`;
       }).join('');
@@ -662,28 +696,27 @@
 
     listEl.innerHTML = chapters.map(ch => {
       const m = l.getChapterMetrics(ch, s);
-      const statusCls = m.statusKey === 'mastered' ? 'is-mint' : m.statusKey === 'in_progress' ? 'is-amber' : 'is-ice';
-      const sciChip = ch.sciTag ? `<span class="d3-ch-scitag">${esc(ch.sciTag.charAt(0).toUpperCase() + ch.sciTag.slice(1))}</span>` : '';
-      const subjTag = (subj === 'pcm_all' || subj === 'pcb_all')
-        ? `<span class="d3-ch-scitag">${esc(l.getSubjectLabel(ch.subject, p.medium, true))}</span>`
-        : '';
+      const statusCls = m.statusKey === 'mastered' ? 'is-mint' : m.statusKey === 'in_progress' ? 'is-amber' : '';
+      const illus = window.DimagRushArt?.getChapterIllustration ? window.DimagRushArt.getChapterIllustration(ch) : '';
       return `
         <article class="d3-chapter-card" data-open-ch="${esc(ch.id)}" role="button" tabindex="0">
-          <div class="d3-ch-top-row">
-            <div class="d3-ch-head-left">
-              <div class="d3-ch-meta-line">
-                <span class="d3-ch-num mono tabular">Ch ${ch.chapterNo}</span>
-                ${subjTag}${sciChip}
-                <span class="d3-status-pill ${statusCls}">${esc(m.status)}</span>
-              </div>
+          <div class="ios-ch-body-grid">
+            <div class="ios-ch-info">
+              <span class="ios-ch-status-chip ${statusCls} mono tabular">Ch ${ch.chapterNo} • ${esc(m.status)}</span>
               <h3 class="d3-ch-title">${esc(getChapterTitle(ch, p.medium))}</h3>
+              <p class="d3-ch-summary">${esc(getChapterSummary(ch, p.medium))}</p>
             </div>
-            <button type="button" class="d3-quick-prac-btn" data-quick-prac="${esc(ch.id)}">${hi ? 'अभ्यास' : 'Practice'}</button>
+            <div class="ios-ch-illus">${illus}</div>
           </div>
-          <p class="d3-ch-summary">${esc(getChapterSummary(ch, p.medium))}</p>
-          <div class="d3-ch-foot">
-            <div class="d3-ch-bar"><span style="width:${m.pct}%"></span></div>
-            <span class="d3-ch-cta">${hi ? 'नोट्स व सूत्र' : 'Notes & Formulas'} <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg></span>
+          <div class="ios-ch-footer-row">
+            <div class="ios-ch-left-prog">
+              <span class="d3-ch-cta">📄 ${hi ? 'नोट्स व सूत्र' : 'Notes & Formulas'} <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg></span>
+              <div class="ios-ch-bar-line">
+                <div class="d3-ch-bar"><span style="width:${Math.max(m.pct > 0 ? 4 : 0, m.pct)}%"></span></div>
+                <span class="ios-ch-pct">${m.pct}%</span>
+              </div>
+            </div>
+            <button type="button" class="d3-quick-prac-btn ios-spring" data-quick-prac="${esc(ch.id)}">${hi ? 'अभ्यास' : 'Practice'}</button>
           </div>
         </article>
       `;
@@ -1506,15 +1539,17 @@
     const ctxEl = document.getElementById('d3AiContext');
     if (ctxEl) {
       ctxEl.textContent = p.isSenior
-        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'हिंदी' : 'English'}`
-        : `${p.classLabel} • ${hi ? 'हिंदी' : 'English'}`;
+        ? `${p.classLabel} • ${p.stream.toUpperCase()} • ${hi ? 'हिंदी माध्यम' : 'English Medium'} ✨`
+        : `${p.classLabel} • ${hi ? 'हिंदी माध्यम' : 'English Medium'} ✨`;
     }
 
+    const modeIcons = { simple: '💡', step: '📝', quiz: '🎯' };
     const pillsWrap = document.getElementById('d3AiModePills');
     if (pillsWrap) {
       pillsWrap.innerHTML = AI_PILLS.map(m => `
         <button type="button" class="d3-ai-pill ${activeAiMode === m.id ? 'active' : ''}" data-d3-aimode="${m.id}">
-          ${esc(hi ? m.label_hi : m.label)}
+          <span aria-hidden="true">${modeIcons[m.id] || '✨'}</span>
+          <span>${esc(hi ? m.label_hi : m.label)}</span>
         </button>
       `).join('');
       pillsWrap.querySelectorAll('[data-d3-aimode]').forEach(btn => {
@@ -1525,18 +1560,42 @@
     const stream = document.getElementById('d3AiChatStream');
     if (!stream) return;
     if (!aiChatHistory.length) {
-      const sample1 = p.isSenior ? 'Explain Newton’s laws with an example' : (p.classLevel === 'c10' ? 'Explain Ohm’s Law with formula' : 'How to find HCF and LCM?');
-      const sample2 = p.isSenior ? 'Solve a kinematics projectile question' : (p.classLevel === 'c10' ? 'Nature of roots of quadratic equation' : 'Difference between speed and velocity');
-      const sample3 = p.isSenior ? 'Quiz me on Unit & Dimensions' : 'Quiz me on today’s chapter';
+      const botSvg = window.DimagRushArt?.getRobotMascotSvg ? window.DimagRushArt.getRobotMascotSvg() : '';
+      const userFirst = getDisplayName();
+      const prompts = p.isSenior ? [
+        { icon: '⚡', text: 'Explain Newton’s laws with an example', tag: 'Physics' },
+        { icon: '🧮', text: 'Solve a kinematics projectile question', tag: 'Numericals' },
+        { icon: '🧠', text: 'Quiz me on Unit & Dimensions', tag: '' },
+        { icon: '📚', text: 'Summarize key board formulas for Ch 1', tag: '' }
+      ] : (p.classLevel === 'c10' ? [
+        { icon: '⚡', text: 'Explain Ohm’s Law with formula', tag: 'Science' },
+        { icon: '🧮', text: 'Nature of roots of quadratic equation', tag: 'Maths' },
+        { icon: '🧠', text: 'Quiz me on today’s chapter', tag: '' },
+        { icon: '📚', text: 'Explain Real Numbers with examples', tag: '' }
+      ] : [
+        { icon: '🧮', text: 'How to find HCF and LCM?', tag: 'Maths' },
+        { icon: '⚡', text: 'Difference between speed and velocity', tag: 'Science' },
+        { icon: '🧠', text: 'Quiz me on today’s chapter', tag: '' },
+        { icon: '📚', text: 'Explain Rational Numbers with examples', tag: '' }
+      ]);
+
       stream.innerHTML = `
+        <div class="ios-ai-mascot-row">
+          ${botSvg}
+          <div class="ios-ai-speech">
+            ${hi ? `नमस्ते ${esc(userFirst)}! आज क्या सीखना चाहते हैं? ⚡` : `Hey ${esc(userFirst)}! What shall we learn today? ⚡`}
+          </div>
+        </div>
         <div class="d3-ai-welcome">
-          <div class="d3-icon-well is-teal" style="margin:0 auto 10px;"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg></div>
-          <h3 class="d3-sec-heading" style="text-align:center;">${hi ? 'आपका AI स्टडी ट्यूटर तैयार है' : 'Ask any chapter doubt'}</h3>
-          <p class="d3-muted" style="text-align:center;margin:4px 0 14px;">${hi ? `${p.classLabel} के लिए त्वरित, चरण-दर-चरण उत्तर।` : `Synced to ${p.classLabel}${p.isSenior ? ` (${p.stream.toUpperCase()})` : ''} • ${p.medium === 'hi' ? 'Hindi' : 'English'} Medium.`}</p>
+          <h3 class="d3-ai-welcome-title"><span aria-hidden="true">✨</span> ${hi ? 'कोई भी अध्याय शंका पूछें' : 'Ask any chapter doubt'}</h3>
+          <p class="d3-ai-welcome-sub">${hi ? `${p.classLabel} • हिंदी माध्यम पाठ्यक्रम से जुड़ा` : `Synced to ${p.classLabel}${p.isSenior ? ` (${p.stream.toUpperCase()})` : ''} • ${p.medium === 'hi' ? 'Hindi' : 'English'} Medium syllabus`}</p>
           <div class="d3-starter-list">
-            <button type="button" class="d3-starter-btn" data-ai-starter="${esc(sample1)}">${esc(sample1)}</button>
-            <button type="button" class="d3-starter-btn" data-ai-starter="${esc(sample2)}">${esc(sample2)}</button>
-            <button type="button" class="d3-starter-btn" data-ai-starter="${esc(sample3)}">${esc(sample3)}</button>
+            ${prompts.map(item => `
+              <button type="button" class="d3-starter-btn" data-ai-starter="${esc(item.text)}">
+                <span aria-hidden="true">${item.icon}</span>
+                <span>${esc(item.text)}${item.tag ? ` <span class="d3-starter-tag">• ${esc(item.tag)}</span>` : ''}</span>
+              </button>
+            `).join('')}
           </div>
         </div>
       `;
@@ -1670,11 +1729,42 @@
     });
 
     const overallAcc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+    const masteryPct = allChapters.length > 0 ? Math.round((completedCount / allChapters.length) * 100) : 0;
+    const streakDays = Math.max(0, Number(s.dailyStreak) || 0);
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    setTxt('d3ProgAcc', totalAttempted > 0 ? `${overallAcc}%` : '—');
+
+    setTxt('d3ProgAcc', totalAttempted > 0 ? `${overallAcc}%` : '— %');
+    setTxt('iosProgAccNote', totalAttempted > 0 ? `${totalCorrect} / ${totalAttempted} correct` : (hi ? 'अभी कोई क्विज़ प्रयास नहीं' : 'No quiz attempts yet'));
     setTxt('d3ProgDone', `${completedCount} / ${allChapters.length}`);
+    setTxt('iosProgDonePct', `${masteryPct}% Mastered`);
+    const doneBar = document.getElementById('iosProgDoneBar');
+    if (doneBar) doneBar.style.width = `${masteryPct}%`;
     setTxt('d3ProgPracticed', String(totalAttempted));
-    setTxt('d3ProgStreak', `${Math.max(0, Number(s.dailyStreak) || 0)}d`);
+    setTxt('iosProgPracNote', totalAttempted > 0 ? (hi ? 'बढ़िया अभ्यास!' : 'Keep practicing!') : (hi ? 'पहला क्विज़ शुरू करें' : 'Start your first quiz'));
+    setTxt('d3ProgStreak', `${streakDays} ${streakDays === 1 ? 'Day' : 'Days'}`);
+
+    const bannerPill = document.getElementById('iosProgBannerPill');
+    if (bannerPill) {
+      bannerPill.textContent = totalAttempted > 0
+        ? `🚀 ${overallAcc}% accuracy across ${totalAttempted} solved questions!`
+        : (hi ? '🚀 आंकड़े अनलॉक करने के लिए सीखना जारी रखें!' : '🚀 Keep learning to unlock stats!');
+    }
+
+    // M T W T F S S streak dots (current week starting Monday)
+    const weekWrap = document.getElementById('iosProgWeekDays');
+    if (weekWrap) {
+      const playedSet = new Set(Array.isArray(s.playedDays) ? s.playedDays : []);
+      const now = new Date();
+      const dow = (now.getDay() + 6) % 7; // Mon=0..Sun=6
+      const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      weekWrap.innerHTML = letters.map((ltr, i) => {
+        const d = new Date(now);
+        d.setDate(now.getDate() - dow + i);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const done = playedSet.has(iso) || (streakDays > 0 && i === dow);
+        return `<div class="ios-week-day ${done ? 'is-done' : ''}"><span>${ltr}</span><span class="ios-week-dot" aria-hidden="true"></span></div>`;
+      }).join('');
+    }
 
     const subjWrap = document.getElementById('d3ProgSubjBars');
     if (subjWrap) {
@@ -1682,13 +1772,15 @@
         const chs = l.getChaptersForSubject(p.classLevel, p.stream, sub, 'all');
         const avgPct = chs.length ? Math.round(chs.reduce((a, c) => a + l.getChapterMetrics(c, s).pct, 0) / chs.length) : 0;
         const done = chs.filter(c => l.getChapterMetrics(c, s).statusKey === 'mastered').length;
+        const emoji = window.DimagRushArt?.getSubjectEmoji ? window.DimagRushArt.getSubjectEmoji(sub) : '📘';
+        const colorCls = window.DimagRushArt?.getSubjectColorClass ? window.DimagRushArt.getSubjectColorClass(sub) : 'is-cyan';
         return `
           <div class="d3-subj-bar-row">
             <div class="d3-subj-bar-head">
-              <strong>${esc(l.getSubjectLabel(sub, p.medium, false))}</strong>
-              <span class="mono tabular d3-muted">${done}/${chs.length} • ${avgPct}%</span>
+              <span class="ios-subj-name"><span aria-hidden="true">${emoji}</span><span>${esc(l.getSubjectLabel(sub, p.medium, false))}</span></span>
+              <span class="mono tabular d3-muted" style="font-weight:700;">${done}/${chs.length} ch • ${avgPct}%</span>
             </div>
-            <div class="d3-ch-bar"><span style="width:${avgPct}%"></span></div>
+            <div class="ios-subj-track"><span class="ios-subj-fill ${colorCls}" style="width:${Math.max(avgPct, 3)}%"></span></div>
           </div>
         `;
       }).join('');
@@ -1697,7 +1789,7 @@
     const revWrap = document.getElementById('d3ProgRevisionList');
     if (revWrap) {
       if (!needsRevision.length) {
-        revWrap.innerHTML = `<div class="d3-muted">${hi ? 'अभी कोई कमज़ोर अध्याय नहीं है। अभ्यास जारी रखें!' : 'No weak chapters flagged yet. Complete chapter quizzes to track revision needs.'}</div>`;
+        revWrap.innerHTML = `<div class="ios-rev-empty"><span aria-hidden="true" style="font-size:22px;">📖</span><span>${hi ? 'सब पूरा है! अभी किसी अध्याय को रिवीज़न की ज़रूरत नहीं।' : 'All caught up! No chapters need revision yet.'}</span></div>`;
       } else {
         revWrap.innerHTML = needsRevision.sort((a, b) => a.m.accuracy - b.m.accuracy).map(({ ch, m }) => `
           <div class="d3-rev-item">
@@ -1713,6 +1805,7 @@
         });
       }
     }
+    window.DimagRushIsland?.sync?.();
   }
 
   // =========================================================================
